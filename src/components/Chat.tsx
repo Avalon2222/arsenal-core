@@ -1,0 +1,297 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
+import { site } from "@/content/site";
+import { Icon } from "./Icon";
+
+type Message = { role: "user" | "assistant"; content: string; error?: boolean };
+type Mode = "idle" | "ai" | "quick";
+
+const OPEN_EVENT = "quartermaster:open";
+
+const GREETING = `Hello! I am the Quartermaster, ${site.name}'s assistant. Ask me about services, prices or timelines, in English or Bahasa Indonesia.`;
+
+const SUGGESTIONS = ["How much is a landing page?", "Can a chatbot take orders on WhatsApp?", "How long does a dashboard take?", "Berapa harga chatbot?"];
+
+const MODE_LABEL: Record<Mode, string> = {
+  idle: "Services, prices, timelines",
+  ai: "AI answers, live",
+  quick: "Quick answers mode",
+};
+
+/** Opens the assistant from anywhere on the page, optionally asking a question straight away. */
+export function openAssistant(question?: string) {
+  window.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: { question } }));
+}
+
+/* ---------- a very small Markdown renderer: paragraphs, lists, bold and links ---------- */
+
+function renderInline(text: string, onNavigate: () => void): ReactNode[] {
+  const nodes: ReactNode[] = [];
+  const pattern = /\*\*\[([^\]]+)\]\(([^)\s]+)\)\*\*|\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*/g;
+  let last = 0;
+  let key = 0;
+  const link = (label: string, href: string, bold: boolean) => {
+    const content = bold ? <strong>{label}</strong> : label;
+    if (href.startsWith("/")) {
+      return (
+        <Link key={key++} href={href} onClick={onNavigate}>
+          {content}
+        </Link>
+      );
+    }
+    if (/^(https?:|mailto:)/.test(href)) {
+      return (
+        <a key={key++} href={href} target="_blank" rel="noopener noreferrer">
+          {content}
+        </a>
+      );
+    }
+    return <span key={key++}>{content}</span>;
+  };
+  for (const match of text.matchAll(pattern)) {
+    if (match.index > last) nodes.push(text.slice(last, match.index));
+    if (match[1] && match[2]) nodes.push(link(match[1], match[2], true));
+    else if (match[3] && match[4]) nodes.push(link(match[3], match[4], false));
+    else if (match[5]) nodes.push(<strong key={key++}>{match[5]}</strong>);
+    last = match.index + match[0].length;
+  }
+  if (last < text.length) nodes.push(text.slice(last));
+  return nodes;
+}
+
+function renderMarkdown(text: string, onNavigate: () => void): ReactNode[] {
+  const blocks: ReactNode[] = [];
+  let list: { ordered: boolean; items: string[] } | null = null;
+  let paragraph: string[] = [];
+  let key = 0;
+  const flush = () => {
+    if (paragraph.length) {
+      blocks.push(<p key={key++}>{renderInline(paragraph.join(" "), onNavigate)}</p>);
+      paragraph = [];
+    }
+    if (list) {
+      const items = list.items.map((item, index) => <li key={index}>{renderInline(item, onNavigate)}</li>);
+      blocks.push(list.ordered ? <ol key={key++}>{items}</ol> : <ul key={key++}>{items}</ul>);
+      list = null;
+    }
+  };
+  for (const raw of text.split("\n")) {
+    const line = raw.trim();
+    const bullet = /^[-*•]\s+(.*)$/.exec(line);
+    const numbered = /^\d+[.)]\s+(.*)$/.exec(line);
+    if (!line) {
+      flush();
+    } else if (bullet || numbered) {
+      const ordered = Boolean(numbered);
+      if (paragraph.length || (list && list.ordered !== ordered)) flush();
+      if (!list) list = { ordered, items: [] };
+      list.items.push((bullet || numbered)![1]!);
+    } else {
+      if (list) flush();
+      paragraph.push(line.replace(/^#+\s*/, ""));
+    }
+  }
+  flush();
+  return blocks;
+}
+
+/* ---------- the widget ---------- */
+
+export function Chat() {
+  const [open, setOpen] = useState(false);
+  const [messages, setMessages] = useState<Message[]>([{ role: "assistant", content: GREETING }]);
+  const [pending, setPending] = useState(false);
+  const [mode, setMode] = useState<Mode>("idle");
+  const [draft, setDraft] = useState("");
+  const logRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const fabRef = useRef<HTMLButtonElement>(null);
+  const messagesRef = useRef(messages);
+  const pendingRef = useRef(false);
+
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
+
+  const send = useCallback(async (text: string) => {
+    const question = text.trim().slice(0, 600);
+    if (!question || pendingRef.current) return;
+    const history = [...messagesRef.current.filter((message) => !message.error), { role: "user" as const, content: question }];
+    messagesRef.current = history;
+    setMessages((current) => [...current, { role: "user", content: question }]);
+    setDraft("");
+    setPending(true);
+    pendingRef.current = true;
+    let reply: Message;
+    try {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        // The greeting is ours, not the model's, so it is left out of the history.
+        body: JSON.stringify({ messages: history.slice(1).slice(-8) }),
+      });
+      if (response.status === 429) {
+        reply = { role: "assistant", content: "That is a lot of questions in a short time. Give me a few minutes, or [send a brief](/contact) in the meantime.", error: true };
+      } else if (!response.ok) {
+        throw new Error(String(response.status));
+      } else {
+        const data = (await response.json()) as { reply?: string; mode?: string };
+        if (!data.reply) throw new Error("empty");
+        reply = { role: "assistant", content: data.reply };
+        setMode(data.mode === "ai" ? "ai" : "quick");
+      }
+    } catch {
+      reply = { role: "assistant", content: "I could not reach the server just now. Please try again in a moment, or [send a brief](/contact) instead.", error: true };
+    }
+    setMessages((current) => [...current, reply]);
+    setPending(false);
+    pendingRef.current = false;
+  }, []);
+
+  // Other parts of the page (the demo block on the chatbot page) can open the assistant.
+  useEffect(() => {
+    const onOpen = (event: Event) => {
+      setOpen(true);
+      const question = (event as CustomEvent<{ question?: string }>).detail?.question;
+      if (question) void send(question);
+    };
+    window.addEventListener(OPEN_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_EVENT, onOpen);
+  }, [send]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("chat-open", open);
+    if (!open) return;
+    inputRef.current?.focus({ preventScroll: true });
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      fabRef.current?.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  // Keep the newest message in view: the top of a reply, so long answers are read from the start.
+  useEffect(() => {
+    const log = logRef.current;
+    if (!log) return;
+    const lastChild = log.lastElementChild as HTMLElement | null;
+    if (!lastChild) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const lastMessage = messages[messages.length - 1];
+    const top = pending || lastMessage?.role === "user" ? log.scrollHeight : lastChild.offsetTop - 12;
+    log.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
+  }, [messages, pending, open]);
+
+  const closeOnSmallScreens = () => {
+    if (window.matchMedia("(max-width: 639px)").matches) setOpen(false);
+  };
+
+  const asked = messages.some((message) => message.role === "user");
+
+  return (
+    <>
+      <button ref={fabRef} type="button" className="fab" aria-expanded={open} aria-controls="assistant" onClick={() => setOpen((value) => !value)}>
+        <span className="fab-logo">
+          <Icon name="chat" />
+        </span>
+        <span className="fab-text">
+          <span className="fab-title">Quartermaster</span>
+          <span className="fab-sub">Ask about services and prices</span>
+        </span>
+      </button>
+
+      <section className="chat" id="assistant" role="dialog" aria-labelledby="assistant-title" hidden={!open}>
+        <header className="chat-head">
+          <span className="chat-logo">
+            <Icon name="chat" />
+          </span>
+          <div className="chat-id">
+            <p className="chat-title" id="assistant-title">
+              Quartermaster
+            </p>
+            <p className="chat-mode" data-mode={mode}>
+              {MODE_LABEL[mode]}
+            </p>
+          </div>
+          <button
+            type="button"
+            className="chat-close"
+            aria-label="Close assistant"
+            onClick={() => {
+              setOpen(false);
+              fabRef.current?.focus();
+            }}
+          >
+            <Icon name="close" />
+          </button>
+        </header>
+
+        <div className="chat-log" ref={logRef} aria-live="polite">
+          {messages.map((message, index) => (
+            <div key={index} className={`msg ${message.role === "user" ? "msg-user" : "msg-bot"}${message.error ? " msg-err" : ""}`}>
+              {message.role === "user" ? message.content : renderMarkdown(message.content, closeOnSmallScreens)}
+            </div>
+          ))}
+          {pending ? (
+            <div className="msg msg-bot typing" role="status" aria-label="The assistant is typing">
+              <i />
+              <i />
+              <i />
+            </div>
+          ) : null}
+        </div>
+
+        {!asked ? (
+          <div className="chat-chips">
+            {SUGGESTIONS.map((suggestion) => (
+              <button key={suggestion} type="button" className="chip" onClick={() => void send(suggestion)}>
+                {suggestion}
+              </button>
+            ))}
+          </div>
+        ) : null}
+
+        <form
+          className="chat-form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void send(draft);
+          }}
+        >
+          <label className="sr" htmlFor="assistant-input">
+            Your question
+          </label>
+          <textarea
+            id="assistant-input"
+            ref={inputRef}
+            rows={1}
+            maxLength={600}
+            autoComplete="off"
+            placeholder="Ask about a service, a price, a timeline"
+            value={draft}
+            onChange={(event) => {
+              setDraft(event.target.value);
+              event.target.style.height = "auto";
+              event.target.style.height = `${Math.min(event.target.scrollHeight, 112)}px`;
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                event.preventDefault();
+                void send(draft);
+              }
+            }}
+          />
+          <button type="submit" className="chat-send" aria-label="Send" disabled={pending || !draft.trim()}>
+            <Icon name="send" />
+          </button>
+        </form>
+        <p className="chat-note">This is a live example of the assistants we build. Please leave out anything private.</p>
+      </section>
+    </>
+  );
+}

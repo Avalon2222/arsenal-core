@@ -1,0 +1,27 @@
+"use client";
+
+import { Icon } from "./Icon";
+import { openAssistant } from "./Chat";
+
+/** Buttons that open the site assistant with a ready-made question. */
+export function ChatLauncher({ questions }: { questions: string[] }) {
+  return (
+    <div className="demo-asks">
+      {questions.map((question) => (
+        <button key={question} type="button" className="demo-ask" onClick={() => openAssistant(question)}>
+          <span>{question}</span>
+          <Icon name="arrow" />
+        </button>
+      ))}
+      <p className="demo-hint">Or open the Quartermaster in the corner and ask anything, in English or Bahasa Indonesia.</p>
+    </div>
+  );
+}
+
+export function ChatOpenButton({ children, className = "btn" }: { children: React.ReactNode; className?: string }) {
+  return (
+    <button type="button" className={className} onClick={() => openAssistant()}>
+      {children}
+    </button>
+  );
+}

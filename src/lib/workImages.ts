@@ -1,0 +1,21 @@
+import type { StaticImageData } from "next/image";
+import adammucoffa from "@/images/work/adammucoffa.webp";
+import cyberAttackMapId from "@/images/work/cyber-attack-map-id.webp";
+import dcImpactDashboard from "@/images/work/dc-impact-dashboard.webp";
+import disasterOps from "@/images/work/disaster-ops.webp";
+import eyeOfGaruda from "@/images/work/eye-of-garuda.webp";
+import garudaLedger from "@/images/work/garuda-ledger.webp";
+import straitWatch from "@/images/work/strait-watch.webp";
+import talkToTheData from "@/images/work/talk-to-the-data.webp";
+
+/** Screenshots by the `image` key used in content/work.ts. All are 16:10. */
+export const workImages: Record<string, StaticImageData> = {
+  adammucoffa,
+  "cyber-attack-map-id": cyberAttackMapId,
+  "dc-impact-dashboard": dcImpactDashboard,
+  "disaster-ops": disasterOps,
+  "eye-of-garuda": eyeOfGaruda,
+  "garuda-ledger": garudaLedger,
+  "strait-watch": straitWatch,
+  "talk-to-the-data": talkToTheData,
+};
