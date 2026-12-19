@@ -14,6 +14,7 @@ export function Footer() {
               <Monogram />
               <span className="brand-name">{site.name}</span>
             </Link>
+            <p className="foot-expansion">{site.expansion}</p>
             <p>
               Websites, AI chatbots, dashboards and automations for small businesses. Fixed scope, fixed price, delivered in days.
             </p>

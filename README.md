@@ -1,6 +1,8 @@
-# Arsenal Core
+# ADFA STONE
 
-The website of Arsenal Core, a two-person digital studio that builds websites, AI chatbots, data dashboards and workflow automations for small businesses, and looks after them every month.
+*Accelerating Digital Frontiers & Advancement*
+
+The website of ADFA STONE, a two-person digital studio that builds websites, AI chatbots, data dashboards and workflow automations for small businesses, and looks after them every month.
 
 Dark navy, gold accents, serif headlines. Fast, private (no trackers, no cookies) and written so that every price is on the page.
 
@@ -52,7 +54,7 @@ Everything visitors read lives in `src/content/`. Pages, the price tables, the s
 
 ### Renaming the company
 
-Change `COMPANY_NAME` at the top of `src/content/site.ts`. The header, footer, monogram, favicon, share image, page titles, structured data and the assistant all follow.
+Change `COMPANY_NAME` at the top of `src/content/site.ts`. The header, footer, favicon, share image, page titles, structured data and the assistant all follow.
 
 ### Contact channels
 
@@ -99,4 +101,4 @@ All optional. See `.env.example`.
 
 ## License
 
-Code is released under the [MIT License](LICENSE). The Arsenal Core name, monogram, copy and project screenshots are not covered by it.
+Code is released under the [MIT License](LICENSE). The ADFA STONE name, keystone logo, copy and project screenshots are not covered by it.
