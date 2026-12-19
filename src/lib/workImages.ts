@@ -4,6 +4,7 @@ import cyberAttackMapId from "@/images/work/cyber-attack-map-id.webp";
 import dcImpactDashboard from "@/images/work/dc-impact-dashboard.webp";
 import disasterOps from "@/images/work/disaster-ops.webp";
 import eyeOfGaruda from "@/images/work/eye-of-garuda.webp";
+import garisBarber from "@/images/work/garis-barber.webp";
 import garudaLedger from "@/images/work/garuda-ledger.webp";
 import larisBoard from "@/images/work/laris-board.webp";
 import opsAutopilot from "@/images/work/ops-autopilot.webp";
@@ -19,6 +20,7 @@ export const workImages: Record<string, StaticImageData> = {
   "dc-impact-dashboard": dcImpactDashboard,
   "disaster-ops": disasterOps,
   "eye-of-garuda": eyeOfGaruda,
+  "garis-barber": garisBarber,
   "garuda-ledger": garudaLedger,
   "laris-board": larisBoard,
   "ops-autopilot": opsAutopilot,
