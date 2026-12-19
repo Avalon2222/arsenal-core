@@ -1,4 +1,8 @@
+import { conceptCases } from "./cases/index.ts";
 import { workId } from "./work.id.ts";
+
+/** The story behind a concept project: what hurt, what was built, what changed. */
+export type CaseStudy = { problem: string; solution: string; result: string };
 
 export type WorkItem = {
   slug: string;
@@ -20,9 +24,19 @@ export type WorkItem = {
   /** Founder id from content/team.ts. */
   by: string;
   featured?: boolean;
+  /** A demo built for a fictional business. Shown with a "Concept project" label. */
+  concept?: boolean;
+  caseStudy?: CaseStudy;
 };
 
-export const work: WorkItem[] = [
+/** The Indonesian copy of one item. Links, stack and images come from the English one. */
+export type WorkItemId = { kind: string; hook: string; summary: string; proves: string; imageAlt?: string; caseStudy?: CaseStudy };
+
+/** One file in content/cases: a concept project in both languages. */
+export type ConceptCase = { en: WorkItem; id: WorkItemId };
+
+/** Products the founders built and run on their own. */
+const founderWork: WorkItem[] = [
   {
     slug: "eye-of-garuda",
     title: "Eye of Garuda",
@@ -191,7 +205,12 @@ export const work: WorkItem[] = [
    */
 ];
 
-export const featuredWork = work.filter((item) => item.featured);
+/** Concept projects for fictional small businesses. Each one lives in content/cases. */
+export const conceptWork: WorkItem[] = conceptCases.map((entry) => ({ ...entry.en, concept: true }));
+
+export const work: WorkItem[] = [...conceptWork, ...founderWork];
+
+export const featuredWork = founderWork.filter((item) => item.featured);
 
 export function workFor(serviceSlug: string, slugs: string[]): WorkItem[] {
   const ordered = slugs.map((slug) => work.find((item) => item.slug === slug)).filter((item): item is WorkItem => Boolean(item));
@@ -203,20 +222,31 @@ export function workFor(serviceSlug: string, slugs: string[]): WorkItem[] {
 
 type Lang = "en" | "id";
 
-const workIdList: WorkItem[] = work.map((item) => ({ ...item, ...(workId[item.slug] ?? {}) }));
+const conceptId: Record<string, WorkItemId> = Object.fromEntries(conceptCases.map((entry) => [entry.en.slug, entry.id]));
+
+const workIdList: WorkItem[] = work.map((item) => ({ ...item, ...(workId[item.slug] ?? conceptId[item.slug] ?? {}) }));
 
 export function workList(lang: Lang): WorkItem[] {
   return lang === "id" ? workIdList : work;
 }
 
 export function featuredWorkFor(lang: Lang): WorkItem[] {
-  return workList(lang).filter((item) => item.featured);
+  return workList(lang).filter((item) => item.featured && !item.concept);
+}
+
+export function conceptWorkFor(lang: Lang): WorkItem[] {
+  return workList(lang).filter((item) => item.concept);
+}
+
+export function founderWorkFor(lang: Lang): WorkItem[] {
+  return workList(lang).filter((item) => !item.concept);
 }
 
 /** The projects that show a service, in the given language. */
 export function relatedWork(lang: Lang, serviceSlug: string, slugs: string[]): WorkItem[] {
   const list = workList(lang);
-  const ordered = slugs.map((slug) => list.find((item) => item.slug === slug)).filter((item): item is WorkItem => Boolean(item));
-  const rest = list.filter((item) => item.services.includes(serviceSlug) && !slugs.includes(item.slug));
-  return [...ordered, ...rest];
+  const concepts = list.filter((item) => item.concept && item.services.includes(serviceSlug));
+  const ordered = slugs.map((slug) => list.find((item) => item.slug === slug)).filter((item): item is WorkItem => Boolean(item) && !item!.concept);
+  const rest = list.filter((item) => !item.concept && item.services.includes(serviceSlug) && !slugs.includes(item.slug));
+  return [...concepts, ...ordered, ...rest];
 }

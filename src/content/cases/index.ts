@@ -1,0 +1,8 @@
+import type { ConceptCase } from "../work.ts";
+
+/**
+ * Concept projects: demos built for fictional small businesses, one per service.
+ * To add one, create content/cases/<slug>.ts (see the ConceptCase type), import it
+ * here and add it to the list. The order here is the order on the site.
+ */
+export const conceptCases: ConceptCase[] = [];

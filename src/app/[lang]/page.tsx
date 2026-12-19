@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ConceptWork } from "@/components/ConceptWork";
 import { CtaBand } from "@/components/CtaBand";
 import { FaqList } from "@/components/Faq";
 import { FeaturedProject } from "@/components/FeaturedProject";
@@ -13,7 +14,7 @@ import { generalFaqsFor } from "@/content/faq";
 import { principlesFor } from "@/content/process";
 import { servicesFor } from "@/content/services";
 import { site } from "@/content/site";
-import { featuredWorkFor, workList } from "@/content/work";
+import { conceptWorkFor, featuredWorkFor, workList } from "@/content/work";
 import { localize } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
 
@@ -40,6 +41,8 @@ const text = {
     workLabel: "Selected work",
     workTitle: "Proof, not promises.",
     workSub: "We are a new studio, so instead of client logos here is what our founders have shipped on their own. Every project is live. Go ahead and poke around.",
+    workSubConcept: "Start with the demos made for businesses like yours: fictional clients, real working products. Below them is what our founders have shipped on their own. Everything is live. Go ahead and poke around.",
+    foundersLabel: "From our founders",
     seeAll: (count: number) => `See all ${count} projects`,
     processLabel: "Process",
     processTitle: "From first message to launch in four steps.",
@@ -79,6 +82,8 @@ const text = {
     workLabel: "Karya pilihan",
     workTitle: "Bukti, bukan janji.",
     workSub: "Kami studio baru, jadi alih-alih logo klien, inilah yang sudah dirilis para founder sendiri. Semua proyeknya live. Silakan dicoba.",
+    workSubConcept: "Mulai dari demo yang dibuat untuk bisnis seperti milik Anda: kliennya fiktif, produknya benar-benar jalan. Di bawahnya ada produk yang dirilis para founder sendiri. Semuanya live. Silakan dicoba.",
+    foundersLabel: "Dari para founder",
     seeAll: (count: number) => `Lihat semua ${count} proyek`,
     processLabel: "Proses",
     processTitle: "Dari pesan pertama sampai launch dalam empat langkah.",
@@ -106,6 +111,7 @@ export default async function HomePage() {
   const to = (path: string) => localize(lang, path);
   const services = servicesFor(lang);
   const work = workList(lang);
+  const hasConcepts = conceptWorkFor(lang).length > 0;
   return (
     <>
       <section className="hero">
@@ -167,8 +173,14 @@ export default async function HomePage() {
       <section className="section section-alt" id="work" aria-labelledby="work-title">
         <div className="wrap">
           <SectionHead number="02" label={t.workLabel} id="work-title" title={t.workTitle}>
-            {t.workSub}
+            {hasConcepts ? t.workSubConcept : t.workSub}
           </SectionHead>
+          <ConceptWork headingId="concepts-title" />
+          {hasConcepts ? (
+            <p className="label founders-head reveal">
+              <span>{t.foundersLabel}</span>
+            </p>
+          ) : null}
           {featuredWorkFor(lang).map((item, index) => (
             <FeaturedProject key={item.slug} item={item} index={index} />
           ))}
