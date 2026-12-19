@@ -3,12 +3,12 @@
  * Renaming the studio means changing COMPANY_NAME: the header, footer, page titles,
  * favicon, social image and the assistant all read from it.
  */
-export const COMPANY_NAME = "ADFA STONE";
+export const COMPANY_NAME = "ADFA STONES";
 
 /** What the four letters of ADFA stand for. */
 export const COMPANY_EXPANSION = "Accelerating Digital Frontiers & Advancement";
 
-/** "ADFA STONE" becomes "AS". Used where the full name does not fit. */
+/** "ADFA STONES" becomes "AS". Used where the full name does not fit. */
 export const COMPANY_INITIALS = COMPANY_NAME.split(/\s+/)
   .filter(Boolean)
   .slice(0, 2)
