@@ -6,6 +6,7 @@ import disasterOps from "@/images/work/disaster-ops.webp";
 import eyeOfGaruda from "@/images/work/eye-of-garuda.webp";
 import garisBarber from "@/images/work/garis-barber.webp";
 import garudaLedger from "@/images/work/garuda-ledger.webp";
+import ketukPos from "@/images/work/ketuk-pos.webp";
 import larisBoard from "@/images/work/laris-board.webp";
 import opsAutopilot from "@/images/work/ops-autopilot.webp";
 import selaCoffee from "@/images/work/sela-coffee.webp";
@@ -22,6 +23,7 @@ export const workImages: Record<string, StaticImageData> = {
   "eye-of-garuda": eyeOfGaruda,
   "garis-barber": garisBarber,
   "garuda-ledger": garudaLedger,
+  "ketuk-pos": ketukPos,
   "laris-board": larisBoard,
   "ops-autopilot": opsAutopilot,
   "sela-coffee": selaCoffee,
