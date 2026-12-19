@@ -5,6 +5,7 @@ import dcImpactDashboard from "@/images/work/dc-impact-dashboard.webp";
 import disasterOps from "@/images/work/disaster-ops.webp";
 import eyeOfGaruda from "@/images/work/eye-of-garuda.webp";
 import garudaLedger from "@/images/work/garuda-ledger.webp";
+import larisBoard from "@/images/work/laris-board.webp";
 import straitWatch from "@/images/work/strait-watch.webp";
 import talkToTheData from "@/images/work/talk-to-the-data.webp";
 
@@ -16,6 +17,7 @@ export const workImages: Record<string, StaticImageData> = {
   "disaster-ops": disasterOps,
   "eye-of-garuda": eyeOfGaruda,
   "garuda-ledger": garudaLedger,
+  "laris-board": larisBoard,
   "strait-watch": straitWatch,
   "talk-to-the-data": talkToTheData,
 };
