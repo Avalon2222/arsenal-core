@@ -5,6 +5,7 @@ import { Chat } from "@/components/Chat";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { LangProvider } from "@/components/LangProvider";
+import { InPageLinks } from "@/components/InPageLinks";
 import { Reveal } from "@/components/Reveal";
 import { servicesFor } from "@/content/services";
 import { site, siteFor } from "@/content/site";
@@ -133,6 +134,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           <Footer />
           <Chat />
           <Reveal />
+          <InPageLinks />
         </LangProvider>
       </body>
     </html>
