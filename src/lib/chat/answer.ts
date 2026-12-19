@@ -44,7 +44,7 @@ const TOPIC_WORDS: Record<string, string[]> = {
   process: ["process", "steps", "step", "proses", "langkah", "alur", "mulai", "begin", "start", "started", "onboarding", "blueprint", "brief"],
   contact: ["contact", "reach", "call", "email", "mail", "talk", "meet", "meeting", "book", "hire", "hubungi", "kontak", "nomor", "telepon", "telp", "konsultasi", "consult", "consultation", "phone", "number"],
   work: ["portfolio", "portofolio", "examples", "example", "projects", "case", "cases", "clients", "client", "sample", "samples", "contoh", "hasil", "karya", "proyek", "klien", "references", "reference", "testimonials"],
-  team: ["who", "team", "founder", "founders", "people", "company", "studio", "siapa", "tim", "pendiri", "kalian", "adam", "owner", "behind"],
+  team: ["who", "team", "founder", "founders", "people", "company", "studio", "siapa", "tim", "pendiri", "kalian", "adam", "alfarez", "owner", "behind"],
   ownership: ["own", "owns", "ownership", "source", "lock", "milik", "kepemilikan", "rights", "copyright"],
   extras: ["hidden", "additional", "extra", "tambahan", "included", "include", "includes", "termasuk"],
   changes: ["revision", "revisions", "revisi", "changes", "change", "ubah", "perubahan", "guarantee", "warranty", "garansi", "bug", "bugs", "fix", "fixes"],
