@@ -4,6 +4,7 @@ import ketukPos from "./ketuk-pos.ts";
 import larisBoard from "./laris-board.ts";
 import opsAutopilot from "./ops-autopilot.ts";
 import sela from "./sela-coffee.ts";
+import sigapWa from "./sigap-wa.ts";
 import tepiKala from "./tepi-kala.ts";
 
 /**
@@ -11,4 +12,4 @@ import tepiKala from "./tepi-kala.ts";
  * To add one, create content/cases/<slug>.ts (see the ConceptCase type), import it
  * here and add it to the list. The order here is the order on the site.
  */
-export const conceptCases: ConceptCase[] = [sela, garisBarber, tepiKala, larisBoard, opsAutopilot, ketukPos];
+export const conceptCases: ConceptCase[] = [sela, garisBarber, tepiKala, sigapWa, larisBoard, opsAutopilot, ketukPos];
