@@ -45,3 +45,9 @@ test("email is offered as a contact channel", () => {
   assert.equal(channels[0]?.kind, "email");
   assert.equal(channels[0]?.href, "mailto:adammucoffa@gmail.com");
 });
+
+test("briefs go to FormSubmit for the configured email", async () => {
+  const { briefEndpoint } = await import("../src/lib/brief.ts");
+  assert.equal(briefEndpoint("adammucoffa@gmail.com"), "https://formsubmit.co/ajax/adammucoffa@gmail.com");
+  assert.equal(briefEndpoint(undefined), null);
+});
