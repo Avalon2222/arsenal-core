@@ -51,3 +51,47 @@ export const principles = [
     text: "We work, write and build in English and Bahasa Indonesia, and so do the products we ship.",
   },
 ] as const;
+
+export const processStepsId = [
+  {
+    step: "01",
+    when: "Hari 0",
+    title: "Brief",
+    text: "Ceritakan kebutuhan Anda lewat telepon singkat atau brief tertulis. Kami ajukan pertanyaan yang mencegah kejutan tiga minggu kemudian.",
+  },
+  {
+    step: "02",
+    when: "Hari 1–2",
+    title: "Blueprint",
+    text: "Anda menerima satu halaman: apa yang kami bangun, berapa biayanya, dan kapan selesai. Harganya tetap. Pekerjaan dimulai setelah Anda setuju.",
+  },
+  {
+    step: "03",
+    when: "Mulai hari 3",
+    title: "Build",
+    text: "Link preview pribadi sudah bisa dibuka sejak awal dan terus diperbarui. Putaran feedback sudah masuk jadwal, bukan tambahan di akhir.",
+  },
+  {
+    step: "04",
+    when: "Launch",
+    title: "Launch dan perawatan",
+    text: "Kami deploy, sambungkan domain Anda, dan serahkan semua akun beserta panduan singkat. Perbaikan gratis selama masa setelah launch.",
+  },
+] as const;
+
+export const principlesId = [
+  { title: "Harga tetap, tertulis", text: "Anda menyetujui scope, harga, dan tanggal sebelum apa pun dimulai. Kalau kami salah hitung, itu urusan kami." },
+  { title: "Langsung dengan pembuatnya", text: "Dua founder, tanpa account manager. Orang yang membalas pesan Anda adalah orang yang menulis kode Anda." },
+  { title: "Semuanya milik Anda", text: "Domain, hosting, data, dan source code ada di akun Anda sejak hari pertama. Pindah dari kami selalu mudah." },
+  { title: "Jujur soal batasan", text: "Kalau chatbot tidak tahu, ia bilang tidak tahu. Kalau deadline terancam, Anda dengar dari kami lebih dulu." },
+  { title: "Cepat secara default", text: "Setiap build dicek kecepatannya di HP sebelum Anda melihat preview." },
+  { title: "Dua bahasa", text: "Kami bekerja, menulis, dan membangun dalam Bahasa Indonesia dan Inggris, begitu juga produk yang kami kirim." },
+] as const;
+
+export function processStepsFor(lang: "en" | "id") {
+  return lang === "id" ? processStepsId : processSteps;
+}
+
+export function principlesFor(lang: "en" | "id") {
+  return lang === "id" ? principlesId : principles;
+}

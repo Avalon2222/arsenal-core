@@ -1,7 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { localize } from "@/lib/i18n";
+import { getLang } from "@/lib/lang";
 
-export function PageHero({
+export async function PageHero({
   crumbs,
   eyebrow,
   title,
@@ -17,6 +19,7 @@ export function PageHero({
   ghost?: string;
   children?: ReactNode;
 }) {
+  const lang = await getLang();
   return (
     <section className="page-hero">
       {ghost ? (
@@ -28,11 +31,11 @@ export function PageHero({
         <nav aria-label="Breadcrumb">
           <ol className="crumbs">
             <li>
-              <Link href="/">Home</Link>
+              <Link href={localize(lang, "/")}>{lang === "id" ? "Beranda" : "Home"}</Link>
             </li>
             {crumbs.map((crumb) => (
               <li key={crumb.label} aria-current={crumb.href ? undefined : "page"}>
-                {crumb.href ? <Link href={crumb.href}>{crumb.label}</Link> : crumb.label}
+                {crumb.href ? <Link href={localize(lang, crumb.href)}>{crumb.label}</Link> : crumb.label}
               </li>
             ))}
           </ol>

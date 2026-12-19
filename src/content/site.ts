@@ -62,6 +62,43 @@ export const nav = [
   { href: "/about", label: "About" },
 ] as const;
 
+type Lang = "en" | "id";
+
+/** The parts of `site` that change with the page language. English matches `site` above. */
+export const siteText = {
+  en: {
+    tagline: site.tagline,
+    description: site.description,
+    base: site.base,
+    languages: site.languages,
+    deposit: site.terms.deposit,
+    payment: site.terms.payment,
+    carePlanNotice: site.terms.carePlanNotice,
+    fallbackLabel: site.contact.fallbackLabel,
+    nav: nav.map((item) => ({ href: item.href, label: item.label })),
+  },
+  id: {
+    tagline: "Teknologi digital yang benar-benar menghasilkan.",
+    description: `${COMPANY_NAME} (${COMPANY_EXPANSION}) adalah studio dua orang yang membuat website, chatbot AI, dashboard data, dan otomasi untuk bisnis kecil. Scope jelas, harga tetap, selesai dalam hitungan hari.`,
+    base: "Indonesia",
+    languages: "Bahasa Indonesia dan Inggris",
+    deposit: "50% di awal, 50% saat launch",
+    payment: "transfer bank dalam rupiah",
+    carePlanNotice: "30 hari",
+    fallbackLabel: "Hubungi founder",
+    nav: [
+      { href: "/services", label: "Layanan" },
+      { href: "/work", label: "Karya" },
+      { href: "/pricing", label: "Harga" },
+      { href: "/about", label: "Tentang" },
+    ],
+  },
+} satisfies Record<Lang, unknown>;
+
+export function siteFor(lang: Lang) {
+  return siteText[lang];
+}
+
 export type ContactChannel = {
   kind: "email" | "whatsapp" | "fallback";
   label: string;
@@ -70,8 +107,9 @@ export type ContactChannel = {
 };
 
 /** The channels that are actually configured, in the order they should be offered. */
-export function contactChannels(): ContactChannel[] {
-  const { email, whatsapp, fallbackUrl, fallbackLabel } = site.contact;
+export function contactChannels(lang: Lang = "en"): ContactChannel[] {
+  const { email, whatsapp, fallbackUrl } = site.contact;
+  const fallbackLabel = siteText[lang].fallbackLabel;
   const channels: ContactChannel[] = [];
   if (whatsapp) {
     channels.push({ kind: "whatsapp", label: "WhatsApp", value: `+${whatsapp}`, href: `https://wa.me/${whatsapp}` });

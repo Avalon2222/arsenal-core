@@ -1,4 +1,5 @@
-import { founders } from "@/content/team";
+import { foundersFor } from "@/content/team";
+import { getLang } from "@/lib/lang";
 import { Icon } from "./Icon";
 
 function initials(name: string) {
@@ -9,7 +10,8 @@ function initials(name: string) {
     .join("");
 }
 
-export function Team() {
+export async function Team() {
+  const founders = foundersFor(await getLang());
   return (
     <div className={`team reveal${founders.length > 1 ? " pair" : ""}`}>
       {founders.map((founder) => (

@@ -376,6 +376,56 @@ h3 {
 .top-cta {
   display: none;
 }
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+.lang-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.lang-sep {
+  color: rgba(255, 255, 255, 0.22);
+}
+.lang-switch a {
+  display: inline-grid;
+  place-items: center;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0 4px;
+  border-radius: 8px;
+  color: var(--dim);
+  transition: color 0.2s var(--ease);
+}
+.lang-switch a:hover {
+  color: var(--text);
+}
+.lang-switch a.is-active {
+  color: var(--gold);
+}
+.top-lang {
+  margin-right: 2px;
+}
+.sheet-lang {
+  align-self: center;
+  margin: 14px 0 6px;
+  font-size: 14px;
+}
+@media (max-width: 379px) {
+  .top-lang {
+    display: none;
+  }
+}
+@media (min-width: 380px) {
+  .sheet-lang {
+    display: none;
+  }
+}
 .menu-btn {
   display: grid;
   place-items: center;

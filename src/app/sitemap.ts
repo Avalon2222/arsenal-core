@@ -1,11 +1,16 @@
 import type { MetadataRoute } from "next";
 import { services } from "@/content/services";
 import { site } from "@/content/site";
+import { localize } from "@/lib/i18n";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = ["", "/services", "/work", "/pricing", "/about", "/contact"];
-  return [
-    ...pages.map((path) => ({ url: `${site.url}${path}`, changeFrequency: "monthly" as const, priority: path === "" ? 1 : 0.8 })),
-    ...services.map((service) => ({ url: `${site.url}/services/${service.slug}`, changeFrequency: "monthly" as const, priority: 0.9 })),
-  ];
+  const pages = ["/", "/services", "/work", "/pricing", "/about", "/contact", ...services.map((service) => `/services/${service.slug}`)];
+  const priority = (path: string) => (path === "/" ? 1 : path.startsWith("/services/") ? 0.9 : 0.8);
+  const entry = (path: string, lang: "en" | "id") => ({
+    url: `${site.url}${localize(lang, path) === "/" ? "" : localize(lang, path)}`,
+    changeFrequency: "monthly" as const,
+    priority: lang === "en" ? priority(path) : priority(path) - 0.1,
+    alternates: { languages: { en: `${site.url}${path === "/" ? "" : path}`, id: `${site.url}${localize("id", path)}` } },
+  });
+  return pages.flatMap((path) => [entry(path, "en"), entry(path, "id")]);
 }

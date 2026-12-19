@@ -11,3 +11,8 @@ export function formatIDRShort(amount: number): string {
   }
   return `Rp ${Math.round(amount / 1000)} rb`;
 }
+
+/** "Rp 111,000" in English, "Rp 111.000" in Indonesian. */
+export function formatPrice(lang: "en" | "id", amount: number): string {
+  return lang === "id" ? `Rp ${amount.toLocaleString("id-ID")}` : formatIDR(amount);
+}

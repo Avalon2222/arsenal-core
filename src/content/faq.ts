@@ -36,3 +36,42 @@ export const generalFaqs: Faq[] = [
     a: `In ${site.base}. We work remotely with clients anywhere, in ${site.languages}.`,
   },
 ];
+
+export const generalFaqsId: Faq[] = [
+  {
+    q: "Bagaimana sistem pembayarannya?",
+    a: "Proyek dibayar 50% di awal dan 50% saat launch, lewat transfer bank dalam rupiah. Paket perawatan ditagih bulanan dan bisa dihentikan dengan pemberitahuan 30 hari.",
+  },
+  {
+    q: "Ada biaya lain di luar harga paket?",
+    a: "Hanya biaya pihak ketiga, dan Anda melihatnya sebelum setuju: nama domain, hosting berbayar kalau proyeknya butuh, biaya WhatsApp Business Platform, dan pemakaian AI untuk chatbot. Semuanya ditagih sesuai biaya asli tanpa markup, dan banyak proyek kecil cukup di tier gratis.",
+  },
+  {
+    q: "Apakah hasilnya jadi milik saya?",
+    a: "Ya. Domain, hosting, data, dan source code terdaftar atas nama Anda. Setelah pelunasan, tidak ada yang perlu izin dari kami.",
+  },
+  {
+    q: "Apa yang perlu saya siapkan untuk mulai?",
+    a: "Brief singkat, logo Anda, dan konten apa pun yang sudah ada: foto, daftar harga, spreadsheet yang ingin dijadikan dashboard. Apa yang masih kurang akan kami sebutkan di blueprint.",
+  },
+  {
+    q: "Bagaimana kalau butuh perubahan setelah launch?",
+    a: "Setiap paket punya masa perbaikan setelah launch. Sesudahnya, perubahan kecil ditanggung paket perawatan, dan yang lebih besar dapat penawaran harga tetap tersendiri.",
+  },
+  {
+    q: "Bisa bekerja dengan sistem yang sudah kami punya?",
+    a: "Sering kali bisa. Kami lihat dulu, lalu bilang jujur mana yang lebih hemat: membangun di atasnya atau menggantinya.",
+  },
+  {
+    q: "Ada referensi klien?",
+    a: `${site.name} adalah studio baru, jadi karya di situs ini milik para founder sendiri: produk yang kami desain, bangun, dan masih kami jalankan. Semuanya live dan sebagian besar open source, jadi Anda bisa menilai kualitasnya langsung.`,
+  },
+  {
+    q: "Kalian berbasis di mana?",
+    a: `Di ${site.base}. Kami bekerja remote dengan klien di mana saja, dalam Bahasa Indonesia dan Inggris.`,
+  },
+];
+
+export function generalFaqsFor(lang: "en" | "id"): Faq[] {
+  return lang === "id" ? generalFaqsId : generalFaqs;
+}

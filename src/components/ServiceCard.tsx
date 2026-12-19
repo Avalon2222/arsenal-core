@@ -1,11 +1,14 @@
 import Link from "next/link";
 import type { Service } from "@/content/services";
 import { startingPrice } from "@/content/services";
-import { formatIDR } from "@/lib/format";
+import { formatPrice } from "@/lib/format";
+import { localize } from "@/lib/i18n";
+import { getLang } from "@/lib/lang";
 import { Icon } from "./Icon";
 
-export function ServiceCard({ service, delay }: { service: Service; delay?: number }) {
-  const from = formatIDR(startingPrice(service));
+export async function ServiceCard({ service, delay }: { service: Service; delay?: number }) {
+  const lang = await getLang();
+  const from = formatPrice(lang, startingPrice(service));
   return (
     <article className="svc-card reveal" data-delay={delay}>
       <div className="svc-top">
@@ -15,15 +18,15 @@ export function ServiceCard({ service, delay }: { service: Service; delay?: numb
         <span className="svc-num">{service.number}</span>
       </div>
       <h3>
-        <Link className="stretch" href={`/services/${service.slug}`}>
+        <Link className="stretch" href={localize(lang, `/services/${service.slug}`)}>
           {service.name}
         </Link>
       </h3>
       <p>{service.tagline}</p>
       <div className="svc-meta">
         <span>
-          From <b>{from}</b>
-          {service.billing === "monthly" ? " / month" : ""}
+          {lang === "id" ? "Mulai" : "From"} <b>{from}</b>
+          {service.billing === "monthly" ? (lang === "id" ? " / bulan" : " / month") : ""}
         </span>
         {service.billing === "project" ? <span>{service.packages[0]!.meta}</span> : null}
         <span className="go" aria-hidden="true">

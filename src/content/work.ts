@@ -1,3 +1,5 @@
+import { workId } from "./work.id.ts";
+
 export type WorkItem = {
   slug: string;
   title: string;
@@ -194,5 +196,27 @@ export const featuredWork = work.filter((item) => item.featured);
 export function workFor(serviceSlug: string, slugs: string[]): WorkItem[] {
   const ordered = slugs.map((slug) => work.find((item) => item.slug === slug)).filter((item): item is WorkItem => Boolean(item));
   const rest = work.filter((item) => item.services.includes(serviceSlug) && !slugs.includes(item.slug));
+  return [...ordered, ...rest];
+}
+
+/* ---------- Indonesian ---------- */
+
+type Lang = "en" | "id";
+
+const workIdList: WorkItem[] = work.map((item) => ({ ...item, ...(workId[item.slug] ?? {}) }));
+
+export function workList(lang: Lang): WorkItem[] {
+  return lang === "id" ? workIdList : work;
+}
+
+export function featuredWorkFor(lang: Lang): WorkItem[] {
+  return workList(lang).filter((item) => item.featured);
+}
+
+/** The projects that show a service, in the given language. */
+export function relatedWork(lang: Lang, serviceSlug: string, slugs: string[]): WorkItem[] {
+  const list = workList(lang);
+  const ordered = slugs.map((slug) => list.find((item) => item.slug === slug)).filter((item): item is WorkItem => Boolean(item));
+  const rest = list.filter((item) => item.services.includes(serviceSlug) && !slugs.includes(item.slug));
   return [...ordered, ...rest];
 }
