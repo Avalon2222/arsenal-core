@@ -3,6 +3,7 @@ import { CtaBand } from "@/components/CtaBand";
 import { FaqList } from "@/components/Faq";
 import { FeaturedProject } from "@/components/FeaturedProject";
 import { HeroCore } from "@/components/HeroCore";
+import { Testimonials } from "@/components/Testimonials";
 import { Icon } from "@/components/Icon";
 import { PricingMatrix } from "@/components/Pricing";
 import { SectionHead } from "@/components/SectionHead";
@@ -223,6 +224,7 @@ export default async function HomePage() {
               </div>
             ))}
           </div>
+          <Testimonials />
           <p className="section-foot reveal">
             <Link className="text-link" href={to("/about")}>
               {t.meet}

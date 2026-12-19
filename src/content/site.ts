@@ -41,7 +41,7 @@ export const site = {
    * While both are empty, contact buttons fall back to `fallbackUrl`.
    */
   contact: {
-    email: "",
+    email: "adammucoffa@gmail.com",
     whatsapp: "",
     fallbackUrl: "https://adammucoffa.com/#contact",
     fallbackLabel: "Message the founder",

@@ -98,6 +98,7 @@ function organization(lang: Lang) {
         areaServed: "Worldwide",
         address: { "@type": "PostalAddress", addressCountry: "ID" },
         knowsLanguage: ["en", "id"],
+        ...(site.contact.email ? { email: site.contact.email } : {}),
         priceRange: "Rp",
         hasOfferCatalog: {
           "@type": "OfferCatalog",
