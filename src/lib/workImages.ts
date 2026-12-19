@@ -5,6 +5,7 @@ import dcImpactDashboard from "@/images/work/dc-impact-dashboard.webp";
 import disasterOps from "@/images/work/disaster-ops.webp";
 import eyeOfGaruda from "@/images/work/eye-of-garuda.webp";
 import garudaLedger from "@/images/work/garuda-ledger.webp";
+import larisBoard from "@/images/work/laris-board.webp";
 import opsAutopilot from "@/images/work/ops-autopilot.webp";
 import selaCoffee from "@/images/work/sela-coffee.webp";
 import straitWatch from "@/images/work/strait-watch.webp";
@@ -18,6 +19,7 @@ export const workImages: Record<string, StaticImageData> = {
   "disaster-ops": disasterOps,
   "eye-of-garuda": eyeOfGaruda,
   "garuda-ledger": garudaLedger,
+  "laris-board": larisBoard,
   "ops-autopilot": opsAutopilot,
   "sela-coffee": selaCoffee,
   "strait-watch": straitWatch,

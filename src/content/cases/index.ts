@@ -1,4 +1,5 @@
 import type { ConceptCase } from "../work.ts";
+import larisBoard from "./laris-board.ts";
 import opsAutopilot from "./ops-autopilot.ts";
 import sela from "./sela-coffee.ts";
 
@@ -7,4 +8,4 @@ import sela from "./sela-coffee.ts";
  * To add one, create content/cases/<slug>.ts (see the ConceptCase type), import it
  * here and add it to the list. The order here is the order on the site.
  */
-export const conceptCases: ConceptCase[] = [sela, opsAutopilot];
+export const conceptCases: ConceptCase[] = [sela, larisBoard, opsAutopilot];
