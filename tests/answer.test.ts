@@ -4,7 +4,8 @@ import { detectLang, quickAnswer } from "../src/lib/chat/answer.ts";
 import { originAllowed, rateLimit, LIMIT_PER_WINDOW } from "../src/lib/chat/guard.ts";
 import { knowledgeText, systemPrompt } from "../src/lib/chat/knowledge.ts";
 import { services } from "../src/content/services.ts";
-import { work } from "../src/content/work.ts";
+import { conceptCases } from "../src/content/cases/index.ts";
+import { conceptWorkFor, featuredWork, work } from "../src/content/work.ts";
 import { formatIDR, formatIDRShort } from "../src/lib/format.ts";
 
 const cases: [string, string][] = [
@@ -108,4 +109,22 @@ test("the rate limiter blocks after the limit and resets after the window", () =
   assert.equal(rateLimit("10.0.0.1", start + 100).blocked, true);
   assert.equal(rateLimit("10.0.0.2", start + 100).blocked, false);
   assert.equal(rateLimit("10.0.0.1", start + 11 * 60 * 1000).blocked, false);
+});
+
+test("concept projects are labelled and tell their case study in both languages", () => {
+  const slugs = work.map((item) => item.slug);
+  assert.equal(new Set(slugs).size, slugs.length, "slugs are unique");
+  assert.equal(conceptWorkFor("en").length, conceptCases.length);
+  for (const entry of conceptCases) {
+    const en = conceptWorkFor("en").find((item) => item.slug === entry.en.slug)!;
+    const id = conceptWorkFor("id").find((item) => item.slug === entry.en.slug)!;
+    assert.equal(en.concept, true, entry.en.slug);
+    assert.ok(en.live, `${entry.en.slug} needs a live demo`);
+    for (const study of [en.caseStudy, id.caseStudy]) {
+      assert.ok(study, `${entry.en.slug} needs a case study in both languages`);
+      for (const part of [study.problem, study.solution, study.result]) assert.ok(part.length > 30, entry.en.slug);
+    }
+    assert.notEqual(en.summary, id.summary, entry.en.slug);
+  }
+  assert.ok(featuredWork.every((item) => !item.concept));
 });

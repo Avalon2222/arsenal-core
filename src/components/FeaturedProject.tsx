@@ -4,8 +4,32 @@ import { Icon } from "./Icon";
 import { Shot } from "./Shot";
 
 export const workText = {
-  en: { proves: "Proves", builtWith: "Built with", live: "Live demo", code: "Code", source: "source code" },
-  id: { proves: "Bukti", builtWith: "Dibuat dengan", live: "Demo live", code: "Kode", source: "source code" },
+  en: {
+    proves: "Proves",
+    builtWith: "Built with",
+    live: "Live demo",
+    code: "Code",
+    source: "source code",
+    concept: "Concept project",
+    conceptHint: "A demo built for a fictional business",
+    problem: "Problem",
+    solution: "Solution",
+    result: "Result",
+    tryIt: "Try the demo",
+  },
+  id: {
+    proves: "Bukti",
+    builtWith: "Dibuat dengan",
+    live: "Demo live",
+    code: "Kode",
+    source: "source code",
+    concept: "Proyek konsep",
+    conceptHint: "Demo yang dibuat untuk bisnis fiktif",
+    problem: "Masalah",
+    solution: "Solusi",
+    result: "Hasil",
+    tryIt: "Coba demonya",
+  },
 };
 
 export async function FeaturedProject({ item, index }: { item: WorkItem; index: number }) {

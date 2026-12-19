@@ -70,6 +70,7 @@ const text = {
     allWork: "All work",
     keepSub: "These products refresh themselves around the clock without anyone touching them. Your site gets the same attention.",
     builtSub: "Our founders' own products, live and open to inspect.",
+    builtSubConcept: "A concept project for a business like yours, plus our founders' own products. All live and open to inspect.",
     questions: "Questions",
     finePrint: (name: string) => `${name}: the fine print.`,
     also: "Also from the studio",
@@ -121,6 +122,7 @@ const text = {
     allWork: "Semua karya",
     keepSub: "Produk-produk ini memperbarui dirinya sendiri 24 jam tanpa disentuh siapa pun. Situs Anda mendapat perhatian yang sama.",
     builtSub: "Produk milik para founder sendiri, live dan terbuka untuk diperiksa.",
+    builtSubConcept: "Proyek konsep untuk bisnis seperti milik Anda, ditambah produk milik para founder sendiri. Semuanya live dan terbuka untuk diperiksa.",
     questions: "Pertanyaan",
     finePrint: (name: string) => `${name}: detail kecilnya.`,
     also: "Juga dari studio kami",
@@ -307,7 +309,7 @@ export default async function ServicePage({ params }: Props) {
                 </Link>
               }
             >
-              {monthly ? t.keepSub : t.builtSub}
+              {monthly ? t.keepSub : related.some((item) => item.concept) ? t.builtSubConcept : t.builtSub}
             </SectionHead>
             <div className="work-grid reveal">
               {related.map((item) => (
