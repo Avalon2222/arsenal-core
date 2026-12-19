@@ -82,7 +82,7 @@ export function Header() {
     <>
       <header className="top">
         <div className="wrap top-in">
-          <Link className="brand" href={to("/")} aria-label={`${site.name}, ${t.home}`} onClick={() => isHome && window.scrollTo({ top: 0 })}>
+          <Link className="brand" href={to("/")} aria-label={`${site.name}, ${t.home}`}>
             <Monogram />
             <span className="brand-name">{site.name}</span>
           </Link>
