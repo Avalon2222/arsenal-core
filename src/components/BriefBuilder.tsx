@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { ContactChannel } from "@/content/site";
-import { briefAllowed, briefEndpoint, briefFields, readBrief, SEND_TIMEOUT_MS } from "@/lib/brief";
+import { briefAllowed, briefRequest, readBrief, SEND_TIMEOUT_MS } from "@/lib/brief";
 import { Icon } from "./Icon";
 import { useLang } from "./LangProvider";
 
@@ -99,7 +99,7 @@ const TEXT = {
 
 /**
  * A short form that turns into a tidy written brief. The visitor reviews the text, then
- * sends it straight to the studio inbox (FormSubmit, from the browser) or through their own email or WhatsApp.
+ * sends it straight to the studio inbox (Web3Forms or FormSubmit, from the browser) or through their own email or WhatsApp.
  */
 export function BriefBuilder({ companyName, services, channels }: { companyName: string; services: ServiceOption[]; channels: ContactChannel[] }) {
   const lang = useLang();
@@ -197,13 +197,13 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
       setStatus(t.tooMany);
       return;
     }
-    const target = briefEndpoint(channels.find((channel) => channel.kind === "email")?.value);
+    const target = briefRequest(clean, companyName, channels.find((channel) => channel.kind === "email")?.value);
     try {
       if (!target) throw new Error("no endpoint");
-      const response = await fetch(target, {
+      const response = await fetch(target.url, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(briefFields(clean, companyName)),
+        body: JSON.stringify(target.body),
         signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
       });
       const result = (await response.json().catch(() => ({}))) as { success?: string | boolean };
