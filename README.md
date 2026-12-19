@@ -1,8 +1,8 @@
-# ADFA STONE
+# ADFA STONES
 
 *Accelerating Digital Frontiers & Advancement*
 
-The website of ADFA STONE, a two-person digital studio that builds websites, AI chatbots, data dashboards and workflow automations for small businesses, and looks after them every month.
+The website of ADFA STONES, a two-person digital studio that builds websites, AI chatbots, data dashboards and workflow automations for small businesses, and looks after them every month.
 
 Dark navy, gold accents, serif headlines. Fast, private (no trackers, no cookies) and written so that every price is on the page.
 
@@ -101,4 +101,4 @@ All optional. See `.env.example`.
 
 ## License
 
-Code is released under the [MIT License](LICENSE). The ADFA STONE name, keystone logo, copy and project screenshots are not covered by it.
+Code is released under the [MIT License](LICENSE). The ADFA STONES name, keystone logo, copy and project screenshots are not covered by it.
