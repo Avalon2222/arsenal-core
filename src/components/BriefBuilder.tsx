@@ -43,6 +43,13 @@ const TEXT = {
     onWhatsApp: "Send on WhatsApp",
     copyAnd: "Copy and",
     copy: "Copy brief",
+    send: "Send brief",
+    sending: "Sending...",
+    sent: "Sent. Your brief is in our inbox and we will reply within one working day.",
+    sendFailed: "We could not send it from here. Please use the email button instead, your brief is already filled in.",
+    tooMany: "Too many briefs from this connection. Please wait a few minutes or send it by email.",
+    orAlso: "Prefer your own app?",
+    honeypot: "Leave this field empty",
   },
   id: {
     unsure: "Belum yakin",
@@ -79,12 +86,19 @@ const TEXT = {
     onWhatsApp: "Kirim lewat WhatsApp",
     copyAnd: "Salin lalu",
     copy: "Salin brief",
+    send: "Kirim brief",
+    sending: "Mengirim...",
+    sent: "Terkirim. Brief Anda sudah masuk ke inbox kami dan akan kami balas dalam satu hari kerja.",
+    sendFailed: "Brief belum bisa dikirim dari sini. Silakan pakai tombol email, isinya sudah otomatis terisi.",
+    tooMany: "Terlalu banyak brief dari koneksi ini. Tunggu beberapa menit atau kirim lewat email.",
+    orAlso: "Lebih suka lewat aplikasi sendiri?",
+    honeypot: "Kosongkan kolom ini",
   },
 };
 
 /**
- * A short form that turns into a tidy written brief. Nothing is sent to a server:
- * the visitor reviews the text and sends it through one of the configured channels.
+ * A short form that turns into a tidy written brief. The visitor reviews the text, then
+ * sends it straight to the studio inbox (via /api/brief) or through their own email or WhatsApp.
  */
 export function BriefBuilder({ companyName, services, channels }: { companyName: string; services: ServiceOption[]; channels: ContactChannel[] }) {
   const lang = useLang();
@@ -106,6 +120,8 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [brief, setBrief] = useState("");
   const [status, setStatus] = useState("");
+  const [trap, setTrap] = useState("");
+  const [delivery, setDelivery] = useState<"idle" | "sending" | "sent" | "failed">("idle");
   const outRef = useRef<HTMLHeadingElement>(null);
 
   // Package cards link here with ?service=…&package=… so the right options arrive ticked.
@@ -127,6 +143,7 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
     if (details.trim().length < 10) found.details = t.errDetails;
     setErrors(found);
     setStatus("");
+    setDelivery("idle");
     if (Object.keys(found).length) {
       setBrief("");
       const first = ["name", "reach", "details"].find((key) => found[key]);
@@ -159,6 +176,40 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
     } catch {
       setStatus(t.copyBlocked);
       return false;
+    }
+  };
+
+  const send = async () => {
+    if (delivery === "sending" || delivery === "sent") return;
+    setDelivery("sending");
+    setStatus("");
+    const chosen = services.filter((option) => picked.includes(option.slug)).map((option) => option.name);
+    try {
+      const response = await fetch("/api/brief", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name,
+          business,
+          reach,
+          services: chosen,
+          pack: PACKAGES.find((option) => option.value === pack)?.label,
+          timeline,
+          details,
+          lang,
+          website: trap,
+        }),
+      });
+      if (response.ok) {
+        setDelivery("sent");
+        setStatus(t.sent);
+        return;
+      }
+      setDelivery("failed");
+      setStatus(response.status === 429 ? t.tooMany : t.sendFailed);
+    } catch {
+      setDelivery("failed");
+      setStatus(t.sendFailed);
     }
   };
 
@@ -248,6 +299,10 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
             </p>
           ) : null}
         </div>
+        <div className="field hp" aria-hidden="true">
+          <label htmlFor="brief-website">{t.honeypot}</label>
+          <input id="brief-website" name="website" tabIndex={-1} autoComplete="off" value={trap} onChange={(event) => setTrap(event.target.value)} />
+        </div>
         <div className="brief-actions" style={{ marginTop: 0 }}>
           <button type="submit" className="btn btn-primary">
             {t.create}
@@ -264,10 +319,20 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
           <p>{t.check}</p>
           <pre>{brief}</pre>
           <div className="brief-actions">
+            <button type="button" className="btn btn-primary" onClick={() => void send()} disabled={delivery === "sending" || delivery === "sent"} aria-busy={delivery === "sending"}>
+              <Icon name={delivery === "sent" ? "check" : "arrow"} />
+              {delivery === "sending" ? t.sending : delivery === "sent" ? t.sent.split(".")[0] : t.send}
+            </button>
+          </div>
+          <p className={delivery === "failed" ? "status is-error" : "status"} role="status">
+            {status}
+          </p>
+          <p className="brief-alt">{t.orAlso}</p>
+          <div className="brief-actions">
             {channels.map((channel) => {
               if (channel.kind === "email") {
                 return (
-                  <a key="email" className="btn btn-primary" href={`${channel.href}?subject=${subject}&body=${body}`}>
+                  <a key="email" className="btn" href={`${channel.href}?subject=${subject}&body=${body}`}>
                     <Icon name="mail" />
                     {t.byEmail}
                   </a>
@@ -275,7 +340,7 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
               }
               if (channel.kind === "whatsapp") {
                 return (
-                  <a key="whatsapp" className="btn btn-primary" href={`${channel.href}?text=${body}`} target="_blank" rel="noopener">
+                  <a key="whatsapp" className="btn" href={`${channel.href}?text=${body}`} target="_blank" rel="noopener">
                     <Icon name="phone" />
                     {t.onWhatsApp}
                   </a>
@@ -284,7 +349,7 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
               return (
                 <a
                   key="fallback"
-                  className="btn btn-primary"
+                  className="btn"
                   href={channel.href}
                   target="_blank"
                   rel="noopener"
@@ -302,9 +367,6 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
               {t.copy}
             </button>
           </div>
-          <p className="status" role="status">
-            {status}
-          </p>
         </div>
       ) : null}
     </div>
