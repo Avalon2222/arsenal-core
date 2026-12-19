@@ -1,11 +1,14 @@
 /**
  * Everything that identifies the company lives here.
  * Renaming the studio means changing COMPANY_NAME: the header, footer, page titles,
- * monogram, favicon, social image and the assistant all read from it.
+ * favicon, social image and the assistant all read from it.
  */
-export const COMPANY_NAME = "Arsenal Core";
+export const COMPANY_NAME = "ADFA STONE";
 
-/** "Arsenal Core" becomes "AC". Used by the monogram, favicon and social image. */
+/** What the four letters of ADFA stand for. */
+export const COMPANY_EXPANSION = "Accelerating Digital Frontiers & Advancement";
+
+/** "ADFA STONE" becomes "AS". Used where the full name does not fit. */
 export const COMPANY_INITIALS = COMPANY_NAME.split(/\s+/)
   .filter(Boolean)
   .slice(0, 2)
@@ -22,10 +25,11 @@ function resolveSiteUrl(): string {
 
 export const site = {
   name: COMPANY_NAME,
+  expansion: COMPANY_EXPANSION,
   initials: COMPANY_INITIALS,
   url: resolveSiteUrl(),
   tagline: "Digital tools that earn their keep.",
-  description: `${COMPANY_NAME} is a two-person studio that builds websites, AI chatbots, data dashboards and automations for small businesses. Fixed scope, fixed price, delivered in days.`,
+  description: `${COMPANY_NAME} (${COMPANY_EXPANSION}) is a two-person studio that builds websites, AI chatbots, data dashboards and automations for small businesses. Fixed scope, fixed price, delivered in days.`,
   base: "Indonesia",
   languages: "English and Bahasa Indonesia",
   founded: 2026,

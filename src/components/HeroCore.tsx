@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { services } from "@/content/services";
-import { site } from "@/content/site";
 import { Icon } from "./Icon";
+import { KeystoneMark } from "./Monogram";
 
 /** Where each service sits around the core, as a percentage of the square. */
 const positions: Record<string, { x: number; y: number; sx: number; sy: number }> = {
@@ -41,7 +41,7 @@ export function HeroCore() {
         </g>
       </svg>
       <span className="core-center" aria-hidden="true">
-        <span>{site.initials}</span>
+        <KeystoneMark />
       </span>
       {services.map((service) => {
         const point = positions[service.slug];

@@ -39,8 +39,8 @@ export default function AboutPage() {
               differently. <strong>None of that needs a large budget any more. It needs someone who knows how to build it properly.</strong>
             </p>
             <p>
-              That is the whole idea behind {site.name}: an arsenal of well-made digital tools, sized and priced for businesses with five employees
-              rather than five hundred. We keep the studio small on purpose, so the people you brief are the people who build.
+              That is the whole idea behind {site.name}, short for {site.expansion}: well-made digital tools, sized and priced for businesses with five
+              employees rather than five hundred. We keep the studio small on purpose, so the people you brief are the people who build.
             </p>
             <p>
               We are based in {site.base} and work in {site.languages}. Before starting the studio, our founders spent their time shipping their own

@@ -49,8 +49,8 @@ test("a bare follow-up uses the service from earlier messages", () => {
 test("answers follow the visitor's language", () => {
   assert.equal(detectLang("berapa harga website?"), "id");
   assert.equal(detectLang("how much is a website?"), "en");
-  assert.match(quickAnswer("berapa harga website?").reply, /Rp 2,5 jt/);
-  assert.match(quickAnswer("how much is a website?").reply, /Rp 2,500,000/);
+  assert.match(quickAnswer("berapa harga website?").reply, /Rp 111 rb/);
+  assert.match(quickAnswer("how much is a website?").reply, /Rp 111,000/);
 });
 
 test("replies never contain placeholders or empty links", () => {

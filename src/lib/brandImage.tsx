@@ -2,38 +2,23 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { site } from "@/content/site";
+import { keystoneDataUri } from "./keystone";
 
 const font = (file: string) => readFile(join(process.cwd(), "assets/og", file));
 
 /**
- * The monogram tile used for the favicon and the home-screen icon.
+ * The keystone tile used for the favicon and the home-screen icon.
  * Phones round the corners themselves, so the home-screen version is a full square.
  */
 export async function monogramIcon(size: number, fullBleed = false) {
   return new ImageResponse(
     (
-      <div
-        style={{
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          background: "#070a12",
-          borderRadius: fullBleed ? 0 : size * 0.22,
-          border: fullBleed ? "none" : `${Math.max(1, Math.round(size * 0.03))}px solid rgba(242, 198, 109, 0.5)`,
-          color: "#f2c66d",
-          fontFamily: "Monogram",
-          fontSize: size * 0.52,
-          letterSpacing: size * 0.52 * -0.07,
-          paddingLeft: size * 0.52 * 0.07 * 0.5,
-          paddingBottom: size * 0.04,
-        }}
-      >
-        {site.initials}
+      <div style={{ width: "100%", height: "100%", display: "flex" }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={keystoneDataUri({ frame: true, fullBleed })} width={size} height={size} alt="" />
       </div>
     ),
-    { width: size, height: size, fonts: [{ name: "Monogram", data: await font("monogram.ttf"), weight: 600, style: "normal" }] },
+    { width: size, height: size },
   );
 }
 
@@ -90,15 +75,10 @@ export async function shareImage({ eyebrow, lead, em }: { eyebrow: string; lead:
             borderRadius: "50%",
             border: "1px solid rgba(242,198,109,0.55)",
             backgroundColor: "#0b101c",
-            color: "#f2c66d",
-            fontFamily: "Monogram",
-            fontSize: 50,
-            letterSpacing: -3.5,
-            paddingLeft: 2,
-            paddingBottom: 4,
           }}
         >
-          {site.initials}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={keystoneDataUri()} width={80} height={80} alt="" />
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
           <div
@@ -110,17 +90,12 @@ export async function shareImage({ eyebrow, lead, em }: { eyebrow: string; lead:
               justifyContent: "center",
               borderRadius: 16,
               border: "2px solid rgba(242,198,109,0.5)",
-              color: "#f2c66d",
-              fontFamily: "Monogram",
-              fontSize: 36,
-              letterSpacing: -2.5,
-              paddingLeft: 1,
-              paddingBottom: 3,
             }}
           >
-            {site.initials}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={keystoneDataUri()} width={50} height={50} alt="" />
           </div>
-          <div style={{ display: "flex", fontFamily: "Instrument Serif", fontSize: 44 }}>{site.name}</div>
+          <div style={{ display: "flex", fontFamily: "Monogram", fontSize: 36, letterSpacing: 7, color: "#f2c66d" }}>{site.name}</div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column" }}>
