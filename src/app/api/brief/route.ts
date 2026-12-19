@@ -1,10 +1,15 @@
 import { createHash } from "node:crypto";
+import { after } from "next/server";
 import { site } from "@/content/site";
 import { briefAllowed, briefFields, readBrief } from "@/lib/brief";
 import { originAllowed } from "@/lib/chat/guard";
 
 export const runtime = "nodejs";
-export const maxDuration = 20;
+export const maxDuration = 60;
+
+/** FormSubmit can take up to a minute to answer. The visitor waits this long, then the send finishes in the background. */
+const WAIT_MS = 8_000;
+const SEND_TIMEOUT_MS = 55_000;
 
 function json(status: number, body: unknown) {
   return new Response(JSON.stringify(body), {
@@ -43,20 +48,26 @@ export async function POST(request: Request) {
   if (!target) return json(503, { error: "not_configured" });
 
   const origin = request.headers.get("origin") || site.url;
-  try {
-    const response = await fetch(target, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json", Origin: origin, Referer: `${origin}/contact` },
-      body: JSON.stringify(briefFields(brief, site.name)),
-      signal: AbortSignal.timeout(12_000),
+  const delivery = fetch(target, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json", Origin: origin, Referer: `${origin}/contact` },
+    body: JSON.stringify(briefFields(brief, site.name)),
+    signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
+  })
+    .then(async (response) => {
+      const result = (await response.json().catch(() => ({}))) as { success?: string | boolean; message?: string };
+      const ok = response.ok && String(result.success) === "true";
+      console.info("[brief]", JSON.stringify({ ok, status: response.status, note: ok ? null : String(result.message || "").slice(0, 160) }));
+      return ok;
+    })
+    .catch((error) => {
+      console.info("[brief]", JSON.stringify({ ok: false, error: String(error).slice(0, 160) }));
+      return false;
     });
-    const result = (await response.json().catch(() => ({}))) as { success?: string | boolean; message?: string };
-    const ok = response.ok && String(result.success) === "true";
-    console.info("[brief]", JSON.stringify({ ok, status: response.status, note: ok ? null : String(result.message || "").slice(0, 160) }));
-    if (!ok) return json(502, { error: "send_failed" });
-    return json(200, { ok: true });
-  } catch (error) {
-    console.info("[brief]", JSON.stringify({ ok: false, error: String(error).slice(0, 160) }));
-    return json(502, { error: "send_failed" });
-  }
+  // Keep the function alive until the email is handed over, even after the visitor got an answer.
+  after(() => delivery);
+
+  const outcome = await Promise.race([delivery, new Promise<"pending">((resolve) => setTimeout(() => resolve("pending"), WAIT_MS))]);
+  if (outcome === false) return json(502, { error: "send_failed" });
+  return json(200, { ok: true, pending: outcome === "pending" });
 }
