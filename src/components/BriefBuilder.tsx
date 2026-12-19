@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { ContactChannel } from "@/content/site";
+import { briefAllowed, briefEndpoint, briefFields, readBrief, SEND_TIMEOUT_MS } from "@/lib/brief";
 import { Icon } from "./Icon";
 import { useLang } from "./LangProvider";
 
@@ -98,7 +99,7 @@ const TEXT = {
 
 /**
  * A short form that turns into a tidy written brief. The visitor reviews the text, then
- * sends it straight to the studio inbox (via /api/brief) or through their own email or WhatsApp.
+ * sends it straight to the studio inbox (FormSubmit, from the browser) or through their own email or WhatsApp.
  */
 export function BriefBuilder({ companyName, services, channels }: { companyName: string; services: ServiceOption[]; channels: ContactChannel[] }) {
   const lang = useLang();
@@ -184,29 +185,34 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
     setDelivery("sending");
     setStatus("");
     const chosen = services.filter((option) => picked.includes(option.slug)).map((option) => option.name);
+    const clean = readBrief({ name, business, reach, services: chosen, pack: PACKAGES.find((option) => option.value === pack)?.label, timeline, details, lang, website: trap });
+    // A filled hidden field means a bot: act as if it worked and send nothing.
+    if (!clean) {
+      setDelivery("sent");
+      setStatus(t.sent);
+      return;
+    }
+    if (!briefAllowed("this-tab")) {
+      setDelivery("failed");
+      setStatus(t.tooMany);
+      return;
+    }
+    const target = briefEndpoint(channels.find((channel) => channel.kind === "email")?.value);
     try {
-      const response = await fetch("/api/brief", {
+      if (!target) throw new Error("no endpoint");
+      const response = await fetch(target, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name,
-          business,
-          reach,
-          services: chosen,
-          pack: PACKAGES.find((option) => option.value === pack)?.label,
-          timeline,
-          details,
-          lang,
-          website: trap,
-        }),
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(briefFields(clean, companyName)),
+        signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
       });
-      if (response.ok) {
+      const result = (await response.json().catch(() => ({}))) as { success?: string | boolean };
+      if (response.ok && String(result.success) === "true") {
         setDelivery("sent");
         setStatus(t.sent);
         return;
       }
-      setDelivery("failed");
-      setStatus(response.status === 429 ? t.tooMany : t.sendFailed);
+      throw new Error(`HTTP ${response.status}`);
     } catch {
       setDelivery("failed");
       setStatus(t.sendFailed);

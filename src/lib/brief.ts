@@ -1,10 +1,20 @@
 /**
- * Project briefs sent from the contact page. The browser posts the fields to /api/brief,
- * which checks them and forwards one email through FormSubmit (no account, no database).
- * The first brief after setup triggers FormSubmit's activation email; after that click,
- * every brief lands in the inbox. BRIEF_FORM_ENDPOINT can replace the default address,
- * for example with the private alias FormSubmit gives after activation.
+ * Project briefs sent from the contact page. The visitor's browser posts one email through
+ * FormSubmit (no account, no database). It has to be the browser: FormSubmit refuses
+ * requests from cloud servers such as Vercel functions. The inbox was activated once with
+ * FormSubmit's "Activate Form" email. NEXT_PUBLIC_BRIEF_FORM_ENDPOINT can replace the
+ * default address, for example with the private alias FormSubmit offers after activation
+ * (also add its host to connect-src in next.config.ts).
  */
+
+/** FormSubmit can take close to a minute to answer. */
+export const SEND_TIMEOUT_MS = 60_000;
+
+export function briefEndpoint(email: string | undefined): string | null {
+  const explicit = process.env.NEXT_PUBLIC_BRIEF_FORM_ENDPOINT?.trim();
+  if (explicit) return explicit;
+  return email ? `https://formsubmit.co/ajax/${email}` : null;
+}
 export type BriefInput = {
   name: string;
   business: string;
@@ -68,7 +78,7 @@ const WINDOW_MS = 10 * 60 * 1000;
 export const BRIEFS_PER_WINDOW = 5;
 const sent = new Map<string, number[]>();
 
-/** At most a few briefs per visitor per ten minutes, per server instance. */
+/** At most a few briefs per ten minutes from one open page. */
 export function briefAllowed(key: string, now = Date.now()): boolean {
   if (sent.size > 2000) sent.clear();
   const recent = (sent.get(key) || []).filter((time) => now - time < WINDOW_MS);
