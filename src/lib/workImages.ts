@@ -10,6 +10,7 @@ import opsAutopilot from "@/images/work/ops-autopilot.webp";
 import selaCoffee from "@/images/work/sela-coffee.webp";
 import straitWatch from "@/images/work/strait-watch.webp";
 import talkToTheData from "@/images/work/talk-to-the-data.webp";
+import tepiKala from "@/images/work/tepi-kala.webp";
 
 /** Screenshots by the `image` key used in content/work.ts. All are 16:10. */
 export const workImages: Record<string, StaticImageData> = {
@@ -24,4 +25,5 @@ export const workImages: Record<string, StaticImageData> = {
   "sela-coffee": selaCoffee,
   "strait-watch": straitWatch,
   "talk-to-the-data": talkToTheData,
+  "tepi-kala": tepiKala,
 };
