@@ -1,5 +1,7 @@
 /** Indonesian copy for content/work.ts, keyed by slug. Links, stack and images come from the English file. */
-export const workId: Record<string, { kind: string; hook: string; summary: string; proves: string; imageAlt?: string }> = {
+import type { CaseStudy } from "./work.ts";
+
+export const workId: Record<string, { kind: string; hook: string; summary: string; proves: string; imageAlt?: string; caseStudy?: CaseStudy }> = {
   "eye-of-garuda": {
     kind: "Aplikasi web",
     hook: "Nusantara tidak pernah tidur. Begitu juga matanya.",

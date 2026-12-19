@@ -1,6 +1,6 @@
 import type { WorkItem } from "@/content/work";
 import { getLang } from "@/lib/lang";
-import { workText } from "./FeaturedProject";
+import { CaseStudyList, ConceptBadge, workText } from "./FeaturedProject";
 import { Icon } from "./Icon";
 import { Shot } from "./Shot";
 
@@ -14,11 +14,18 @@ export async function WorkCard({ item, sizes = "(min-width: 1080px) 360px, (min-
       </a>
       <p className="kicker">{item.kind}</p>
       <h3>{item.title}</h3>
-      <p className="desc">{item.summary}</p>
-      <p className="proves">
-        <b>{t.proves}</b>
-        <span>{item.proves}</span>
-      </p>
+      {item.concept ? <ConceptBadge t={t} /> : null}
+      {item.caseStudy ? (
+        <CaseStudyList study={item.caseStudy} t={t} />
+      ) : (
+        <>
+          <p className="desc">{item.summary}</p>
+          <p className="proves">
+            <b>{t.proves}</b>
+            <span>{item.proves}</span>
+          </p>
+        </>
+      )}
       <ul className="tags" aria-label={t.builtWith}>
         {item.stack.map((tool) => (
           <li key={tool}>{tool}</li>

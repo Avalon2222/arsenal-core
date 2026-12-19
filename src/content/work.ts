@@ -20,7 +20,16 @@ export type WorkItem = {
   /** Founder id from content/team.ts. */
   by: string;
   featured?: boolean;
+  /**
+   * Concept project: a realistic but fictional client, built to show what a service delivers.
+   * Shown with a "Concept project" badge so nobody mistakes it for a paying client.
+   */
+  concept?: boolean;
+  /** Case study told as problem → solution → result. Replaces the summary on cards when present. */
+  caseStudy?: CaseStudy;
 };
+
+export type CaseStudy = { problem: string; solution: string; result: string };
 
 export const work: WorkItem[] = [
   {
