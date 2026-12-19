@@ -46,8 +46,15 @@ test("email is offered as a contact channel", () => {
   assert.equal(channels[0]?.href, "mailto:adammucoffa@gmail.com");
 });
 
-test("briefs go to FormSubmit for the configured email", async () => {
-  const { briefEndpoint } = await import("../src/lib/brief.ts");
-  assert.equal(briefEndpoint("adammucoffa@gmail.com"), "https://formsubmit.co/ajax/adammucoffa@gmail.com");
-  assert.equal(briefEndpoint(undefined), null);
+test("briefs use Web3Forms when its key is set, FormSubmit otherwise", async () => {
+  const { briefRequest } = await import("../src/lib/brief.ts");
+  const brief = readBrief(good)!;
+  const web3 = briefRequest(brief, "ADFA STONES", "adammucoffa@gmail.com", "key-123")!;
+  assert.equal(web3.url, "https://api.web3forms.com/submit");
+  assert.equal(web3.body.access_key, "key-123");
+  assert.equal(web3.body.replyto, "budi@example.com");
+  assert.equal(web3.body._template, undefined);
+  const fallback = briefRequest(brief, "ADFA STONES", "adammucoffa@gmail.com", "")!;
+  assert.equal(fallback.url, "https://formsubmit.co/ajax/adammucoffa@gmail.com");
+  assert.equal(briefRequest(brief, "ADFA STONES", undefined, ""), null);
 });

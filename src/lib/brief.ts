@@ -1,20 +1,31 @@
 /**
- * Project briefs sent from the contact page. The visitor's browser posts one email through
- * FormSubmit (no account, no database). It has to be the browser: FormSubmit refuses
- * requests from cloud servers such as Vercel functions. The inbox was activated once with
- * FormSubmit's "Activate Form" email. NEXT_PUBLIC_BRIEF_FORM_ENDPOINT can replace the
- * default address, for example with the private alias FormSubmit offers after activation
- * (also add its host to connect-src in next.config.ts).
+ * Project briefs sent from the contact page. The visitor's browser sends one email, because
+ * both providers refuse requests from cloud servers such as Vercel functions.
+ *
+ * 1. Web3Forms (preferred: fast and reliable) when NEXT_PUBLIC_WEB3FORMS_KEY is set. The key
+ *    comes from https://web3forms.com and is public by design (it can only send to its inbox).
+ * 2. FormSubmit otherwise (no key needed, already activated for the studio inbox, but slow).
  */
 
 /** FormSubmit can take close to a minute to answer. */
 export const SEND_TIMEOUT_MS = 60_000;
 
-export function briefEndpoint(email: string | undefined): string | null {
-  const explicit = process.env.NEXT_PUBLIC_BRIEF_FORM_ENDPOINT?.trim();
-  if (explicit) return explicit;
-  return email ? `https://formsubmit.co/ajax/${email}` : null;
+export type BriefRequest = { url: string; body: Record<string, string> };
+
+export function briefRequest(brief: BriefInput, companyName: string, email: string | undefined, web3formsKey = process.env.NEXT_PUBLIC_WEB3FORMS_KEY?.trim()): BriefRequest | null {
+  const fields = briefFields(brief, companyName);
+  if (web3formsKey) {
+    const { _subject, _replyto, _template, _captcha, ...rest } = fields;
+    void _template;
+    void _captcha;
+    return {
+      url: "https://api.web3forms.com/submit",
+      body: { access_key: web3formsKey, subject: _subject!, from_name: `${companyName} website`, ...(_replyto ? { replyto: _replyto } : {}), ...rest },
+    };
+  }
+  return email ? { url: `https://formsubmit.co/ajax/${email}`, body: fields } : null;
 }
+
 export type BriefInput = {
   name: string;
   business: string;
