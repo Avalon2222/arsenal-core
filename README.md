@@ -8,15 +8,28 @@ Dark navy, gold accents, serif headlines. Fast, private (no trackers, no cookies
 
 ## What is on the site
 
+The home page is one long scroll. The menu in the top right scrolls smoothly to each section and lights up the one you are reading. English lives at `/`, Bahasa Indonesia at `/id`.
+
+| Section | What it holds |
+| --- | --- |
+| `/#services` | The five services, each linking to its own detail page |
+| `/#work` | Concept demos and the founders' own projects |
+| `/#process` | Four steps from first message to launch |
+| `/#pricing` | Price overview for every service |
+| `/#about` | Why the studio exists and the founders |
+| `/#why` | Six working principles, plus client testimonials once there are any |
+| `/#faq` | Common questions |
+| `/#contact` | Brief builder that sends the brief straight to the studio inbox |
+
+Deeper pages for when a visitor wants more detail:
+
 | Page | What it does |
 | --- | --- |
-| `/` | Hero, the five services, selected work, process, price overview, FAQ |
-| `/services` | All services side by side, plus what every package includes |
 | `/services/[slug]` | One page per service: deliverables, who it fits, three packages, process, related work, FAQ |
-| `/work` | Portfolio with filters per service; every project links to a live demo and its source |
+| `/work` | Full portfolio with filters per service |
 | `/pricing` | Full price matrix and package details for every service |
-| `/about` | Why the studio exists, the founders, six working principles |
-| `/contact` | Brief builder that turns a few answers into a ready-to-send project brief |
+
+The old `/about`, `/contact` and `/services` addresses redirect to their sections.
 
 The **Quartermaster** in the corner is a live example of the assistants the studio sells. It answers from the same content files that render the pages, in English and Bahasa Indonesia, and says so when a question is outside what it knows.
 
@@ -58,7 +71,7 @@ Change `COMPANY_NAME` at the top of `src/content/site.ts`. The header, footer, f
 
 ### Contact channels
 
-`site.contact` in `src/content/site.ts` holds `email` and `whatsapp`. While both are empty, the site sends enquiries to `fallbackUrl`. Fill one or both in and the contact page, the footer and the brief builder switch to them automatically:
+`site.contact` in `src/content/site.ts` holds `email` and `whatsapp`. While both are empty, the site sends enquiries to `fallbackUrl`. Fill one or both in and the contact section, the footer and the brief builder switch to them automatically:
 
 ```ts
 contact: {

@@ -13,7 +13,7 @@ export async function CtaBand({
   label,
   title,
   children,
-  href = "/contact",
+  href = "/#contact",
   cta,
 }: {
   label?: string;

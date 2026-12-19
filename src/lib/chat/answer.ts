@@ -126,7 +126,7 @@ function serviceLink(lang: Lang, service: Service): string {
 }
 
 function briefLink(lang: Lang): string {
-  return lang === "id" ? "[isi brief singkat](/contact)" : "[send a short brief](/contact)";
+  return lang === "id" ? "[isi brief singkat](/#contact)" : "[send a short brief](/#contact)";
 }
 
 function serviceOverview(lang: Lang, service: Service): string {
@@ -224,8 +224,8 @@ function workAnswer(lang: Lang): string {
 function teamAnswer(lang: Lang): string {
   const names = founders.map((founder) => `**${founder.name}** (${founder.focus.toLowerCase()})`).join(lang === "id" ? " dan " : " and ");
   return lang === "id"
-    ? `${site.name} adalah studio dua orang yang berbasis di ${site.base}. Tidak ada account manager: Anda bicara langsung dengan yang mengerjakan. Di tim: ${names}. [Tentang kami](/about).`
-    : `${site.name} is a two-person studio based in ${site.base}. There are no account managers: you talk directly to the people doing the work. On the team: ${names}. [More about us](/about).`;
+    ? `${site.name} adalah studio dua orang yang berbasis di ${site.base}. Tidak ada account manager: Anda bicara langsung dengan yang mengerjakan. Di tim: ${names}. [Tentang kami](/#about).`
+    : `${site.name} is a two-person studio based in ${site.base}. There are no account managers: you talk directly to the people doing the work. On the team: ${names}. [More about us](/#about).`;
 }
 
 function ownershipAnswer(lang: Lang): string {

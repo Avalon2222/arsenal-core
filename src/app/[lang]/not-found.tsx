@@ -41,7 +41,7 @@ export default async function NotFound() {
             {t.home}
             <Icon name="arrow" className="ic-move" />
           </Link>
-          <Link className="btn" href={localize(lang, "/services")}>
+          <Link className="btn" href={localize(lang, "/#services")}>
             {t.services}
           </Link>
         </div>
