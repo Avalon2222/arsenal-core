@@ -224,7 +224,7 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
 
   return (
     <div className="brief">
-      <h2>{t.title}</h2>
+      <h3 className="brief-title">{t.title}</h3>
       <p>{t.intro}</p>
       <form className="fields" onSubmit={build} noValidate>
         <div className="half">
@@ -319,9 +319,9 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
 
       {brief ? (
         <div className="brief-out">
-          <h3 ref={outRef} tabIndex={-1}>
+          <h4 ref={outRef} tabIndex={-1}>
             {t.ready}
-          </h3>
+          </h4>
           <p>{t.check}</p>
           <pre>{brief}</pre>
           <div className="brief-actions">

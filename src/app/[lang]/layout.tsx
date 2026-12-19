@@ -118,7 +118,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   if (!isLang(value)) notFound();
   const lang = value;
   return (
-    <html lang={htmlLang[lang]} className={`${sans.variable} ${serif.variable} ${mono.variable} ${monogram.variable}`} suppressHydrationWarning>
+    <html lang={htmlLang[lang]} data-scroll-behavior="smooth" className={`${sans.variable} ${serif.variable} ${mono.variable} ${monogram.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: 'document.documentElement.classList.add("js")' }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization(lang)).replace(/</g, "\\u003c") }} />

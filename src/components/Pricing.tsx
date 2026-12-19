@@ -127,7 +127,7 @@ export async function PackageCard({ service, pack }: { service: Service; pack: P
       </ul>
       <Link
         className={`btn btn-block${pack.featured ? " btn-primary" : ""}`}
-        href={localize(lang, `/contact?service=${service.slug}&package=${pack.tier}`)}
+        href={localize(lang, `/?service=${service.slug}&package=${pack.tier}#contact`)}
         aria-label={`${t.choose} ${pack.label}: ${pack.name}`}
       >
         {t.choose} {pack.label}

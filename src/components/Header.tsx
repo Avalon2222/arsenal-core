@@ -48,25 +48,53 @@ export function Header() {
     };
   }, [open]);
 
-  const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const isHome = pathname === "/";
+  const sectionOf = (href: string) => href.split("#")[1] || "";
+  const sectionIds = nav.map((item) => sectionOf(item.href)).filter(Boolean).join(",");
+  const [active, setActive] = useState("");
+
+  // On the home page, light up the menu item of the section that is crossing the middle of the screen.
+  useEffect(() => {
+    if (!isHome) return;
+    const ids = [...sectionIds.split(","), "process", "why", "contact"];
+    const targets = ids.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => Boolean(el));
+    if (!targets.length) return;
+    const visible = new Map<string, boolean>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) visible.set(entry.target.id, entry.isIntersecting);
+        const current = targets.find((el) => visible.get(el.id));
+        setActive(current ? current.id : "");
+      },
+      { rootMargin: "-45% 0px -54% 0px" },
+    );
+    targets.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [isHome, sectionIds]);
+
+  // Deeper pages keep their section lit: /work belongs to Work, /pricing to Pricing, /services/... to Services.
+  const deepSection = pathname.startsWith("/services/") ? "services" : pathname === "/work" ? "work" : pathname === "/pricing" ? "pricing" : "";
+  const current = isHome ? active : deepSection;
+  const markFor = (href: string) => (sectionOf(href) && sectionOf(href) === current ? (isHome ? "location" : "page") : undefined);
+  const close = () => setOpen(false);
 
   return (
     <>
       <header className="top">
         <div className="wrap top-in">
-          <Link className="brand" href={to("/")} aria-label={`${site.name}, ${t.home}`}>
+          <Link className="brand" href={to("/")} aria-label={`${site.name}, ${t.home}`} onClick={() => isHome && window.scrollTo({ top: 0 })}>
             <Monogram />
             <span className="brand-name">{site.name}</span>
           </Link>
           <nav className="nav" aria-label={t.primary}>
             {nav.map((item) => (
-              <Link key={item.href} href={to(item.href)} aria-current={isCurrent(item.href) ? "page" : undefined}>
+              <Link key={item.href} href={to(item.href)} aria-current={markFor(item.href)}>
                 {item.label}
               </Link>
             ))}
           </nav>
           <LangSwitch className="top-lang" />
-          <Link className="btn btn-primary btn-sm top-cta" href={to("/contact")}>
+          <Link className="btn btn-primary btn-sm top-cta" href={to("/#contact")}>
             {t.start}
           </Link>
           <button
@@ -83,17 +111,17 @@ export function Header() {
       </header>
       <nav className="sheet" id="menu" aria-label={t.menu} hidden={!open}>
         {nav.map((item) => (
-          <Link key={item.href} className="sheet-link" href={to(item.href)} aria-current={isCurrent(item.href) ? "page" : undefined}>
+          <Link key={item.href} className="sheet-link" href={to(item.href)} aria-current={markFor(item.href)} onClick={close}>
             {item.label}
             <Icon name="arrow" />
           </Link>
         ))}
-        <Link className="sheet-link" href={to("/contact")} aria-current={isCurrent("/contact") ? "page" : undefined}>
+        <Link className="sheet-link" href={to("/#contact")} aria-current={current === "contact" ? "location" : undefined} onClick={close}>
           {t.contact}
           <Icon name="arrow" />
         </Link>
         <LangSwitch className="sheet-lang" />
-        <Link className="btn btn-primary btn-block" href={to("/contact")}>
+        <Link className="btn btn-primary btn-block" href={to("/#contact")} onClick={close}>
           {t.start}
         </Link>
       </nav>

@@ -178,7 +178,7 @@ export default async function ServicePage({ params }: Props) {
       <FaqSchema items={service.faqs} />
 
       <PageHero
-        crumbs={[{ href: "/services", label: t.services }, { label: service.shortName }]}
+        crumbs={[{ href: "/#services", label: t.services }, { label: service.shortName }]}
         eyebrow={`${service.number} · ${service.name}`}
         title={
           <>
@@ -189,7 +189,7 @@ export default async function ServicePage({ params }: Props) {
         ghost={service.number}
       >
         <div className="cta-row reveal" data-delay="3">
-          <Link className="btn btn-primary" href={to(`/contact?service=${service.slug}`)}>
+          <Link className="btn btn-primary" href={to(`/?service=${service.slug}#contact`)}>
             {monthly ? t.startCare : t.start}
             <Icon name="arrow" className="ic-move" />
           </Link>
@@ -339,7 +339,7 @@ export default async function ServicePage({ params }: Props) {
       </section>
 
       <CtaBand
-        href={`/contact?service=${service.slug}`}
+        href={`/?service=${service.slug}#contact`}
         title={
           <>
             {t.bandTitle} <em>{t.bandEm}</em>

@@ -174,7 +174,8 @@ button {
 
 h1,
 h2,
-h3 {
+h3,
+h4 {
   font-family: var(--serif);
   font-weight: 400;
   text-wrap: balance;
@@ -364,10 +365,11 @@ h3 {
   transition: color 0.2s;
 }
 .nav a:hover,
-.nav a[aria-current="page"] {
+.nav a[aria-current="page"],
+.nav a[aria-current="location"] {
   color: var(--text);
 }
-.nav a[aria-current="page"]::after {
+.nav a::after {
   content: "";
   position: absolute;
   left: 0;
@@ -375,6 +377,13 @@ h3 {
   bottom: 0;
   height: 1px;
   background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.3s ease;
+}
+.nav a[aria-current="page"]::after,
+.nav a[aria-current="location"]::after {
+  transform: scaleX(1);
 }
 .top-cta {
   display: none;
@@ -489,7 +498,8 @@ h3 {
   font-size: 30px;
   line-height: 1.1;
 }
-.sheet a.sheet-link[aria-current="page"] {
+.sheet a.sheet-link[aria-current="page"],
+.sheet a.sheet-link[aria-current="location"] {
   color: var(--gold);
 }
 .sheet a.sheet-link .ic {
@@ -2060,7 +2070,19 @@ a.shot:hover,
   border-radius: 18px;
   background: var(--surface);
 }
-.brief h2 {
+.sub-head {
+  max-width: 720px;
+  margin: clamp(56px, 7vw, 88px) 0 28px;
+}
+.sub-head h3 {
+  font-size: clamp(1.7rem, 3.4vw, 2.3rem);
+  line-height: 1.12;
+}
+.sub-head p {
+  margin-top: 10px;
+  color: var(--muted);
+}
+.brief h3.brief-title {
   font-size: clamp(1.7rem, 3.4vw, 2.2rem);
 }
 .brief > p {
@@ -2187,7 +2209,7 @@ fieldset.field {
   padding-top: 28px;
   border-top: 1px solid var(--border);
 }
-.brief-out h3 {
+.brief-out h4 {
   font-size: 1.5rem;
 }
 .brief-out > p {
@@ -2244,7 +2266,7 @@ fieldset.field {
 .aside-card + .aside-card {
   margin-top: 16px;
 }
-.aside-card h2 {
+.aside-card h3 {
   font-size: 1.6rem;
 }
 .aside-card ol {

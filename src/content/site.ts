@@ -56,10 +56,11 @@ export const site = {
 } as const;
 
 export const nav = [
-  { href: "/services", label: "Services" },
-  { href: "/work", label: "Work" },
-  { href: "/pricing", label: "Pricing" },
-  { href: "/about", label: "About" },
+  { href: "/#services", label: "Services" },
+  { href: "/#work", label: "Work" },
+  { href: "/#pricing", label: "Pricing" },
+  { href: "/#about", label: "About" },
+  { href: "/#faq", label: "FAQ" },
 ] as const;
 
 type Lang = "en" | "id";
@@ -87,10 +88,11 @@ export const siteText = {
     carePlanNotice: "30 hari",
     fallbackLabel: "Hubungi founder",
     nav: [
-      { href: "/services", label: "Layanan" },
-      { href: "/work", label: "Karya" },
-      { href: "/pricing", label: "Harga" },
-      { href: "/about", label: "Tentang" },
+      { href: "/#services", label: "Layanan" },
+      { href: "/#work", label: "Karya" },
+      { href: "/#pricing", label: "Harga" },
+      { href: "/#about", label: "Tentang" },
+      { href: "/#faq", label: "FAQ" },
     ],
   },
 } satisfies Record<Lang, unknown>;

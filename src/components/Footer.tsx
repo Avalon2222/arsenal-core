@@ -69,16 +69,16 @@ export async function Footer() {
             <h2 id="foot-studio">{t.studio}</h2>
             <ul>
               <li>
-                <Link href={to("/work")}>{t.work}</Link>
+                <Link href={to("/#work")}>{t.work}</Link>
               </li>
               <li>
-                <Link href={to("/pricing")}>{t.pricing}</Link>
+                <Link href={to("/#pricing")}>{t.pricing}</Link>
               </li>
               <li>
-                <Link href={to("/about")}>{t.about}</Link>
+                <Link href={to("/#about")}>{t.about}</Link>
               </li>
               <li>
-                <Link href={to("/contact")}>{t.contact}</Link>
+                <Link href={to("/#contact")}>{t.contact}</Link>
               </li>
             </ul>
           </nav>
@@ -86,7 +86,7 @@ export async function Footer() {
             <h2>{t.touch}</h2>
             <ul>
               <li>
-                <Link href={to("/contact")}>{t.brief}</Link>
+                <Link href={to("/#contact")}>{t.brief}</Link>
               </li>
               {channels.map((channel) => (
                 <li key={channel.kind}>

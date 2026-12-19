@@ -100,7 +100,7 @@ export default async function PricingPage() {
             {t.seePackages}
             <Icon name="arrow-down" />
           </a>
-          <Link className="btn" href={localize(lang, "/contact")}>
+          <Link className="btn" href={localize(lang, "/#contact")}>
             {t.quote}
           </Link>
         </div>

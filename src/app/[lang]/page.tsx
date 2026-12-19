@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ConceptWork } from "@/components/ConceptWork";
-import { CtaBand } from "@/components/CtaBand";
+import { ContactSection } from "@/components/ContactSection";
 import { FaqList } from "@/components/Faq";
 import { FeaturedProject } from "@/components/FeaturedProject";
 import { HeroCore } from "@/components/HeroCore";
@@ -10,10 +10,12 @@ import { PricingMatrix } from "@/components/Pricing";
 import { SectionHead } from "@/components/SectionHead";
 import { ServiceCard } from "@/components/ServiceCard";
 import { Steps } from "@/components/Steps";
+import { Team } from "@/components/Team";
 import { generalFaqsFor } from "@/content/faq";
 import { principlesFor } from "@/content/process";
 import { servicesFor } from "@/content/services";
 import { site } from "@/content/site";
+import { founders } from "@/content/team";
 import { conceptWorkFor, featuredWorkFor, workList } from "@/content/work";
 import { localize } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
@@ -54,13 +56,17 @@ const text = {
     whyLabel: "How we work",
     whyTitle: "Small on purpose.",
     whySub: "Two founders and no layers in between. That is how the price stays low and the answers stay fast.",
-    meet: "Meet the studio",
+    aboutLabel: "About",
+    aboutTitle: "Good tools should not be reserved for big companies.",
+    aboutP1: "A corner shop with a clear website, an assistant that answers at midnight and a dashboard that shows yesterday's sales competes differently.",
+    aboutP1strong: "None of that needs a large budget any more. It needs someone who knows how to build it properly.",
+    aboutP2: `That is the whole idea behind ${site.name}, short for ${site.expansion}: well-made digital tools, sized and priced for businesses with five employees rather than five hundred. We keep the studio small on purpose, so the people you brief are the people who build.`,
+    aboutP3: "We are based in Indonesia and work in English and Bahasa Indonesia. Before starting the studio, our founders spent their time shipping their own products: live maps, data dashboards and AI assistants, more than twenty-five of them, all still running.",
+    teamTitle: founders.length > 1 ? "Two founders. No middlemen." : "Founder-led. No middlemen.",
+    teamSub: "No sales team, no account managers and no juniors learning on your project. You work with the founders from the first message to launch day.",
     faqLabel: "Questions",
     faqTitle: "Asked before the first call.",
     faqSub: "Something else on your mind? The Quartermaster in the corner answers day and night.",
-    bandTitle: "Tell us what you need.",
-    bandEm: "We will tell you what it costs.",
-    bandSub: "A one-minute brief gets you a fixed quote and a delivery date, usually within one working day.",
   },
   id: {
     avail: "Sedang menerima proyek baru",
@@ -95,13 +101,17 @@ const text = {
     whyLabel: "Cara kami bekerja",
     whyTitle: "Sengaja tetap kecil.",
     whySub: "Dua founder, tanpa lapisan di antaranya. Itu sebabnya harga tetap rendah dan jawaban tetap cepat.",
-    meet: "Kenali studionya",
+    aboutLabel: "Tentang",
+    aboutTitle: "Tools yang bagus tidak seharusnya hanya untuk perusahaan besar.",
+    aboutP1: "Toko di ujung jalan yang punya website jelas, asisten yang menjawab tengah malam, dan dashboard berisi penjualan kemarin akan bersaing dengan cara yang berbeda.",
+    aboutP1strong: "Semua itu tidak lagi butuh anggaran besar. Yang dibutuhkan adalah orang yang tahu cara membangunnya dengan benar.",
+    aboutP2: `Itulah ide di balik ${site.name}, singkatan dari ${site.expansion}: tools digital yang dibuat dengan baik, dengan ukuran dan harga untuk bisnis dengan lima karyawan, bukan lima ratus. Studio ini sengaja kami jaga tetap kecil, supaya orang yang Anda briefing adalah orang yang membangunnya.`,
+    aboutP3: "Kami berbasis di Indonesia dan bekerja dalam Bahasa Indonesia dan Inggris. Sebelum memulai studio ini, para founder sibuk merilis produk sendiri: peta live, dashboard data, dan asisten AI, lebih dari dua puluh lima, semuanya masih berjalan.",
+    teamTitle: founders.length > 1 ? "Dua founder. Tanpa perantara." : "Dipimpin founder. Tanpa perantara.",
+    teamSub: "Tidak ada tim sales, account manager, atau junior yang belajar di proyek Anda. Anda bekerja dengan para founder dari pesan pertama sampai hari launch.",
     faqLabel: "Pertanyaan",
     faqTitle: "Yang sering ditanya sebelum telepon pertama.",
     faqSub: "Ada pertanyaan lain? Quartermaster di pojok siap menjawab siang dan malam.",
-    bandTitle: "Ceritakan kebutuhan Anda.",
-    bandEm: "Kami beri tahu biayanya.",
-    bandSub: "Brief satu menit, dan Anda dapat penawaran harga tetap beserta tanggal selesai, biasanya dalam satu hari kerja.",
   },
 };
 
@@ -125,11 +135,11 @@ export default async function HomePage() {
               {t.lead}
             </p>
             <div className="cta-row reveal" data-delay="3">
-              <Link className="btn btn-primary" href={to("/contact")}>
+              <Link className="btn btn-primary" href={to("/#contact")}>
                 {t.start}
                 <Icon name="arrow" className="ic-move" />
               </Link>
-              <Link className="btn" href={to("/work")}>
+              <Link className="btn" href={to("/#work")}>
                 {t.seeWork}
               </Link>
             </div>
@@ -222,9 +232,29 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="section" id="why" aria-labelledby="why-title">
+      <section className="section" id="about" aria-labelledby="about-title">
         <div className="wrap">
-          <SectionHead number="05" label={t.whyLabel} id="why-title" title={t.whyTitle}>
+          <div className="split">
+            <SectionHead number="05" label={t.aboutLabel} id="about-title" title={t.aboutTitle} />
+            <div className="prose reveal">
+              <p>
+                {t.aboutP1} <strong>{t.aboutP1strong}</strong>
+              </p>
+              <p>{t.aboutP2}</p>
+              <p>{t.aboutP3}</p>
+            </div>
+          </div>
+          <header className="sub-head reveal">
+            <h3 id="team-title">{t.teamTitle}</h3>
+            <p>{t.teamSub}</p>
+          </header>
+          <Team />
+        </div>
+      </section>
+
+      <section className="section section-alt" id="why" aria-labelledby="why-title">
+        <div className="wrap">
+          <SectionHead number="06" label={t.whyLabel} id="why-title" title={t.whyTitle}>
             {t.whySub}
           </SectionHead>
           <div className="features reveal">
@@ -237,33 +267,19 @@ export default async function HomePage() {
             ))}
           </div>
           <Testimonials />
-          <p className="section-foot reveal">
-            <Link className="text-link" href={to("/about")}>
-              {t.meet}
-              <Icon name="arrow" />
-            </Link>
-          </p>
         </div>
       </section>
 
-      <section className="section section-alt" id="faq" aria-labelledby="faq-title">
+      <section className="section" id="faq" aria-labelledby="faq-title">
         <div className="wrap split">
-          <SectionHead number="06" label={t.faqLabel} id="faq-title" title={t.faqTitle}>
+          <SectionHead number="07" label={t.faqLabel} id="faq-title" title={t.faqTitle}>
             {t.faqSub}
           </SectionHead>
           <FaqList items={generalFaqsFor(lang).slice(0, 6)} />
         </div>
       </section>
 
-      <CtaBand
-        title={
-          <>
-            {t.bandTitle} <em>{t.bandEm}</em>
-          </>
-        }
-      >
-        {t.bandSub}
-      </CtaBand>
+      <ContactSection number="08" />
     </>
   );
 }
