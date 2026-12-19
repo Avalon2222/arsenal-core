@@ -1,6 +1,8 @@
-import { processSteps } from "@/content/process";
+import { processStepsFor } from "@/content/process";
+import { getLang } from "@/lib/lang";
 
-export function Steps() {
+export async function Steps() {
+  const processSteps = processStepsFor(await getLang());
   return (
     <ol className="steps reveal">
       {processSteps.map((step) => (

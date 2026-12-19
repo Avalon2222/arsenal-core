@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import type { ReactNode } from "react";
+import { useLang } from "./LangProvider";
 
 /** Tabs over the per-service package cards. Panels are rendered on the server. */
 export function PricingTabs({ tabs }: { tabs: { slug: string; label: string; panel: ReactNode }[] }) {
+  const lang = useLang();
   const [active, setActive] = useState(tabs[0]!.slug);
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -17,7 +19,7 @@ export function PricingTabs({ tabs }: { tabs: { slug: string; label: string; pan
 
   return (
     <>
-      <div className="tabs" role="tablist" aria-label="Service" onKeyDown={onKeyDown}>
+      <div className="tabs" role="tablist" aria-label={lang === "id" ? "Layanan" : "Service"} onKeyDown={onKeyDown}>
         {tabs.map((tab) => (
           <button
             key={tab.slug}

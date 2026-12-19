@@ -4,22 +4,46 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { site } from "@/content/site";
+import { localize } from "@/lib/i18n";
+import type { Lang } from "@/lib/i18n";
 import { Icon } from "./Icon";
+import { useLang } from "./LangProvider";
 
 type Message = { role: "user" | "assistant"; content: string; error?: boolean };
 type Mode = "idle" | "ai" | "quick";
 
 const OPEN_EVENT = "quartermaster:open";
 
-const GREETING = `Hello! I am the Quartermaster, ${site.name}'s assistant. Ask me about services, prices or timelines, in English or Bahasa Indonesia.`;
-
-const SUGGESTIONS = ["How much is a landing page?", "Can a chatbot take orders on WhatsApp?", "How long does a dashboard take?", "Berapa harga chatbot?"];
-
-const MODE_LABEL: Record<Mode, string> = {
-  idle: "Services, prices, timelines",
-  ai: "AI answers, live",
-  quick: "Quick answers mode",
-};
+const TEXT = {
+  en: {
+    greeting: `Hello! I am the Quartermaster, ${site.name}'s assistant. Ask me about services, prices or timelines, in English or Bahasa Indonesia.`,
+    suggestions: ["How much is a landing page?", "Can a chatbot take orders on WhatsApp?", "How long does a dashboard take?", "Berapa harga chatbot?"],
+    modes: { idle: "Services, prices, timelines", ai: "AI answers, live", quick: "Quick answers mode" } as Record<Mode, string>,
+    busy: "That is a lot of questions in a short time. Give me a few minutes, or [send a brief](/contact) in the meantime.",
+    offline: "I could not reach the server just now. Please try again in a moment, or [send a brief](/contact) instead.",
+    fabSub: "Ask about services and prices",
+    close: "Close assistant",
+    typing: "The assistant is typing",
+    question: "Your question",
+    placeholder: "Ask about a service, a price, a timeline",
+    send: "Send",
+    note: "This is a live example of the assistants we build. Please leave out anything private.",
+  },
+  id: {
+    greeting: `Halo! Saya Quartermaster, asisten ${site.name}. Tanyakan soal layanan, harga, atau lama pengerjaan, dalam Bahasa Indonesia atau Inggris.`,
+    suggestions: ["Berapa harga landing page?", "Bisa chatbot terima order di WhatsApp?", "Berapa lama bikin dashboard?", "How much is a chatbot?"],
+    modes: { idle: "Layanan, harga, waktu", ai: "Jawaban AI, live", quick: "Mode jawaban cepat" } as Record<Mode, string>,
+    busy: "Pertanyaannya banyak sekali dalam waktu singkat. Beri saya beberapa menit, atau [kirim brief](/contact) dulu.",
+    offline: "Saya belum bisa terhubung ke server. Coba lagi sebentar, atau [kirim brief](/contact) saja.",
+    fabSub: "Tanya soal layanan dan harga",
+    close: "Tutup asisten",
+    typing: "Asisten sedang mengetik",
+    question: "Pertanyaan Anda",
+    placeholder: "Tanya soal layanan, harga, atau waktu",
+    send: "Kirim",
+    note: "Ini contoh live asisten yang kami bangun. Mohon jangan tulis data pribadi.",
+  },
+} satisfies Record<Lang, unknown>;
 
 /** Opens the assistant from anywhere on the page, optionally asking a question straight away. */
 export function openAssistant(question?: string) {
@@ -28,7 +52,7 @@ export function openAssistant(question?: string) {
 
 /* ---------- a very small Markdown renderer: paragraphs, lists, bold and links ---------- */
 
-function renderInline(text: string, onNavigate: () => void): ReactNode[] {
+function renderInline(text: string, onNavigate: () => void, lang: Lang): ReactNode[] {
   const nodes: ReactNode[] = [];
   const pattern = /\*\*\[([^\]]+)\]\(([^)\s]+)\)\*\*|\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*/g;
   let last = 0;
@@ -37,7 +61,7 @@ function renderInline(text: string, onNavigate: () => void): ReactNode[] {
     const content = bold ? <strong>{label}</strong> : label;
     if (href.startsWith("/")) {
       return (
-        <Link key={key++} href={href} onClick={onNavigate}>
+        <Link key={key++} href={localize(lang, href)} onClick={onNavigate}>
           {content}
         </Link>
       );
@@ -62,18 +86,18 @@ function renderInline(text: string, onNavigate: () => void): ReactNode[] {
   return nodes;
 }
 
-function renderMarkdown(text: string, onNavigate: () => void): ReactNode[] {
+function renderMarkdown(text: string, onNavigate: () => void, lang: Lang): ReactNode[] {
   const blocks: ReactNode[] = [];
   let list: { ordered: boolean; items: string[] } | null = null;
   let paragraph: string[] = [];
   let key = 0;
   const flush = () => {
     if (paragraph.length) {
-      blocks.push(<p key={key++}>{renderInline(paragraph.join(" "), onNavigate)}</p>);
+      blocks.push(<p key={key++}>{renderInline(paragraph.join(" "), onNavigate, lang)}</p>);
       paragraph = [];
     }
     if (list) {
-      const items = list.items.map((item, index) => <li key={index}>{renderInline(item, onNavigate)}</li>);
+      const items = list.items.map((item, index) => <li key={index}>{renderInline(item, onNavigate, lang)}</li>);
       blocks.push(list.ordered ? <ol key={key++}>{items}</ol> : <ul key={key++}>{items}</ul>);
       list = null;
     }
@@ -101,8 +125,10 @@ function renderMarkdown(text: string, onNavigate: () => void): ReactNode[] {
 /* ---------- the widget ---------- */
 
 export function Chat() {
+  const lang = useLang();
+  const t = TEXT[lang];
   const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([{ role: "assistant", content: GREETING }]);
+  const [messages, setMessages] = useState<Message[]>([{ role: "assistant", content: t.greeting }]);
   const [pending, setPending] = useState(false);
   const [mode, setMode] = useState<Mode>("idle");
   const [draft, setDraft] = useState("");
@@ -134,7 +160,7 @@ export function Chat() {
         body: JSON.stringify({ messages: history.slice(1).slice(-8) }),
       });
       if (response.status === 429) {
-        reply = { role: "assistant", content: "That is a lot of questions in a short time. Give me a few minutes, or [send a brief](/contact) in the meantime.", error: true };
+        reply = { role: "assistant", content: t.busy, error: true };
       } else if (!response.ok) {
         throw new Error(String(response.status));
       } else {
@@ -144,12 +170,12 @@ export function Chat() {
         setMode(data.mode === "ai" ? "ai" : "quick");
       }
     } catch {
-      reply = { role: "assistant", content: "I could not reach the server just now. Please try again in a moment, or [send a brief](/contact) instead.", error: true };
+      reply = { role: "assistant", content: t.offline, error: true };
     }
     setMessages((current) => [...current, reply]);
     setPending(false);
     pendingRef.current = false;
-  }, []);
+  }, [t.busy, t.offline]);
 
   // Other parts of the page (the demo block on the chatbot page) can open the assistant.
   useEffect(() => {
@@ -201,7 +227,7 @@ export function Chat() {
         </span>
         <span className="fab-text">
           <span className="fab-title">Quartermaster</span>
-          <span className="fab-sub">Ask about services and prices</span>
+          <span className="fab-sub">{t.fabSub}</span>
         </span>
       </button>
 
@@ -215,13 +241,13 @@ export function Chat() {
               Quartermaster
             </p>
             <p className="chat-mode" data-mode={mode}>
-              {MODE_LABEL[mode]}
+              {t.modes[mode]}
             </p>
           </div>
           <button
             type="button"
             className="chat-close"
-            aria-label="Close assistant"
+            aria-label={t.close}
             onClick={() => {
               setOpen(false);
               fabRef.current?.focus();
@@ -234,11 +260,11 @@ export function Chat() {
         <div className="chat-log" ref={logRef} aria-live="polite">
           {messages.map((message, index) => (
             <div key={index} className={`msg ${message.role === "user" ? "msg-user" : "msg-bot"}${message.error ? " msg-err" : ""}`}>
-              {message.role === "user" ? message.content : renderMarkdown(message.content, closeOnSmallScreens)}
+              {message.role === "user" ? message.content : renderMarkdown(message.content, closeOnSmallScreens, lang)}
             </div>
           ))}
           {pending ? (
-            <div className="msg msg-bot typing" role="status" aria-label="The assistant is typing">
+            <div className="msg msg-bot typing" role="status" aria-label={t.typing}>
               <i />
               <i />
               <i />
@@ -248,7 +274,7 @@ export function Chat() {
 
         {!asked ? (
           <div className="chat-chips">
-            {SUGGESTIONS.map((suggestion) => (
+            {t.suggestions.map((suggestion) => (
               <button key={suggestion} type="button" className="chip" onClick={() => void send(suggestion)}>
                 {suggestion}
               </button>
@@ -264,7 +290,7 @@ export function Chat() {
           }}
         >
           <label className="sr" htmlFor="assistant-input">
-            Your question
+            {t.question}
           </label>
           <textarea
             id="assistant-input"
@@ -272,7 +298,7 @@ export function Chat() {
             rows={1}
             maxLength={600}
             autoComplete="off"
-            placeholder="Ask about a service, a price, a timeline"
+            placeholder={t.placeholder}
             value={draft}
             onChange={(event) => {
               setDraft(event.target.value);
@@ -286,11 +312,11 @@ export function Chat() {
               }
             }}
           />
-          <button type="submit" className="chat-send" aria-label="Send" disabled={pending || !draft.trim()}>
+          <button type="submit" className="chat-send" aria-label={t.send} disabled={pending || !draft.trim()}>
             <Icon name="send" />
           </button>
         </form>
-        <p className="chat-note">This is a live example of the assistants we build. Please leave out anything private.</p>
+        <p className="chat-note">{t.note}</p>
       </section>
     </>
   );

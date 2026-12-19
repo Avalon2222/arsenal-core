@@ -1,3 +1,5 @@
+import { alwaysIncludedId, servicesId } from "./services.id.ts";
+
 export type Tier = "starter" | "growth" | "pro";
 
 export type Package = {
@@ -641,3 +643,40 @@ export const alwaysIncluded = [
   { title: "A fix window after launch", text: "Between 14 and 60 days, depending on the package, when anything we got wrong is fixed for free." },
   { title: "Direct line to the builders", text: "You talk to the two people doing the work. Nobody relays messages." },
 ];
+
+/* ---------- Indonesian ---------- */
+
+
+type Lang = "en" | "id";
+
+function translate(service: Service): Service {
+  const text = servicesId[service.slug];
+  if (!text) return service;
+  return {
+    ...service,
+    ...text,
+    packages: service.packages.map((pack, index) => ({ ...pack, ...text.packages[index]! })),
+  };
+}
+
+const servicesIdList: Service[] = services.map(translate);
+
+export function servicesFor(lang: Lang): Service[] {
+  return lang === "id" ? servicesIdList : services;
+}
+
+export function getServiceFor(lang: Lang, slug: string): Service | undefined {
+  return servicesFor(lang).find((service) => service.slug === slug);
+}
+
+export function projectServicesFor(lang: Lang): Service[] {
+  return servicesFor(lang).filter((service) => service.billing === "project");
+}
+
+export function carePlansFor(lang: Lang): Service {
+  return servicesFor(lang).find((service) => service.billing === "monthly")!;
+}
+
+export function alwaysIncludedFor(lang: Lang) {
+  return lang === "id" ? alwaysIncludedId : alwaysIncluded;
+}

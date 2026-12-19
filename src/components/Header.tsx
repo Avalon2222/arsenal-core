@@ -3,18 +3,31 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { nav, site } from "@/content/site";
+import { site, siteFor } from "@/content/site";
+import { stripLang } from "@/lib/i18n";
 import { Icon } from "./Icon";
+import { LangSwitch } from "./LangSwitch";
+import { useLang, useLocalize } from "./LangProvider";
 import { Monogram } from "./Monogram";
 
+const text = {
+  en: { home: "home", primary: "Primary", start: "Start a project", close: "Close menu", open: "Open menu", menu: "Menu", contact: "Contact" },
+  id: { home: "beranda", primary: "Utama", start: "Mulai proyek", close: "Tutup menu", open: "Buka menu", menu: "Menu", contact: "Kontak" },
+};
+
 export function Header() {
-  const pathname = usePathname();
+  const lang = useLang();
+  const to = useLocalize();
+  const t = text[lang];
+  const nav = siteFor(lang).nav;
+  const rawPath = usePathname();
+  const pathname = stripLang(rawPath);
   const [open, setOpen] = useState(false);
-  const [seenPath, setSeenPath] = useState(pathname);
+  const [seenPath, setSeenPath] = useState(rawPath);
 
   // Close the menu when the route changes.
-  if (seenPath !== pathname) {
-    setSeenPath(pathname);
+  if (seenPath !== rawPath) {
+    setSeenPath(rawPath);
     setOpen(false);
   }
 
@@ -41,45 +54,47 @@ export function Header() {
     <>
       <header className="top">
         <div className="wrap top-in">
-          <Link className="brand" href="/" aria-label={`${site.name}, home`}>
+          <Link className="brand" href={to("/")} aria-label={`${site.name}, ${t.home}`}>
             <Monogram />
             <span className="brand-name">{site.name}</span>
           </Link>
-          <nav className="nav" aria-label="Primary">
+          <nav className="nav" aria-label={t.primary}>
             {nav.map((item) => (
-              <Link key={item.href} href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>
+              <Link key={item.href} href={to(item.href)} aria-current={isCurrent(item.href) ? "page" : undefined}>
                 {item.label}
               </Link>
             ))}
           </nav>
-          <Link className="btn btn-primary btn-sm top-cta" href="/contact">
-            Start a project
+          <LangSwitch className="top-lang" />
+          <Link className="btn btn-primary btn-sm top-cta" href={to("/contact")}>
+            {t.start}
           </Link>
           <button
             type="button"
             className="menu-btn"
             aria-expanded={open}
             aria-controls="menu"
-            aria-label={open ? "Close menu" : "Open menu"}
+            aria-label={open ? t.close : t.open}
             onClick={() => setOpen((value) => !value)}
           >
             <Icon name={open ? "close" : "menu"} />
           </button>
         </div>
       </header>
-      <nav className="sheet" id="menu" aria-label="Menu" hidden={!open}>
+      <nav className="sheet" id="menu" aria-label={t.menu} hidden={!open}>
         {nav.map((item) => (
-          <Link key={item.href} className="sheet-link" href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>
+          <Link key={item.href} className="sheet-link" href={to(item.href)} aria-current={isCurrent(item.href) ? "page" : undefined}>
             {item.label}
             <Icon name="arrow" />
           </Link>
         ))}
-        <Link className="sheet-link" href="/contact" aria-current={isCurrent("/contact") ? "page" : undefined}>
-          Contact
+        <Link className="sheet-link" href={to("/contact")} aria-current={isCurrent("/contact") ? "page" : undefined}>
+          {t.contact}
           <Icon name="arrow" />
         </Link>
-        <Link className="btn btn-primary btn-block" href="/contact">
-          Start a project
+        <LangSwitch className="sheet-lang" />
+        <Link className="btn btn-primary btn-block" href={to("/contact")}>
+          {t.start}
         </Link>
       </nav>
     </>

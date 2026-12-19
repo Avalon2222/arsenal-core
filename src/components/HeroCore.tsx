@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { services } from "@/content/services";
+import { servicesFor } from "@/content/services";
+import { localize } from "@/lib/i18n";
+import { getLang } from "@/lib/lang";
 import { Icon } from "./Icon";
 import { KeystoneMark } from "./Monogram";
 
@@ -13,7 +15,9 @@ const positions: Record<string, { x: number; y: number; sx: number; sy: number }
 };
 
 /** The hero illustration: five services in orbit around the studio. Decorative on small screens. */
-export function HeroCore() {
+export async function HeroCore() {
+  const lang = await getLang();
+  const services = servicesFor(lang);
   return (
     <div className="core">
       <svg viewBox="0 0 520 520" aria-hidden="true" focusable="false">
@@ -47,7 +51,7 @@ export function HeroCore() {
         const point = positions[service.slug];
         if (!point) return null;
         return (
-          <Link key={service.slug} className="core-node" href={`/services/${service.slug}`} style={{ left: `${point.x}%`, top: `${point.y}%` }} aria-label={service.name}>
+          <Link key={service.slug} className="core-node" href={localize(lang, `/services/${service.slug}`)} style={{ left: `${point.x}%`, top: `${point.y}%` }} aria-label={service.name}>
             <i>
               <Icon name={service.icon} />
             </i>

@@ -1,5 +1,5 @@
 /**
- * The ADFA STONE mark: a keystone (the top stone that locks an arch) with a Didone "A" cut in.
+ * The ADFA STONES mark: a keystone (the top stone that locks an arch) with a Didone "A" cut in.
  * All shapes sit in a 64 × 64 box, the same grid as the favicon tile.
  */
 export const KEYSTONE_PATH = "M14.41 13.82A86 86 0 0 1 49.59 13.82L41.61 51.99A47 47 0 0 0 22.39 51.99Z";

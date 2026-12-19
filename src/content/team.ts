@@ -28,3 +28,19 @@ export const founders: Founder[] = [
     links: [{ label: "alfarezprajantoro.com", href: "https://id.jobstreet.com/id/profiles/muhammad-alfarezprajantoro-yb2hyxx0xb" }],
   },
 ];
+
+const foundersIdText: Record<string, Pick<Founder, "focus" | "bio">> = {
+  adam: {
+    focus: "Engineering, Data, AI, Alchemist",
+    bio: "Membangun peta, dashboard, dan asisten di portofolio kami: lebih dari 25 produk yang sudah rilis dan masih live, plus patch yang di-merge ke library open source yang dipakai developer lain. Berlatar belakang Computer Science dan Computer Engineering.",
+  },
+  alfarez: {
+    focus: "Industry, Networking, AI, Marketing",
+    bio: "Data analyst yang paham bagaimana bisnis benar-benar berjalan. Menemukan perusahaan yang membutuhkan kami, menyusun penawaran dari angka mereka, dan memastikan setiap launch sampai ke orang yang tepat.",
+  },
+};
+
+export function foundersFor(lang: "en" | "id"): Founder[] {
+  if (lang === "en") return founders;
+  return founders.map((founder) => ({ ...founder, ...(foundersIdText[founder.id] ?? {}) }));
+}

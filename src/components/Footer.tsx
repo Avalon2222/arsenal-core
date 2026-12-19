@@ -1,56 +1,92 @@
 import Link from "next/link";
-import { services } from "@/content/services";
-import { contactChannels, site } from "@/content/site";
+import { servicesFor } from "@/content/services";
+import { contactChannels, site, siteFor } from "@/content/site";
+import { localize } from "@/lib/i18n";
+import { getLang } from "@/lib/lang";
 import { Monogram } from "./Monogram";
 
-export function Footer() {
-  const channels = contactChannels();
+const text = {
+  en: {
+    home: "home",
+    blurb: "Websites, AI chatbots, dashboards and automations for small businesses. Fixed scope, fixed price, delivered in days.",
+    services: "Services",
+    studio: "Studio",
+    work: "Work",
+    pricing: "Pricing",
+    about: "About",
+    contact: "Contact",
+    touch: "Get in touch",
+    brief: "Send a project brief",
+    based: "Based in",
+    rights: "All rights reserved.",
+    built: "Designed and built in-house. No trackers, no cookies.",
+  },
+  id: {
+    home: "beranda",
+    blurb: "Website, chatbot AI, dashboard, dan otomasi untuk bisnis kecil. Scope jelas, harga tetap, selesai dalam hitungan hari.",
+    services: "Layanan",
+    studio: "Studio",
+    work: "Karya",
+    pricing: "Harga",
+    about: "Tentang",
+    contact: "Kontak",
+    touch: "Hubungi kami",
+    brief: "Kirim brief proyek",
+    based: "Berbasis di",
+    rights: "Hak cipta dilindungi.",
+    built: "Didesain dan dibangun sendiri. Tanpa tracker, tanpa cookie.",
+  },
+};
+
+export async function Footer() {
+  const lang = await getLang();
+  const t = text[lang];
+  const to = (path: string) => localize(lang, path);
+  const channels = contactChannels(lang);
   return (
     <footer className="foot">
       <div className="wrap">
         <div className="foot-grid">
           <div className="foot-brand">
-            <Link className="brand" href="/" aria-label={`${site.name}, home`}>
+            <Link className="brand" href={to("/")} aria-label={`${site.name}, ${t.home}`}>
               <Monogram />
               <span className="brand-name">{site.name}</span>
             </Link>
             <p className="foot-expansion">{site.expansion}</p>
-            <p>
-              Websites, AI chatbots, dashboards and automations for small businesses. Fixed scope, fixed price, delivered in days.
-            </p>
+            <p>{t.blurb}</p>
           </div>
           <nav aria-labelledby="foot-services">
-            <h2 id="foot-services">Services</h2>
+            <h2 id="foot-services">{t.services}</h2>
             <ul>
-              {services.map((service) => (
+              {servicesFor(lang).map((service) => (
                 <li key={service.slug}>
-                  <Link href={`/services/${service.slug}`}>{service.name}</Link>
+                  <Link href={to(`/services/${service.slug}`)}>{service.name}</Link>
                 </li>
               ))}
             </ul>
           </nav>
           <nav aria-labelledby="foot-studio">
-            <h2 id="foot-studio">Studio</h2>
+            <h2 id="foot-studio">{t.studio}</h2>
             <ul>
               <li>
-                <Link href="/work">Work</Link>
+                <Link href={to("/work")}>{t.work}</Link>
               </li>
               <li>
-                <Link href="/pricing">Pricing</Link>
+                <Link href={to("/pricing")}>{t.pricing}</Link>
               </li>
               <li>
-                <Link href="/about">About</Link>
+                <Link href={to("/about")}>{t.about}</Link>
               </li>
               <li>
-                <Link href="/contact">Contact</Link>
+                <Link href={to("/contact")}>{t.contact}</Link>
               </li>
             </ul>
           </nav>
           <div>
-            <h2>Get in touch</h2>
+            <h2>{t.touch}</h2>
             <ul>
               <li>
-                <Link href="/contact">Send a project brief</Link>
+                <Link href={to("/contact")}>{t.brief}</Link>
               </li>
               {channels.map((channel) => (
                 <li key={channel.kind}>
@@ -59,15 +95,17 @@ export function Footer() {
                   </a>
                 </li>
               ))}
-              <li>Based in {site.base}</li>
+              <li>
+                {t.based} {siteFor(lang).base}
+              </li>
             </ul>
           </div>
         </div>
         <div className="foot-base">
           <p>
-            © {new Date().getFullYear()} {site.name}. All rights reserved.
+            © {new Date().getFullYear()} {site.name}. {t.rights}
           </p>
-          <p>Designed and built in-house. No trackers, no cookies.</p>
+          <p>{t.built}</p>
         </div>
       </div>
     </footer>

@@ -3,22 +3,99 @@
 import { useEffect, useRef, useState } from "react";
 import type { ContactChannel } from "@/content/site";
 import { Icon } from "./Icon";
+import { useLang } from "./LangProvider";
 
 type ServiceOption = { slug: string; name: string };
 
-const PACKAGES = [
-  { value: "starter", label: "Starter" },
-  { value: "growth", label: "Growth" },
-  { value: "pro", label: "Pro" },
-  { value: "unsure", label: "Not sure yet" },
-];
-const TIMELINES = ["As soon as possible", "Within a month", "No fixed date"];
+const TEXT = {
+  en: {
+    unsure: "Not sure yet",
+    timelines: ["As soon as possible", "Within a month", "No fixed date"],
+    errName: "Please tell us your name.",
+    errReach: "Please add an email address or WhatsApp number so we can reply.",
+    errDetails: "A sentence or two about what you need is enough.",
+    briefFor: "Project brief for",
+    name: "Name",
+    business: "Business",
+    reachAt: "Reach me at",
+    services: "Services",
+    pack: "Package",
+    timeline: "Timeline",
+    need: "What I need:",
+    copied: "Brief copied to your clipboard.",
+    copyBlocked: "Copying was blocked by the browser. Select the text above and copy it manually.",
+    subject: "Project brief from",
+    newClient: "a new client",
+    title: "Build your brief",
+    intro: "About a minute. You review the text before anything is sent.",
+    yourName: "Your name",
+    optional: "optional",
+    reach: "Email or WhatsApp number",
+    what: "What do you need?",
+    pickAny: "pick any",
+    when: "When do you need it?",
+    tell: "Tell us about it",
+    placeholder: "What does your business do, what should this project fix, and is there a site or tool you like?",
+    create: "Create my brief",
+    ready: "Your brief is ready",
+    check: "Check it over, then send it the way that suits you.",
+    byEmail: "Send by email",
+    onWhatsApp: "Send on WhatsApp",
+    copyAnd: "Copy and",
+    copy: "Copy brief",
+  },
+  id: {
+    unsure: "Belum yakin",
+    timelines: ["Secepatnya", "Dalam sebulan", "Belum ada tanggal"],
+    errName: "Mohon isi nama Anda.",
+    errReach: "Mohon isi email atau nomor WhatsApp supaya kami bisa membalas.",
+    errDetails: "Satu atau dua kalimat tentang kebutuhan Anda sudah cukup.",
+    briefFor: "Brief proyek untuk",
+    name: "Nama",
+    business: "Bisnis",
+    reachAt: "Hubungi saya di",
+    services: "Layanan",
+    pack: "Paket",
+    timeline: "Waktu",
+    need: "Yang saya butuhkan:",
+    copied: "Brief sudah disalin ke clipboard.",
+    copyBlocked: "Browser memblokir penyalinan. Pilih teks di atas lalu salin manual.",
+    subject: "Brief proyek dari",
+    newClient: "klien baru",
+    title: "Susun brief Anda",
+    intro: "Sekitar satu menit. Anda cek dulu teksnya sebelum dikirim.",
+    yourName: "Nama Anda",
+    optional: "opsional",
+    reach: "Email atau nomor WhatsApp",
+    what: "Apa yang Anda butuhkan?",
+    pickAny: "boleh pilih beberapa",
+    when: "Kapan dibutuhkan?",
+    tell: "Ceritakan kebutuhannya",
+    placeholder: "Bisnis Anda bergerak di bidang apa, masalah apa yang ingin diselesaikan proyek ini, dan ada situs atau tool yang Anda suka?",
+    create: "Buat brief saya",
+    ready: "Brief Anda sudah siap",
+    check: "Cek dulu, lalu kirim lewat cara yang paling nyaman.",
+    byEmail: "Kirim lewat email",
+    onWhatsApp: "Kirim lewat WhatsApp",
+    copyAnd: "Salin lalu",
+    copy: "Salin brief",
+  },
+};
 
 /**
  * A short form that turns into a tidy written brief. Nothing is sent to a server:
  * the visitor reviews the text and sends it through one of the configured channels.
  */
 export function BriefBuilder({ companyName, services, channels }: { companyName: string; services: ServiceOption[]; channels: ContactChannel[] }) {
+  const lang = useLang();
+  const t = TEXT[lang];
+  const PACKAGES = [
+    { value: "starter", label: "Starter" },
+    { value: "growth", label: "Growth" },
+    { value: "pro", label: "Pro" },
+    { value: "unsure", label: t.unsure },
+  ];
+  const TIMELINES = t.timelines;
   const [name, setName] = useState("");
   const [business, setBusiness] = useState("");
   const [reach, setReach] = useState("");
@@ -37,7 +114,7 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
     const service = params.get("service");
     const chosen = params.get("package");
     if (service && services.some((option) => option.slug === service)) setPicked([service]);
-    if (chosen && PACKAGES.some((option) => option.value === chosen)) setPack(chosen);
+    if (chosen && ["starter", "growth", "pro", "unsure"].includes(chosen)) setPack(chosen);
   }, [services]);
 
   const toggle = (slug: string) => setPicked((current) => (current.includes(slug) ? current.filter((item) => item !== slug) : [...current, slug]));
@@ -45,9 +122,9 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
   const build = (event: React.FormEvent) => {
     event.preventDefault();
     const found: Record<string, string> = {};
-    if (!name.trim()) found.name = "Please tell us your name.";
-    if (!reach.trim()) found.reach = "Please add an email address or WhatsApp number so we can reply.";
-    if (details.trim().length < 10) found.details = "A sentence or two about what you need is enough.";
+    if (!name.trim()) found.name = t.errName;
+    if (!reach.trim()) found.reach = t.errReach;
+    if (details.trim().length < 10) found.details = t.errDetails;
     setErrors(found);
     setStatus("");
     if (Object.keys(found).length) {
@@ -58,16 +135,16 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
     }
     const chosenServices = services.filter((option) => picked.includes(option.slug)).map((option) => option.name);
     const lines = [
-      `Project brief for ${companyName}`,
+      `${t.briefFor} ${companyName}`,
       "",
-      `Name: ${name.trim()}`,
-      business.trim() ? `Business: ${business.trim()}` : "",
-      `Reach me at: ${reach.trim()}`,
-      `Services: ${chosenServices.length ? chosenServices.join(", ") : "Not sure yet"}`,
-      `Package: ${PACKAGES.find((option) => option.value === pack)?.label}`,
-      `Timeline: ${timeline}`,
+      `${t.name}: ${name.trim()}`,
+      business.trim() ? `${t.business}: ${business.trim()}` : "",
+      `${t.reachAt}: ${reach.trim()}`,
+      `${t.services}: ${chosenServices.length ? chosenServices.join(", ") : t.unsure}`,
+      `${t.pack}: ${PACKAGES.find((option) => option.value === pack)?.label}`,
+      `${t.timeline}: ${timeline}`,
       "",
-      "What I need:",
+      t.need,
       details.trim(),
     ].filter((line, index) => line !== "" || index === 1 || index === 8);
     setBrief(lines.join("\n"));
@@ -77,25 +154,25 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(brief);
-      setStatus("Brief copied to your clipboard.");
+      setStatus(t.copied);
       return true;
     } catch {
-      setStatus("Copying was blocked by the browser. Select the text above and copy it manually.");
+      setStatus(t.copyBlocked);
       return false;
     }
   };
 
-  const subject = encodeURIComponent(`Project brief from ${name.trim() || "a new client"}`);
+  const subject = encodeURIComponent(`${t.subject} ${name.trim() || t.newClient}`);
   const body = encodeURIComponent(brief);
 
   return (
     <div className="brief">
-      <h2>Build your brief</h2>
-      <p>About a minute. You review the text before anything is sent.</p>
+      <h2>{t.title}</h2>
+      <p>{t.intro}</p>
       <form className="fields" onSubmit={build} noValidate>
         <div className="half">
           <div className="field">
-            <label htmlFor="brief-name">Your name</label>
+            <label htmlFor="brief-name">{t.yourName}</label>
             <input id="brief-name" name="name" autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "brief-name-error" : undefined} />
             {errors.name ? (
               <p className="error" id="brief-name-error">
@@ -105,13 +182,13 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
           </div>
           <div className="field">
             <label htmlFor="brief-business">
-              Business <i>optional</i>
+              {t.business} <i>{t.optional}</i>
             </label>
             <input id="brief-business" name="organization" autoComplete="organization" value={business} onChange={(event) => setBusiness(event.target.value)} />
           </div>
         </div>
         <div className="field">
-          <label htmlFor="brief-reach">Email or WhatsApp number</label>
+          <label htmlFor="brief-reach">{t.reach}</label>
           <input id="brief-reach" name="reach" inputMode="email" autoComplete="email" value={reach} onChange={(event) => setReach(event.target.value)} aria-invalid={Boolean(errors.reach)} aria-describedby={errors.reach ? "brief-reach-error" : undefined} />
           {errors.reach ? (
             <p className="error" id="brief-reach-error">
@@ -121,7 +198,7 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
         </div>
         <fieldset className="field">
           <legend>
-            What do you need? <i>pick any</i>
+            {t.what} <i>{t.pickAny}</i>
           </legend>
           <div className="choices">
             {services.map((option) => (
@@ -133,7 +210,7 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
           </div>
         </fieldset>
         <fieldset className="field">
-          <legend>Package</legend>
+          <legend>{t.pack}</legend>
           <div className="choices">
             {PACKAGES.map((option) => (
               <label key={option.value} className="choice">
@@ -144,7 +221,7 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
           </div>
         </fieldset>
         <fieldset className="field">
-          <legend>When do you need it?</legend>
+          <legend>{t.when}</legend>
           <div className="choices">
             {TIMELINES.map((option) => (
               <label key={option} className="choice">
@@ -155,11 +232,11 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
           </div>
         </fieldset>
         <div className="field">
-          <label htmlFor="brief-details">Tell us about it</label>
+          <label htmlFor="brief-details">{t.tell}</label>
           <textarea
             id="brief-details"
             name="details"
-            placeholder="What does your business do, what should this project fix, and is there a site or tool you like?"
+            placeholder={t.placeholder}
             value={details}
             onChange={(event) => setDetails(event.target.value)}
             aria-invalid={Boolean(errors.details)}
@@ -173,7 +250,7 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
         </div>
         <div className="brief-actions" style={{ marginTop: 0 }}>
           <button type="submit" className="btn btn-primary">
-            Create my brief
+            {t.create}
             <Icon name="arrow" className="ic-move" />
           </button>
         </div>
@@ -182,9 +259,9 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
       {brief ? (
         <div className="brief-out">
           <h3 ref={outRef} tabIndex={-1}>
-            Your brief is ready
+            {t.ready}
           </h3>
-          <p>Check it over, then send it the way that suits you.</p>
+          <p>{t.check}</p>
           <pre>{brief}</pre>
           <div className="brief-actions">
             {channels.map((channel) => {
@@ -192,7 +269,7 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
                 return (
                   <a key="email" className="btn btn-primary" href={`${channel.href}?subject=${subject}&body=${body}`}>
                     <Icon name="mail" />
-                    Send by email
+                    {t.byEmail}
                   </a>
                 );
               }
@@ -200,7 +277,7 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
                 return (
                   <a key="whatsapp" className="btn btn-primary" href={`${channel.href}?text=${body}`} target="_blank" rel="noopener">
                     <Icon name="phone" />
-                    Send on WhatsApp
+                    {t.onWhatsApp}
                   </a>
                 );
               }
@@ -215,14 +292,14 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
                     void copy();
                   }}
                 >
-                  Copy and {channel.label.toLowerCase()}
+                  {t.copyAnd} {channel.label.toLowerCase()}
                   <Icon name="arrow-up" />
                 </a>
               );
             })}
             <button type="button" className="btn" onClick={() => void copy()}>
               <Icon name="copy" />
-              Copy brief
+              {t.copy}
             </button>
           </div>
           <p className="status" role="status">
