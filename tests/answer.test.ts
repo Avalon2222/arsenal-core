@@ -5,7 +5,7 @@ import { originAllowed, rateLimit, LIMIT_PER_WINDOW } from "../src/lib/chat/guar
 import { knowledgeText, systemPrompt } from "../src/lib/chat/knowledge.ts";
 import { services } from "../src/content/services.ts";
 import { conceptCases } from "../src/content/cases/index.ts";
-import { conceptWorkFor, featuredWork, work } from "../src/content/work.ts";
+import { conceptWorkFor, work } from "../src/content/work.ts";
 import { formatIDR, formatIDRShort } from "../src/lib/format.ts";
 
 const cases: [string, string][] = [
@@ -126,5 +126,11 @@ test("concept projects are labelled and tell their case study in both languages"
     }
     assert.notEqual(en.summary, id.summary, entry.en.slug);
   }
-  assert.ok(featuredWork.every((item) => !item.concept));
+});
+
+test("the portfolio only shows concept projects, and every service points at real ones", () => {
+  assert.ok(work.every((item) => item.concept), "only concept projects belong on the studio site");
+  for (const service of services) {
+    for (const slug of service.work) assert.ok(work.some((item) => item.slug === slug), `${service.slug} lists unknown work "${slug}"`);
+  }
 });

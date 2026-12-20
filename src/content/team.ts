@@ -13,9 +13,8 @@ export const founders: Founder[] = [
     name: "Adam Mucoffa",
     role: "Founder",
     focus: "Engineering, Data, AI, Alchemist",
-    bio: "Builds the maps, dashboards and assistants in our portfolio: more than 25 products shipped and still live, plus patches merged into open-source libraries that other developers rely on. Background in Computer Science and Computer Engineering.",
+    bio: "Builds the websites, dashboards, chatbots and automations in our portfolio, from the first screen to the server behind it. Background in Computer Science and Computer Engineering.",
     links: [
-      { label: "adammucoffa.com", href: "https://adammucoffa.com" },
       { label: "GitHub", href: "https://github.com/Avalon2222" },
     ],
   },
@@ -32,7 +31,7 @@ export const founders: Founder[] = [
 const foundersIdText: Record<string, Pick<Founder, "focus" | "bio">> = {
   adam: {
     focus: "Engineering, Data, AI, Alchemist",
-    bio: "Membangun peta, dashboard, dan asisten di portofolio kami: lebih dari 25 produk yang sudah rilis dan masih live, plus patch yang di-merge ke library open source yang dipakai developer lain. Berlatar belakang Computer Science dan Computer Engineering.",
+    bio: "Membangun website, dashboard, chatbot, dan otomasi di portofolio kami, dari layar pertama sampai server di belakangnya. Berlatar belakang Computer Science dan Computer Engineering.",
   },
   alfarez: {
     focus: "Industry, Networking, AI, Marketing",

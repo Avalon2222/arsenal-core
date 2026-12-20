@@ -29,7 +29,7 @@ export const generalFaqs: Faq[] = [
   },
   {
     q: "Do you have client references?",
-    a: `${site.name} is a new studio, so the work on this site is our founders' own: products we designed, built and still run. Every one is live and most are open source, so you can judge the quality directly.`,
+    a: `${site.name} is a new studio, so instead of client work we show concept projects: real, live products built for fictional businesses like yours. Try any of them and judge the quality directly.`,
   },
   {
     q: "Where are you based?",
@@ -64,7 +64,7 @@ export const generalFaqsId: Faq[] = [
   },
   {
     q: "Ada referensi klien?",
-    a: `${site.name} adalah studio baru, jadi karya di situs ini milik para founder sendiri: produk yang kami desain, bangun, dan masih kami jalankan. Semuanya live dan sebagian besar open source, jadi Anda bisa menilai kualitasnya langsung.`,
+    a: `${site.name} adalah studio baru, jadi alih-alih karya klien, kami menampilkan proyek konsep: produk nyata yang live, dibuat untuk bisnis fiktif seperti milik Anda. Coba yang mana saja dan nilai kualitasnya langsung.`,
   },
   {
     q: "Kalian berbasis di mana?",

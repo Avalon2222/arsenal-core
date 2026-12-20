@@ -13,7 +13,7 @@ The home page is one long scroll. The menu in the top right scrolls smoothly to 
 | Section | What it holds |
 | --- | --- |
 | `/#services` | The five services, each linking to its own detail page |
-| `/#work` | Concept demos and the founders' own projects |
+| `/#work` | Concept demos built for fictional small businesses |
 | `/#process` | Four steps from first message to launch |
 | `/#pricing` | Price overview for every service |
 | `/#about` | Why the studio exists and the founders |
@@ -60,7 +60,7 @@ Everything visitors read lives in `src/content/`. Pages, the price tables, the s
 | --- | --- |
 | Company name, tagline, contact channels, payment terms | `src/content/site.ts` |
 | Services, packages, prices, delivery times, service FAQs | `src/content/services.ts` |
-| Portfolio projects | `src/content/work.ts` (screenshots in `src/images/work/`, registered in `src/lib/workImages.ts`) |
+| Portfolio projects | `src/content/cases/*.ts`, one file per concept project (screenshots in `src/images/work/`, registered in `src/lib/workImages.ts`) |
 | Founders | `src/content/team.ts` |
 | Process steps and principles | `src/content/process.ts` |
 | General FAQ | `src/content/faq.ts` |
@@ -83,7 +83,7 @@ contact: {
 
 ### Adding a founder or a project
 
-`src/content/team.ts` and `src/content/work.ts` each end with a commented template. Copy it, fill it in, and the About page, the portfolio and the assistant pick it up. For a project screenshot, add a 1440 × 900 `.webp` to `src/images/work/` and register it in `src/lib/workImages.ts`; a project without a screenshot gets a typographic cover.
+Founders live in `src/content/team.ts`. A concept project is one file in `src/content/cases/` (copy an existing one and add it to `cases/index.ts`); the portfolio and the assistant pick it up. For a project screenshot, add a 1440 × 900 `.webp` to `src/images/work/` and register it in `src/lib/workImages.ts`; a project without a screenshot gets a typographic cover.
 
 ## The assistant
 
@@ -107,7 +107,6 @@ All optional. See `.env.example`.
 ## To do
 
 - [ ] Add the studio's email and WhatsApp number in `src/content/site.ts`
-- [ ] Add the second founder in `src/content/team.ts` and their projects in `src/content/work.ts`
 - [ ] Review the prices and terms in `src/content/services.ts` and `src/content/site.ts`
 - [ ] Set `GROQ_API_KEY` in the hosting dashboard to switch the assistant to AI mode
 - [ ] Connect a custom domain and set `NEXT_PUBLIC_SITE_URL`

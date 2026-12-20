@@ -8,7 +8,7 @@ import type { Service } from "../../content/services.ts";
 import { processSteps } from "../../content/process.ts";
 import { contactChannels, site } from "../../content/site.ts";
 import { founders } from "../../content/team.ts";
-import { featuredWork } from "../../content/work.ts";
+import { conceptWorkFor } from "../../content/work.ts";
 import { formatIDR, formatIDRShort } from "../format.ts";
 
 export type Lang = "en" | "id";
@@ -215,10 +215,11 @@ function contactAnswer(lang: Lang): string {
 }
 
 function workAnswer(lang: Lang): string {
-  const lines = featuredWork.map((item) => `- **[${item.title}](${item.live ?? item.code})**: ${item.proves}`).join("\n");
+  const items = conceptWorkFor(lang).slice(0, 4);
+  const lines = items.map((item) => `- **[${item.title}](${item.live ?? item.code})** (${item.kind})`).join("\n");
   return lang === "id"
-    ? `${site.name} studio baru, jadi yang kami tampilkan adalah produk buatan founder sendiri, semuanya live:\n\n${featuredWork.map((item) => `- **[${item.title}](${item.live ?? item.code})** (${item.kind})`).join("\n")}\n\n[Lihat semua karya](/work).`
-    : `${site.name} is a new studio, so the work we show is our founders' own, all of it live:\n\n${lines}\n\n[See all the work](/work).`;
+    ? `${site.name} studio baru, jadi alih-alih karya klien kami menampilkan proyek konsep: produk live untuk bisnis fiktif seperti milik Anda. Beberapa di antaranya:\n\n${lines}\n\n[Lihat semua karya](/work).`
+    : `${site.name} is a new studio, so instead of client work we show concept projects: live products built for fictional businesses like yours. A few of them:\n\n${lines}\n\n[See all the work](/work).`;
 }
 
 function teamAnswer(lang: Lang): string {

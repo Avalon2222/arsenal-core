@@ -65,12 +65,11 @@ const text = {
     processTitle: "How it goes from brief to launch.",
     processSub: "The clock on every delivery time starts when you approve the blueprint.",
     practice: "In practice",
-    keepRunning: "Products we keep running.",
+    keepRunning: "Demos we keep running.",
     builtBefore: "We have built this before.",
     allWork: "All work",
-    keepSub: "These products refresh themselves around the clock without anyone touching them. Your site gets the same attention.",
-    builtSub: "Our founders' own products, live and open to inspect.",
-    builtSubConcept: "A concept project for a business like yours, plus our founders' own products. All live and open to inspect.",
+    keepSub: "Every concept project on this site stays live, updated and watched by us, exactly the way your product would be on a care plan.",
+    builtSub: "Concept projects for businesses like yours. All live, so you can try them right now.",
     questions: "Questions",
     finePrint: (name: string) => `${name}: the fine print.`,
     also: "Also from the studio",
@@ -117,12 +116,11 @@ const text = {
     processTitle: "Dari brief sampai launch.",
     processSub: "Hitungan waktu pengerjaan dimulai saat Anda menyetujui blueprint.",
     practice: "Dalam praktik",
-    keepRunning: "Produk yang terus kami jalankan.",
+    keepRunning: "Demo yang terus kami jalankan.",
     builtBefore: "Kami sudah pernah membangunnya.",
     allWork: "Semua karya",
-    keepSub: "Produk-produk ini memperbarui dirinya sendiri 24 jam tanpa disentuh siapa pun. Situs Anda mendapat perhatian yang sama.",
-    builtSub: "Produk milik para founder sendiri, live dan terbuka untuk diperiksa.",
-    builtSubConcept: "Proyek konsep untuk bisnis seperti milik Anda, ditambah produk milik para founder sendiri. Semuanya live dan terbuka untuk diperiksa.",
+    keepSub: "Setiap proyek konsep di situs ini tetap live, diperbarui, dan kami pantau, persis seperti produk Anda nanti di paket perawatan.",
+    builtSub: "Proyek konsep untuk bisnis seperti milik Anda. Semuanya live, jadi bisa langsung dicoba.",
     questions: "Pertanyaan",
     finePrint: (name: string) => `${name}: detail kecilnya.`,
     also: "Juga dari studio kami",
@@ -309,7 +307,7 @@ export default async function ServicePage({ params }: Props) {
                 </Link>
               }
             >
-              {monthly ? t.keepSub : related.some((item) => item.concept) ? t.builtSubConcept : t.builtSub}
+              {monthly ? t.keepSub : t.builtSub}
             </SectionHead>
             <div className="work-grid reveal">
               {related.map((item) => (

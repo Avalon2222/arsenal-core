@@ -1392,20 +1392,17 @@ a.shot:hover,
   max-width: 720px;
   margin-bottom: 32px;
 }
-.concepts-head .label span:first-child,
-.founders-head span:first-child {
+.concepts-head .label span:first-child {
   margin-right: 0;
   color: var(--gold);
 }
+.concepts-head h2,
 .concepts-head h3 {
   margin-top: 12px;
   font-size: clamp(1.6rem, 3.4vw, 2.1rem);
 }
 .concepts-head .sub {
   margin-top: 12px;
-}
-.founders-head {
-  margin-bottom: 28px;
 }
 .work-links {
   display: flex;
@@ -1509,136 +1506,6 @@ a.shot:hover,
 }
 
 /* ---------- pricing ---------- */
-.matrix {
-  width: 100%;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  border-collapse: separate;
-  border-spacing: 0;
-  background: var(--surface);
-  overflow: hidden;
-}
-.matrix th,
-.matrix td {
-  padding: 18px 20px;
-  text-align: left;
-  vertical-align: middle;
-}
-.matrix thead th {
-  border-bottom: 1px solid var(--border);
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--dim);
-}
-.matrix thead th.is-featured {
-  color: var(--gold);
-}
-.matrix tbody tr + tr th,
-.matrix tbody tr + tr td {
-  border-top: 1px solid var(--border);
-}
-.matrix tbody th {
-  font-weight: 400;
-}
-.matrix tbody th a {
-  display: inline-flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.matrix tbody th a span:first-child {
-  font-family: var(--serif);
-  font-size: 1.3rem;
-  line-height: 1.2;
-  transition: color 0.2s;
-}
-.matrix tbody th a:hover span:first-child {
-  color: var(--gold);
-}
-.matrix tbody th small {
-  font-size: 12.5px;
-  color: var(--dim);
-}
-.matrix td {
-  font-variant-numeric: tabular-nums;
-}
-.matrix td b {
-  display: block;
-  font-weight: 500;
-  font-size: 15.5px;
-  white-space: nowrap;
-}
-.matrix td span {
-  display: block;
-  margin-top: 2px;
-  font-size: 12.5px;
-  color: var(--dim);
-}
-.matrix .is-featured {
-  background: rgba(242, 198, 109, 0.045);
-}
-.matrix .row-care th,
-.matrix .row-care td {
-  background-image: linear-gradient(rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.02));
-}
-@media (max-width: 759px) {
-  .matrix,
-  .matrix tbody,
-  .matrix tr,
-  .matrix th,
-  .matrix td {
-    display: block;
-  }
-  .matrix {
-    border: 0;
-    background: transparent;
-    overflow: visible;
-  }
-  .matrix thead {
-    display: none;
-  }
-  .matrix tbody tr {
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--surface);
-    overflow: hidden;
-  }
-  .matrix tbody tr + tr {
-    margin-top: 12px;
-  }
-  .matrix tbody tr + tr th,
-  .matrix tbody tr + tr td {
-    border-top: 0;
-  }
-  .matrix tbody th {
-    padding: 18px 18px 12px;
-  }
-  .matrix td {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 11px 18px;
-    border-top: 1px solid var(--border) !important;
-  }
-  .matrix td::before {
-    content: attr(data-tier);
-    font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--dim);
-  }
-  .matrix td.is-featured::before {
-    color: var(--gold);
-  }
-  .matrix td > div {
-    text-align: right;
-  }
-}
-
 .packs {
   display: grid;
   gap: 16px;
@@ -1758,6 +1625,22 @@ a.shot:hover,
 }
 .pack .btn {
   margin-top: auto;
+}
+.tier-checks a {
+  font-weight: 500;
+  color: var(--text);
+  transition: color 0.2s;
+}
+.tier-checks a:hover {
+  color: var(--gold);
+}
+.tier-checks span {
+  color: var(--muted);
+}
+.tier-care {
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
 }
 .tabs {
   display: flex;

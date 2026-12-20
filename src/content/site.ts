@@ -43,8 +43,8 @@ export const site = {
   contact: {
     email: "adammucoffa@gmail.com",
     whatsapp: "",
-    fallbackUrl: "https://adammucoffa.com/#contact",
-    fallbackLabel: "Message the founder",
+    fallbackUrl: "https://adfa-stones.vercel.app/#contact",
+    fallbackLabel: "Send us a brief",
   },
 
   /** Commercial terms quoted across the site and by the assistant. */
@@ -86,7 +86,7 @@ export const siteText = {
     deposit: "50% di awal, 50% saat launch",
     payment: "transfer bank dalam rupiah",
     carePlanNotice: "30 hari",
-    fallbackLabel: "Hubungi founder",
+    fallbackLabel: "Kirim brief ke kami",
     nav: [
       { href: "/#services", label: "Layanan" },
       { href: "/#work", label: "Karya" },
