@@ -277,7 +277,7 @@ export const servicesId: Record<string, ServiceText> = {
       },
       {
         q: "Bisa bertanya ke data pakai bahasa sehari-hari?",
-        a: "Bisa, di paket Pro. Kami pernah membuatnya: Talk to the Data menjawab pertanyaan dari puluhan dataset dan menunjukkan baris data di balik setiap angka.",
+        a: "Bisa, di paket Pro. Anda mengetik pertanyaan dengan bahasa sehari-hari dan mendapat jawabannya dalam bentuk angka atau grafik, lengkap dengan baris data di baliknya supaya bisa dicek.",
       },
       {
         q: "Perlu lisensi Power BI atau Tableau?",

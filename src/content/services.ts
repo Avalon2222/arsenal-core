@@ -154,7 +154,7 @@ export const services: Service[] = [
         a: "Yes. We move the content worth keeping, set up redirects so Google does not lose your pages, and retire the old one.",
       },
     ],
-    work: ["eye-of-garuda", "disaster-ops", "adammucoffa", "cyber-attack-map-id"],
+    work: ["sela-coffee", "garis-barber"],
   },
   {
     slug: "ai-chatbots",
@@ -270,7 +270,7 @@ export const services: Service[] = [
         a: "It tells the customer plainly and offers your contact channel. From the Growth package up, it also notifies you with the transcript so you can step in.",
       },
     ],
-    work: ["talk-to-the-data", "adammucoffa", "eye-of-garuda", "discord-ai-partner"],
+    work: ["tepi-kala", "sigap-wa", "telusur"],
   },
   {
     slug: "data-dashboards",
@@ -378,14 +378,14 @@ export const services: Service[] = [
       },
       {
         q: "Can we ask questions in plain language?",
-        a: "Yes, in the Pro package. We have built this before: Talk to the Data answers questions across dozens of datasets and shows the rows behind every number.",
+        a: "Yes, in the Pro package. You type a question in plain language and get the answer as a number or a chart, with the rows behind it so you can check.",
       },
       {
         q: "Do we need Power BI or Tableau licences?",
         a: "No. Dashboards are built with open-source tools, so there is no per-user licence fee.",
       },
     ],
-    work: ["dc-impact-dashboard", "garuda-ledger", "strait-watch", "talk-to-the-data"],
+    work: ["laris-board", "takar", "ketuk-pos"],
   },
   {
     slug: "automation",
@@ -500,7 +500,7 @@ export const services: Service[] = [
         a: "On cloud services registered to you. Many small workflows fit inside free tiers. Paid usage is billed at cost and estimated upfront.",
       },
     ],
-    work: ["cyber-attack-map-id", "garuda-ledger", "disaster-ops"],
+    work: ["ops-autopilot", "tilik-transfer", "tutur"],
   },
   {
     slug: "care-plans",
@@ -619,7 +619,7 @@ export const services: Service[] = [
         a: "Managing it is. Most small sites sit comfortably in a free hosting tier. When a paid tier is needed, it is billed at cost with no markup.",
       },
     ],
-    work: ["cyber-attack-map-id", "disaster-ops", "garuda-ledger"],
+    work: ["sela-coffee", "sigap-wa", "laris-board"],
   },
 ];
 

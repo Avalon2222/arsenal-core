@@ -2,11 +2,10 @@ import Link from "next/link";
 import { ConceptWork } from "@/components/ConceptWork";
 import { ContactSection } from "@/components/ContactSection";
 import { FaqList } from "@/components/Faq";
-import { FeaturedProject } from "@/components/FeaturedProject";
 import { HeroCore } from "@/components/HeroCore";
 import { Testimonials } from "@/components/Testimonials";
 import { Icon } from "@/components/Icon";
-import { PricingMatrix } from "@/components/Pricing";
+import { PricingTiers } from "@/components/Pricing";
 import { SectionHead } from "@/components/SectionHead";
 import { ServiceCard } from "@/components/ServiceCard";
 import { Steps } from "@/components/Steps";
@@ -16,9 +15,14 @@ import { principlesFor } from "@/content/process";
 import { servicesFor } from "@/content/services";
 import { site } from "@/content/site";
 import { founders } from "@/content/team";
-import { conceptWorkFor, featuredWorkFor, workList } from "@/content/work";
+import { conceptWorkFor } from "@/content/work";
 import { localize } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
+
+const conceptCount = conceptWorkFor("en").length;
+
+/** One or two concept projects per service on the home page; /work shows them all. */
+const homePicks = ["sela-coffee", "tepi-kala", "laris-board", "ops-autopilot", "sigap-wa", "tilik-transfer"];
 
 const tools = ["Next.js", "TypeScript", "Python", "WhatsApp Business Platform", "Google Sheets", "DuckDB", "Vercel"];
 
@@ -31,7 +35,7 @@ const text = {
     start: "Start a project",
     seeWork: "See our work",
     facts: [
-      ["25+", "products shipped by our founders, all live"],
+      [`${conceptCount}`, "live demos built for businesses like yours"],
       ["3–5 days", "from approved brief to a live landing page"],
       ["100%", "of the code and accounts belong to you"],
     ],
@@ -42,9 +46,7 @@ const text = {
     servicesSub: "Each one comes as a fixed package with a clear price and delivery date. Pick one, or combine them into a single project.",
     workLabel: "Selected work",
     workTitle: "Proof, not promises.",
-    workSub: "We are a new studio, so instead of client logos here is what our founders have shipped on their own. Every project is live. Go ahead and poke around.",
-    workSubConcept: "Start with the demos made for businesses like yours: fictional clients, real working products. Below them is what our founders have shipped on their own. Everything is live. Go ahead and poke around.",
-    foundersLabel: "From our founders",
+    workSub: "We are a new studio, so instead of client logos you get the real thing: working demos you can open and try right now.",
     seeAll: (count: number) => `See all ${count} projects`,
     processLabel: "Process",
     processTitle: "From first message to launch in four steps.",
@@ -61,7 +63,7 @@ const text = {
     aboutP1: "A corner shop with a clear website, an assistant that answers at midnight and a dashboard that shows yesterday's sales competes differently.",
     aboutP1strong: "None of that needs a large budget any more. It needs someone who knows how to build it properly.",
     aboutP2: `That is the whole idea behind ${site.name}, short for ${site.expansion}: well-made digital tools, sized and priced for businesses with five employees rather than five hundred. We keep the studio small on purpose, so the people you brief are the people who build.`,
-    aboutP3: "We are based in Indonesia and work in English and Bahasa Indonesia. Before starting the studio, our founders spent their time shipping their own products: live maps, data dashboards and AI assistants, more than twenty-five of them, all still running.",
+    aboutP3: "We are based in Indonesia and work in English and Bahasa Indonesia. Every demo on this site was designed, built and is still run by the two of us, so what you see is exactly what you would get.",
     teamTitle: founders.length > 1 ? "Two founders. No middlemen." : "Founder-led. No middlemen.",
     teamSub: "No sales team, no account managers and no juniors learning on your project. You work with the founders from the first message to launch day.",
     faqLabel: "Questions",
@@ -76,7 +78,7 @@ const text = {
     start: "Mulai proyek",
     seeWork: "Lihat karya kami",
     facts: [
-      ["25+", "produk yang sudah dirilis para founder, semuanya live"],
+      [`${conceptCount}`, "demo live untuk bisnis seperti milik Anda"],
       ["3–5 hari", "dari brief disetujui sampai landing page tayang"],
       ["100%", "kode dan akunnya milik Anda"],
     ],
@@ -87,9 +89,7 @@ const text = {
     servicesSub: "Masing-masing berupa paket tetap dengan harga dan tanggal selesai yang jelas. Pilih satu, atau gabungkan jadi satu proyek.",
     workLabel: "Karya pilihan",
     workTitle: "Bukti, bukan janji.",
-    workSub: "Kami studio baru, jadi alih-alih logo klien, inilah yang sudah dirilis para founder sendiri. Semua proyeknya live. Silakan dicoba.",
-    workSubConcept: "Mulai dari demo yang dibuat untuk bisnis seperti milik Anda: kliennya fiktif, produknya benar-benar jalan. Di bawahnya ada produk yang dirilis para founder sendiri. Semuanya live. Silakan dicoba.",
-    foundersLabel: "Dari para founder",
+    workSub: "Kami studio baru, jadi alih-alih logo klien, Anda bisa langsung mencoba hasil nyatanya: demo yang benar-benar jalan dan bisa dibuka sekarang juga.",
     seeAll: (count: number) => `Lihat semua ${count} proyek`,
     processLabel: "Proses",
     processTitle: "Dari pesan pertama sampai launch dalam empat langkah.",
@@ -106,7 +106,7 @@ const text = {
     aboutP1: "Toko di ujung jalan yang punya website jelas, asisten yang menjawab tengah malam, dan dashboard berisi penjualan kemarin akan bersaing dengan cara yang berbeda.",
     aboutP1strong: "Semua itu tidak lagi butuh anggaran besar. Yang dibutuhkan adalah orang yang tahu cara membangunnya dengan benar.",
     aboutP2: `Itulah ide di balik ${site.name}, singkatan dari ${site.expansion}: tools digital yang dibuat dengan baik, dengan ukuran dan harga untuk bisnis dengan lima karyawan, bukan lima ratus. Studio ini sengaja kami jaga tetap kecil, supaya orang yang Anda briefing adalah orang yang membangunnya.`,
-    aboutP3: "Kami berbasis di Indonesia dan bekerja dalam Bahasa Indonesia dan Inggris. Sebelum memulai studio ini, para founder sibuk merilis produk sendiri: peta live, dashboard data, dan asisten AI, lebih dari dua puluh lima, semuanya masih berjalan.",
+    aboutP3: "Kami berbasis di Indonesia dan bekerja dalam Bahasa Indonesia dan Inggris. Setiap demo di situs ini didesain, dibangun, dan masih dijalankan oleh kami berdua, jadi yang Anda lihat adalah persis yang akan Anda dapat.",
     teamTitle: founders.length > 1 ? "Dua founder. Tanpa perantara." : "Dipimpin founder. Tanpa perantara.",
     teamSub: "Tidak ada tim sales, account manager, atau junior yang belajar di proyek Anda. Anda bekerja dengan para founder dari pesan pertama sampai hari launch.",
     faqLabel: "Pertanyaan",
@@ -120,8 +120,6 @@ export default async function HomePage() {
   const t = text[lang];
   const to = (path: string) => localize(lang, path);
   const services = servicesFor(lang);
-  const work = workList(lang);
-  const hasConcepts = conceptWorkFor(lang).length > 0;
   return (
     <>
       <section className="hero">
@@ -183,20 +181,12 @@ export default async function HomePage() {
       <section className="section section-alt" id="work" aria-labelledby="work-title">
         <div className="wrap">
           <SectionHead number="02" label={t.workLabel} id="work-title" title={t.workTitle}>
-            {hasConcepts ? t.workSubConcept : t.workSub}
+            {t.workSub}
           </SectionHead>
-          <ConceptWork headingId="concepts-title" />
-          {hasConcepts ? (
-            <p className="label founders-head reveal">
-              <span>{t.foundersLabel}</span>
-            </p>
-          ) : null}
-          {featuredWorkFor(lang).map((item, index) => (
-            <FeaturedProject key={item.slug} item={item} index={index} />
-          ))}
+          <ConceptWork headingId="concepts-title" picks={homePicks} />
           <p className="section-foot reveal">
             <Link className="text-link" href={to("/work")}>
-              {t.seeAll(work.length)}
+              {t.seeAll(conceptCount)}
               <Icon name="arrow" />
             </Link>
           </p>
@@ -228,7 +218,7 @@ export default async function HomePage() {
           >
             {t.pricingSub}
           </SectionHead>
-          <PricingMatrix />
+          <PricingTiers />
         </div>
       </section>
 

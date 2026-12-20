@@ -10,7 +10,16 @@ type Filter = { slug: string; label: string; count: number };
  * Filter chips over the portfolio. The cards are rendered on the server and passed in
  * with the services they belong to, so filtering only toggles visibility.
  */
-export function WorkGrid({ filters, cards }: { filters: Filter[]; cards: { slug: string; services: string[]; node: ReactNode }[] }) {
+export function WorkGrid({
+  filters,
+  cards,
+  wide = false,
+}: {
+  filters: Filter[];
+  cards: { slug: string; services: string[]; node: ReactNode }[];
+  /** Two large cards per row instead of three. */
+  wide?: boolean;
+}) {
   const id = useLang() === "id";
   const [active, setActive] = useState("all");
   const visible = cards.filter((card) => active === "all" || card.services.includes(active));
@@ -29,7 +38,7 @@ export function WorkGrid({ filters, cards }: { filters: Filter[]; cards: { slug:
       <p className="sr" role="status">
         {id ? `${visible.length} proyek ditampilkan` : `${visible.length} ${visible.length === 1 ? "project" : "projects"} shown`}
       </p>
-      <div className="work-grid">
+      <div className={wide ? "work-grid two" : "work-grid"}>
         {visible.map((card) => (
           <div key={card.slug} style={{ display: "contents" }}>
             {card.node}

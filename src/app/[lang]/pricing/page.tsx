@@ -4,7 +4,7 @@ import { CtaBand } from "@/components/CtaBand";
 import { FaqList, FaqSchema } from "@/components/Faq";
 import { Icon } from "@/components/Icon";
 import { PageHero } from "@/components/PageHero";
-import { PackageCards, PricingMatrix } from "@/components/Pricing";
+import { PackageCards, PricingTiers } from "@/components/Pricing";
 import { PricingTabs } from "@/components/PricingTabs";
 import { SectionHead } from "@/components/SectionHead";
 import { generalFaqsFor } from "@/content/faq";
@@ -111,7 +111,7 @@ export default async function PricingPage() {
           <SectionHead number="01" label={t.glanceLabel} id="overview-title" title={t.glanceTitle}>
             {t.glanceSub}
           </SectionHead>
-          <PricingMatrix />
+          <PricingTiers />
         </div>
       </section>
 
