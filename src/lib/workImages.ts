@@ -12,6 +12,7 @@ import opsAutopilot from "@/images/work/ops-autopilot.webp";
 import selaCoffee from "@/images/work/sela-coffee.webp";
 import sigapWa from "@/images/work/sigap-wa.webp";
 import straitWatch from "@/images/work/strait-watch.webp";
+import takar from "@/images/work/takar.webp";
 import talkToTheData from "@/images/work/talk-to-the-data.webp";
 import telusur from "@/images/work/telusur.webp";
 import tepatShift from "@/images/work/tepat-shift.webp";
@@ -32,6 +33,7 @@ export const workImages: Record<string, StaticImageData> = {
   "sela-coffee": selaCoffee,
   "sigap-wa": sigapWa,
   "strait-watch": straitWatch,
+  takar,
   "talk-to-the-data": talkToTheData,
   telusur,
   "tepat-shift": tepatShift,
