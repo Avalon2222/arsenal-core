@@ -10,6 +10,7 @@ import ketukPos from "@/images/work/ketuk-pos.webp";
 import larisBoard from "@/images/work/laris-board.webp";
 import opsAutopilot from "@/images/work/ops-autopilot.webp";
 import pindaiNota from "@/images/work/pindai-nota.webp";
+import sahutReview from "@/images/work/sahut-review.webp";
 import selaCoffee from "@/images/work/sela-coffee.webp";
 import sigapWa from "@/images/work/sigap-wa.webp";
 import straitWatch from "@/images/work/strait-watch.webp";
@@ -34,6 +35,7 @@ export const workImages: Record<string, StaticImageData> = {
   "laris-board": larisBoard,
   "ops-autopilot": opsAutopilot,
   "pindai-nota": pindaiNota,
+  "sahut-review": sahutReview,
   "sela-coffee": selaCoffee,
   "sigap-wa": sigapWa,
   "strait-watch": straitWatch,
