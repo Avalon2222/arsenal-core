@@ -7,10 +7,11 @@ import sela from "./sela-coffee.ts";
 import sigapWa from "./sigap-wa.ts";
 import tepiKala from "./tepi-kala.ts";
 import telusur from "./telusur.ts";
+import tepatShift from "./tepat-shift.ts";
 
 /**
  * Concept projects: demos built for fictional small businesses, one per service.
  * To add one, create content/cases/<slug>.ts (see the ConceptCase type), import it
  * here and add it to the list. The order here is the order on the site.
  */
-export const conceptCases: ConceptCase[] = [sela, garisBarber, tepiKala, sigapWa, telusur, larisBoard, opsAutopilot, ketukPos];
+export const conceptCases: ConceptCase[] = [sela, garisBarber, tepiKala, sigapWa, telusur, larisBoard, opsAutopilot, ketukPos, tepatShift];
