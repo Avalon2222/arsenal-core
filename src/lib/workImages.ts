@@ -14,6 +14,7 @@ import sigapWa from "@/images/work/sigap-wa.webp";
 import straitWatch from "@/images/work/strait-watch.webp";
 import talkToTheData from "@/images/work/talk-to-the-data.webp";
 import telusur from "@/images/work/telusur.webp";
+import tepatShift from "@/images/work/tepat-shift.webp";
 import tepiKala from "@/images/work/tepi-kala.webp";
 
 /** Screenshots by the `image` key used in content/work.ts. All are 16:10. */
@@ -33,5 +34,6 @@ export const workImages: Record<string, StaticImageData> = {
   "strait-watch": straitWatch,
   "talk-to-the-data": talkToTheData,
   telusur,
+  "tepat-shift": tepatShift,
   "tepi-kala": tepiKala,
 };
