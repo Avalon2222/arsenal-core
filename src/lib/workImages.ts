@@ -9,6 +9,7 @@ import garudaLedger from "@/images/work/garuda-ledger.webp";
 import ketukPos from "@/images/work/ketuk-pos.webp";
 import larisBoard from "@/images/work/laris-board.webp";
 import opsAutopilot from "@/images/work/ops-autopilot.webp";
+import pindaiNota from "@/images/work/pindai-nota.webp";
 import selaCoffee from "@/images/work/sela-coffee.webp";
 import sigapWa from "@/images/work/sigap-wa.webp";
 import straitWatch from "@/images/work/strait-watch.webp";
@@ -32,6 +33,7 @@ export const workImages: Record<string, StaticImageData> = {
   "ketuk-pos": ketukPos,
   "laris-board": larisBoard,
   "ops-autopilot": opsAutopilot,
+  "pindai-nota": pindaiNota,
   "sela-coffee": selaCoffee,
   "sigap-wa": sigapWa,
   "strait-watch": straitWatch,
