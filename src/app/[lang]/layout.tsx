@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Chat } from "@/components/Chat";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { LangPicker } from "@/components/LangPicker";
 import { LangProvider } from "@/components/LangProvider";
 import { InPageLinks } from "@/components/InPageLinks";
 import { Reveal } from "@/components/Reveal";
@@ -135,6 +136,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           <Chat />
           <Reveal />
           <InPageLinks />
+          <LangPicker />
         </LangProvider>
       </body>
     </html>
