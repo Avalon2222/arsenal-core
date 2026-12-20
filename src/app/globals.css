@@ -2756,6 +2756,161 @@ fieldset.field {
   transition-delay: 0.24s;
 }
 
+/* ---------- first-visit language picker ---------- */
+.picker {
+  position: fixed;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 60;
+  width: min(360px, calc(100% - 24px));
+  padding: 14px 14px 16px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: rgba(11, 15, 27, 0.94);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  opacity: 0;
+  transform: translate(-50%, 18px);
+  transition: opacity 0.45s var(--ease), transform 0.45s var(--ease);
+}
+.picker.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+@media (min-width: 900px) {
+  .picker {
+    left: auto;
+    right: 24px;
+    bottom: 24px;
+    transform: translateY(18px);
+  }
+  .picker.show {
+    transform: none;
+  }
+}
+.picker-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--gold);
+}
+.picker-head p {
+  flex: 1;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.picker-alt {
+  color: var(--dim);
+}
+.picker-close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: -6px -6px -6px 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  transition: background 0.2s, color 0.2s;
+}
+.picker-close:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+}
+.picker-opts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+.picker-opts button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+  font-size: 14px;
+  white-space: nowrap;
+  transition: border-color 0.25s var(--ease), background 0.25s var(--ease), color 0.25s var(--ease);
+}
+.picker-opts button:hover {
+  border-color: rgba(242, 198, 109, 0.55);
+}
+.picker-opts button[aria-pressed="true"] {
+  border-color: rgba(242, 198, 109, 0.6);
+  background: var(--gold-soft);
+  color: var(--gold);
+}
+.picker-opts .check {
+  display: none;
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.2;
+}
+.picker-opts button[aria-pressed="true"] .check {
+  display: block;
+}
+.picker-hint {
+  margin-top: 10px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--dim);
+}
+.picker-time {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.picker-time i {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+  transform-origin: left;
+}
+.picker.show .picker-time i {
+  animation: picker-time 14s linear forwards;
+}
+.picker:focus-within .picker-time i {
+  animation-play-state: paused;
+}
+@media (hover: hover) {
+  .picker:hover .picker-time i {
+    animation-play-state: paused;
+  }
+}
+@keyframes picker-time {
+  to {
+    transform: scaleX(0);
+  }
+}
+/* The picker and the Quartermaster button share the bottom-right corner. */
+@media (min-width: 900px) {
+  .picker {
+    bottom: 96px;
+  }
+}
+@media (max-width: 899px) {
+  .picker-open .fab {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .picker {
+    transition: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

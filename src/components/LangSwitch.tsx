@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { localize, stripLang } from "@/lib/i18n";
+import { rememberLang } from "@/lib/langPref";
 import type { Lang } from "@/lib/i18n";
 import { useLang } from "./LangProvider";
 
@@ -48,6 +49,7 @@ export function LangSwitch({ className = "" }: { className?: string }) {
             className={option.lang === lang ? "is-active" : undefined}
             scroll={false}
             onClick={(event) => {
+              rememberLang(option.lang);
               if (!onHome || option.lang === lang || event.metaKey || event.ctrlKey || event.shiftKey) return;
               const section = sectionInView();
               if (!section) return;
