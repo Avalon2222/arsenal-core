@@ -23,7 +23,7 @@ export const founders: Founder[] = [
     name: "Alfarez Prajantoro",
     role: "Founder",
     focus: "Industry, Networking, AI, Marketing",
-    bio: "Trained in Industrial Engineering and a data analyst by trade. Reads a business the way an engineer reads a production line: where time, cost and quality leak, and what fixing them is worth. Finds the companies that need us, shapes every offer around their real numbers and makes sure each launch reaches the people it was built for.",
+    bio: "Background in Industrial Engineering, and a data analyst by trade. Reads a business the way an engineer reads a production line: where time, cost and quality leak, and what fixing them is worth. Finds the companies that need us, shapes every offer around their real numbers and makes sure each launch reaches the people it was built for.",
     links: [{ label: "alfarezprajantoro.com", href: "https://www.linkedin.com/in/muhammad-alfarez-prajantoro-a62a3820b/" }],
   },
 ];
