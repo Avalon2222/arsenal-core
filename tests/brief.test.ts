@@ -62,9 +62,10 @@ test("briefs use Web3Forms when its key is set, FormSubmit otherwise", async () 
 
 test("a brief goes to every Web3Forms inbox, once each", async () => {
   const { briefRequests, web3formsKeys } = await import("../src/lib/brief.ts");
-  assert.deepEqual(web3formsKeys(" key-a, key-b ,key-a,, "), ["key-a", "key-b"]);
-  assert.deepEqual(web3formsKeys(undefined), []);
-  const requests = briefRequests(readBrief(good)!, "ADFA STONES", "adammucoffa@gmail.com", web3formsKeys("key-a,key-b,key-c"));
+  assert.deepEqual(web3formsKeys(" key-a, key-b ,key-a,, ", []), ["key-a", "key-b"]);
+  assert.deepEqual(web3formsKeys("key-a", ["key-x", "key-a"]), ["key-a", "key-x"]);
+  assert.deepEqual(web3formsKeys(undefined, ["key-x"]), [], "no main key, no extra inboxes");
+  const requests = briefRequests(readBrief(good)!, "ADFA STONES", "adammucoffa@gmail.com", web3formsKeys("key-a,key-b", ["key-c"]));
   assert.deepEqual(requests.map((request) => request.body.access_key), ["key-a", "key-b", "key-c"]);
   for (const request of requests) assert.equal(request.body.replyto, "budi@example.com");
 });
