@@ -43,7 +43,7 @@ test("a visitor can send only a few briefs per window", () => {
 test("email is offered as a contact channel", () => {
   const channels = contactChannels("en");
   assert.equal(channels[0]?.kind, "email");
-  assert.equal(channels[0]?.href, "mailto:adammucoffa@gmail.com");
+  assert.equal(channels[0]?.href, "mailto:adfastones@gmail.com");
 });
 
 test("briefs use Web3Forms when its key is set, FormSubmit otherwise", async () => {
