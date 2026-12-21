@@ -15,9 +15,17 @@ export const SEND_TIMEOUT_MS = 60_000;
 
 export type BriefRequest = { url: string; body: Record<string, string> };
 
-/** "key-a, key-b" → ["key-a", "key-b"], without blanks or repeats. */
-export function web3formsKeys(value = process.env.NEXT_PUBLIC_WEB3FORMS_KEY): string[] {
-  return [...new Set((value ?? "").split(/[\s,;]+/).filter(Boolean))];
+/**
+ * Extra Web3Forms inboxes that get a copy of every brief, one form each (public keys, safe to
+ * ship): the studio inbox adfastones@gmail.com, then Alfarez's inbox once it is verified.
+ * They only join when the main key is set, so preview builds keep using FormSubmit.
+ */
+export const EXTRA_INBOX_KEYS = ["411b4bac-e9f3-4886-8b65-a5c135456d52"];
+
+/** "key-a, key-b" plus the extra inboxes → ["key-a", "key-b", …], without blanks or repeats. */
+export function web3formsKeys(value = process.env.NEXT_PUBLIC_WEB3FORMS_KEY, extra: readonly string[] = EXTRA_INBOX_KEYS): string[] {
+  const main = (value ?? "").split(/[\s,;]+/).filter(Boolean);
+  return main.length ? [...new Set([...main, ...extra])] : [];
 }
 
 /** One request per inbox. Empty when there is nowhere to send the brief. */
