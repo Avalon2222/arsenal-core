@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { Package, Service } from "@/content/services";
 import { carePlansFor, projectServicesFor } from "@/content/services";
-import { formatPrice } from "@/lib/format";
 import { localize } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
 import { Icon } from "./Icon";
@@ -13,13 +12,14 @@ const text = {
       { name: "The full setup", text: "What most running businesses need, without the extras they don't." },
       { name: "Built around you", text: "Connected to the rest of your operation and ready to scale." },
     ],
-    oneOff: "One-off, per service",
-    note: "Project prices are one-off and start from the figure shown. Care plans are per month. All prices in Indonesian rupiah.",
+    priceLabel: "Price",
+    price: "Tailored to you",
+    consult: "Free consultation first",
+    note: "Every business needs something slightly different, so we do not put one number on every project. Tell us what you need and a founder replies, usually within one working day, with a price that fits. It is free, with no obligation.",
     flag: "Most chosen",
-    perMonth: "Per month",
-    from: "From",
-    month: " / month",
-    choose: "Choose",
+    monthly: "billed monthly",
+    contact: "Contact us",
+    about: "about",
   },
   id: {
     tiers: [
@@ -27,15 +27,41 @@ const text = {
       { name: "Paket lengkap", text: "Yang dibutuhkan kebanyakan bisnis yang sudah berjalan, tanpa tambahan yang tidak perlu." },
       { name: "Dibuat khusus", text: "Tersambung ke seluruh operasional Anda dan siap tumbuh." },
     ],
-    oneOff: "Sekali bayar, per layanan",
-    note: "Harga proyek dibayar sekali dan dimulai dari angka yang tertera. Paket perawatan dibayar per bulan. Semua harga dalam rupiah.",
+    priceLabel: "Harga",
+    price: "Sesuai kebutuhan",
+    consult: "Konsultasi gratis dulu",
+    note: "Kebutuhan setiap bisnis berbeda, jadi kami tidak memasang satu angka untuk semua proyek. Ceritakan kebutuhan Anda, lalu founder akan membalas, biasanya dalam satu hari kerja, dengan harga yang pas. Gratis dan tanpa kewajiban.",
     flag: "Paling dipilih",
-    perMonth: "Per bulan",
-    from: "Mulai",
-    month: " / bulan",
-    choose: "Pilih",
+    monthly: "ditagih bulanan",
+    contact: "Hubungi kami",
+    about: "soal",
   },
 };
+
+/** Where the price used to be: prices are agreed in a conversation, never published. */
+function QuoteSlot({ lang, meta }: { lang: "en" | "id"; meta?: string }) {
+  const t = text[lang];
+  return (
+    <div className="pack-price pack-quote">
+      <small>{t.priceLabel}</small>
+      <b>{t.price}</b>
+      <p className="pack-meta">
+        <Icon name={meta ? "clock" : "chat"} />
+        {meta ?? t.consult}
+      </p>
+    </div>
+  );
+}
+
+function ContactButton({ lang, href, label, primary }: { lang: "en" | "id"; href: string; label: string; primary?: boolean }) {
+  const t = text[lang];
+  return (
+    <Link className={`btn btn-block${primary ? " btn-primary" : ""}`} href={localize(lang, href)} aria-label={`${t.contact} ${t.about} ${label}`}>
+      {t.contact}
+      <Icon name="arrow" className="ic-move" />
+    </Link>
+  );
+}
 
 /** The three sizes as cards, each listing what that size gets in every service plus its care plan. */
 export async function PricingTiers() {
@@ -49,7 +75,6 @@ export async function PricingTiers() {
       <div className="packs">
         {tiers.map(({ tier, label }, index) => {
           const intro = t.tiers[index];
-          const from = Math.min(...projectServices.map((service) => service.packages[index]?.price ?? Infinity));
           const care = carePlans.packages[index];
           const featured = index === 1;
           return (
@@ -58,14 +83,7 @@ export async function PricingTiers() {
               <p className="pack-tier">{label}</p>
               <h3>{intro.name}</h3>
               <p className="pack-for">{intro.text}</p>
-              <div className="pack-price">
-                <small>{t.from}</small>
-                <b>{formatPrice(lang, from)}</b>
-                <p className="pack-meta">
-                  <Icon name="clock" />
-                  {t.oneOff}
-                </p>
-              </div>
+              <QuoteSlot lang={lang} />
               <ul className="checks tier-checks">
                 {projectServices.map((service) => (
                   <li key={service.slug}>
@@ -79,20 +97,12 @@ export async function PricingTiers() {
                   <li className="tier-care">
                     <Icon name="check" />
                     <span>
-                      <Link href={localize(lang, `/services/${carePlans.slug}`)}>{care.name}</Link> {formatPrice(lang, care.price)}
-                      {t.month}
+                      <Link href={localize(lang, `/services/${carePlans.slug}`)}>{care.name}</Link>, {t.monthly}
                     </span>
                   </li>
                 ) : null}
               </ul>
-              <Link
-                className={`btn btn-block${featured ? " btn-primary" : ""}`}
-                href={localize(lang, `/?package=${tier}#contact`)}
-                aria-label={`${t.choose} ${label}`}
-              >
-                {t.choose} {label}
-                <Icon name="arrow" className="ic-move" />
-              </Link>
+              <ContactButton lang={lang} href={`/?package=${tier}#contact`} label={label} primary={featured} />
             </article>
           );
         })}
@@ -105,24 +115,13 @@ export async function PricingTiers() {
 export async function PackageCard({ service, pack }: { service: Service; pack: Package }) {
   const lang = await getLang();
   const t = text[lang];
-  const monthly = service.billing === "monthly";
   return (
     <article className={`pack${pack.featured ? " featured" : ""}`}>
       {pack.featured ? <span className="pack-flag">{t.flag}</span> : null}
       <p className="pack-tier">{pack.label}</p>
       <h3>{pack.name}</h3>
       <p className="pack-for">{pack.bestFor}</p>
-      <div className="pack-price">
-        <small>{monthly ? t.perMonth : t.from}</small>
-        <b>
-          {formatPrice(lang, pack.price)}
-          {monthly ? <span>{t.month}</span> : null}
-        </b>
-        <p className="pack-meta">
-          <Icon name="clock" />
-          {pack.meta}
-        </p>
-      </div>
+      <QuoteSlot lang={lang} meta={pack.meta} />
       <ul className="checks">
         {pack.features.map((feature) => (
           <li key={feature}>
@@ -131,14 +130,7 @@ export async function PackageCard({ service, pack }: { service: Service; pack: P
           </li>
         ))}
       </ul>
-      <Link
-        className={`btn btn-block${pack.featured ? " btn-primary" : ""}`}
-        href={localize(lang, `/?service=${service.slug}&package=${pack.tier}#contact`)}
-        aria-label={`${t.choose} ${pack.label}: ${pack.name}`}
-      >
-        {t.choose} {pack.label}
-        <Icon name="arrow" className="ic-move" />
-      </Link>
+      <ContactButton lang={lang} href={`/?service=${service.slug}&package=${pack.tier}#contact`} label={`${pack.label}: ${pack.name}`} primary={pack.featured} />
     </article>
   );
 }

@@ -6,7 +6,6 @@ import { knowledgeText, systemPrompt } from "../src/lib/chat/knowledge.ts";
 import { services } from "../src/content/services.ts";
 import { conceptCases } from "../src/content/cases/index.ts";
 import { conceptWorkFor, work } from "../src/content/work.ts";
-import { formatIDR, formatIDRShort } from "../src/lib/format.ts";
 
 const cases: [string, string][] = [
   ["How much is a landing page?", "price:websites"],
@@ -50,8 +49,8 @@ test("a bare follow-up uses the service from earlier messages", () => {
 test("answers follow the visitor's language", () => {
   assert.equal(detectLang("berapa harga website?"), "id");
   assert.equal(detectLang("how much is a website?"), "en");
-  assert.match(quickAnswer("berapa harga website?").reply, /Rp 111 rb/);
-  assert.match(quickAnswer("how much is a website?").reply, /Rp 111,000/);
+  assert.match(quickAnswer("berapa harga website?").reply, /formulir kontak/);
+  assert.match(quickAnswer("how much is a website?").reply, /contact form/);
 });
 
 test("replies never contain placeholders or empty links", () => {
@@ -63,19 +62,17 @@ test("replies never contain placeholders or empty links", () => {
   }
 });
 
-test("prices are formatted for both languages", () => {
-  assert.equal(formatIDR(2_500_000), "Rp 2,500,000");
-  assert.equal(formatIDRShort(2_500_000), "Rp 2,5 jt");
-  assert.equal(formatIDRShort(12_000_000), "Rp 12 jt");
-  assert.equal(formatIDRShort(350_000), "Rp 350 rb");
+test("prices are never published, by the quick answers or the AI's knowledge", () => {
+  const questions = ["How much is a landing page?", "berapa harga chatbot whatsapp?", "What are your prices?", "berapa harganya?", "how much is a care plan?", "Any discount?", "What services do you offer?"];
+  for (const question of questions) assert.doesNotMatch(quickAnswer(question).reply, /Rp\s?\d|IDR\s?\d|\d{3}[.,]000|\d+\s?(rb|jt|ribu|juta)\b/i, question);
+  assert.doesNotMatch(systemPrompt(), /Rp\s?\d|\d{3}[.,]000/);
 });
 
-test("every service has three packages, in ascending price, and real work", () => {
+test("every service has three packages and real work", () => {
   const slugs = new Set(work.map((item) => item.slug));
   for (const service of services) {
     assert.equal(service.packages.length, 3, service.slug);
     assert.deepEqual(service.packages.map((pack) => pack.tier), ["starter", "growth", "pro"], service.slug);
-    assert.ok(service.packages[0]!.price < service.packages[1]!.price && service.packages[1]!.price < service.packages[2]!.price, service.slug);
     assert.equal(service.packages.filter((pack) => pack.featured).length, 1, service.slug);
     for (const slug of service.work) assert.ok(slugs.has(slug), `${service.slug} → ${slug}`);
   }
@@ -86,11 +83,11 @@ test("every service has three packages, in ascending price, and real work", () =
   }
 });
 
-test("the knowledge block covers every service and price", () => {
+test("the knowledge block covers every service and package", () => {
   const text = knowledgeText();
   for (const service of services) {
     assert.ok(text.includes(service.name), service.name);
-    for (const pack of service.packages) assert.ok(text.includes(formatIDR(pack.price)), pack.name);
+    for (const pack of service.packages) assert.ok(text.includes(pack.name), pack.name);
   }
   assert.ok(systemPrompt().length < 24_000);
 });

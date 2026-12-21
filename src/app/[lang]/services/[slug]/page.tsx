@@ -11,10 +11,9 @@ import { SectionHead } from "@/components/SectionHead";
 import { ServiceCard } from "@/components/ServiceCard";
 import { Steps } from "@/components/Steps";
 import { WorkCard } from "@/components/WorkCard";
-import { getServiceFor, services, servicesFor, startingPrice } from "@/content/services";
+import { getServiceFor, services, servicesFor } from "@/content/services";
 import { site } from "@/content/site";
 import { relatedWork } from "@/content/work";
-import { formatPrice } from "@/lib/format";
 import { localize } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
 import { pageMeta } from "@/lib/meta";
@@ -33,13 +32,12 @@ const text = {
     startCare: "Start a care plan",
     start: "Start a project",
     seePackages: "See packages",
-    plansFrom: "Plans from",
-    startsFrom: "Starts from",
-    mo: " / mo",
+    onRequest: "After a free chat",
+    billing: "Billing",
     commitment: "Commitment",
     delivery: "Delivery",
     pricing: "Pricing",
-    flat: "Flat monthly fee",
+    flat: "Monthly, no lock-in",
     fixed: "Fixed, in writing",
     ownership: "Ownership",
     yours: "100% yours",
@@ -48,7 +46,7 @@ const text = {
     demoTitle: "You are already",
     demoEm: "talking to one.",
     demoText:
-      "The Quartermaster on this site is the product. It answers from our price list and policies, replies in two languages, and admits it when a question is outside what it knows. Yours would do the same with your information.",
+      "The Quartermaster on this site is the product. It answers from our service list and policies, replies in two languages, and admits it when a question is outside what it knows. Yours would do the same with your information.",
     demoAsks: ["How much is a WhatsApp chatbot?", "Berapa lama bikin chatbot?", "What is the capital of France?"],
     fitLabel: "Good fit",
     fitTitle: "This is for you if…",
@@ -56,10 +54,10 @@ const text = {
     plans: "Plans",
     packages: "Packages",
     plansTitle: "Three plans, billed monthly.",
-    packagesTitle: "Three sizes, fixed prices.",
+    packagesTitle: "Three sizes, priced around you.",
     plansSub: `Cancel with ${site.terms.carePlanNotice}' notice. Everything stays in your accounts either way.`,
-    packagesSub: "Prices start from the figure shown and are confirmed in your blueprint before work begins. Need something in between? We quote that too.",
-    note: "All prices in Indonesian rupiah. Third-party costs such as a domain, paid hosting or AI usage are billed at cost.",
+    packagesSub: "Pick the size that sounds closest and contact us. We talk it through, then send a fixed price in your blueprint before any work begins.",
+    note: "Third-party costs such as a domain, paid hosting or AI usage are billed at cost, with no markup.",
     compareAll: "Compare all services",
     processLabel: "Process",
     processTitle: "How it goes from brief to launch.",
@@ -84,13 +82,12 @@ const text = {
     startCare: "Mulai paket perawatan",
     start: "Mulai proyek",
     seePackages: "Lihat paket",
-    plansFrom: "Paket mulai",
-    startsFrom: "Mulai dari",
-    mo: " / bln",
+    onRequest: "Setelah konsultasi gratis",
+    billing: "Pembayaran",
     commitment: "Komitmen",
     delivery: "Pengerjaan",
     pricing: "Harga",
-    flat: "Biaya bulanan tetap",
+    flat: "Bulanan, tanpa kontrak panjang",
     fixed: "Tetap, tertulis",
     ownership: "Kepemilikan",
     yours: "100% milik Anda",
@@ -99,7 +96,7 @@ const text = {
     demoTitle: "Anda sebenarnya sudah",
     demoEm: "ngobrol dengan salah satunya.",
     demoText:
-      "Quartermaster di situs ini adalah produknya. Ia menjawab dari daftar harga dan kebijakan kami, membalas dalam dua bahasa, dan mengaku kalau pertanyaannya di luar pengetahuannya. Asisten Anda akan bekerja sama persis, dengan informasi bisnis Anda.",
+      "Quartermaster di situs ini adalah produknya. Ia menjawab dari daftar layanan dan kebijakan kami, membalas dalam dua bahasa, dan mengaku kalau pertanyaannya di luar pengetahuannya. Asisten Anda akan bekerja sama persis, dengan informasi bisnis Anda.",
     demoAsks: ["Berapa harga chatbot WhatsApp?", "How long does a chatbot take?", "Apa ibu kota Prancis?"],
     fitLabel: "Cocok untuk",
     fitTitle: "Ini untuk Anda kalau…",
@@ -107,10 +104,10 @@ const text = {
     plans: "Paket",
     packages: "Paket",
     plansTitle: "Tiga paket, ditagih bulanan.",
-    packagesTitle: "Tiga ukuran, harga tetap.",
+    packagesTitle: "Tiga ukuran, harga menyesuaikan Anda.",
     plansSub: "Bisa dihentikan dengan pemberitahuan 30 hari. Semuanya tetap ada di akun Anda.",
-    packagesSub: "Harga dimulai dari angka yang tertera dan dikonfirmasi di blueprint sebelum pekerjaan dimulai. Butuh yang di antaranya? Kami tetap kasih harga.",
-    note: "Semua harga dalam rupiah. Biaya pihak ketiga seperti domain, hosting berbayar, atau pemakaian AI ditagih sesuai biaya asli.",
+    packagesSub: "Pilih ukuran yang paling mendekati, lalu hubungi kami. Kita bahas bersama, lalu harga tetapnya kami tulis di blueprint sebelum pekerjaan dimulai.",
+    note: "Biaya pihak ketiga seperti domain, hosting berbayar, atau pemakaian AI ditagih sesuai biaya asli, tanpa markup.",
     compareAll: "Bandingkan semua layanan",
     processLabel: "Proses",
     processTitle: "Dari brief sampai launch.",
@@ -149,7 +146,6 @@ export default async function ServicePage({ params }: Props) {
   if (!service) notFound();
 
   const monthly = service.billing === "monthly";
-  const from = formatPrice(lang, startingPrice(service));
   const related = relatedWork(lang, service.slug, service.work).slice(0, 3);
   const others = servicesFor(lang).filter((other) => other.slug !== service.slug);
 
@@ -164,8 +160,6 @@ export default async function ServicePage({ params }: Props) {
     offers: service.packages.map((pack) => ({
       "@type": "Offer",
       name: `${pack.label}: ${pack.name}`,
-      price: pack.price,
-      priceCurrency: "IDR",
       description: pack.bestFor,
     })),
   };
@@ -198,18 +192,15 @@ export default async function ServicePage({ params }: Props) {
         </div>
         <dl className="meta-row reveal" data-delay="4">
           <div>
-            <dt>{monthly ? t.plansFrom : t.startsFrom}</dt>
-            <dd>
-              {from}
-              {monthly ? t.mo : ""}
-            </dd>
+            <dt>{t.pricing}</dt>
+            <dd>{t.onRequest}</dd>
           </div>
           <div>
             <dt>{monthly ? t.commitment : t.delivery}</dt>
             <dd>{service.timeline}</dd>
           </div>
           <div>
-            <dt>{t.pricing}</dt>
+            <dt>{t.billing}</dt>
             <dd>{monthly ? t.flat : t.fixed}</dd>
           </div>
           <div>

@@ -1587,6 +1587,12 @@ a.shot:hover,
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+.pack-quote b {
+  font-size: clamp(1.7rem, 2.6vw, 2rem);
+  font-style: italic;
+  color: var(--gold);
+  white-space: normal;
+}
 .pack-price b span {
   font-family: var(--sans);
   font-size: 14px;
