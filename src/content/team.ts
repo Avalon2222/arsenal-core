@@ -23,7 +23,7 @@ export const founders: Founder[] = [
     name: "Alfarez Prajantoro",
     role: "Founder",
     focus: "Industry, Networking, AI, Marketing",
-    bio: "A data analyst by trade who knows how businesses actually run. Finds the companies that need us, shapes the offer around their numbers and makes sure every launch reaches the people it was built for.",
+    bio: "Trained in Industrial Engineering and a data analyst by trade. Reads a business the way an engineer reads a production line: where time, cost and quality leak, and what fixing them is worth. Finds the companies that need us, shapes every offer around their real numbers and makes sure each launch reaches the people it was built for.",
     links: [{ label: "alfarezprajantoro.com", href: "https://www.linkedin.com/in/muhammad-alfarez-prajantoro-a62a3820b/" }],
   },
 ];
@@ -35,7 +35,7 @@ const foundersIdText: Record<string, Pick<Founder, "focus" | "bio">> = {
   },
   alfarez: {
     focus: "Industry, Networking, AI, Marketing",
-    bio: "Data analyst yang paham bagaimana bisnis benar-benar berjalan. Menemukan perusahaan yang membutuhkan kami, menyusun penawaran dari angka mereka, dan memastikan setiap launch sampai ke orang yang tepat.",
+    bio: "Berlatar belakang Teknik Industri dan berpengalaman sebagai data analyst. Membaca bisnis seperti insinyur membaca lini produksi: di mana waktu, biaya, dan kualitas terbuang, dan berapa nilai perbaikannya. Menemukan perusahaan yang membutuhkan kami, menyusun setiap penawaran dari angka nyata mereka, dan memastikan setiap launch sampai ke orang yang tepat.",
   },
 };
 
