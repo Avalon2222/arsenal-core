@@ -15,6 +15,7 @@ export const founders: Founder[] = [
     focus: "Engineering, Data, AI, Alchemist",
     bio: "Builds the websites, dashboards, chatbots and automations in our portfolio, from the first screen to the server behind it. Background in Computer Science and Computer Engineering.",
     links: [
+      { label: "adammucoffa.com", href: "https://adammucoffa.com" },
       { label: "GitHub", href: "https://github.com/Avalon2222" },
     ],
   },
