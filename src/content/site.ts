@@ -41,7 +41,7 @@ export const site = {
    * While both are empty, contact buttons fall back to `fallbackUrl`.
    */
   contact: {
-    email: "adammucoffa@gmail.com",
+    email: "adfastones@gmail.com",
     whatsapp: "",
     fallbackUrl: "https://adfa-stones.vercel.app/#contact",
     fallbackLabel: "Send us a brief",
