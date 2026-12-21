@@ -24,7 +24,7 @@ export const founders: Founder[] = [
     role: "Founder",
     focus: "Industry, Networking, AI, Marketing",
     bio: "A data analyst by trade who knows how businesses actually run. Finds the companies that need us, shapes the offer around their numbers and makes sure every launch reaches the people it was built for.",
-    links: [{ label: "alfarezprajantoro.com", href: "https://id.jobstreet.com/id/profiles/muhammad-alfarezprajantoro-yb2hyxx0xb" }],
+    links: [{ label: "alfarezprajantoro.com", href: "https://www.linkedin.com/in/muhammad-alfarez-prajantoro-a62a3820b/" }],
   },
 ];
 
