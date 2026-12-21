@@ -5,8 +5,8 @@ import { getLang } from "@/lib/lang";
 import { Icon } from "./Icon";
 
 const text = {
-  en: { label: "Start a project", cta: "Send a brief", pricing: "See pricing" },
-  id: { label: "Mulai proyek", cta: "Kirim brief", pricing: "Lihat harga" },
+  en: { label: "Start a project", cta: "Send a brief", pricing: "See packages" },
+  id: { label: "Mulai proyek", cta: "Kirim brief", pricing: "Lihat paket" },
 };
 
 export async function CtaBand({

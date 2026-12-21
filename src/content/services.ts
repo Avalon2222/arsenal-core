@@ -7,8 +7,6 @@ export type Package = {
   /** Tier label shown above the name: Starter / Growth / Pro, or the care plan names. */
   label: string;
   name: string;
-  /** Price in IDR. Project packages are one-off "from" prices; care plans are per month. */
-  price: number;
   /** Delivery time for projects, response time for care plans. */
   meta: string;
   bestFor: string;
@@ -87,7 +85,6 @@ export const services: Service[] = [
         tier: "starter",
         label: "Starter",
         name: "Landing page",
-        price: 111_000,
         meta: "3–5 working days",
         bestFor: "One offer, one page, live this week.",
         features: [
@@ -104,7 +101,6 @@ export const services: Service[] = [
         tier: "growth",
         label: "Growth",
         name: "Company profile",
-        price: 222_000,
         meta: "7–10 working days",
         bestFor: "A complete home for an established business.",
         featured: true,
@@ -122,7 +118,6 @@ export const services: Service[] = [
         tier: "pro",
         label: "Pro",
         name: "Custom build",
-        price: 333_000,
         meta: "2–3 weeks",
         bestFor: "Bilingual, integrated and ready to grow.",
         features: [
@@ -206,7 +201,6 @@ export const services: Service[] = [
         tier: "starter",
         label: "Starter",
         name: "Website assistant",
-        price: 111_000,
         meta: "4–6 working days",
         bestFor: "Your FAQ answered on your site, day and night.",
         features: [
@@ -222,7 +216,6 @@ export const services: Service[] = [
         tier: "growth",
         label: "Growth",
         name: "WhatsApp + web",
-        price: 222_000,
         meta: "10–14 working days",
         bestFor: "Sell and support where your customers already are.",
         featured: true,
@@ -239,7 +232,6 @@ export const services: Service[] = [
         tier: "pro",
         label: "Pro",
         name: "Connected assistant",
-        price: 333_000,
         meta: "3–4 weeks",
         bestFor: "Answers from live stock, orders and bookings.",
         features: [
@@ -321,7 +313,6 @@ export const services: Service[] = [
         tier: "starter",
         label: "Starter",
         name: "Single view",
-        price: 111_000,
         meta: "4–6 working days",
         bestFor: "One source, one page, the essentials.",
         features: [
@@ -337,7 +328,6 @@ export const services: Service[] = [
         tier: "growth",
         label: "Growth",
         name: "Operations dashboard",
-        price: 222_000,
         meta: "8–12 working days",
         bestFor: "Sales, stock and finance in one place.",
         featured: true,
@@ -354,7 +344,6 @@ export const services: Service[] = [
         tier: "pro",
         label: "Pro",
         name: "Data platform",
-        price: 333_000,
         meta: "3–4 weeks",
         bestFor: "A proper pipeline behind the charts.",
         features: [
@@ -436,7 +425,6 @@ export const services: Service[] = [
         tier: "starter",
         label: "Starter",
         name: "One workflow",
-        price: 111_000,
         meta: "3–5 working days",
         bestFor: "Fix the single most annoying task.",
         features: [
@@ -452,7 +440,6 @@ export const services: Service[] = [
         tier: "growth",
         label: "Growth",
         name: "Workflow pack",
-        price: 222_000,
         meta: "8–12 working days",
         bestFor: "Give an admin their mornings back.",
         featured: true,
@@ -469,7 +456,6 @@ export const services: Service[] = [
         tier: "pro",
         label: "Pro",
         name: "Operations suite",
-        price: 333_000,
         meta: "3–4 weeks",
         bestFor: "Back-office routines, end to end.",
         features: [
@@ -551,7 +537,6 @@ export const services: Service[] = [
         tier: "starter",
         label: "Essential",
         name: "Essential care",
-        price: 111_000,
         meta: "Reply within 2 working days",
         bestFor: "Keeps a small site safe and online.",
         features: [
@@ -567,7 +552,6 @@ export const services: Service[] = [
         tier: "growth",
         label: "Growth",
         name: "Growth care",
-        price: 222_000,
         meta: "Reply within 1 working day",
         bestFor: "For sites and chatbots that change often.",
         featured: true,
@@ -584,7 +568,6 @@ export const services: Service[] = [
         tier: "pro",
         label: "Priority",
         name: "Priority care",
-        price: 333_000,
         meta: "Same-day reply on working days",
         bestFor: "When it is part of how you sell.",
         features: [
@@ -628,10 +611,6 @@ export const carePlans = services.find((service) => service.billing === "monthly
 
 export function getService(slug: string): Service | undefined {
   return services.find((service) => service.slug === slug);
-}
-
-export function startingPrice(service: Service): number {
-  return Math.min(...service.packages.map((pack) => pack.price));
 }
 
 /** Things every project package includes, whatever the tier. */

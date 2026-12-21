@@ -3,13 +3,12 @@
  * It runs when no API key is configured or every model is busy, so the assistant never goes dark.
  * It only says what is written down in content/, and says so when a question is outside it.
  */
-import { carePlans, getService, projectServices, services, startingPrice } from "../../content/services.ts";
+import { getService, projectServices, services } from "../../content/services.ts";
 import type { Service } from "../../content/services.ts";
 import { processSteps } from "../../content/process.ts";
 import { contactChannels, site } from "../../content/site.ts";
 import { founders } from "../../content/team.ts";
 import { conceptWorkFor } from "../../content/work.ts";
-import { formatIDR, formatIDRShort } from "../format.ts";
 
 export type Lang = "en" | "id";
 
@@ -103,22 +102,26 @@ function detectTopics(tokens: string[]): Set<string> {
 
 /* ---------- answer builders ---------- */
 
-function price(lang: Lang, amount: number): string {
-  return lang === "id" ? formatIDRShort(amount) : formatIDR(amount);
-}
-
 function packLine(lang: Lang, service: Service): string {
   return service.packages
     .map((pack) => {
-      const amount = price(lang, pack.price);
-      if (service.billing === "monthly") {
-        return lang === "id" ? `- **${pack.label}**: ${amount} per bulan` : `- **${pack.label}**: ${amount} per month`;
-      }
+      if (service.billing === "monthly") return `- **${pack.label}**: ${pack.bestFor}`;
       return lang === "id"
-        ? `- **${pack.label}** (${pack.name}): mulai ${amount}, ${pack.meta.replace("working days", "hari kerja").replace("weeks", "minggu")}`
-        : `- **${pack.label}** (${pack.name}): from ${amount}, ${pack.meta}`;
+        ? `- **${pack.label}** (${pack.name}): ${pack.meta.replace("working days", "hari kerja").replace("weeks", "minggu")}`
+        : `- **${pack.label}** (${pack.name}): ${pack.meta}`;
     })
     .join("\n");
+}
+
+/** Prices are never published: every quote comes out of a short conversation with the founders. */
+function quoteNote(lang: Lang): string {
+  return lang === "id"
+    ? `Harganya tidak kami pasang di situs, karena setiap bisnis kebutuhannya beda. Ceritakan kebutuhan Anda lewat ${contactLink(lang)}, lalu founder akan menghubungi Anda dan menyusun harga yang pas. Gratis dan tanpa kewajiban.`
+    : `We do not publish prices, because no two businesses need exactly the same thing. Tell us what you need through ${contactLink(lang)}, a founder gets back to you, and the price is worked out together. Free, with no obligation.`;
+}
+
+function contactLink(lang: Lang): string {
+  return lang === "id" ? "[formulir kontak](/#contact)" : "[the contact form](/#contact)";
 }
 
 function serviceLink(lang: Lang, service: Service): string {
@@ -133,18 +136,18 @@ function serviceOverview(lang: Lang, service: Service): string {
   if (lang === "id") {
     return `**${service.name}**: ${service.summaryId}\n\n${packLine(lang, service)}\n\n${serviceLink(lang, service)} atau ${briefLink(lang)}.`;
   }
-  return `**${service.name}**: ${service.summary}\n\n${packLine(lang, service)}\n\n${serviceLink(lang, service)}, or ${briefLink(lang)} and we will reply with a fixed quote.`;
+  return `**${service.name}**: ${service.summary}\n\n${packLine(lang, service)}\n\n${serviceLink(lang, service)}, or ${briefLink(lang)} and we will get back to you with a quote.`;
 }
 
 function servicePricing(lang: Lang, service: Service): string {
   if (service.billing === "monthly") {
     return lang === "id"
-      ? `Paket **${service.name}** ditagih per bulan dan bisa berhenti dengan pemberitahuan ${site.terms.carePlanNotice.replace("days", "hari")}:\n\n${packLine(lang, service)}\n\n${serviceLink(lang, service)}.`
-      : `**${service.name}** is billed monthly and can be cancelled with ${site.terms.carePlanNotice}' notice:\n\n${packLine(lang, service)}\n\n${serviceLink(lang, service)}.`;
+      ? `**${service.name}** punya tiga paket, ditagih per bulan dan bisa berhenti dengan pemberitahuan ${site.terms.carePlanNotice.replace("days", "hari")}:\n\n${packLine(lang, service)}\n\n${quoteNote(lang)}`
+      : `**${service.name}** comes in three plans, billed monthly and cancellable with ${site.terms.carePlanNotice}' notice:\n\n${packLine(lang, service)}\n\n${quoteNote(lang)}`;
   }
   return lang === "id"
-    ? `Harga **${service.name}** bersifat tetap dan tertulis sebelum pekerjaan dimulai:\n\n${packLine(lang, service)}\n\nBiaya pihak ketiga (domain, hosting berbayar, pemakaian AI) ditagih sesuai harga aslinya. ${serviceLink(lang, service)}.`
-    : `**${service.name}** is priced per package, fixed in writing before work starts:\n\n${packLine(lang, service)}\n\nThird-party costs such as a domain or AI usage are billed at cost. ${serviceLink(lang, service)}.`;
+    ? `**${service.name}** punya tiga paket:\n\n${packLine(lang, service)}\n\n${quoteNote(lang)} Begitu disepakati, harganya tetap dan tertulis di blueprint.`
+    : `**${service.name}** comes in three packages:\n\n${packLine(lang, service)}\n\n${quoteNote(lang)} Once agreed, the price is fixed in writing in your blueprint.`;
 }
 
 function serviceTimeline(lang: Lang, service: Service): string {
@@ -162,13 +165,9 @@ function serviceTimeline(lang: Lang, service: Service): string {
 }
 
 function allPricing(lang: Lang): string {
-  const lines = projectServices
-    .map((service) => `- **${service.shortName}**: ${lang === "id" ? "mulai" : "from"} ${price(lang, startingPrice(service))}`)
-    .join("\n");
-  const care = `${price(lang, startingPrice(carePlans))} ${lang === "id" ? "per bulan" : "per month"}`;
   return lang === "id"
-    ? `Setiap layanan punya tiga paket: Starter, Growth, dan Pro. Harga mulainya:\n\n${lines}\n- **Perawatan bulanan**: mulai ${care}\n\nSemua harga tetap dan tertulis sebelum mulai. [Lihat semua paket](/pricing).`
-    : `Every service comes in three packages: Starter, Growth and Pro. Starting prices:\n\n${lines}\n- **Monthly care**: from ${care}\n\nPrices are fixed in writing before work starts. [Compare every package](/pricing).`;
+    ? `Setiap layanan punya tiga paket: Starter, Growth, dan Pro, plus paket perawatan bulanan. ${quoteNote(lang)} [Lihat semua paket](/pricing).`
+    : `Every service comes in three packages, Starter, Growth and Pro, plus monthly care plans. ${quoteNote(lang)} [Compare every package](/pricing).`;
 }
 
 function allTimelines(lang: Lang): string {
@@ -181,9 +180,7 @@ function allTimelines(lang: Lang): string {
 function servicesOverview(lang: Lang): string {
   const lines = services
     .map((service) => {
-      const from = price(lang, startingPrice(service));
-      const suffix = service.billing === "monthly" ? (lang === "id" ? " per bulan" : " per month") : "";
-      return `- **[${service.name}](/services/${service.slug})**: ${lang === "id" ? "mulai" : "from"} ${from}${suffix}`;
+      return `- **[${service.name}](/services/${service.slug})**: ${lang === "id" ? service.summaryId : service.tagline}`;
     })
     .join("\n");
   return lang === "id"
@@ -261,8 +258,8 @@ function locationAnswer(lang: Lang): string {
 
 function discountAnswer(lang: Lang): string {
   return lang === "id"
-    ? `Saya tidak punya info diskon. Harga paket sudah tetap, tetapi lingkupnya bisa disesuaikan: tulis anggaran Anda di ${briefLink(lang).replace("isi brief singkat", "brief")}, nanti blueprint disusun supaya pas.`
-    : `I do not have any discounts to offer. Package prices are fixed, but scope is flexible: put your budget in ${briefLink(lang).replace("send a short brief", "the brief")} and the blueprint will be shaped to fit it.`;
+    ? `Saya tidak punya info diskon. Harganya dibahas langsung dengan founder dan lingkupnya bisa disesuaikan: tulis anggaran Anda di ${briefLink(lang).replace("isi brief singkat", "brief")}, nanti blueprint disusun supaya pas.`
+    : `I do not have any discounts to offer. Prices are worked out with a founder and scope is flexible: put your budget in ${briefLink(lang).replace("send a short brief", "the brief")} and the blueprint will be shaped to fit it.`;
 }
 
 function recommendAnswer(lang: Lang): string {
@@ -289,8 +286,8 @@ function thanksAnswer(lang: Lang): string {
 
 function unknownAnswer(lang: Lang): string {
   return lang === "id"
-    ? `Saya tidak punya informasi itu, dan saya tidak mau mengarang. Yang bisa saya jawab: layanan, harga paket, lama pengerjaan, cara pembayaran, dan contoh karya. Untuk hal lain, ${briefLink(lang)} supaya dijawab langsung oleh founder.`
-    : `I do not have that written down, and I would rather not guess. I can answer on services, package prices, timelines, payment and past work. For anything else, ${briefLink(lang)} and a founder will answer directly.`;
+    ? `Saya tidak punya informasi itu, dan saya tidak mau mengarang. Yang bisa saya jawab: layanan, paket, lama pengerjaan, cara pembayaran, dan contoh karya. Untuk hal lain, ${briefLink(lang)} supaya dijawab langsung oleh founder.`
+    : `I do not have that written down, and I would rather not guess. I can answer on services, packages, timelines, payment and past work. For anything else, ${briefLink(lang)} and a founder will answer directly.`;
 }
 
 /* ---------- entry point ---------- */
