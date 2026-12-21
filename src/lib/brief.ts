@@ -17,10 +17,13 @@ export type BriefRequest = { url: string; body: Record<string, string> };
 
 /**
  * Extra Web3Forms inboxes that get a copy of every brief, one form each (public keys, safe to
- * ship): the studio inbox adfastones@gmail.com, then Alfarez's inbox once it is verified.
- * They only join when the main key is set, so preview builds keep using FormSubmit.
+ * ship): the studio inbox and Alfarez's inbox. They only join when the main key is set, so
+ * preview builds keep using FormSubmit.
  */
-export const EXTRA_INBOX_KEYS = ["411b4bac-e9f3-4886-8b65-a5c135456d52"];
+export const EXTRA_INBOX_KEYS = [
+  "411b4bac-e9f3-4886-8b65-a5c135456d52", // studio inbox
+  "f128922a-1f70-4d6a-a2bd-b16f92e066fd", // Alfarez
+];
 
 /** "key-a, key-b" plus the extra inboxes → ["key-a", "key-b", …], without blanks or repeats. */
 export function web3formsKeys(value = process.env.NEXT_PUBLIC_WEB3FORMS_KEY, extra: readonly string[] = EXTRA_INBOX_KEYS): string[] {
