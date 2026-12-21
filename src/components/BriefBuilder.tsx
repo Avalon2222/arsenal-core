@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { ContactChannel } from "@/content/site";
-import { briefAllowed, briefRequest, readBrief, SEND_TIMEOUT_MS } from "@/lib/brief";
+import { briefAllowed, briefRequests, readBrief, SEND_TIMEOUT_MS } from "@/lib/brief";
 import { Icon } from "./Icon";
 import { useLang } from "./LangProvider";
 
@@ -197,9 +197,9 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
       setStatus(t.tooMany);
       return;
     }
-    const target = briefRequest(clean, companyName, channels.find((channel) => channel.kind === "email")?.value);
-    try {
-      if (!target) throw new Error("no endpoint");
+    const targets = briefRequests(clean, companyName, channels.find((channel) => channel.kind === "email")?.value);
+    // Every inbox gets its own copy; the brief counts as sent once any of them has it.
+    const send = async (target: (typeof targets)[number]) => {
       const response = await fetch(target.url, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
@@ -207,12 +207,13 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
         signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
       });
       const result = (await response.json().catch(() => ({}))) as { success?: string | boolean };
-      if (response.ok && String(result.success) === "true") {
-        setDelivery("sent");
-        setStatus(t.sent);
-        return;
-      }
-      throw new Error(`HTTP ${response.status}`);
+      if (!response.ok || String(result.success) !== "true") throw new Error(`HTTP ${response.status}`);
+    };
+    try {
+      if (!targets.length) throw new Error("no endpoint");
+      await Promise.any(targets.map(send));
+      setDelivery("sent");
+      setStatus(t.sent);
     } catch {
       setDelivery("failed");
       setStatus(t.sendFailed);

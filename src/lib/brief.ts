@@ -2,8 +2,11 @@
  * Project briefs sent from the contact page. The visitor's browser sends one email, because
  * both providers refuse requests from cloud servers such as Vercel functions.
  *
- * 1. Web3Forms (preferred: fast and reliable) when NEXT_PUBLIC_WEB3FORMS_KEY is set. The key
+ * 1. Web3Forms (preferred: fast and reliable) when NEXT_PUBLIC_WEB3FORMS_KEY is set. A key
  *    comes from https://web3forms.com and is public by design (it can only send to its inbox).
+ *    The free plan sends each form to one inbox, so the variable may hold several keys separated
+ *    by commas, one form per inbox, and the brief goes to every one of them. The addresses
+ *    themselves never appear in the page.
  * 2. FormSubmit otherwise (no key needed, already activated for the studio inbox, but slow).
  */
 
@@ -12,18 +15,24 @@ export const SEND_TIMEOUT_MS = 60_000;
 
 export type BriefRequest = { url: string; body: Record<string, string> };
 
-export function briefRequest(brief: BriefInput, companyName: string, email: string | undefined, web3formsKey = process.env.NEXT_PUBLIC_WEB3FORMS_KEY?.trim()): BriefRequest | null {
+/** "key-a, key-b" → ["key-a", "key-b"], without blanks or repeats. */
+export function web3formsKeys(value = process.env.NEXT_PUBLIC_WEB3FORMS_KEY): string[] {
+  return [...new Set((value ?? "").split(/[\s,;]+/).filter(Boolean))];
+}
+
+/** One request per inbox. Empty when there is nowhere to send the brief. */
+export function briefRequests(brief: BriefInput, companyName: string, email: string | undefined, keys = web3formsKeys()): BriefRequest[] {
   const fields = briefFields(brief, companyName);
-  if (web3formsKey) {
+  if (keys.length) {
     const { _subject, _replyto, _template, _captcha, ...rest } = fields;
     void _template;
     void _captcha;
-    return {
+    return keys.map((key) => ({
       url: "https://api.web3forms.com/submit",
-      body: { access_key: web3formsKey, subject: _subject!, from_name: `${companyName} website`, ...(_replyto ? { replyto: _replyto } : {}), ...rest },
-    };
+      body: { access_key: key, subject: _subject!, from_name: `${companyName} website`, ...(_replyto ? { replyto: _replyto } : {}), ...rest },
+    }));
   }
-  return email ? { url: `https://formsubmit.co/ajax/${email}`, body: fields } : null;
+  return email ? [{ url: `https://formsubmit.co/ajax/${email}`, body: fields }] : [];
 }
 
 export type BriefInput = {

@@ -47,14 +47,24 @@ test("email is offered as a contact channel", () => {
 });
 
 test("briefs use Web3Forms when its key is set, FormSubmit otherwise", async () => {
-  const { briefRequest } = await import("../src/lib/brief.ts");
+  const { briefRequests } = await import("../src/lib/brief.ts");
   const brief = readBrief(good)!;
-  const web3 = briefRequest(brief, "ADFA STONES", "adammucoffa@gmail.com", "key-123")!;
+  const web3 = briefRequests(brief, "ADFA STONES", "adammucoffa@gmail.com", ["key-123"])[0]!;
   assert.equal(web3.url, "https://api.web3forms.com/submit");
   assert.equal(web3.body.access_key, "key-123");
   assert.equal(web3.body.replyto, "budi@example.com");
   assert.equal(web3.body._template, undefined);
-  const fallback = briefRequest(brief, "ADFA STONES", "adammucoffa@gmail.com", "")!;
-  assert.equal(fallback.url, "https://formsubmit.co/ajax/adammucoffa@gmail.com");
-  assert.equal(briefRequest(brief, "ADFA STONES", undefined, ""), null);
+  const fallback = briefRequests(brief, "ADFA STONES", "adammucoffa@gmail.com", []);
+  assert.equal(fallback.length, 1);
+  assert.equal(fallback[0]!.url, "https://formsubmit.co/ajax/adammucoffa@gmail.com");
+  assert.deepEqual(briefRequests(brief, "ADFA STONES", undefined, []), []);
+});
+
+test("a brief goes to every Web3Forms inbox, once each", async () => {
+  const { briefRequests, web3formsKeys } = await import("../src/lib/brief.ts");
+  assert.deepEqual(web3formsKeys(" key-a, key-b ,key-a,, "), ["key-a", "key-b"]);
+  assert.deepEqual(web3formsKeys(undefined), []);
+  const requests = briefRequests(readBrief(good)!, "ADFA STONES", "adammucoffa@gmail.com", web3formsKeys("key-a,key-b,key-c"));
+  assert.deepEqual(requests.map((request) => request.body.access_key), ["key-a", "key-b", "key-c"]);
+  for (const request of requests) assert.equal(request.body.replyto, "budi@example.com");
 });
