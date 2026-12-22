@@ -4,17 +4,19 @@ import { contactChannels, site, siteFor } from "@/content/site";
 import { localize } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
 import { Monogram } from "./Monogram";
+import { SocialLinks } from "./SocialLinks";
 
 const text = {
   en: {
     home: "home",
-    blurb: "Websites, AI chatbots, dashboards and automations for small businesses. Fixed scope, fixed price, delivered in days.",
+    blurb: "Websites, AI chatbots, dashboards and automations for small businesses. Clear scope, a price agreed upfront, delivered in days.",
     services: "Services",
     studio: "Studio",
     work: "Work",
     pricing: "Packages",
     about: "About",
     contact: "Contact",
+    privacy: "Privacy policy",
     touch: "Get in touch",
     brief: "Send a project brief",
     based: "Based in",
@@ -23,13 +25,14 @@ const text = {
   },
   id: {
     home: "beranda",
-    blurb: "Website, chatbot AI, dashboard, dan otomasi untuk bisnis kecil. Scope jelas, harga tetap, selesai dalam hitungan hari.",
+    blurb: "Website, chatbot AI, dashboard, dan otomasi untuk bisnis kecil. Scope jelas, harga disepakati di awal, selesai dalam hitungan hari.",
     services: "Layanan",
     studio: "Studio",
     work: "Karya",
     pricing: "Paket",
     about: "Tentang",
     contact: "Kontak",
+    privacy: "Kebijakan privasi",
     touch: "Hubungi kami",
     brief: "Kirim brief proyek",
     based: "Berbasis di",
@@ -80,6 +83,9 @@ export async function Footer() {
               <li>
                 <Link href={to("/#contact")}>{t.contact}</Link>
               </li>
+              <li>
+                <Link href={to("/privacy")}>{t.privacy}</Link>
+              </li>
             </ul>
           </nav>
           <div>
@@ -99,6 +105,7 @@ export async function Footer() {
                 {t.based} {siteFor(lang).base}
               </li>
             </ul>
+            <SocialLinks />
           </div>
         </div>
         <div className="foot-base">

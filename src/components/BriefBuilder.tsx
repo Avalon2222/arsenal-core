@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { ContactChannel } from "@/content/site";
 import { briefAllowed, briefRequests, readBrief, SEND_TIMEOUT_MS } from "@/lib/brief";
+import { localize } from "@/lib/i18n";
 import { Icon } from "./Icon";
 import { useLang } from "./LangProvider";
 
@@ -51,6 +53,8 @@ const TEXT = {
     tooMany: "Too many briefs from this connection. Please wait a few minutes or send it by email.",
     orAlso: "Prefer your own app?",
     honeypot: "Leave this field empty",
+    privacy: "We only use your data to answer this brief.",
+    privacyLink: "Privacy policy",
   },
   id: {
     unsure: "Belum yakin",
@@ -94,6 +98,8 @@ const TEXT = {
     tooMany: "Terlalu banyak brief dari koneksi ini. Tunggu beberapa menit atau kirim lewat email.",
     orAlso: "Lebih suka lewat aplikasi sendiri?",
     honeypot: "Kosongkan kolom ini",
+    privacy: "Data Anda hanya dipakai untuk membalas brief ini.",
+    privacyLink: "Kebijakan privasi",
   },
 };
 
@@ -316,6 +322,9 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
             <Icon name="arrow" className="ic-move" />
           </button>
         </div>
+        <p className="brief-privacy">
+          {t.privacy} <Link href={localize(lang, "/privacy")}>{t.privacyLink}</Link>
+        </p>
       </form>
 
       {brief ? (

@@ -5,7 +5,7 @@ import { workImages } from "@/lib/workImages";
 /** A browser-frame screenshot, or a typographic cover when the project has no image. */
 export function Shot({ item, sizes, priority = false }: { item: WorkItem; sizes: string; priority?: boolean }) {
   const image = item.image ? workImages[item.image] : undefined;
-  const address = (item.live ?? item.code ?? "").replace(/^https?:\/\//, "").replace(/\/$/, "");
+  const address = item.live.replace(/^https?:\/\//, "").replace(/\/$/, "");
   return (
     <>
       <span className="shot-bar" aria-hidden="true">

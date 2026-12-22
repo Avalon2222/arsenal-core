@@ -12,7 +12,6 @@ const garisBarber: ConceptCase = {
     stack: ["Next.js", "TypeScript", "Scheduling engine", "WhatsApp reminders", "Owner dashboard"],
     services: ["websites", "automation"],
     live: "https://garis-barber.vercel.app",
-    code: "https://github.com/Avalon2222/garis-barber",
     image: "garis-barber",
     imageAlt: "Garis Barber Co.: a bold headline reading Sharp cuts, zero queue, beside a live card of the next open chairs",
     by: "adam",

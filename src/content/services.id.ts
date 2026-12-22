@@ -457,7 +457,7 @@ export const servicesId: Record<string, ServiceText> = {
 };
 
 export const alwaysIncludedId = [
-  { title: "Harga tetap, tertulis", text: "Blueprint mencantumkan scope, harga, dan tanggal. Tidak ada argo per jam yang jalan diam-diam." },
+  { title: "Harga disepakati, tertulis", text: "Blueprint mencantumkan scope, harga, dan tanggal. Tidak ada argo per jam yang jalan diam-diam." },
   { title: "Link preview pribadi", text: "Anda melihat pekerjaannya terbentuk sejak hari-hari pertama, bukan menunggu satu kejutan besar." },
   { title: "Akun atas nama Anda", text: "Domain, hosting, data, dan kode milik Anda sejak hari pertama. Tidak ada yang disandera." },
   { title: "Serah terima yang mudah diikuti", text: "Panduan tertulis singkat dan sesi walkthrough, dengan bahasa sederhana." },

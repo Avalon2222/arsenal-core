@@ -12,7 +12,6 @@ const tepatShift: ConceptCase = {
     stack: ["React", "TypeScript", "Geofencing", "Payroll engine", "WhatsApp notifications"],
     services: ["automation", "data-dashboards"],
     live: "https://tepat-shift.vercel.app",
-    code: "https://github.com/Avalon2222/tepat-shift",
     image: "tepat-shift",
     imageAlt: "Tepat: an employee's phone with a passed clock-in, the six validation checks lit up, and the owner's WhatsApp feed",
     by: "adam",

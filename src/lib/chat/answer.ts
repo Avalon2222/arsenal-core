@@ -190,7 +190,7 @@ function servicesOverview(lang: Lang): string {
 
 function processAnswer(lang: Lang): string {
   if (lang === "id") {
-    return `Alurnya empat langkah:\n\n1. **Brief**: ceritakan kebutuhan Anda lewat call singkat atau tulisan.\n2. **Blueprint**: Anda menerima satu halaman berisi lingkup, harga tetap, dan tanggal selesai.\n3. **Build**: tautan pratinjau privat tersedia sejak awal dan terus diperbarui.\n4. **Launch**: kami deploy, sambungkan domain, lalu serahkan semua akun beserta panduannya.\n\nMulai dari sini: ${briefLink(lang)}.`;
+    return `Alurnya empat langkah:\n\n1. **Brief**: ceritakan kebutuhan Anda lewat call singkat atau tulisan.\n2. **Blueprint**: Anda menerima satu halaman berisi lingkup, harga, dan tanggal selesai.\n3. **Build**: tautan pratinjau privat tersedia sejak awal dan terus diperbarui.\n4. **Launch**: kami deploy, sambungkan domain, lalu serahkan semua akun beserta panduannya.\n\nMulai dari sini: ${briefLink(lang)}.`;
   }
   const lines = processSteps.map((step, index) => `${index + 1}. **${step.title}** (${step.when}): ${step.text}`).join("\n");
   return `Four steps:\n\n${lines}\n\nStart here: ${briefLink(lang)}.`;
@@ -213,7 +213,7 @@ function contactAnswer(lang: Lang): string {
 
 function workAnswer(lang: Lang): string {
   const items = conceptWorkFor(lang).slice(0, 4);
-  const lines = items.map((item) => `- **[${item.title}](${item.live ?? item.code})** (${item.kind})`).join("\n");
+  const lines = items.map((item) => `- **[${item.title}](${item.live})** (${item.kind})`).join("\n");
   return lang === "id"
     ? `${site.name} studio baru, jadi alih-alih karya klien kami menampilkan proyek konsep: produk live untuk bisnis fiktif seperti milik Anda. Beberapa di antaranya:\n\n${lines}\n\n[Lihat semua karya](/work).`
     : `${site.name} is a new studio, so instead of client work we show concept projects: live products built for fictional businesses like yours. A few of them:\n\n${lines}\n\n[See all the work](/work).`;
@@ -276,8 +276,8 @@ function identityAnswer(lang: Lang): string {
 
 function greetingAnswer(lang: Lang): string {
   return lang === "id"
-    ? `Halo! Saya Quartermaster, asisten ${site.name}. Tanya saja soal layanan, harga, atau lama pengerjaan. Misalnya: "berapa harga landing page?"`
-    : `Hello! I am the Quartermaster, ${site.name}'s assistant. Ask me about services, prices or timelines. For example: "how much is a landing page?"`;
+    ? `Halo! Saya Quartermaster, asisten ${site.name}. Tanya saja soal layanan, paket, atau lama pengerjaan. Misalnya: "apa isi paket website?"`
+    : `Hello! I am the Quartermaster, ${site.name}'s assistant. Ask me about services, packages or timelines. For example: "what is in a website package?"`;
 }
 
 function thanksAnswer(lang: Lang): string {

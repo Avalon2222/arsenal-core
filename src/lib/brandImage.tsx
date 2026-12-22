@@ -23,7 +23,17 @@ export async function monogramIcon(size: number, fullBleed = false) {
 }
 
 /** The 1200 × 630 card shown when a page is shared. */
-export async function shareImage({ eyebrow, lead, em }: { eyebrow: string; lead: string; em: string }) {
+export async function shareImage({
+  eyebrow,
+  lead,
+  em,
+  services = "Websites · AI chatbots · Dashboards · Automation · Monthly care",
+}: {
+  eyebrow: string;
+  lead: string;
+  em: string;
+  services?: string;
+}) {
   const [monogram, serif, serifItalic, sans, mono] = await Promise.all([
     font("monogram.ttf"),
     font("instrument-serif.ttf"),
@@ -119,7 +129,7 @@ export async function shareImage({ eyebrow, lead, em }: { eyebrow: string; lead:
             color: "#9aa3b5",
           }}
         >
-          <div style={{ display: "flex" }}>Websites · AI chatbots · Dashboards · Automation · Monthly care</div>
+          <div style={{ display: "flex" }}>{services}</div>
           <div style={{ display: "flex", fontFamily: "JetBrains Mono", fontSize: 19, color: "#7f899c" }}>{new URL(site.url).host}</div>
         </div>
       </div>

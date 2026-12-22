@@ -16,7 +16,8 @@ const text = {
 };
 
 /**
- * The concept projects as large case-study cards, or only the picked slugs. With `lead`,
+ * The concept projects as short cards, or only the picked slugs; the full case studies are
+ * on /work. With `lead`,
  * the first card lies across the top row: screenshot above the left column, text above
  * the right one. Renders nothing while there are none.
  */
@@ -37,7 +38,7 @@ export async function ConceptWork({ headingId, picks, lead = false }: { headingI
       </header>
       <div className="work-grid two reveal">
         {items.map((item, index) => (
-          <WorkCard key={item.slug} item={item} detailed lead={lead && index === 0} sizes="(min-width: 720px) 50vw, 100vw" />
+          <WorkCard key={item.slug} item={item} hook lead={lead && index === 0} sizes="(min-width: 720px) 50vw, 100vw" />
         ))}
       </div>
     </div>

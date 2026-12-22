@@ -12,7 +12,6 @@ const sela: ConceptCase = {
     stack: ["Next.js", "TypeScript", "WhatsApp ordering", "AI chat", "Schema.org"],
     services: ["websites", "ai-chatbots"],
     live: "https://sela-coffee-roastery.vercel.app",
-    code: "https://github.com/Avalon2222/sela-coffee",
     image: "sela-coffee",
     imageAlt: "Sela Coffee: a warm cream homepage with a serif headline, an arched café photo and an order button",
     by: "adam",

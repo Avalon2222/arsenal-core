@@ -615,7 +615,7 @@ export function getService(slug: string): Service | undefined {
 
 /** Things every project package includes, whatever the tier. */
 export const alwaysIncluded = [
-  { title: "A fixed price in writing", text: "The blueprint lists scope, price and date. No hourly meter running in the background." },
+  { title: "An agreed price, in writing", text: "The blueprint lists scope, price and date. No hourly meter running in the background." },
   { title: "A private preview link", text: "You watch the work take shape from the first days instead of waiting for a big reveal." },
   { title: "Accounts in your name", text: "Domain, hosting, data and code belong to you from day one. Nothing is held hostage." },
   { title: "Handover you can follow", text: "A short written guide and a walkthrough call, in plain language." },

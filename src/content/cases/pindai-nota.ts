@@ -12,7 +12,6 @@ const pindaiNota: ConceptCase = {
     stack: ["Next.js", "TypeScript", "Groq vision", "Tesseract OCR"],
     services: ["automation", "data-dashboards"],
     live: "https://pindai-nota.vercel.app",
-    code: "https://github.com/Avalon2222/pindai-nota",
     image: "pindai-nota",
     imageAlt: "Pindai: a handwritten supplier note under a scan beam with the read fields highlighted, beside the extracted items and a warning that the total is Rp 30,000 too high",
     by: "adam",

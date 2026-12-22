@@ -12,7 +12,6 @@ const sigapWa: ConceptCase = {
     stack: ["Next.js", "TypeScript", "Groq", "Structured outputs"],
     services: ["ai-chatbots", "automation"],
     live: "https://sigap-wa.vercel.app",
-    code: "https://github.com/Avalon2222/sigap-wa",
     image: "sigap-wa",
     imageAlt: "Sigap: a WhatsApp chat with product and invoice cards beside the owner's dashboard of chats, orders and stock",
     by: "adam",

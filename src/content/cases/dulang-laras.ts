@@ -12,7 +12,6 @@ const dulangLaras: ConceptCase = {
     stack: ["Next.js", "TypeScript", "WhatsApp quotation", "AI chat", "Print to PDF"],
     services: ["websites", "ai-chatbots"],
     live: "https://dulang-laras.vercel.app",
-    code: "https://github.com/Avalon2222/dulang-laras",
     image: "dulang-laras",
     imageAlt: "Dulang Laras Catering: an ivory homepage with a serif headline, an arched photo of an Indonesian buffet and a quotation button",
     by: "adam",

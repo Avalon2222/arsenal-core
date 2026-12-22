@@ -15,8 +15,8 @@ export type WorkItem = {
   stack: string[];
   /** Service slugs from content/services.ts. */
   services: string[];
-  live?: string;
-  code?: string;
+  /** The running demo. The site links to demos only, never to source code. */
+  live: string;
   /** Key in lib/workImages.ts. Leave out to render a typographic cover instead. */
   image?: string;
   imageAlt?: string;

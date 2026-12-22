@@ -12,7 +12,6 @@ const opsAutopilot: ConceptCase = {
     stack: ["Google Sheets", "Apps Script", "TypeScript", "Next.js", "WhatsApp gateway"],
     services: ["automation"],
     live: "https://sheet-autopilot.vercel.app",
-    code: "https://github.com/Avalon2222/sheet-autopilot",
     image: "ops-autopilot",
     imageAlt: "Ops Autopilot: a Google Sheets order log, a run history of the automation and the owner's WhatsApp recap side by side",
     by: "adam",

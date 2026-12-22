@@ -26,9 +26,9 @@ export function knowledgeText(): string {
     `PROCESS\n${processSteps.map((step) => `${step.step}. ${step.title} (${step.when}): ${step.text}`).join("\n")}`,
     `TERMS\nPayment: ${site.terms.deposit}, by ${site.terms.payment}. Care plans: monthly, cancel with ${site.terms.carePlanNotice}' notice.`,
     `GENERAL FAQ\n${generalFaqs.map((faq) => `Q: ${faq.q} A: ${faq.a}`).join("\n")}`,
-    `WORK (concept projects, not client work: each is a live demo built for a fictional business)\n${work.map((item) => `- ${item.title} (${item.kind}): ${item.hook} ${item.proves}${item.live ? ` Live: ${item.live}` : ""}${item.code ? ` Code: ${item.code}` : ""}`).join("\n")}\nFull list: /work`,
+    `WORK (concept projects, not client work: each is a live demo built for a fictional business)\n${work.map((item) => `- ${item.title} (${item.kind}): ${item.hook} ${item.proves} Live: ${item.live}`).join("\n")}\nFull list: /work`,
     `TEAM\n${founders.map((founder) => `- ${founder.name}, ${founder.role} (${founder.focus}): ${founder.bio}`).join("\n")}\nThe studio has two founders.`,
-    `CONTACT\nProject brief form: /#contact (the contact section at the bottom of the home page). ${channels}`,
+    `CONTACT\nProject brief form: /#contact (the contact section at the bottom of the home page). ${channels} | ${site.social.map((profile) => `${profile.label}: ${profile.href}`).join(" | ")}\nPrivacy policy: /privacy`,
   ].join("\n\n");
 }
 

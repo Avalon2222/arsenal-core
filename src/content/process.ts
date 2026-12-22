@@ -9,7 +9,7 @@ export const processSteps = [
     step: "02",
     when: "Day 1–2",
     title: "Blueprint",
-    text: "You receive one page: what we will build, what it costs and when it ships. The price is fixed. Work starts when you approve it.",
+    text: "You receive one page: what we will build, what it costs and when it ships. Work starts when you approve it, and the price does not move after that.",
   },
   {
     step: "03",
@@ -27,7 +27,7 @@ export const processSteps = [
 
 export const principles = [
   {
-    title: "Fixed price, in writing",
+    title: "Price agreed first, in writing",
     text: "You approve a scope, a price and a date before anything starts. If we underestimated, that is our problem.",
   },
   {
@@ -63,7 +63,7 @@ export const processStepsId = [
     step: "02",
     when: "Hari 1–2",
     title: "Blueprint",
-    text: "Anda menerima satu halaman: apa yang kami bangun, berapa biayanya, dan kapan selesai. Harganya tetap. Pekerjaan dimulai setelah Anda setuju.",
+    text: "Anda menerima satu halaman: apa yang kami bangun, berapa biayanya, dan kapan selesai. Pekerjaan dimulai setelah Anda setuju, dan sejak itu harganya tidak berubah.",
   },
   {
     step: "03",
@@ -80,7 +80,7 @@ export const processStepsId = [
 ] as const;
 
 export const principlesId = [
-  { title: "Harga tetap, tertulis", text: "Anda menyetujui scope, harga, dan tanggal sebelum apa pun dimulai. Kalau kami salah hitung, itu urusan kami." },
+  { title: "Harga disepakati dulu, tertulis", text: "Anda menyetujui scope, harga, dan tanggal sebelum apa pun dimulai. Kalau kami salah hitung, itu urusan kami." },
   { title: "Langsung dengan pembuatnya", text: "Dua founder, tanpa account manager. Orang yang membalas pesan Anda adalah orang yang menulis kode Anda." },
   { title: "Semuanya milik Anda", text: "Domain, hosting, data, dan source code ada di akun Anda sejak hari pertama. Pindah dari kami selalu mudah." },
   { title: "Jujur soal batasan", text: "Kalau chatbot tidak tahu, ia bilang tidak tahu. Kalau deadline terancam, Anda dengar dari kami lebih dulu." },

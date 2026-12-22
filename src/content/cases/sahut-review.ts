@@ -12,7 +12,6 @@ const sahutReview: ConceptCase = {
     stack: ["Next.js", "TypeScript", "Groq", "Structured outputs"],
     services: ["automation", "ai-chatbots", "data-dashboards"],
     live: "https://sahut-review.vercel.app",
-    code: "https://github.com/Avalon2222/sahut-review",
     image: "sahut-review",
     imageAlt: "Sahut: a review inbox with a 2-star review tagged by topic, a drafted reply in the owner's voice, and a preview of how it will look on the Maps listing",
     by: "adam",
