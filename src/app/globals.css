@@ -1313,11 +1313,16 @@ a.shot:hover,
   }
 }
 @media (min-width: 720px) {
-  /* The first card alone on the top row, centred above the pair below it. */
-  .work-grid.pyramid > :first-child {
+  /* A card across the top row: screenshot above the left column, text above the right one. */
+  .work-card.is-lead {
     grid-column: 1 / -1;
-    justify-self: center;
-    width: calc(50% - 14px);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 28px;
+    align-items: start;
+  }
+  .work-card.is-lead .lead-body > :first-child {
+    margin-top: 0;
   }
 }
 .work-card {

@@ -16,10 +16,11 @@ const text = {
 };
 
 /**
- * The concept projects as large case-study cards, or only the picked slugs. With `pyramid`,
- * the first card sits alone on the top row, centred. Renders nothing while there are none.
+ * The concept projects as large case-study cards, or only the picked slugs. With `lead`,
+ * the first card lies across the top row: screenshot above the left column, text above
+ * the right one. Renders nothing while there are none.
  */
-export async function ConceptWork({ headingId, picks, pyramid = false }: { headingId: string; picks?: string[]; pyramid?: boolean }) {
+export async function ConceptWork({ headingId, picks, lead = false }: { headingId: string; picks?: string[]; lead?: boolean }) {
   const lang = await getLang();
   const all = conceptWorkFor(lang);
   const items = picks ? picks.map((slug) => all.find((item) => item.slug === slug)).filter((item) => item !== undefined) : all;
@@ -34,9 +35,9 @@ export async function ConceptWork({ headingId, picks, pyramid = false }: { headi
         <h3 id={headingId}>{t.title}</h3>
         <p className="sub">{t.note}</p>
       </header>
-      <div className={pyramid ? "work-grid two pyramid reveal" : "work-grid two reveal"}>
-        {items.map((item) => (
-          <WorkCard key={item.slug} item={item} detailed sizes="(min-width: 720px) 50vw, 100vw" />
+      <div className="work-grid two reveal">
+        {items.map((item, index) => (
+          <WorkCard key={item.slug} item={item} detailed lead={lead && index === 0} sizes="(min-width: 720px) 50vw, 100vw" />
         ))}
       </div>
     </div>
