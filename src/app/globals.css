@@ -1312,6 +1312,14 @@ a.shot:hover,
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+@media (min-width: 720px) {
+  /* The first card alone on the top row, centred above the pair below it. */
+  .work-grid.pyramid > :first-child {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - 14px);
+  }
+}
 .work-card {
   position: relative;
   display: flex;
