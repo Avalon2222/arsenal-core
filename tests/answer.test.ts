@@ -7,7 +7,7 @@ import { services } from "../src/content/services.ts";
 import { privacyFor } from "../src/content/privacy.ts";
 import { site, siteFor } from "../src/content/site.ts";
 import { conceptCases } from "../src/content/cases/index.ts";
-import { conceptWorkFor, work } from "../src/content/work.ts";
+import { conceptWorkFor, mainWorkFor, work } from "../src/content/work.ts";
 
 const cases: [string, string][] = [
   ["How much is a landing page?", "price:websites"],
@@ -152,5 +152,15 @@ test("the portfolio only shows concept projects, and every service points at rea
   assert.ok(work.every((item) => item.concept), "only concept projects belong on the studio site");
   for (const service of services) {
     for (const slug of service.work) assert.ok(work.some((item) => item.slug === slug), `${service.slug} lists unknown work "${slug}"`);
+  }
+});
+
+test("there is exactly one main project, and it comes first", () => {
+  assert.equal(work.filter((item) => item.featured).length, 1);
+  assert.equal(work[0]?.featured, true);
+  for (const lang of ["en", "id"] as const) {
+    const main = mainWorkFor(lang);
+    assert.equal(main?.slug, work[0]?.slug);
+    assert.ok(main?.image && main.imageAlt);
   }
 });
