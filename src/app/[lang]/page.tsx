@@ -22,8 +22,8 @@ import { getLang } from "@/lib/lang";
 const conceptCount = conceptWorkFor("en").length;
 
 /**
- * Concept projects on the home page; /work shows them all. The first one sits alone on the
- * top row, centred above the pairs below it, then one or two per service.
+ * Concept projects on the home page; /work shows them all. The first one lies across the
+ * top row (screenshot left, text right), then one or two per service in pairs.
  */
 const homePicks = ["dulang-laras", "sela-coffee", "tepi-kala", "laris-board", "ops-autopilot", "sigap-wa", "tilik-transfer"];
 
@@ -186,7 +186,7 @@ export default async function HomePage() {
           <SectionHead number="02" label={t.workLabel} id="work-title" title={t.workTitle}>
             {t.workSub}
           </SectionHead>
-          <ConceptWork headingId="concepts-title" picks={homePicks} pyramid />
+          <ConceptWork headingId="concepts-title" picks={homePicks} lead />
           <p className="section-foot reveal">
             <Link className="text-link" href={to("/work")}>
               {t.seeAll(conceptCount)}
