@@ -13,7 +13,7 @@ The home page is one long scroll. The menu in the top right scrolls smoothly to 
 | Section | What it holds |
 | --- | --- |
 | `/#services` | The five services, each linking to its own detail page |
-| `/#work` | Concept demos built for fictional small businesses |
+| `/#work` | The main project as a full-screen scroll scene, then concept demos built for fictional small businesses |
 | `/#process` | Four steps from first message to launch |
 | `/#pricing` | The three package sizes |
 | `/#about` | Why the studio exists and the founders |
@@ -38,6 +38,7 @@ The **Quartermaster** in the corner is a live example of the assistants the stud
 
 - Next.js 16 (App Router), React 19, TypeScript
 - Plain CSS with design tokens, self-hosted fonts, no UI framework
+- three.js for the main project's scroll scene only, loaded when the visitor gets close to it
 - Static pages; one small API route for the assistant
 - Deployed on Vercel
 
@@ -86,6 +87,12 @@ contact: {
 ### Adding a founder or a project
 
 Founders live in `src/content/team.ts`. A concept project is one file in `src/content/cases/` (copy an existing one and add it to `cases/index.ts`); the portfolio and the assistant pick it up. For a project screenshot, add a 1440 × 900 `.webp` to `src/images/work/` and register it in `src/lib/workImages.ts`; a project without a screenshot gets a typographic cover.
+
+### The main project
+
+The case with `featured: true` (now Sangga Wastu) opens the work section as a full-screen scene in `src/components/Flagship.tsx`: a drawing becomes a finished house as you scroll, the door opens, and the features of the site wait inside. A lens under the pointer shows the other state of the house. The engine is in `src/scene/`; pictures, line drawings and depth maps are in `src/images/flagship/`. With reduced motion, without WebGL or without JavaScript, the same content shows as a still picture and text. The scene belongs to this one project, so a new main project needs its own pictures.
+
+Interior photo by Aalo Lens on [Unsplash](https://unsplash.com), colours adjusted.
 
 ## The assistant
 

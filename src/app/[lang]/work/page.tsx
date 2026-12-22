@@ -75,7 +75,7 @@ export default async function WorkPage() {
             cards={work.map((item) => ({
               slug: item.slug,
               services: item.services,
-              node: <WorkCard item={item} detailed sizes="(min-width: 720px) 50vw, 100vw" />,
+              node: <WorkCard item={item} detailed lead={item.featured} sizes="(min-width: 720px) 50vw, 100vw" />,
             }))}
           />
         </div>

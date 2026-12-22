@@ -22,6 +22,7 @@ export type WorkItem = {
   imageAlt?: string;
   /** Founder id from content/team.ts. */
   by: string;
+  /** The main project: the full-width scene on the home page and the wide card on /work. */
   featured?: boolean;
   /** A demo built for a fictional business. Shown with a "Concept project" label. */
   concept?: boolean;
@@ -53,6 +54,11 @@ export function workList(lang: Lang): WorkItem[] {
 
 export function conceptWorkFor(lang: Lang): WorkItem[] {
   return workList(lang).filter((item) => item.concept);
+}
+
+/** The main project, shown above all others. */
+export function mainWorkFor(lang: Lang): WorkItem | undefined {
+  return workList(lang).find((item) => item.featured);
 }
 
 /** The projects that show a service, in the given language: the service's picks first, then the rest. */

@@ -49,7 +49,7 @@ export async function WorkCard({
   lead?: boolean;
 }) {
   const t = workText[await getLang()];
-  const study = detailed && !lead ? item.caseStudy : undefined;
+  const study = detailed ? item.caseStudy : undefined;
   const body = (
     <>
       <p className="kicker">

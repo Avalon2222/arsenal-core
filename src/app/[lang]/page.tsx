@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ConceptWork } from "@/components/ConceptWork";
 import { ContactSection } from "@/components/ContactSection";
+import { Flagship } from "@/components/Flagship";
 import { FaqList } from "@/components/Faq";
 import { HeroCore } from "@/components/HeroCore";
 import { Testimonials } from "@/components/Testimonials";
@@ -15,14 +16,14 @@ import { principlesFor } from "@/content/process";
 import { servicesFor } from "@/content/services";
 import { site } from "@/content/site";
 import { founders } from "@/content/team";
-import { conceptWorkFor } from "@/content/work";
+import { conceptWorkFor, mainWorkFor } from "@/content/work";
 import { localize } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
 
 const conceptCount = conceptWorkFor("en").length;
 
 /**
- * Concept projects on the home page; /work shows them all. The first one lies across the
+ * Concept projects on the home page, below the main one; /work shows them all. The first one lies across the
  * top row (screenshot left, text right), then one or two per service in pairs.
  */
 const homePicks = ["dulang-laras", "sela-coffee", "tepi-kala", "laris-board", "ops-autopilot", "sigap-wa", "tilik-transfer"];
@@ -123,6 +124,7 @@ export default async function HomePage() {
   const t = text[lang];
   const to = (path: string) => localize(lang, path);
   const services = servicesFor(lang);
+  const main = mainWorkFor(lang);
   return (
     <>
       <section className="hero">
@@ -186,6 +188,9 @@ export default async function HomePage() {
           <SectionHead number="02" label={t.workLabel} id="work-title" title={t.workTitle}>
             {t.workSub}
           </SectionHead>
+        </div>
+        {main ? <Flagship item={main} skipTo="more-work" /> : null}
+        <div className="wrap more-work" id="more-work">
           <ConceptWork headingId="concepts-title" picks={homePicks} lead />
           <p className="section-foot reveal">
             <Link className="text-link" href={to("/work")}>

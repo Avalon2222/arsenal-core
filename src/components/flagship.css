@@ -1,0 +1,623 @@
+/*
+ * The main project on the home page. The plain rules are the still version: a picture with the
+ * title on it, then the features. The scroll scene is switched on further down, only when there
+ * is JavaScript, the visitor has not asked for less motion, and WebGL works (no .is-flat).
+ */
+.flag {
+  position: relative;
+  border-block: 1px solid var(--border);
+  background: #0a1523;
+}
+.flag h3 {
+  font-size: clamp(3.3rem, 10vw, 8rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+.flag h4 {
+  font-size: clamp(1.7rem, 3.2vw, 2.6rem);
+  line-height: 1.08;
+}
+.flag-canvas,
+.flag-shade,
+.flag-level,
+.flag-veil,
+.flag-dim,
+.flag-note,
+.flag-done,
+.flag-enter,
+.flag-hint,
+.flag-steps {
+  display: none;
+}
+.flag-still {
+  width: 100%;
+  height: min(70vh, 56vw);
+  min-height: 300px;
+  object-fit: cover;
+}
+.flag-title,
+.flag-inside {
+  width: min(1160px, 100% - 40px);
+  margin-inline: auto;
+  padding-block: 36px;
+}
+.flag .kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 18px;
+  font-size: 11px;
+}
+.flag .kicker span {
+  margin: 0;
+}
+.flag .kicker .flag-main {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+.flag .kicker .flag-kind {
+  color: var(--text);
+}
+.flag-hook {
+  max-width: 24ch;
+  margin-top: 16px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(1.45rem, 2.8vw, 2.15rem);
+  line-height: 1.18;
+  color: var(--gold);
+  text-wrap: balance;
+}
+.flag .cta-row {
+  margin-top: 28px;
+}
+.flag .btn:not(.btn-primary) {
+  background: rgba(7, 10, 18, 0.5);
+}
+
+/* ---------- inside: what the website does ---------- */
+.flag-inside {
+  display: grid;
+  gap: 28px;
+  align-items: center;
+}
+.flag-sub {
+  max-width: 44ch;
+  margin-top: 14px;
+  color: #c9ced9;
+  text-wrap: pretty;
+}
+.flag-tabs {
+  display: grid;
+  margin-top: 26px;
+  border-top: 1px solid var(--border-strong);
+}
+.flag-tabs li {
+  position: relative;
+  border-bottom: 1px solid var(--border-strong);
+}
+.flag-tabs li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 1px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s var(--ease);
+}
+.flag-tabs li.is-on::before {
+  transform: scaleX(1);
+}
+.flag-tabs button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #c9ced9;
+  text-align: left;
+  transition: color 0.25s var(--ease);
+}
+.flag-tabs button b {
+  font-size: 1.05rem;
+  font-weight: 500;
+}
+.flag-tabs button .ic {
+  width: 20px;
+  height: 20px;
+}
+.flag-tabs button:hover {
+  color: var(--text);
+}
+.flag-tabs li.is-on button {
+  color: var(--gold);
+}
+.flag-tabs li > p {
+  max-width: 46ch;
+  padding: 0 0 18px 32px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: #c9ced9;
+}
+.flag-screen {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 40px 100px -30px rgba(0, 0, 0, 0.9);
+  transition: border-color 0.35s var(--ease), transform 0.35s var(--ease);
+}
+.flag-screen:hover {
+  border-color: var(--gold);
+  transform: translateY(-4px);
+}
+.flag-shots {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+}
+.flag-shots img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.03);
+  transition: opacity 0.45s var(--ease), transform 0.7s var(--ease);
+}
+.flag-shots img.is-on {
+  opacity: 1;
+  transform: none;
+}
+.flag-try {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 15px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.6);
+}
+@media (min-width: 900px) {
+  .flag-inside {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(36px, 5vw, 72px);
+  }
+}
+
+/* ---------- the scroll scene ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .js .flag:not(.is-flat) {
+    --edge: max(20px, calc((100vw - 1160px) / 2));
+    /* Kept clear for the chat button in the corner. */
+    --corner: 300px;
+    height: 560vh;
+    height: 560lvh;
+    border: 0;
+
+    .flag-stage {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      height: 100lvh;
+      overflow: hidden;
+      background: radial-gradient(120% 90% at 50% 40%, #0f2036 0%, #0a1523 55%, #060d17 100%);
+    }
+    .flag-still {
+      display: none;
+    }
+    .flag-canvas {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+    &.is-ready .flag-canvas {
+      opacity: 1;
+    }
+    .flag-shade {
+      position: absolute;
+      inset: 0;
+      display: block;
+      background: linear-gradient(180deg, rgba(5, 8, 14, 0.5) 0%, transparent 20%, transparent 56%, rgba(5, 8, 14, 0.82) 100%);
+      pointer-events: none;
+    }
+    .flag-safe {
+      position: absolute;
+      inset: 0 0 auto;
+      height: 100vh;
+      height: 100svh;
+      pointer-events: none;
+    }
+    .flag-safe > * {
+      position: absolute;
+      will-change: opacity, transform;
+    }
+    /* Hidden until the scene places them, so nothing overlaps on the first frame. */
+    .flag-note,
+    .flag-done,
+    .flag-enter,
+    .flag-dim,
+    .flag-inside {
+      visibility: hidden;
+      opacity: 0;
+    }
+    .flag-safe :is(a, button) {
+      pointer-events: auto;
+    }
+
+    .flag-veil {
+      inset: -40px;
+      display: block;
+      background: linear-gradient(90deg, rgba(6, 11, 19, 0.92) 0%, rgba(6, 11, 19, 0.7) 34%, transparent 68%);
+    }
+    .flag-title {
+      left: var(--edge);
+      bottom: clamp(104px, 15svh, 150px);
+      width: min(760px, 100% - 2 * var(--edge));
+      margin: 0;
+      padding: 0;
+    }
+    .flag-hint {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 28px;
+      font-size: 14px;
+      color: #c9ced9;
+    }
+    .flag-hint i {
+      position: relative;
+      flex: none;
+      width: 1px;
+      height: 34px;
+      overflow: hidden;
+      background: var(--border-strong);
+    }
+    .flag-hint i::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--gold);
+      animation: flag-drip 1.9s var(--ease) infinite;
+    }
+    @media (hover: none) {
+      .flag-hint-lens {
+        display: none;
+      }
+    }
+
+    .flag-note {
+      left: var(--edge);
+      bottom: clamp(104px, 15svh, 150px);
+      display: block;
+      width: min(420px, 100% - 2 * var(--edge));
+      padding: 22px 24px 24px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: rgba(7, 10, 18, 0.66);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+    }
+    .flag-num {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .flag-note h4 {
+      margin-top: 10px;
+      font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+    }
+    .flag-note p:last-child {
+      margin-top: 10px;
+      font-size: 15px;
+      line-height: 1.55;
+      color: #c9ced9;
+      text-wrap: pretty;
+    }
+
+    .flag-done,
+    .flag-enter {
+      left: 20px;
+      right: 20px;
+      display: block;
+      text-align: center;
+      text-shadow: 0 2px 40px rgba(0, 0, 0, 0.7);
+    }
+    .flag-done {
+      bottom: clamp(108px, 16svh, 160px);
+    }
+    .flag-done h4 {
+      font-size: clamp(2.6rem, 6.8vw, 5.4rem);
+      line-height: 1;
+    }
+    .flag-done p {
+      margin-top: 14px;
+      font-size: 16px;
+      color: var(--text);
+    }
+    .flag-enter {
+      top: clamp(104px, 17svh, 170px);
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: clamp(2.8rem, 7vw, 5.6rem);
+      line-height: 1;
+      color: var(--gold-bright);
+    }
+
+    .flag-enter::before {
+      content: "";
+      position: absolute;
+      inset: -90px 0 -70px;
+      z-index: -1;
+      background: radial-gradient(closest-side, rgba(5, 7, 12, 0.82), transparent);
+    }
+
+    .flag-dim {
+      inset: -20px;
+      display: block;
+      background: linear-gradient(90deg, rgba(6, 9, 16, 0.94) 0%, rgba(6, 9, 16, 0.8) 42%, rgba(6, 9, 16, 0.5) 100%);
+    }
+    .flag-inside {
+      inset: calc(var(--header) + 12px) var(--edge) 96px;
+      width: auto;
+      margin: 0;
+      padding: 0;
+      align-content: center;
+    }
+
+    .flag-steps {
+      left: var(--edge);
+      right: max(var(--edge), var(--corner));
+      bottom: 24px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin: 0;
+    }
+    .flag-steps button {
+      position: relative;
+      display: block;
+      width: 100%;
+      min-height: 44px;
+      padding: 12px 0 0;
+      overflow: hidden;
+      border: 0;
+      background: none;
+      font-size: 13px;
+      line-height: 1.4;
+      color: #aab2c2;
+      text-align: left;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      transition: color 0.25s var(--ease);
+    }
+    .flag-steps button::before,
+    .flag-steps button::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.2);
+    }
+    .flag-steps button::after {
+      background: var(--gold);
+      transform: scaleX(var(--fill, 0));
+      transform-origin: left;
+    }
+    .flag-steps small {
+      margin-right: 5px;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+    .flag-steps button:hover,
+    .flag-steps .is-on button {
+      color: var(--text);
+    }
+    .flag-steps .is-on small {
+      color: var(--gold);
+    }
+
+    .flag-level {
+      position: absolute;
+      top: 0;
+      display: block;
+      margin-top: -25px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      font-variant-numeric: tabular-nums;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+    .flag-level-a {
+      right: var(--edge);
+      background: rgba(10, 21, 35, 0.75);
+      color: #c7e6ff;
+    }
+    .flag-level-b {
+      right: calc(var(--edge) + 120px);
+      background: var(--gold);
+      color: var(--ink);
+    }
+
+    /* Only the picked feature shows its text, so the list keeps one height. */
+    .flag-tabs li > p {
+      display: none;
+    }
+    .flag-tabs li.is-on > p {
+      display: block;
+    }
+
+    @media (max-width: 899px) {
+      .flag-inside {
+        gap: 16px;
+      }
+      .flag-sub {
+        display: none;
+      }
+      .flag-screen {
+        order: -1;
+        width: 100%;
+        max-width: 72svh;
+      }
+      .flag-tabs {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0 10px;
+        position: relative;
+        margin-top: 14px;
+        padding-bottom: 66px;
+        border-top: 0;
+      }
+      .flag-tabs li {
+        position: static;
+        border-top: 1px solid var(--border-strong);
+        border-bottom: 0;
+      }
+      .flag-tabs li.is-on {
+        border-color: var(--gold);
+      }
+      .flag-tabs li::before {
+        display: none;
+      }
+      .flag-tabs button {
+        min-height: 44px;
+      }
+      .flag-tabs button b {
+        font-size: 13.5px;
+        line-height: 1.25;
+      }
+      .flag-tabs button .ic {
+        display: none;
+      }
+      .flag-tabs li > p {
+        position: absolute;
+        inset: auto 0 0;
+        height: 62px;
+        padding: 0;
+        max-width: none;
+        font-size: 14px;
+        line-height: 1.45;
+      }
+      .flag-inside .cta-row {
+        margin-top: 14px;
+      }
+    }
+    @media (max-width: 719px) {
+      .flag-veil {
+        background: linear-gradient(0deg, rgba(6, 11, 19, 0.94) 0%, rgba(6, 11, 19, 0.78) 44%, transparent 72%);
+      }
+      .flag-title,
+      .flag-note {
+        bottom: 104px;
+      }
+      .flag-note {
+        padding: 16px 18px 18px;
+        background: rgba(7, 10, 18, 0.84);
+      }
+      .flag-hint {
+        margin-top: 20px;
+      }
+      .flag-steps {
+        right: 96px;
+        display: flex;
+        gap: 6px;
+      }
+      .flag-steps li {
+        flex: 1 1 0;
+        transition: flex-grow 0.35s var(--ease);
+      }
+      .flag-steps li.is-on {
+        flex-grow: 4;
+      }
+      .flag-steps span {
+        display: none;
+      }
+      .flag-steps .is-on span {
+        display: inline;
+      }
+      .flag-level-b {
+        display: none;
+      }
+      .flag-inside {
+        inset-block: calc(var(--header) + 8px) 84px;
+      }
+    }
+    @media (max-height: 740px) {
+      .flag-sub {
+        display: none;
+      }
+    }
+    /* Short phones: one button and a flatter picture, so everything fits on one screen. */
+    @media (max-width: 719px) and (max-height: 740px) {
+      .flag-title .flag-hint,
+      .flag-title .flag-kind,
+      .flag-inside .cta-row .btn:not(.btn-primary) {
+        display: none;
+      }
+      .flag-shots {
+        aspect-ratio: 16 / 9;
+      }
+      .flag-shots img {
+        object-position: top;
+      }
+    }
+    /* Phones on their side. */
+    @media (max-height: 540px) {
+      .flag-title :is(.flag-hint, .flag-hook),
+      .flag-screen {
+        display: none;
+      }
+      .flag-title,
+      .flag-note,
+      .flag-done {
+        bottom: 84px;
+      }
+      .flag-title h3 {
+        font-size: 4.4rem;
+      }
+      .flag-inside {
+        bottom: 78px;
+      }
+    }
+  }
+}
+@keyframes flag-drip {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}

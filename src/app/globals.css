@@ -1372,6 +1372,9 @@ a.shot:hover,
 .concepts {
   margin-bottom: clamp(60px, 8.4vw, 104px);
 }
+.more-work {
+  padding-top: clamp(72px, 9.5vw, 124px);
+}
 .concepts-head {
   max-width: 720px;
   margin-bottom: 32px;
