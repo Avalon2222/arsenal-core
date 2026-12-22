@@ -12,7 +12,7 @@ import { servicesFor } from "@/content/services";
 import { site, siteFor } from "@/content/site";
 import { htmlLang, isLang, LANGS, localize, ogLocale } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n";
-import { languageAlternates } from "@/lib/meta";
+import { languageAlternates, shareImages } from "@/lib/meta";
 import "../globals.css";
 
 const sans = localFont({ src: "../../fonts/inter.woff2", variable: "--font-sans", weight: "100 900", display: "swap" });
@@ -59,11 +59,13 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
       url: localize(lang, "/"),
       locale: ogLocale[lang],
       alternateLocale: [ogLocale[lang === "en" ? "id" : "en"]],
+      images: shareImages(lang),
     },
     twitter: {
       card: "summary_large_image",
       title: `${site.name} · ${text.tagline}`,
       description: text.description,
+      images: shareImages(lang),
     },
     robots: { index: true, follow: true, googleBot: { "max-image-preview": "large" } },
     formatDetection: { telephone: false },
@@ -101,7 +103,7 @@ function organization(lang: Lang) {
         address: { "@type": "PostalAddress", addressCountry: "ID" },
         knowsLanguage: ["en", "id"],
         ...(site.contact.email ? { email: site.contact.email } : {}),
-        priceRange: "Rp",
+        sameAs: site.social.map((profile) => profile.href),
         hasOfferCatalog: {
           "@type": "OfferCatalog",
           name: lang === "id" ? "Layanan" : "Services",

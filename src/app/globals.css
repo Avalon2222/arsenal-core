@@ -151,10 +151,6 @@ button {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.ic-fill {
-  fill: currentColor;
-  stroke: none;
-}
 
 /* ---------- type ---------- */
 .eyebrow,
@@ -1098,27 +1094,7 @@ h3 {
   inset: 0;
 }
 
-/* ---------- featured projects ---------- */
-.project {
-  display: grid;
-  gap: 26px;
-  align-items: center;
-}
-.project + .project {
-  margin-top: clamp(60px, 8.4vw, 104px);
-}
-@media (min-width: 900px) {
-  .project {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: 56px;
-  }
-  .project:nth-of-type(even) {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  }
-  .project:nth-of-type(even) .shot {
-    order: 2;
-  }
-}
+/* ---------- project cards ---------- */
 .shot {
   display: block;
   overflow: hidden;
@@ -1198,11 +1174,6 @@ a.shot:hover,
   line-height: 1.15;
   color: var(--gold);
   text-wrap: balance;
-}
-.project-body h3 {
-  margin-top: 14px;
-  font-size: clamp(1.75rem, 3.6vw, 2.375rem);
-  line-height: 1.1;
 }
 .hook {
   margin-top: 10px;
@@ -1834,6 +1805,7 @@ a.shot:hover,
 }
 .founder {
   display: grid;
+  align-content: start;
   gap: 22px;
   padding: clamp(24px, 3.4vw, 36px);
   border: 1px solid var(--border);
@@ -1850,16 +1822,20 @@ a.shot:hover,
 .founder-mark {
   display: grid;
   place-items: center;
-  width: 84px;
-  height: 84px;
+  width: 120px;
+  height: 120px;
   border: 1px solid rgba(242, 198, 109, 0.45);
   border-radius: 50%;
   background: radial-gradient(circle at 50% 30%, #161d31, #0a0e19 70%);
   color: var(--gold);
   font-family: var(--monogram);
-  font-size: 30px;
+  font-size: 42px;
   font-weight: 600;
   line-height: 1;
+}
+img.founder-mark {
+  padding: 4px;
+  object-fit: cover;
 }
 .founder-mark span {
   letter-spacing: -0.07em;
@@ -2142,6 +2118,18 @@ fieldset.field {
 .brief-out > p.brief-alt + .brief-actions {
   margin-top: 10px;
 }
+.brief-privacy {
+  font-size: 13px;
+  color: var(--dim);
+}
+.brief-privacy a {
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.brief-privacy a:hover {
+  color: var(--gold);
+}
 .field.hp {
   position: absolute;
   left: -10000px;
@@ -2254,6 +2242,42 @@ fieldset.field {
   font-weight: 500;
   color: var(--text);
 }
+.prose a {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prose ul {
+  display: grid;
+  gap: 12px;
+  padding-left: 1.1em;
+  list-style: disc;
+}
+.prose li::marker {
+  color: var(--gold);
+}
+
+/* ---------- privacy policy ---------- */
+.legal-row {
+  display: grid;
+  gap: 14px 40px;
+  padding: 32px 0;
+  border-top: 1px solid var(--border);
+}
+@media (min-width: 860px) {
+  .legal-row {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  }
+}
+.legal-row h2 {
+  font-size: clamp(1.4rem, 2.6vw, 1.7rem);
+}
+.legal-date {
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--dim);
+}
 .quote {
   font-family: var(--serif);
   font-size: clamp(1.6rem, 3.4vw, 2.3rem);
@@ -2323,6 +2347,34 @@ fieldset.field {
 }
 .foot a:hover {
   color: var(--gold);
+}
+.socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+  font-size: 14px;
+}
+.foot .socials {
+  display: flex;
+}
+.socials a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  transition: color 0.2s, border-color 0.2s;
+}
+.socials a:hover {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+.socials .ic {
+  width: 17px;
+  height: 17px;
 }
 .foot-base {
   display: flex;
@@ -2988,6 +3040,42 @@ fieldset.field {
   .quotes {
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   }
+}
+.prose a {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prose ul {
+  display: grid;
+  gap: 12px;
+  padding-left: 1.1em;
+  list-style: disc;
+}
+.prose li::marker {
+  color: var(--gold);
+}
+
+/* ---------- privacy policy ---------- */
+.legal-row {
+  display: grid;
+  gap: 14px 40px;
+  padding: 32px 0;
+  border-top: 1px solid var(--border);
+}
+@media (min-width: 860px) {
+  .legal-row {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  }
+}
+.legal-row h2 {
+  font-size: clamp(1.4rem, 2.6vw, 1.7rem);
+}
+.legal-date {
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--dim);
 }
 .quote {
   margin: 0;

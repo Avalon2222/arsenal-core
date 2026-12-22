@@ -12,7 +12,6 @@ const tilikTransfer: ConceptCase = {
     stack: ["Next.js", "TypeScript", "OCR (WebAssembly)", "Groq vision"],
     services: ["automation", "ai-chatbots"],
     live: "https://tilik-transfer.vercel.app",
-    code: "https://github.com/Avalon2222/tilik-transfer",
     image: "tilik-transfer",
     imageAlt: "Tilik: a payment queue, a scanned transfer receipt with the edited amount boxed in red, and the verdict Do not ship with 11 checks",
     by: "adam",

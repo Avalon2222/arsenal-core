@@ -12,7 +12,6 @@ const telusur: ConceptCase = {
     stack: ["Next.js", "TypeScript", "BM25 search", "PDF.js", "Groq"],
     services: ["ai-chatbots"],
     live: "https://telusur-ai.vercel.app",
-    code: "https://github.com/Avalon2222/telusur",
     image: "telusur",
     imageAlt: "Telusur: an answer with numbered sources in the middle, the cited SOP clause highlighted on the right",
     by: "adam",

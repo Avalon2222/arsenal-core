@@ -15,21 +15,20 @@ export const COMPANY_INITIALS = COMPANY_NAME.split(/\s+/)
   .map((word) => word[0]!.toUpperCase())
   .join("");
 
-function resolveSiteUrl(): string {
-  const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (explicit) return explicit.replace(/\/+$/, "");
-  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
-  if (vercel) return `https://${vercel}`;
-  return "http://localhost:3000";
-}
+/**
+ * The one public address of the site. Canonical links, hreflang, the sitemap and share cards
+ * all use it. It is written out here because Vercel's own "production domain" variable still
+ * returns an older domain of this project. Change it when a custom domain is connected.
+ */
+export const SITE_URL = "https://adfa-stones.vercel.app";
 
 export const site = {
   name: COMPANY_NAME,
   expansion: COMPANY_EXPANSION,
   initials: COMPANY_INITIALS,
-  url: resolveSiteUrl(),
+  url: SITE_URL,
   tagline: "Digital tools that earn their keep.",
-  description: `${COMPANY_NAME} (${COMPANY_EXPANSION}) is a two-person studio that builds websites, AI chatbots, data dashboards and automations for small businesses. Fixed scope, fixed price, delivered in days.`,
+  description: `${COMPANY_NAME} (${COMPANY_EXPANSION}) is a two-person studio that builds websites, AI chatbots, data dashboards and automations for small businesses. Clear scope, a price agreed upfront, delivered in days.`,
   base: "Indonesia",
   languages: "English and Bahasa Indonesia",
   founded: 2026,
@@ -43,9 +42,15 @@ export const site = {
   contact: {
     email: "adfastones@gmail.com",
     whatsapp: "",
-    fallbackUrl: "https://adfa-stones.vercel.app/#contact",
+    fallbackUrl: `${SITE_URL}/#contact`,
     fallbackLabel: "Send us a brief",
   },
+
+  /** Social profiles, shown in the footer and the contact section. */
+  social: [
+    { kind: "instagram", label: "Instagram", handle: "@adfastones", href: "https://www.instagram.com/adfastones/" },
+    { kind: "tiktok", label: "TikTok", handle: "@adfastones", href: "https://www.tiktok.com/@adfastones" },
+  ],
 
   /** Commercial terms quoted across the site and by the assistant. */
   terms: {
@@ -80,7 +85,7 @@ export const siteText = {
   },
   id: {
     tagline: "Teknologi digital yang benar-benar menghasilkan.",
-    description: `${COMPANY_NAME} (${COMPANY_EXPANSION}) adalah studio dua orang yang membuat website, chatbot AI, dashboard data, dan otomasi untuk bisnis kecil. Scope jelas, harga tetap, selesai dalam hitungan hari.`,
+    description: `${COMPANY_NAME} (${COMPANY_EXPANSION}) adalah studio dua orang yang membuat website, chatbot AI, dashboard data, dan otomasi untuk bisnis kecil. Scope jelas, harga disepakati di awal, selesai dalam hitungan hari.`,
     base: "Indonesia",
     languages: "Bahasa Indonesia dan Inggris",
     deposit: "50% di awal, 50% saat launch",

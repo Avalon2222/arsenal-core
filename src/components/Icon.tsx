@@ -69,6 +69,14 @@ const paths: Record<string, ReactNode> = {
       <path d="M5 19.5c1-3.4 3.7-5 7-5s6 1.6 7 5" />
     </>
   ),
+  instagram: (
+    <>
+      <rect x="4" y="4" width="16" height="16" rx="4.6" />
+      <circle cx="12" cy="12" r="3.7" />
+      <path d="M16.4 7.6h.01" />
+    </>
+  ),
+  tiktok: <path d="M13.2 4v11.1a3.6 3.6 0 1 1-3.6-3.6M13.2 4c.3 2.9 2.2 4.8 5 5" />,
   spark: (
     <>
       <path d="M12 3.5 13.9 9.6 20 11.5l-6.1 1.9L12 19.5l-1.9-6.1L4 11.5l6.1-1.9z" />
@@ -76,19 +84,9 @@ const paths: Record<string, ReactNode> = {
   ),
 };
 
-const github =
-  "M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.3 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z";
-
-export type IconName = keyof typeof paths | "github";
+export type IconName = keyof typeof paths;
 
 export function Icon({ name, className = "" }: { name: IconName; className?: string }) {
-  if (name === "github") {
-    return (
-      <svg className={`ic ic-fill ${className}`.trim()} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        <path d={github} />
-      </svg>
-    );
-  }
   return (
     <svg className={`ic ${className}`.trim()} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       {paths[name]}

@@ -4,11 +4,17 @@ import { detectLang, quickAnswer } from "../src/lib/chat/answer.ts";
 import { originAllowed, rateLimit, LIMIT_PER_WINDOW } from "../src/lib/chat/guard.ts";
 import { knowledgeText, systemPrompt } from "../src/lib/chat/knowledge.ts";
 import { services } from "../src/content/services.ts";
+import { privacyFor } from "../src/content/privacy.ts";
+import { site, siteFor } from "../src/content/site.ts";
 import { conceptCases } from "../src/content/cases/index.ts";
 import { conceptWorkFor, work } from "../src/content/work.ts";
 
 const cases: [string, string][] = [
   ["How much is a landing page?", "price:websites"],
+  ["What is in a website package?", "price:websites"],
+  ["Apa isi paket chatbot?", "price:ai-chatbots"],
+  ["Chatbot WhatsApp bisa apa saja?", "service:ai-chatbots"],
+  ["What can a WhatsApp chatbot do?", "service:ai-chatbots"],
   ["berapa harga chatbot whatsapp?", "price:ai-chatbots"],
   ["How long does a dashboard take?", "time:data-dashboards"],
   ["berapa lama bikin website?", "time:websites"],
@@ -79,7 +85,7 @@ test("every service has three packages and real work", () => {
   const serviceSlugs = new Set(services.map((service) => service.slug));
   for (const item of work) {
     for (const slug of item.services) assert.ok(serviceSlugs.has(slug), `${item.slug} → ${slug}`);
-    assert.ok(item.live || item.code, item.slug);
+    assert.ok(item.live, item.slug);
   }
 });
 
@@ -90,6 +96,23 @@ test("the knowledge block covers every service and package", () => {
     for (const pack of service.packages) assert.ok(text.includes(pack.name), pack.name);
   }
   assert.ok(systemPrompt().length < 24_000);
+});
+
+test("share links and search engines get the current address", () => {
+  assert.equal(site.url, "https://adfa-stones.vercel.app");
+});
+
+test("the portfolio links to demos only, never to source code", () => {
+  for (const item of work) assert.doesNotMatch(JSON.stringify(item), /github\.com/, item.slug);
+  assert.doesNotMatch(systemPrompt(), /github\.com/);
+});
+
+test("the site never promises a fixed or listed price next to \"tailored to you\"", () => {
+  for (const lang of ["en", "id"] as const) assert.doesNotMatch(siteFor(lang).description, /fixed price|harga tetap/i);
+});
+
+test("the privacy policy has the same sections in both languages", () => {
+  assert.deepEqual(privacyFor("id").map((section) => section.id), privacyFor("en").map((section) => section.id));
 });
 
 test("only the site's own origin may call the chat API", () => {

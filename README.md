@@ -4,7 +4,7 @@
 
 The website of ADFA STONES, a two-person digital studio that builds websites, AI chatbots, data dashboards and workflow automations for small businesses, and looks after them every month.
 
-Dark navy, gold accents, serif headlines. Fast, private (no trackers, no cookies) and written so that every price is on the page.
+Dark navy, gold accents, serif headlines. Fast, private (no trackers, no cookies) and bilingual. Prices are agreed with each client, so none are published.
 
 ## What is on the site
 
@@ -15,7 +15,7 @@ The home page is one long scroll. The menu in the top right scrolls smoothly to 
 | `/#services` | The five services, each linking to its own detail page |
 | `/#work` | Concept demos built for fictional small businesses |
 | `/#process` | Four steps from first message to launch |
-| `/#pricing` | Price overview for every service |
+| `/#pricing` | The three package sizes |
 | `/#about` | Why the studio exists and the founders |
 | `/#why` | Six working principles, plus client testimonials once there are any |
 | `/#faq` | Common questions |
@@ -27,7 +27,8 @@ Deeper pages for when a visitor wants more detail:
 | --- | --- |
 | `/services/[slug]` | One page per service: deliverables, who it fits, three packages, process, related work, FAQ |
 | `/work` | Full portfolio with filters per service |
-| `/pricing` | Full price matrix and package details for every service |
+| `/pricing` | Package details for every service |
+| `/privacy` | Privacy policy: what the brief form and the assistant do with data |
 
 The old `/about`, `/contact` and `/services` addresses redirect to their sections.
 
@@ -54,16 +55,17 @@ Requires Node.js 22 or newer.
 
 ## Editing the content
 
-Everything visitors read lives in `src/content/`. Pages, the price tables, the sitemap and the assistant all read from these files, so one edit updates every place.
+Everything visitors read lives in `src/content/`. Pages, the package cards, the sitemap and the assistant all read from these files, so one edit updates every place.
 
 | To change | Edit |
 | --- | --- |
-| Company name, tagline, contact channels, payment terms | `src/content/site.ts` |
-| Services, packages, prices, delivery times, service FAQs | `src/content/services.ts` |
+| Company name, site address, tagline, contact channels, social profiles, payment terms | `src/content/site.ts` |
+| Services, packages, delivery times, service FAQs | `src/content/services.ts` |
 | Portfolio projects | `src/content/cases/*.ts`, one file per concept project (screenshots in `src/images/work/`, registered in `src/lib/workImages.ts`) |
-| Founders | `src/content/team.ts` |
+| Founders | `src/content/team.ts` (portraits in `src/images/team/`, registered in `src/lib/teamImages.ts`) |
 | Process steps and principles | `src/content/process.ts` |
 | General FAQ | `src/content/faq.ts` |
+| Privacy policy | `src/content/privacy.ts` |
 
 ### Renaming the company
 
@@ -90,7 +92,7 @@ Founders live in `src/content/team.ts`. A concept project is one file in `src/co
 `POST /api/chat` answers in one of two modes:
 
 - **AI mode** when `GROQ_API_KEY` is set. The model receives the site content as its only source and falls back down a short model chain if one is unavailable.
-- **Quick answers mode** otherwise, or whenever the model call fails. A small rule-based engine in `src/lib/chat/answer.ts` answers questions about services, prices, timelines, payment and past work directly from the content files.
+- **Quick answers mode** otherwise, or whenever the model call fails. A small rule-based engine in `src/lib/chat/answer.ts` answers questions about services, packages, timelines, payment and past work directly from the content files.
 
 The route only accepts requests from the site's own origin and limits each visitor to 20 messages per 10 minutes.
 
@@ -102,14 +104,13 @@ All optional. See `.env.example`.
 | --- | --- |
 | `GROQ_API_KEY` | Turns on AI mode for the assistant |
 | `CHAT_MODEL` | Puts one model at the front of the fallback chain |
-| `NEXT_PUBLIC_SITE_URL` | Canonical URL, for example `https://example.com`. On Vercel it falls back to the production domain |
 
 ## To do
 
-- [ ] Add the studio's email and WhatsApp number in `src/content/site.ts`
-- [ ] Review the prices and terms in `src/content/services.ts` and `src/content/site.ts`
-- [ ] Set `GROQ_API_KEY` in the hosting dashboard to switch the assistant to AI mode
-- [ ] Connect a custom domain and set `NEXT_PUBLIC_SITE_URL`
+- [ ] Add the studio's WhatsApp number in `src/content/site.ts`
+- [ ] Add Adam's portrait in `src/images/team/`
+- [ ] Add the first client testimonials in `src/content/testimonials.ts`
+- [ ] Connect a custom domain and change `SITE_URL` in `src/content/site.ts`
 
 ## License
 

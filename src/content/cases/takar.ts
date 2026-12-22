@@ -12,7 +12,6 @@ const concept: ConceptCase = {
     stack: ["React", "TypeScript", "Vite", "Regression model", "SVG charts"],
     services: ["data-dashboards", "automation"],
     live: "https://takar-stok.vercel.app",
-    code: "https://github.com/Avalon2222/takar",
     image: "takar",
     imageAlt: "Takar: tomorrow's shopping plan with the total to spend and the dishes expected, beside food-waste, accuracy and monthly-savings tiles",
     by: "adam",

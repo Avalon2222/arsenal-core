@@ -1,5 +1,7 @@
+import Image from "next/image";
 import { foundersFor } from "@/content/team";
 import { getLang } from "@/lib/lang";
+import { teamImages } from "@/lib/teamImages";
 import { Icon } from "./Icon";
 
 function initials(name: string) {
@@ -11,14 +13,20 @@ function initials(name: string) {
 }
 
 export async function Team() {
-  const founders = foundersFor(await getLang());
+  const lang = await getLang();
+  const founders = foundersFor(lang);
+  const photoAlt = (name: string) => (lang === "id" ? `Foto ${name}` : `Portrait of ${name}`);
   return (
     <div className={`team reveal${founders.length > 1 ? " pair" : ""}`}>
       {founders.map((founder) => (
         <article key={founder.id} className="founder">
-          <span className="founder-mark" aria-hidden="true">
-            <span>{initials(founder.name)}</span>
-          </span>
+          {teamImages[founder.id] ? (
+            <Image className="founder-mark" src={teamImages[founder.id]!} alt={photoAlt(founder.name)} sizes="120px" placeholder="blur" />
+          ) : (
+            <span className="founder-mark" aria-hidden="true">
+              <span>{initials(founder.name)}</span>
+            </span>
+          )}
           <div>
             <h3>{founder.name}</h3>
             <p className="founder-role">

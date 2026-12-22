@@ -12,7 +12,6 @@ const tutur: ConceptCase = {
     stack: ["Next.js", "TypeScript", "Groq Whisper", "Structured outputs"],
     services: ["automation", "ai-chatbots"],
     live: "https://tutur-order.vercel.app",
-    code: "https://github.com/Avalon2222/tutur-order",
     image: "tutur",
     imageAlt: "Tutur: a WhatsApp voice note beside its highlighted transcript and the finished order receipt with prices and delivery time",
     by: "adam",

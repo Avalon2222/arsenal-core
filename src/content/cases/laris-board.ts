@@ -12,7 +12,6 @@ const concept: ConceptCase = {
     stack: ["React", "TypeScript", "Vite", "SVG charts"],
     services: ["data-dashboards"],
     live: "https://laris-board.vercel.app",
-    code: "https://github.com/Avalon2222/laris-board",
     image: "laris-board",
     imageAlt: "Laris Board: revenue tiles above a daily revenue chart with the 12.12 sale marked, beside revenue per sales channel",
     by: "adam",

@@ -1,12 +1,37 @@
 import type { WorkItem } from "@/content/work";
 import { getLang } from "@/lib/lang";
-import { workText } from "./FeaturedProject";
 import { Icon } from "./Icon";
 import { Shot } from "./Shot";
 
+const workText = {
+  en: {
+    proves: "Proves",
+    builtWith: "Built with",
+    live: "Live demo",
+    concept: "Concept project",
+    conceptHint: "A demo built for a fictional business",
+    problem: "Problem",
+    solution: "Solution",
+    result: "Result",
+    tryIt: "Try the demo",
+  },
+  id: {
+    proves: "Bukti",
+    builtWith: "Dibuat dengan",
+    live: "Demo live",
+    concept: "Proyek konsep",
+    conceptHint: "Demo yang dibuat untuk bisnis fiktif",
+    problem: "Masalah",
+    solution: "Solusi",
+    result: "Hasil",
+    tryIt: "Coba demonya",
+  },
+};
+
 /**
  * One project in a grid. With `detailed`, a concept project also shows its case study
- * (problem, solution, result); without it the card only carries the "Concept project" label.
+ * (problem, solution, result); without it the card stays short and shows what the demo proves.
+ * With `hook`, the one-line pitch sits under the title.
  * With `lead`, the card lies across two columns: screenshot on the left, a short text
  * (hook, summary and what it proves) on the right.
  */
@@ -14,15 +39,16 @@ export async function WorkCard({
   item,
   sizes = "(min-width: 1080px) 360px, (min-width: 720px) 50vw, 100vw",
   detailed = false,
+  hook = false,
   lead = false,
 }: {
   item: WorkItem;
   sizes?: string;
   detailed?: boolean;
+  hook?: boolean;
   lead?: boolean;
 }) {
   const t = workText[await getLang()];
-  const href = item.live ?? item.code;
   const study = detailed && !lead ? item.caseStudy : undefined;
   const body = (
     <>
@@ -35,7 +61,7 @@ export async function WorkCard({
         {item.kind}
       </p>
       <h3>{item.title}</h3>
-      {study || lead ? <p className="hook">{item.hook}</p> : null}
+      {study || hook || lead ? <p className="hook">{item.hook}</p> : null}
       <p className="desc">{item.summary}</p>
       {study ? (
         <dl className="case">
@@ -64,24 +90,16 @@ export async function WorkCard({
         ))}
       </ul>
       <div className="work-links">
-        {item.live ? (
-          <a href={item.live} target="_blank" rel="noopener">
-            {item.concept ? t.tryIt : t.live}
-            <Icon name="arrow-up" />
-          </a>
-        ) : null}
-        {item.code ? (
-          <a href={item.code} target="_blank" rel="noopener">
-            <Icon name="github" />
-            {t.code}
-          </a>
-        ) : null}
+        <a href={item.live} target="_blank" rel="noopener">
+          {item.concept ? t.tryIt : t.live}
+          <Icon name="arrow-up" />
+        </a>
       </div>
     </>
   );
   return (
     <article className={["work-card", item.concept ? "is-concept" : "", lead ? "is-lead" : ""].filter(Boolean).join(" ")}>
-      <a className="shot" href={href} target="_blank" rel="noopener" aria-label={`${item.title}, ${item.live ? t.live.toLowerCase() : t.source}`} tabIndex={-1}>
+      <a className="shot" href={item.live} target="_blank" rel="noopener" aria-label={`${item.title}, ${t.live.toLowerCase()}`} tabIndex={-1}>
         <Shot item={item} sizes={sizes} />
       </a>
       {lead ? <div className="lead-body">{body}</div> : body}

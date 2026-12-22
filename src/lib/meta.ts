@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
-import { site } from "@/content/site";
+import { site, siteFor } from "@/content/site";
 import { localize, ogLocale } from "./i18n";
 import type { Lang } from "./i18n";
 
-const SHARE_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, alt: `${site.name}. ${site.tagline}` };
+/** The picture WhatsApp, Instagram and others show next to a shared link, one per language. */
+export function shareImages(lang: Lang) {
+  return [{ url: lang === "id" ? "/opengraph-image-id" : "/opengraph-image", width: 1200, height: 630, type: "image/png", alt: `${site.name}. ${siteFor(lang).tagline}` }];
+}
 
 /** Shortens a description to what search results show, without cutting a word in half. */
 export function clip(text: string, max = 158): string {
@@ -33,13 +36,13 @@ export function pageMeta({ title, description, path, lang = "en" }: { title: str
       title: fullTitle,
       description: summary,
       url,
-      images: [SHARE_IMAGE],
+      images: shareImages(lang),
     },
     twitter: {
       card: "summary_large_image",
       title: fullTitle,
       description: summary,
-      images: [SHARE_IMAGE],
+      images: shareImages(lang),
     },
   };
 }

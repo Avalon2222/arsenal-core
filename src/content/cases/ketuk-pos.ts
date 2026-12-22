@@ -12,7 +12,6 @@ const concept: ConceptCase = {
     stack: ["React", "TypeScript", "Vite", "PWA"],
     services: ["automation", "data-dashboards"],
     live: "https://ketuk-pos.vercel.app",
-    code: "https://github.com/Avalon2222/ketuk-pos",
     image: "ketuk-pos",
     imageAlt: "Ketuk: a grid of café menu tiles with happy-hour prices beside an order panel showing table, items, tax and a charge button",
     by: "adam",
