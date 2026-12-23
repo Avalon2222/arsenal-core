@@ -1,6 +1,7 @@
 import type { ConceptCase } from "../work.ts";
 import adfaSaos from "./adfa-saos.ts";
 import dulangLaras from "./dulang-laras.ts";
+import dwaraProperti from "./dwara-properti.ts";
 import garisBarber from "./garis-barber.ts";
 import kafilahZamrud from "./kafilah-zamrud.ts";
 import ketukPos from "./ketuk-pos.ts";
@@ -23,4 +24,4 @@ import tilikTransfer from "./tilik-transfer.ts";
  * To add one, create content/cases/<slug>.ts (see the ConceptCase type), import it
  * here and add it to the list. The order here is the order on the site.
  */
-export const conceptCases: ConceptCase[] = [sanggaWastu, kafilahZamrud, adfaSaos, sela, dulangLaras, garisBarber, tepiKala, sigapWa, telusur, larisBoard, takar, opsAutopilot, tilikTransfer, pindaiNota, sahutReview, ketukPos, tepatShift, tutur];
+export const conceptCases: ConceptCase[] = [sanggaWastu, kafilahZamrud, adfaSaos, dwaraProperti, sela, dulangLaras, garisBarber, tepiKala, sigapWa, telusur, larisBoard, takar, opsAutopilot, tilikTransfer, pindaiNota, sahutReview, ketukPos, tepatShift, tutur];
