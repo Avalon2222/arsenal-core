@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 
 /**
  * Fades sections in as they scroll into view. Elements opt in with className="reveal".
@@ -10,6 +10,12 @@ import { useEffect } from "react";
  */
 export function Reveal() {
   const pathname = usePathname();
+
+  // If the browser edits the page before React hydrates (Safari on iPhone turns numbers and dates into
+  // links), React renders the document again and drops the class, so it is put back here.
+  useLayoutEffect(() => {
+    document.documentElement.classList.add("js");
+  }, []);
 
   useEffect(() => {
     const targets = Array.from(document.querySelectorAll<HTMLElement>(".reveal:not(.in)"));
