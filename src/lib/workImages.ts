@@ -5,6 +5,7 @@ import garisBarber from "@/images/work/garis-barber.webp";
 import kafilahZamrud from "@/images/work/kafilah-zamrud.webp";
 import ketukPos from "@/images/work/ketuk-pos.webp";
 import larisBoard from "@/images/work/laris-board.webp";
+import notarisWiradipta from "@/images/work/notaris-wiradipta.webp";
 import opsAutopilot from "@/images/work/ops-autopilot.webp";
 import pindaiNota from "@/images/work/pindai-nota.webp";
 import sahutReview from "@/images/work/sahut-review.webp";
@@ -26,6 +27,7 @@ export const workImages: Record<string, StaticImageData> = {
   "kafilah-zamrud": kafilahZamrud,
   "ketuk-pos": ketukPos,
   "laris-board": larisBoard,
+  "notaris-wiradipta": notarisWiradipta,
   "ops-autopilot": opsAutopilot,
   "pindai-nota": pindaiNota,
   "sahut-review": sahutReview,
