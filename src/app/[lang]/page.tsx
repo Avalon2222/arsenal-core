@@ -26,7 +26,7 @@ const conceptCount = conceptWorkFor("en").length;
  * Concept projects on the home page, below the main one; /work shows them all. The first five get a full row
  * each (screenshot on alternating sides), then one or two per service in pairs.
  */
-const homePicks = ["kafilah-zamrud", "adfa-saos", "dwara-properti", "adfa-kos", "dulang-laras", "sela-coffee", "tepi-kala", "laris-board", "ops-autopilot", "sigap-wa", "tilik-transfer"];
+const homePicks = ["adfa-kos", "dwara-properti", "kafilah-zamrud", "adfa-saos", "dulang-laras", "sela-coffee", "tepi-kala", "laris-board", "ops-autopilot", "sigap-wa", "tilik-transfer"];
 
 const tools = ["Next.js", "TypeScript", "Python", "WhatsApp Business Platform", "Google Sheets", "DuckDB", "Vercel"];
 
