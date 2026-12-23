@@ -1284,7 +1284,7 @@ a.shot:hover,
   }
 }
 @media (min-width: 720px) {
-  /* A card across the top row: screenshot above the left column, text above the right one. */
+  /* A card across the whole row: screenshot above the left column, text above the right one. */
   .work-card.is-lead {
     grid-column: 1 / -1;
     display: grid;
@@ -1294,6 +1294,9 @@ a.shot:hover,
   }
   .work-card.is-lead .lead-body > :first-child {
     margin-top: 0;
+  }
+  .work-card.is-flipped .shot {
+    order: 1;
   }
 }
 .work-card {

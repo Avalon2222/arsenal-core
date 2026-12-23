@@ -33,7 +33,7 @@ const workText = {
  * (problem, solution, result); without it the card stays short and shows what the demo proves.
  * With `hook`, the one-line pitch sits under the title.
  * With `lead`, the card lies across two columns: screenshot on the left, a short text
- * (hook, summary and what it proves) on the right.
+ * (hook, summary and what it proves) on the right. `flip` swaps the two sides.
  */
 export async function WorkCard({
   item,
@@ -41,12 +41,14 @@ export async function WorkCard({
   detailed = false,
   hook = false,
   lead = false,
+  flip = false,
 }: {
   item: WorkItem;
   sizes?: string;
   detailed?: boolean;
   hook?: boolean;
   lead?: boolean;
+  flip?: boolean;
 }) {
   const t = workText[await getLang()];
   const study = detailed ? item.caseStudy : undefined;
@@ -98,7 +100,7 @@ export async function WorkCard({
     </>
   );
   return (
-    <article className={["work-card", item.concept ? "is-concept" : "", lead ? "is-lead" : ""].filter(Boolean).join(" ")}>
+    <article className={["work-card", item.concept ? "is-concept" : "", lead ? "is-lead" : "", lead && flip ? "is-flipped" : ""].filter(Boolean).join(" ")}>
       <a className="shot" href={item.live} target="_blank" rel="noopener" aria-label={`${item.title}, ${t.live.toLowerCase()}`} tabIndex={-1}>
         <Shot item={item} sizes={sizes} />
       </a>

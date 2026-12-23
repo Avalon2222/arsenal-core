@@ -149,7 +149,7 @@ export const services: Service[] = [
         a: "Yes. We move the content worth keeping, set up redirects so Google does not lose your pages, and retire the old one.",
       },
     ],
-    work: ["sangga-wastu", "sela-coffee", "garis-barber"],
+    work: ["sangga-wastu", "kafilah-zamrud", "adfa-saos"],
   },
   {
     slug: "ai-chatbots",
