@@ -68,7 +68,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
       images: shareImages(lang),
     },
     robots: { index: true, follow: true, googleBot: { "max-image-preview": "large" } },
-    formatDetection: { telephone: false },
+    formatDetection: { telephone: false, date: false, address: false, email: false },
   };
 }
 

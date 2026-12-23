@@ -1,4 +1,5 @@
 import type { StaticImageData } from "next/image";
+import adfaKos from "@/images/work/adfa-kos.webp";
 import adfaSaos from "@/images/work/adfa-saos.webp";
 import dulangLaras from "@/images/work/dulang-laras.webp";
 import dwaraProperti from "@/images/work/dwara-properti.webp";
@@ -22,6 +23,7 @@ import tutur from "@/images/work/tutur.webp";
 
 /** Screenshots by the `image` key used in content/work.ts. All are 16:10. */
 export const workImages: Record<string, StaticImageData> = {
+  "adfa-kos": adfaKos,
   "adfa-saos": adfaSaos,
   "dulang-laras": dulangLaras,
   "dwara-properti": dwaraProperti,
