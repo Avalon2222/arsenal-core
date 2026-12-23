@@ -1,6 +1,8 @@
 import type { StaticImageData } from "next/image";
+import adfaSaos from "@/images/work/adfa-saos.webp";
 import dulangLaras from "@/images/work/dulang-laras.webp";
 import garisBarber from "@/images/work/garis-barber.webp";
+import kafilahZamrud from "@/images/work/kafilah-zamrud.webp";
 import ketukPos from "@/images/work/ketuk-pos.webp";
 import larisBoard from "@/images/work/laris-board.webp";
 import opsAutopilot from "@/images/work/ops-autopilot.webp";
@@ -18,8 +20,10 @@ import tutur from "@/images/work/tutur.webp";
 
 /** Screenshots by the `image` key used in content/work.ts. All are 16:10. */
 export const workImages: Record<string, StaticImageData> = {
+  "adfa-saos": adfaSaos,
   "dulang-laras": dulangLaras,
   "garis-barber": garisBarber,
+  "kafilah-zamrud": kafilahZamrud,
   "ketuk-pos": ketukPos,
   "laris-board": larisBoard,
   "ops-autopilot": opsAutopilot,

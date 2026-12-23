@@ -17,11 +17,10 @@ const text = {
 
 /**
  * The concept projects as short cards, or only the picked slugs; the full case studies are
- * on /work. With `lead`,
- * the first card lies across the top row: screenshot above the left column, text above
- * the right one. Renders nothing while there are none.
+ * on /work. The first `leads` cards take a full row each, with the screenshot on alternating
+ * sides. Renders nothing while there are none.
  */
-export async function ConceptWork({ headingId, picks, lead = false }: { headingId: string; picks?: string[]; lead?: boolean }) {
+export async function ConceptWork({ headingId, picks, leads = 0 }: { headingId: string; picks?: string[]; leads?: number }) {
   const lang = await getLang();
   const all = conceptWorkFor(lang);
   const items = picks ? picks.map((slug) => all.find((item) => item.slug === slug)).filter((item) => item !== undefined) : all;
@@ -38,7 +37,7 @@ export async function ConceptWork({ headingId, picks, lead = false }: { headingI
       </header>
       <div className="work-grid two reveal">
         {items.map((item, index) => (
-          <WorkCard key={item.slug} item={item} hook lead={lead && index === 0} sizes="(min-width: 720px) 50vw, 100vw" />
+          <WorkCard key={item.slug} item={item} hook lead={index < leads} flip={index % 2 === 1} sizes="(min-width: 720px) 50vw, 100vw" />
         ))}
       </div>
     </div>
