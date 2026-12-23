@@ -26,4 +26,4 @@ import tilikTransfer from "./tilik-transfer.ts";
  * To add one, create content/cases/<slug>.ts (see the ConceptCase type), import it
  * here and add it to the list. The order here is the order on the site.
  */
-export const conceptCases: ConceptCase[] = [sanggaWastu, kafilahZamrud, adfaSaos, dwaraProperti, adfaKos, notarisWiradipta, sela, dulangLaras, garisBarber, tepiKala, sigapWa, telusur, larisBoard, takar, opsAutopilot, tilikTransfer, pindaiNota, sahutReview, ketukPos, tepatShift, tutur];
+export const conceptCases: ConceptCase[] = [sanggaWastu, adfaKos, dwaraProperti, kafilahZamrud, adfaSaos, notarisWiradipta, sela, dulangLaras, garisBarber, tepiKala, sigapWa, telusur, larisBoard, takar, opsAutopilot, tilikTransfer, pindaiNota, sahutReview, ketukPos, tepatShift, tutur];
