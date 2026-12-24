@@ -68,6 +68,7 @@ const text = {
     aboutP1strong: "None of that needs a large budget any more. It needs someone who knows how to build it properly.",
     aboutP2: `That is the whole idea behind ${site.name}, short for ${site.expansion}: well-made digital tools, sized and priced for businesses with five employees rather than five hundred. We keep the studio small on purpose, so the people you brief are the people who build.`,
     aboutP3: "We are based in Indonesia and work in English and Bahasa Indonesia. Every demo on this site was designed, built and is still run by the two of us, so what you see is exactly what you would get.",
+    aboutProfile: "Read the studio profile",
     teamTitle: founders.length > 1 ? "Two founders. No middlemen." : "Founder-led. No middlemen.",
     teamSub: "No sales team, no account managers and no juniors learning on your project. You work with the founders from the first message to launch day.",
     faqLabel: "Questions",
@@ -111,6 +112,7 @@ const text = {
     aboutP1strong: "Semua itu tidak lagi butuh anggaran besar. Yang dibutuhkan adalah orang yang tahu cara membangunnya dengan benar.",
     aboutP2: `Itulah ide di balik ${site.name}, singkatan dari ${site.expansion}: tools digital yang dibuat dengan baik, dengan ukuran dan harga untuk bisnis dengan lima karyawan, bukan lima ratus. Studio ini sengaja kami jaga tetap kecil, supaya orang yang Anda briefing adalah orang yang membangunnya.`,
     aboutP3: "Kami berbasis di Indonesia dan bekerja dalam Bahasa Indonesia dan Inggris. Setiap demo di situs ini didesain, dibangun, dan masih dijalankan oleh kami berdua, jadi yang Anda lihat adalah persis yang akan Anda dapat.",
+    aboutProfile: "Baca profil studio",
     teamTitle: founders.length > 1 ? "Dua founder. Tanpa perantara." : "Dipimpin founder. Tanpa perantara.",
     teamSub: "Tidak ada tim sales, account manager, atau junior yang belajar di proyek Anda. Anda bekerja dengan para founder dari pesan pertama sampai hari launch.",
     faqLabel: "Pertanyaan",
@@ -240,6 +242,12 @@ export default async function HomePage() {
               </p>
               <p>{t.aboutP2}</p>
               <p>{t.aboutP3}</p>
+              <p>
+                <Link className="text-link" href={to("/profile")}>
+                  {t.aboutProfile}
+                  <Icon name="arrow" />
+                </Link>
+              </p>
             </div>
           </div>
           <header className="sub-head reveal">
