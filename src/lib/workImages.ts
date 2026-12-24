@@ -1,6 +1,7 @@
 import type { StaticImageData } from "next/image";
 import adfaKos from "@/images/work/adfa-kos.webp";
 import adfaSaos from "@/images/work/adfa-saos.webp";
+import arkaMotorGallery from "@/images/work/arka-motor-gallery.webp";
 import dulangLaras from "@/images/work/dulang-laras.webp";
 import dwaraProperti from "@/images/work/dwara-properti.webp";
 import garisBarber from "@/images/work/garis-barber.webp";
@@ -26,6 +27,7 @@ import tutur from "@/images/work/tutur.webp";
 export const workImages: Record<string, StaticImageData> = {
   "adfa-kos": adfaKos,
   "adfa-saos": adfaSaos,
+  "arka-motor-gallery": arkaMotorGallery,
   "dulang-laras": dulangLaras,
   "dwara-properti": dwaraProperti,
   "garis-barber": garisBarber,
