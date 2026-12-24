@@ -12,6 +12,7 @@ import opsAutopilot from "@/images/work/ops-autopilot.webp";
 import pindaiNota from "@/images/work/pindai-nota.webp";
 import sahutReview from "@/images/work/sahut-review.webp";
 import sanggaWastu from "@/images/work/sangga-wastu.webp";
+import sekarJanji from "@/images/work/sekar-janji.webp";
 import selaCoffee from "@/images/work/sela-coffee.webp";
 import sigapWa from "@/images/work/sigap-wa.webp";
 import takar from "@/images/work/takar.webp";
@@ -36,6 +37,7 @@ export const workImages: Record<string, StaticImageData> = {
   "pindai-nota": pindaiNota,
   "sahut-review": sahutReview,
   "sangga-wastu": sanggaWastu,
+  "sekar-janji": sekarJanji,
   "sela-coffee": selaCoffee,
   "sigap-wa": sigapWa,
   takar,

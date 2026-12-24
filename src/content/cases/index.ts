@@ -12,6 +12,7 @@ import opsAutopilot from "./ops-autopilot.ts";
 import pindaiNota from "./pindai-nota.ts";
 import sahutReview from "./sahut-review.ts";
 import sanggaWastu from "./sangga-wastu.ts";
+import sekarJanji from "./sekar-janji.ts";
 import sela from "./sela-coffee.ts";
 import sigapWa from "./sigap-wa.ts";
 import takar from "./takar.ts";
@@ -26,4 +27,4 @@ import tilikTransfer from "./tilik-transfer.ts";
  * To add one, create content/cases/<slug>.ts (see the ConceptCase type), import it
  * here and add it to the list. The order here is the order on the site.
  */
-export const conceptCases: ConceptCase[] = [sanggaWastu, adfaKos, dwaraProperti, kafilahZamrud, adfaSaos, notarisWiradipta, sela, dulangLaras, garisBarber, tepiKala, sigapWa, telusur, larisBoard, takar, opsAutopilot, tilikTransfer, pindaiNota, sahutReview, ketukPos, tepatShift, tutur];
+export const conceptCases: ConceptCase[] = [sanggaWastu, adfaKos, dwaraProperti, sekarJanji, kafilahZamrud, adfaSaos, notarisWiradipta, sela, dulangLaras, garisBarber, tepiKala, sigapWa, telusur, larisBoard, takar, opsAutopilot, tilikTransfer, pindaiNota, sahutReview, ketukPos, tepatShift, tutur];
