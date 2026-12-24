@@ -99,7 +99,7 @@ test("the knowledge block covers every service and package", () => {
 });
 
 test("share links and search engines get the current address", () => {
-  assert.equal(site.url, "https://adfa-stones.vercel.app");
+  assert.equal(site.url, "https://adfastones.com");
 });
 
 test("the portfolio links to demos only, never to source code", () => {

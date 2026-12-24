@@ -17,10 +17,10 @@ export const COMPANY_INITIALS = COMPANY_NAME.split(/\s+/)
 
 /**
  * The one public address of the site. Canonical links, hreflang, the sitemap and share cards
- * all use it. It is written out here because Vercel's own "production domain" variable still
- * returns an older domain of this project. Change it when a custom domain is connected.
+ * all use it. It is written out here because Vercel's own "production domain" variable can
+ * return an older domain of this project. The old vercel.app addresses redirect here.
  */
-export const SITE_URL = "https://adfa-stones.vercel.app";
+export const SITE_URL = "https://adfastones.com";
 
 export const site = {
   name: COMPANY_NAME,

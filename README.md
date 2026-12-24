@@ -117,7 +117,6 @@ All optional. See `.env.example`.
 - [ ] Add the studio's WhatsApp number in `src/content/site.ts`
 - [ ] Add Adam's portrait in `src/images/team/`
 - [ ] Add the first client testimonials in `src/content/testimonials.ts`
-- [ ] Connect a custom domain and change `SITE_URL` in `src/content/site.ts`
 
 ## License
 
