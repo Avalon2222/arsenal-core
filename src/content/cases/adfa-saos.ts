@@ -11,7 +11,7 @@ const adfaSaos: ConceptCase = {
     proves: "Product websites that tell the story to shoppers and give importers the numbers they need.",
     stack: ["Next.js", "TypeScript", "WebGL", "Scroll story", "AI chat"],
     services: ["websites", "ai-chatbots"],
-    live: "https://adfa-saos.vercel.app",
+    live: "https://saos.adfastones.com",
     image: "adfa-saos",
     imageAlt: "ADFA Saos: a factory cook in a white coat stirs a large steaming kettle of tomato sauce, with a caption about how the sauce is made",
     by: "adam",

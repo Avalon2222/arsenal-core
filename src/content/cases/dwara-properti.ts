@@ -11,7 +11,7 @@ const dwaraProperti: ConceptCase = {
     proves: "Websites that let buyers shortlist a home, check the monthly payment and book a viewing before the first call.",
     stack: ["Next.js", "TypeScript", "WebGL", "Scroll tour", "AI chat"],
     services: ["websites", "ai-chatbots"],
-    live: "https://dwara-properti.vercel.app",
+    live: "https://dwara.adfastones.com",
     image: "dwara-properti",
     imageAlt: "Dwara Properti: the timber-clad front of a house with its type name, size and starting price, and a line saying the door opens as you keep scrolling",
     by: "adam",

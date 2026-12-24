@@ -11,7 +11,7 @@ const adfaKos: ConceptCase = {
     proves: "Websites that let a tenant pick a room, know the monthly cost and book a viewing before the first chat.",
     stack: ["Next.js", "TypeScript", "WebGL", "Scroll tour", "AI chat"],
     services: ["websites", "ai-chatbots"],
-    live: "https://adfa-kos.vercel.app",
+    live: "https://kos.adfastones.com",
     image: "adfa-kos",
     imageAlt: "ADFA Kos: the indoor garden of the boarding house at midday, with a sunken lounge among the plants and three labelled room doors at the far end",
     by: "adam",

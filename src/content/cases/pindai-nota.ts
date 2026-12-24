@@ -11,7 +11,7 @@ const pindaiNota: ConceptCase = {
     proves: "AI that reads messy real-world paper, and checks that keep it honest.",
     stack: ["Next.js", "TypeScript", "Groq vision", "Tesseract OCR"],
     services: ["automation", "data-dashboards"],
-    live: "https://pindai-nota.vercel.app",
+    live: "https://pindai.adfastones.com",
     image: "pindai-nota",
     imageAlt: "Pindai: a handwritten supplier note under a scan beam with the read fields highlighted, beside the extracted items and a warning that the total is Rp 30,000 too high",
     by: "adam",

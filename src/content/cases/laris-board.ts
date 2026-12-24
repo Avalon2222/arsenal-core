@@ -11,7 +11,7 @@ const concept: ConceptCase = {
     proves: "Dashboards an owner can read in ten seconds and act on the same day.",
     stack: ["React", "TypeScript", "Vite", "SVG charts"],
     services: ["data-dashboards"],
-    live: "https://laris-board.vercel.app",
+    live: "https://laris.adfastones.com",
     image: "laris-board",
     imageAlt: "Laris Board: revenue tiles above a daily revenue chart with the 12.12 sale marked, beside revenue per sales channel",
     by: "adam",

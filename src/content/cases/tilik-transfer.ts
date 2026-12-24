@@ -11,7 +11,7 @@ const tilikTransfer: ConceptCase = {
     proves: "Payment fraud stopped before the goods leave, without the owner opening the banking app.",
     stack: ["Next.js", "TypeScript", "OCR (WebAssembly)", "Groq vision"],
     services: ["automation", "ai-chatbots"],
-    live: "https://tilik-transfer.vercel.app",
+    live: "https://tilik.adfastones.com",
     image: "tilik-transfer",
     imageAlt: "Tilik: a payment queue, a scanned transfer receipt with the edited amount boxed in red, and the verdict Do not ship with 11 checks",
     by: "adam",

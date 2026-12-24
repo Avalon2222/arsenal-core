@@ -11,7 +11,7 @@ const telusur: ConceptCase = {
     proves: "AI that shows its work, and says \"not in the documents\" instead of guessing.",
     stack: ["Next.js", "TypeScript", "BM25 search", "PDF.js", "Groq"],
     services: ["ai-chatbots"],
-    live: "https://telusur-ai.vercel.app",
+    live: "https://telusur.adfastones.com",
     image: "telusur",
     imageAlt: "Telusur: an answer with numbered sources in the middle, the cited SOP clause highlighted on the right",
     by: "adam",

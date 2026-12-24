@@ -11,7 +11,7 @@ const kafilahZamrud: ConceptCase = {
     proves: "Websites that earn trust before the first call, for a journey people spend years saving for.",
     stack: ["Next.js", "TypeScript", "three.js", "Scroll journey", "AI chat"],
     services: ["websites", "ai-chatbots"],
-    live: "https://kafilah-zamrud.vercel.app",
+    live: "https://kafilahzamrud.adfastones.com",
     image: "kafilah-zamrud",
     imageAlt: "Kafilah Zamrud: the Kaaba at sunset between the arches of the Grand Mosque, with a line below counting the distance left",
     by: "adam",

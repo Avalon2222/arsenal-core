@@ -11,7 +11,7 @@ const dulangLaras: ConceptCase = {
     proves: "Websites that turn a long price-list chat into a ready quotation in two minutes.",
     stack: ["Next.js", "TypeScript", "WhatsApp quotation", "AI chat", "Print to PDF"],
     services: ["websites", "ai-chatbots"],
-    live: "https://dulang-laras.vercel.app",
+    live: "https://dulanglaras.adfastones.com",
     image: "dulang-laras",
     imageAlt: "Dulang Laras Catering: an ivory homepage with a serif headline, an arched photo of an Indonesian buffet and a quotation button",
     by: "adam",

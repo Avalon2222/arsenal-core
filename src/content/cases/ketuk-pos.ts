@@ -11,7 +11,7 @@ const concept: ConceptCase = {
     proves: "A cashier system a café can run on a tablet from day one, with the bookkeeping done for them.",
     stack: ["React", "TypeScript", "Vite", "PWA"],
     services: ["automation", "data-dashboards"],
-    live: "https://ketuk-pos.vercel.app",
+    live: "https://ketuk.adfastones.com",
     image: "ketuk-pos",
     imageAlt: "Ketuk: a grid of café menu tiles with happy-hour prices beside an order panel showing table, items, tax and a charge button",
     by: "adam",

@@ -11,7 +11,7 @@ const garisBarber: ConceptCase = {
     proves: "Booking systems for service businesses: barbershops, salons and clinics, without double bookings or no-shows.",
     stack: ["Next.js", "TypeScript", "Scheduling engine", "WhatsApp reminders", "Owner dashboard"],
     services: ["websites", "automation"],
-    live: "https://garis-barber.vercel.app",
+    live: "https://garis.adfastones.com",
     image: "garis-barber",
     imageAlt: "Garis Barber Co.: a bold headline reading Sharp cuts, zero queue, beside a live card of the next open chairs",
     by: "adam",
