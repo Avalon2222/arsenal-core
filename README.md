@@ -103,6 +103,8 @@ Interior photo by Aalo Lens on [Unsplash](https://unsplash.com), colours adjuste
 
 The route only accepts requests from the site's own origin and limits each visitor to 20 messages per 10 minutes.
 
+`POST /api/concierge/arka` lends the same model chain to the concierge of the [Arka Motor Gallery](https://arka.adfastones.com) demo, which is a static site without a server of its own. That demo answers most questions in the browser and only sends the ones its own data cannot answer. The model's only source is the fact sheet the demo publishes at `/concierge.txt`, the route accepts requests from that origin alone, and the same per-visitor limit applies. Without a key or a model it returns 503 and the demo shows its own answer.
+
 ## Environment variables
 
 All optional. See `.env.example`.
