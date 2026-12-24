@@ -23,10 +23,10 @@ import { getLang } from "@/lib/lang";
 const conceptCount = conceptWorkFor("en").length;
 
 /**
- * Concept projects on the home page, below the main one; /work shows them all. The first six get a full row
+ * Concept projects on the home page, below the main one; /work shows them all. The first seven get a full row
  * each (screenshot on alternating sides), then one or two per service in pairs.
  */
-const homePicks = ["adfa-kos", "dwara-properti", "sekar-janji", "kafilah-zamrud", "adfa-saos", "dulang-laras", "sela-coffee", "tepi-kala", "laris-board", "ops-autopilot", "sigap-wa", "tilik-transfer"];
+const homePicks = ["adfa-kos", "dwara-properti", "sekar-janji", "arka-motor-gallery", "kafilah-zamrud", "adfa-saos", "dulang-laras", "sela-coffee", "tepi-kala", "laris-board", "ops-autopilot", "sigap-wa", "tilik-transfer"];
 
 const tools = ["Next.js", "TypeScript", "Python", "WhatsApp Business Platform", "Google Sheets", "DuckDB", "Vercel"];
 
@@ -193,7 +193,7 @@ export default async function HomePage() {
         </div>
         {main ? <Flagship item={main} skipTo="more-work" /> : null}
         <div className="wrap more-work" id="more-work">
-          <ConceptWork headingId="concepts-title" picks={homePicks} leads={6} />
+          <ConceptWork headingId="concepts-title" picks={homePicks} leads={7} />
           <p className="section-foot reveal">
             <Link className="text-link" href={to("/work")}>
               {t.seeAll(conceptCount)}
