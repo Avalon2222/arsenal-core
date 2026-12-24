@@ -32,6 +32,8 @@ export const site = {
   base: "Indonesia",
   languages: "English and Bahasa Indonesia",
   founded: 2026,
+  /** The official founding date, as an ISO date. */
+  foundedOn: "2026-12-22",
 
   /**
    * Contact channels. Leave a channel empty to hide it everywhere.

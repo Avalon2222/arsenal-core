@@ -15,6 +15,7 @@ const text = {
     work: "Work",
     pricing: "Packages",
     about: "About",
+    profile: "Studio profile",
     contact: "Contact",
     privacy: "Privacy policy",
     touch: "Get in touch",
@@ -31,6 +32,7 @@ const text = {
     work: "Karya",
     pricing: "Paket",
     about: "Tentang",
+    profile: "Profil studio",
     contact: "Kontak",
     privacy: "Kebijakan privasi",
     touch: "Hubungi kami",
@@ -79,6 +81,9 @@ export async function Footer() {
               </li>
               <li>
                 <Link href={to("/#about")}>{t.about}</Link>
+              </li>
+              <li>
+                <Link href={to("/profile")}>{t.profile}</Link>
               </li>
               <li>
                 <Link href={to("/#contact")}>{t.contact}</Link>

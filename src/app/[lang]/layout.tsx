@@ -98,7 +98,7 @@ function organization(lang: Lang) {
         url: site.url,
         description: text.description,
         slogan: text.tagline,
-        foundingDate: String(site.founded),
+        foundingDate: site.foundedOn,
         areaServed: "Worldwide",
         address: { "@type": "PostalAddress", addressCountry: "ID" },
         knowsLanguage: ["en", "id"],
