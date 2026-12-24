@@ -11,7 +11,7 @@ const notarisWiradipta: ConceptCase = {
     proves: "Websites for regulated professions: clear and useful, without a single line of advertising.",
     stack: ["Next.js", "TypeScript", "three.js", "Scroll film", "AI chat"],
     services: ["websites", "ai-chatbots"],
-    live: "https://notaris-wiradipta.vercel.app",
+    live: "https://wiradipta.adfastones.com",
     image: "notaris-wiradipta",
     imageAlt: "Notaris Wiradipta: a signed sale deed on a desk with the red seal of office just pressed beside the signatures",
     by: "adam",

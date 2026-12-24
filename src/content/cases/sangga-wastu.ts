@@ -11,7 +11,7 @@ const sanggaWastu: ConceptCase = {
     proves: "Websites people remember, with the tools that turn a visit into a serious enquiry.",
     stack: ["Next.js", "TypeScript", "three.js", "Scroll animation", "AI chat"],
     services: ["websites", "ai-chatbots"],
-    live: "https://sangga-wastu.vercel.app",
+    live: "https://sanggawastu.adfastones.com",
     image: "sangga-wastu",
     imageAlt: "Sangga Wastu: a two-storey house, the lower part finished and lit, the upper part still bare structure behind scaffolding lines",
     by: "adam",

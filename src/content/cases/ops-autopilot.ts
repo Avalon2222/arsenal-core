@@ -11,7 +11,7 @@ const opsAutopilot: ConceptCase = {
     proves: "Automations that live in the tools a team already uses and save hours every week.",
     stack: ["Google Sheets", "Apps Script", "TypeScript", "Next.js", "WhatsApp gateway"],
     services: ["automation"],
-    live: "https://sheet-autopilot.vercel.app",
+    live: "https://opsautopilot.adfastones.com",
     image: "ops-autopilot",
     imageAlt: "Ops Autopilot: a Google Sheets order log, a run history of the automation and the owner's WhatsApp recap side by side",
     by: "adam",

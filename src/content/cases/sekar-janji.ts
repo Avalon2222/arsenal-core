@@ -11,7 +11,7 @@ const sekarJanji: ConceptCase = {
     proves: "Websites that let a couple know the budget, the date and the next step before the first meeting.",
     stack: ["Next.js", "TypeScript", "WebGL", "Scroll story", "AI chat"],
     services: ["websites", "ai-chatbots"],
-    live: "https://sekar-janji.vercel.app",
+    live: "https://sekarjanji.adfastones.com",
     image: "sekar-janji",
     imageAlt: "Sekar Janji: a bride and groom holding hands on a rock by the sea at sunset, with the line \"And you say yes\" and the time of the vows",
     by: "adam",

@@ -11,7 +11,7 @@ const tepatShift: ConceptCase = {
     proves: "Attendance and payroll automation for shift businesses: cafés, restaurants, clinics, retail and warehouses.",
     stack: ["React", "TypeScript", "Geofencing", "Payroll engine", "WhatsApp notifications"],
     services: ["automation", "data-dashboards"],
-    live: "https://tepat-shift.vercel.app",
+    live: "https://tepat.adfastones.com",
     image: "tepat-shift",
     imageAlt: "Tepat: an employee's phone with a passed clock-in, the six validation checks lit up, and the owner's WhatsApp feed",
     by: "adam",

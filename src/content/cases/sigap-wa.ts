@@ -11,7 +11,7 @@ const sigapWa: ConceptCase = {
     proves: "A chatbot that closes the sale on WhatsApp, and an owner who stays in control.",
     stack: ["Next.js", "TypeScript", "Groq", "Structured outputs"],
     services: ["ai-chatbots", "automation"],
-    live: "https://sigap-wa.vercel.app",
+    live: "https://sigap.adfastones.com",
     image: "sigap-wa",
     imageAlt: "Sigap: a WhatsApp chat with product and invoice cards beside the owner's dashboard of chats, orders and stock",
     by: "adam",

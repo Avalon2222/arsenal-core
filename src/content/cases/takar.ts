@@ -11,7 +11,7 @@ const concept: ConceptCase = {
     proves: "Forecasting that turns a year of sales into tonight's shopping list, and explains every number.",
     stack: ["React", "TypeScript", "Vite", "Regression model", "SVG charts"],
     services: ["data-dashboards", "automation"],
-    live: "https://takar-stok.vercel.app",
+    live: "https://takar.adfastones.com",
     image: "takar",
     imageAlt: "Takar: tomorrow's shopping plan with the total to spend and the dishes expected, beside food-waste, accuracy and monthly-savings tiles",
     by: "adam",

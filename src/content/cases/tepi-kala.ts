@@ -11,7 +11,7 @@ const tepiKala: ConceptCase = {
     proves: "Assistants that finish the job: a booking or an order, not just an answer.",
     stack: ["Next.js", "TypeScript", "Groq", "LLM tool calling"],
     services: ["ai-chatbots"],
-    live: "https://tepi-kala.vercel.app",
+    live: "https://tepikala.adfastones.com",
     image: "tepi-kala",
     imageAlt: "Tepi Kala: a warm cream chat screen with menu cards and a reservation ticket, beside the owner's inbox",
     by: "adam",
