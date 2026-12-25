@@ -8,7 +8,8 @@ import { localize } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n";
 import { currentToken, currentUser, signIn, signOut } from "./current";
 import { normalizeEmail, passwordProblem, validEmail, verifyPassword } from "./password";
-import { authenticate, createUser, deleteUserSessions, findUserByEmail, setName, setPassword } from "./store";
+import { parseAvatar } from "./profile";
+import { authenticate, createUser, deleteUserSessions, findUserByEmail, removeAvatar, setAvatar, setPassword, updateProfile } from "./store";
 
 export type FormState = { error?: string; ok?: string };
 
@@ -60,7 +61,10 @@ export async function registerAction(_previous: FormState, form: FormData): Prom
   const problem = passwordProblem(password);
   if (problem) return { error: `password_${problem}` };
   if (password !== field(form, "confirm")) return { error: "confirm" };
-  const user = await createUser({ email, name, password });
+  const photo = field(form, "avatar", 400_000);
+  const avatar = photo ? parseAvatar(photo) : null;
+  if (photo && !avatar) return { error: "photo" };
+  const user = await createUser({ email, name, password, profile: { phone: field(form, "phone"), company: field(form, "company") }, avatar });
   if (!user) return { error: "taken" };
   await signIn(user);
   redirect(await safeNext(field(form, "next"), localize(lang, "/account")));
@@ -88,11 +92,17 @@ export async function changePasswordAction(_previous: FormState, form: FormData)
   return { ok: "password" };
 }
 
-export async function updateNameAction(_previous: FormState, form: FormData): Promise<FormState> {
+/** Saves the signed-in user's name, details and photo. A photo arrives as a small data URL made in the browser. */
+export async function updateProfileAction(_previous: FormState, form: FormData): Promise<FormState> {
   const user = await currentUser();
   if (!user) return { error: "signed_out" };
   const name = field(form, "name", 80).trim();
   if (name.length < 2) return { error: "name" };
-  await setName(user.id, name);
-  return { ok: "name" };
+  const photo = field(form, "avatar", 400_000);
+  const avatar = photo ? parseAvatar(photo) : null;
+  if (photo && !avatar) return { error: "photo" };
+  await updateProfile(user.id, name, { phone: field(form, "phone"), company: field(form, "company"), city: field(form, "city"), bio: field(form, "bio", 400) });
+  if (avatar) await setAvatar(user.id, avatar);
+  else if (field(form, "avatar_remove", 1) === "1") await removeAvatar(user.id);
+  return { ok: "profile" };
 }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PageHead } from "@/components/admin/PageHead";
 import { adminText } from "@/components/admin/text";
 import { UserRow } from "@/components/admin/UserRow";
+import { avatarUrl } from "@/lib/auth/avatar";
 import { currentUser } from "@/lib/auth/current";
 import { listUsers } from "@/lib/auth/store";
 import { getLang } from "@/lib/lang";
@@ -23,7 +24,7 @@ export default async function UsersPage() {
           <thead>
             <tr>
               <th>{t.name}</th>
-              <th>{t.email}</th>
+              <th>{t.contact}</th>
               <th>{t.role}</th>
               <th>{t.joined}</th>
               <th>{t.lastLogin}</th>
@@ -32,7 +33,7 @@ export default async function UsersPage() {
           </thead>
           <tbody>
             {users.map((user) => (
-              <UserRow key={user.id} user={user} me={me.id} lang={lang} admins={admins} />
+              <UserRow key={user.id} user={user} avatar={avatarUrl(user)} me={me.id} lang={lang} admins={admins} />
             ))}
           </tbody>
         </table>

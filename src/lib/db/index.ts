@@ -37,12 +37,27 @@ async function open(): Promise<Query> {
   return openLocal();
 }
 
-/** A Postgres inside the process, kept in .pglite/ between restarts of `next dev`. */
+/**
+ * A Postgres inside the process, kept in .pglite/ between restarts of `next dev`.
+ * The development server compiles pages and API routes into separate bundles, each
+ * with its own copy of this module, so the one open database is shared through
+ * `globalThis`: a second copy on the same folder would not see the first one's writes.
+ */
 export async function openLocal(dataDir = process.env.PGLITE_DIR ?? ".pglite"): Promise<Query> {
-  const { PGlite } = await import("@electric-sql/pglite");
-  const pg = dataDir ? new PGlite(dataDir) : new PGlite();
-  await pg.waitReady;
-  return async (text, params = []) => (await pg.query(text, params)).rows as Row[];
+  const shared = globalThis as { __adfaLocalDb?: Map<string, Promise<Query>> };
+  shared.__adfaLocalDb ??= new Map();
+  const key = dataDir || `:memory:${Math.random()}`;
+  let pending = shared.__adfaLocalDb.get(key);
+  if (!pending) {
+    pending = (async () => {
+      const { PGlite } = await import("@electric-sql/pglite");
+      const pg = dataDir ? new PGlite(dataDir) : new PGlite();
+      await pg.waitReady;
+      return async (text: string, params: unknown[] = []) => (await pg.query(text, params)).rows as Row[];
+    })();
+    shared.__adfaLocalDb.set(key, pending);
+  }
+  return pending;
 }
 
 /** Runs one statement and returns its rows. Opens the connection and creates the tables on first use. */
@@ -58,7 +73,7 @@ export async function sql(text: string, params: unknown[] = []): Promise<Row[]> 
   return query!(text, params);
 }
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 /** Every table, written so that running it twice changes nothing. */
 export const SCHEMA: string[] = [
@@ -71,6 +86,17 @@ export const SCHEMA: string[] = [
     role text not null default 'member',
     created_at timestamptz not null default now(),
     last_login_at timestamptz
+  )`,
+  `alter table users add column if not exists phone text not null default ''`,
+  `alter table users add column if not exists company text not null default ''`,
+  `alter table users add column if not exists city text not null default ''`,
+  `alter table users add column if not exists bio text not null default ''`,
+  `alter table users add column if not exists avatar_at timestamptz`,
+  `create table if not exists avatars (
+    user_id bigint primary key references users(id) on delete cascade,
+    type text not null,
+    data text not null,
+    updated_at timestamptz not null default now()
   )`,
   `create table if not exists sessions (
     token_hash text primary key,

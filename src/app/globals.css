@@ -470,8 +470,81 @@ h3 {
   height: 16px;
   color: var(--gold);
 }
+.top-account-link.is-signed-in {
+  padding-left: 6px;
+}
+.top-account-name {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .top-account-btn {
   white-space: nowrap;
+}
+
+/* profile pictures: a photo, or initials in gold like the founder cards */
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border: 1px solid rgba(242, 198, 109, 0.45);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, #161d31, #0a0e19 70%);
+  color: var(--gold);
+  font-family: var(--monogram);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  object-fit: cover;
+  vertical-align: middle;
+}
+img.avatar {
+  padding: 1px;
+}
+.avatar-initials .ic {
+  width: 55%;
+  height: 55%;
+}
+.avatar-picker {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.avatar-picker-preview {
+  border-width: 2px;
+}
+.avatar-picker-body {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.avatar-picker-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.avatar-picker-note {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.avatar-picker-note .is-error {
+  color: #f08c8c;
+}
+.avatar-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.account-hero-row {
+  align-items: center;
+}
+.account-hero-avatar {
+  border-width: 2px;
 }
 .top-account-icon {
   display: grid;
@@ -495,6 +568,18 @@ h3 {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+}
+.sheet-account-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sheet-account-text small {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 .sheet-account-label .ic {
   width: 18px;
@@ -2098,7 +2183,8 @@ img.founder-mark {
   }
 }
 .field label,
-.field legend {
+.field legend,
+.field .field-label {
   display: block;
   margin-bottom: 8px;
   padding: 0;
@@ -4338,6 +4424,9 @@ h3.is-found {
 .account-grid .aside-card .fields {
   margin-top: 16px;
   gap: 14px;
+}
+.account-grid .aside-card .profile-fields {
+  gap: 16px;
 }
 .account-meta {
   margin-top: 10px;

@@ -163,12 +163,28 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  min-height: 42px;
   padding: 6px 10px;
+  border-radius: 10px;
   font-size: 13.5px;
   color: var(--text);
+  transition: background 0.2s var(--ease);
+}
+.dash-user:hover {
+  background: rgba(255, 255, 255, 0.05);
 }
 .dash-user .ic {
   color: var(--gold);
+}
+.user-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 180px;
+}
+.user-sub {
+  display: block;
+  margin-top: 2px;
 }
 .dash-user span {
   overflow: hidden;

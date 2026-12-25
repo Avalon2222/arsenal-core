@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { LogoutButton, NameForm, PasswordForm } from "@/components/account/AuthForms";
+import { LogoutButton, PasswordForm, ProfileForm } from "@/components/account/AuthForms";
 import { accountText } from "@/components/account/text";
+import { Avatar } from "@/components/Avatar";
 import { Icon } from "@/components/Icon";
 import { PageHero } from "@/components/PageHero";
 import { briefsForEmail } from "@/lib/analytics/queries";
+import { avatarUrl } from "@/lib/auth/avatar";
 import { currentUser } from "@/lib/auth/current";
 import { localize } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
@@ -24,6 +26,7 @@ export default async function AccountPage() {
   const user = await currentUser();
   if (!user) redirect(localize(lang, `/login?next=${encodeURIComponent(localize(lang, "/account"))}`));
   const briefs = await briefsForEmail(user.email).catch(() => []);
+  const avatar = avatarUrl(user);
   const dateOf = (value: string) => new Intl.DateTimeFormat(lang === "id" ? "id-ID" : "en-GB", { dateStyle: "long" }).format(new Date(value));
   return (
     <>
@@ -37,7 +40,8 @@ export default async function AccountPage() {
         }
         lead={t.lead}
       >
-        <div className="cta-row">
+        <div className="cta-row account-hero-row">
+          <Avatar name={user.name} src={avatar} size={64} className="account-hero-avatar" />
           {user.role === "admin" ? (
             <Link className="btn btn-primary" href={localize(lang, "/admin")}>
               {t.dashboard}
@@ -92,7 +96,7 @@ export default async function AccountPage() {
                   </>
                 ) : null}
               </p>
-              <NameForm name={user.name} />
+              <ProfileForm user={user} avatar={avatar} avatarIsDefault={!user.avatarAt} />
             </div>
             <div className="aside-card">
               <h3>{t.security}</h3>

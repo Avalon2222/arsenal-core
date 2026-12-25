@@ -1,12 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
-import { changePasswordAction, loginAction, logoutAction, registerAction, updateNameAction } from "@/lib/auth/actions";
+import { useRouter } from "next/navigation";
+import { useActionState, useEffect } from "react";
+import { changePasswordAction, loginAction, logoutAction, registerAction, updateProfileAction } from "@/lib/auth/actions";
 import type { FormState } from "@/lib/auth/actions";
+import { PROFILE_EVENT } from "@/lib/auth/events";
+import type { Profile } from "@/lib/auth/profile";
 import { localize } from "@/lib/i18n";
 import { useLang } from "../LangProvider";
 import { Icon } from "../Icon";
+import { AvatarPicker } from "./AvatarPicker";
 import { accountText, errorText } from "./text";
 
 const idle: FormState = {};
@@ -84,6 +88,26 @@ export function RegisterForm({ next }: { next: string }) {
           <input id="register-confirm" name="confirm" type="password" autoComplete="new-password" required minLength={8} />
         </div>
       </div>
+      <div className="half">
+        <div className="field">
+          <label htmlFor="register-company">
+            {t.company} <i>{t.optional}</i>
+          </label>
+          <input id="register-company" name="company" autoComplete="organization" maxLength={80} />
+        </div>
+        <div className="field">
+          <label htmlFor="register-phone">
+            {t.phone} <i>{t.optional}</i>
+          </label>
+          <input id="register-phone" name="phone" type="tel" autoComplete="tel" inputMode="tel" maxLength={32} placeholder="08…" />
+        </div>
+      </div>
+      <div className="field">
+        <span className="field-label">
+          {t.photo} <i>{t.optional}</i>
+        </span>
+        <AvatarPicker name="" current={null} />
+      </div>
       <Message state={state} />
       <button className="btn btn-primary btn-block" type="submit" disabled={pending}>
         {pending ? t.busy : t.submit}
@@ -99,15 +123,45 @@ export function RegisterForm({ next }: { next: string }) {
   );
 }
 
-export function NameForm({ name }: { name: string }) {
+export function ProfileForm({ user, avatar, avatarIsDefault }: { user: { name: string } & Profile; avatar: string | null; avatarIsDefault: boolean }) {
   const lang = useLang();
   const t = accountText[lang].account;
-  const [state, action, pending] = useActionState(updateNameAction, idle);
+  const [state, action, pending] = useActionState(updateProfileAction, idle);
+  const router = useRouter();
+  useEffect(() => {
+    if (!state.ok) return;
+    window.dispatchEvent(new Event(PROFILE_EVENT));
+    router.refresh();
+  }, [state, router]);
   return (
-    <form className="fields" action={action}>
+    <form className="fields profile-fields" action={action}>
+      <div className="field">
+        <span className="field-label">{t.photo}</span>
+        <AvatarPicker key={avatar ?? "none"} name={user.name} current={avatar} isDefault={avatarIsDefault} />
+      </div>
       <div className="field">
         <label htmlFor="account-name">{t.name}</label>
-        <input id="account-name" name="name" defaultValue={name} autoComplete="name" required minLength={2} />
+        <input id="account-name" name="name" defaultValue={user.name} autoComplete="name" required minLength={2} maxLength={80} />
+      </div>
+      <div className="half">
+        <div className="field">
+          <label htmlFor="account-company">{t.company}</label>
+          <input id="account-company" name="company" defaultValue={user.company} autoComplete="organization" maxLength={80} />
+        </div>
+        <div className="field">
+          <label htmlFor="account-phone">{t.phone}</label>
+          <input id="account-phone" name="phone" type="tel" defaultValue={user.phone} autoComplete="tel" inputMode="tel" maxLength={32} placeholder="08…" />
+        </div>
+      </div>
+      <div className="field">
+        <label htmlFor="account-city">{t.city}</label>
+        <input id="account-city" name="city" defaultValue={user.city} autoComplete="address-level2" maxLength={60} />
+      </div>
+      <div className="field">
+        <label htmlFor="account-bio">
+          {t.bio} <i>{t.bioHint}</i>
+        </label>
+        <textarea id="account-bio" name="bio" defaultValue={user.bio} maxLength={400} rows={3} />
       </div>
       <Message state={state} okText={t.saved} />
       <div>
