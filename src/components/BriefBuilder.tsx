@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ContactChannel } from "@/content/site";
 import { briefAllowed, briefRequests, readBrief, SEND_TIMEOUT_MS } from "@/lib/brief";
 import { localize } from "@/lib/i18n";
+import { newId, track } from "@/lib/track";
 import { Icon } from "./Icon";
 import { useLang } from "./LangProvider";
 
@@ -130,6 +131,7 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
   const [trap, setTrap] = useState("");
   const [delivery, setDelivery] = useState<"idle" | "sending" | "sent" | "failed">("idle");
   const outRef = useRef<HTMLHeadingElement>(null);
+  const briefIdRef = useRef("");
 
   // Package cards link here with ?service=…&package=… so the right options arrive ticked.
   useEffect(() => {
@@ -172,6 +174,8 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
       details.trim(),
     ].filter((line, index) => line !== "" || index === 1 || index === 8);
     setBrief(lines.join("\n"));
+    briefIdRef.current = newId();
+    track("brief_built", pack);
     requestAnimationFrame(() => outRef.current?.focus());
   };
 
@@ -215,11 +219,25 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
       const result = (await response.json().catch(() => ({}))) as { success?: string | boolean };
       if (!response.ok || String(result.success) !== "true") throw new Error(`HTTP ${response.status}`);
     };
+    // The studio's own database keeps a copy too, so the brief reaches the dashboard even if every email fails.
+    const id = briefIdRef.current || (briefIdRef.current = newId());
+    const store = async (delivered: boolean | null) => {
+      const response = await fetch("/api/brief", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, brief: clean, delivered, path: window.location.pathname }),
+        signal: AbortSignal.timeout(15_000),
+        keepalive: true,
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    };
+    const emails = targets.length ? Promise.any(targets.map(send)) : Promise.reject(new Error("no endpoint"));
+    emails.then(() => store(true), () => store(false)).catch(() => undefined);
     try {
-      if (!targets.length) throw new Error("no endpoint");
-      await Promise.any(targets.map(send));
+      await Promise.any([emails, store(null)]);
       setDelivery("sent");
       setStatus(t.sent);
+      track("brief_sent", pack, { services: chosen.length });
     } catch {
       setDelivery("failed");
       setStatus(t.sendFailed);

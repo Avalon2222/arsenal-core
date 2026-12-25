@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { site } from "@/content/site";
 import { localize } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n";
+import { newId, track } from "@/lib/track";
 import { Icon } from "./Icon";
 import { useLang } from "./LangProvider";
 
@@ -137,6 +138,7 @@ export function Chat() {
   const fabRef = useRef<HTMLButtonElement>(null);
   const messagesRef = useRef(messages);
   const pendingRef = useRef(false);
+  const conversationRef = useRef("");
 
   useEffect(() => {
     messagesRef.current = messages;
@@ -157,8 +159,9 @@ export function Chat() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         // The greeting is ours, not the model's, so it is left out of the history.
-        body: JSON.stringify({ messages: history.slice(1).slice(-8) }),
+        body: JSON.stringify({ messages: history.slice(1).slice(-8), conversation: (conversationRef.current ||= newId()), lang }),
       });
+      track("chat_message");
       if (response.status === 429) {
         reply = { role: "assistant", content: t.busy, error: true };
       } else if (!response.ok) {
@@ -175,7 +178,7 @@ export function Chat() {
     setMessages((current) => [...current, reply]);
     setPending(false);
     pendingRef.current = false;
-  }, [t.busy, t.offline]);
+  }, [t.busy, t.offline, lang]);
 
   // Other parts of the page (the demo block on the chatbot page) can open the assistant.
   useEffect(() => {
@@ -191,6 +194,7 @@ export function Chat() {
   useEffect(() => {
     document.documentElement.classList.toggle("chat-open", open);
     if (!open) return;
+    track("chat_open");
     inputRef.current?.focus({ preventScroll: true });
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;

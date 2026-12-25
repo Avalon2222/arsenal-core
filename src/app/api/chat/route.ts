@@ -1,8 +1,10 @@
+import { recordChat, visitorFrom } from "@/lib/analytics/record";
 import { quickAnswer } from "@/lib/chat/answer";
 import { LIMIT_PER_WINDOW, originAllowed, rateLimit } from "@/lib/chat/guard";
 import { systemPrompt } from "@/lib/chat/knowledge";
 import { askModel } from "@/lib/chat/model";
 import type { ChatMessage } from "@/lib/chat/model";
+import { hasDatabase } from "@/lib/db";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -19,8 +21,19 @@ function json(status: number, body: unknown, headers: Record<string, string> = {
 
 /**
  * The site assistant. A visitor's question is answered by a language model when
- * GROQ_API_KEY is set, and from the site content otherwise. Conversations are not logged.
+ * GROQ_API_KEY is set, and from the site content otherwise. Questions and answers are
+ * kept for a while so the founders can see what visitors ask (see the privacy policy).
  */
+
+/** Writes one exchange to the database without making the visitor wait for it. */
+function log(request: Request, payload: { conversation?: unknown; lang?: unknown }, question: string, reply: string, mode: string, ms: number) {
+  if (!hasDatabase()) return;
+  const conversation = typeof payload.conversation === "string" && /^[\w-]{8,40}$/.test(payload.conversation) ? payload.conversation : "";
+  if (!conversation) return;
+  void visitorFrom(request.headers)
+    .then((visitor) => recordChat(visitor, { conversation, lang: payload.lang === "id" ? "id" : "en", question, reply, mode, ms }))
+    .catch((error) => console.error("[chat] log failed", error instanceof Error ? error.message : error));
+}
 export async function POST(request: Request) {
   if (!originAllowed(request.headers)) return json(403, { error: "forbidden" });
 
@@ -33,7 +46,7 @@ export async function POST(request: Request) {
   };
   if (quota.blocked) return json(429, { error: "rate_limit" }, { ...quotaHeaders, "Retry-After": String(quota.resetSeconds) });
 
-  let payload: { messages?: unknown };
+  let payload: { messages?: unknown; conversation?: unknown; lang?: unknown };
   try {
     const raw = await request.text();
     if (raw.length > 20_000) throw new Error("too large");
@@ -55,15 +68,20 @@ export async function POST(request: Request) {
   if (!question) return json(400, { error: "bad_request" }, quotaHeaders);
 
   const earlier = history.slice(0, -1).filter((message) => message.role === "user").map((message) => message.content);
-  const quick = () => json(200, { reply: quickAnswer(question, earlier).reply, mode: "quick" }, quotaHeaders);
+  const started = Date.now();
+  const quick = () => {
+    const reply = quickAnswer(question, earlier).reply;
+    log(request, payload, question, reply, "quick", Date.now() - started);
+    return json(200, { reply, mode: "quick" }, quotaHeaders);
+  };
 
   const key = process.env.GROQ_API_KEY || process.env.CHAT_API_KEY;
   if (!key) return quick();
 
-  const started = Date.now();
   const result = await askModel(key, [{ role: "system", content: systemPrompt() }, ...history]);
   console.info("[chat]", JSON.stringify({ mode: result.reply ? "ai" : "quick", model: result.model || null, attempts: result.attempts, ms: Date.now() - started }));
 
   if (!result.reply) return quick();
+  log(request, payload, question, result.reply, "ai", Date.now() - started);
   return json(200, { reply: result.reply, mode: "ai" }, quotaHeaders);
 }

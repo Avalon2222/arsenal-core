@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { localize, stripLang } from "@/lib/i18n";
+import { track } from "@/lib/track";
 import type { Lang } from "@/lib/i18n";
 import { rememberLang } from "@/lib/langPref";
 import { groupLabel, QUICK_PICKS, searchIndex } from "@/lib/search/index";
@@ -304,6 +305,7 @@ export function SearchPalette() {
   const go = (item: Item, demo = false) => {
     const { entry } = item;
     remember(entry.id);
+    if (trimmed) track("search", trimmed.slice(0, 80), { picked: entry.id, kind: item.kind, demo });
     close();
     if (demo && entry.live) {
       window.open(entry.live, "_blank", "noopener,noreferrer");

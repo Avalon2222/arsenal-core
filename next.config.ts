@@ -17,10 +17,13 @@ const csp = [
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // The local development database is loaded at runtime, never bundled into the serverless functions.
+  serverExternalPackages: ["@electric-sql/pglite"],
   reactStrictMode: true,
   images: { formats: ["image/avif", "image/webp"] },
   // The share image and favicon are drawn at build time with fonts from assets/og.
   outputFileTracingIncludes: { "/**": ["./assets/og/*"] },
+  outputFileTracingExcludes: { "*": ["./node_modules/@electric-sql/pglite/**"] },
   async headers() {
     return [
       {
