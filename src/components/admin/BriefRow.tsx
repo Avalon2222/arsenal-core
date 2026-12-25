@@ -1,0 +1,124 @@
+"use client";
+
+import { useActionState } from "react";
+import { briefDeleteAction, briefNotesAction, briefStatusAction } from "@/lib/auth/admin-actions";
+import type { FormState } from "@/lib/auth/actions";
+import { BRIEF_STATUSES } from "@/lib/analytics/queries";
+import type { Brief } from "@/lib/analytics/queries";
+import { looksLikeEmail } from "@/lib/brief";
+import { formatDateTime, timeAgo } from "@/lib/format";
+import type { Lang } from "@/lib/i18n";
+import { Icon } from "../Icon";
+import { adminText } from "./text";
+
+/** One brief: a short line that opens into the full text, the contact buttons, status and notes. */
+export function BriefRow({ brief, lang, open = false }: { brief: Brief; lang: Lang; open?: boolean }) {
+  const t = adminText[lang].briefs;
+  const [notes, saveNotes, savingNotes] = useActionState(briefNotesAction, {} as FormState);
+  const email = looksLikeEmail(brief.reach) ? brief.reach : "";
+  const digits = email ? "" : brief.reach.replace(/\D/g, "").replace(/^0/, "62");
+  const whatsapp = digits.length >= 9 ? `https://wa.me/${digits}` : "";
+  const delivery = brief.delivered === true ? "ok" : brief.delivered === false ? "failed" : "pending";
+  return (
+    <details className="brief-row" id={`brief-${brief.id}`} open={open}>
+      <summary>
+        <span className="brief-who">
+          <b>{brief.name}</b>
+          {brief.business ? <span>{brief.business}</span> : null}
+          <span className={`pill pill-${brief.status}`}>{t.status[brief.status]}</span>
+        </span>
+        <span className="brief-when">
+          {brief.source ? <span>{brief.source}</span> : null}
+          <time dateTime={brief.at} title={formatDateTime(brief.at, lang, "long")}>
+            {timeAgo(brief.at, lang)}
+          </time>
+        </span>
+        <span className="brief-teaser">{brief.details}</span>
+      </summary>
+      <div className="brief-body">
+        <div>
+          <p className="brief-text">{brief.details}</p>
+          <dl className="brief-facts">
+            <dt>{lang === "id" ? "Kontak" : "Contact"}</dt>
+            <dd>{brief.reach}</dd>
+            <dt>{t.services}</dt>
+            <dd>{brief.services.join(", ") || "-"}</dd>
+            <dt>{t.pack}</dt>
+            <dd>{brief.pack || "-"}</dd>
+            <dt>{t.timeline}</dt>
+            <dd>{brief.timeline || "-"}</dd>
+            <dt>{t.language}</dt>
+            <dd>{brief.lang === "id" ? "Bahasa Indonesia" : "English"}</dd>
+            {brief.source || brief.country ? (
+              <>
+                <dt>{t.from}</dt>
+                <dd>{[brief.source, brief.country].filter(Boolean).join(" · ")}</dd>
+              </>
+            ) : null}
+            <dt>{t.sent}</dt>
+            <dd>{formatDateTime(brief.at, lang, "long")}</dd>
+            <dt>Email</dt>
+            <dd>
+              <span className={`delivered${delivery === "failed" ? " is-failed" : delivery === "pending" ? " is-pending" : ""}`}>{delivery === "ok" ? t.delivered : delivery === "failed" ? t.notDelivered : t.pending}</span>
+            </dd>
+          </dl>
+          <div className="brief-actions-row">
+            {email ? (
+              <a className="btn btn-sm btn-primary" href={`mailto:${email}?subject=${encodeURIComponent(`Re: ${brief.business || brief.name}`)}`}>
+                <Icon name="mail" />
+                {t.reply}
+              </a>
+            ) : null}
+            {whatsapp ? (
+              <a className="btn btn-sm btn-primary" href={whatsapp} target="_blank" rel="noopener noreferrer">
+                <Icon name="phone" />
+                {t.whatsapp}
+              </a>
+            ) : null}
+            <button className="btn btn-sm" type="button" onClick={() => navigator.clipboard?.writeText(brief.reach)}>
+              <Icon name="copy" />
+              {t.copy}
+            </button>
+          </div>
+        </div>
+        <div className="brief-side">
+          <form action={briefStatusAction} className="field">
+            <input type="hidden" name="id" value={brief.id} />
+            <label htmlFor={`status-${brief.id}`}>Status</label>
+            <select id={`status-${brief.id}`} name="status" defaultValue={brief.status} onChange={(event) => event.currentTarget.form?.requestSubmit()}>
+              {BRIEF_STATUSES.map((status) => (
+                <option key={status} value={status}>
+                  {t.status[status]}
+                </option>
+              ))}
+            </select>
+          </form>
+          <form action={saveNotes} className="field">
+            <input type="hidden" name="id" value={brief.id} />
+            <label htmlFor={`notes-${brief.id}`}>
+              {t.notes} <i>{t.notesHint}</i>
+            </label>
+            <textarea id={`notes-${brief.id}`} name="notes" defaultValue={brief.notes} />
+            <p className="status" aria-live="polite">
+              {notes.ok ? t.saved : ""}
+            </p>
+            <button className="btn btn-sm" type="submit" disabled={savingNotes}>
+              {t.save}
+            </button>
+          </form>
+          <form
+            action={briefDeleteAction}
+            onSubmit={(event) => {
+              if (!window.confirm(t.confirm)) event.preventDefault();
+            }}
+          >
+            <input type="hidden" name="id" value={brief.id} />
+            <button className="btn btn-sm btn-danger" type="submit">
+              {t.delete}
+            </button>
+          </form>
+        </div>
+      </div>
+    </details>
+  );
+}
