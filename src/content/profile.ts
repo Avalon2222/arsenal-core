@@ -302,7 +302,7 @@ const en: ProfileText = {
       adam: "Builds the studio's websites, dashboards, chatbots and automations, from the first screen to the server behind it. Background in computer science and computer engineering.",
       alfarez: "Background in industrial engineering, and a data analyst by trade. Finds the businesses the studio works with, shapes each offer around their numbers and looks after the launch.",
     },
-    links: { adam: "Personal website", alfarez: "LinkedIn" },
+    links: { adam: "Personal website", alfarez: "Personal website" },
   },
   status: [
     "As of {date} the website lists no client projects, testimonials, awards or press coverage. The studio says so itself: its FAQ explains that it shows concept projects in place of client references because it is new.[^faq]",
@@ -467,7 +467,7 @@ const id: ProfileText = {
       adam: "Membangun website, dashboard, chatbot, dan otomasi studio, dari layar pertama sampai server di belakangnya. Berlatar belakang Computer Science dan Computer Engineering.",
       alfarez: "Berlatar belakang Teknik Industri dan berpengalaman sebagai data analyst. Mencari bisnis yang akan dilayani studio, menyusun setiap penawaran dari angka mereka, dan mengawal launch.",
     },
-    links: { adam: "Situs pribadi", alfarez: "LinkedIn" },
+    links: { adam: "Situs pribadi", alfarez: "Situs pribadi" },
   },
   status: [
     "Per {date}, situs tidak mencantumkan proyek klien, testimoni, penghargaan, maupun liputan media. Studio menyatakannya sendiri: FAQ menjelaskan bahwa yang ditampilkan adalah proyek konsep, bukan referensi klien, karena studio ini masih baru.[^faq]",
