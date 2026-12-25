@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { Avatar } from "@/components/Avatar";
+import { AutoRefresh } from "@/components/admin/AutoRefresh";
 import { Icon } from "@/components/Icon";
 import { Monogram } from "@/components/Monogram";
 import { LangSwitch } from "@/components/LangSwitch";
@@ -49,6 +50,10 @@ export function Shell({ lang, user, children, badges }: { lang: Lang; user: { na
             <Avatar name={user.name} src={user.avatar} size={30} />
             <span>{user.name}</span>
           </Link>
+          <p className="dash-sync" title={t.syncHint}>
+            <i />
+            {t.sync}
+          </p>
           <LangSwitch className="dash-lang" />
           <a className="dash-link" href={localize(lang, "/")}>
             <Icon name="browser" />
@@ -64,6 +69,7 @@ export function Shell({ lang, user, children, badges }: { lang: Lang; user: { na
         </div>
       </aside>
       <div className="dash-main">{children}</div>
+      <AutoRefresh />
     </div>
   );
 }

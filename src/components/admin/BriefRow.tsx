@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { briefDeleteAction, briefNotesAction, briefStatusAction } from "@/lib/auth/admin-actions";
 import type { FormState } from "@/lib/auth/actions";
 import { BRIEF_STATUSES } from "@/lib/analytics/queries";
@@ -15,12 +15,23 @@ import { adminText } from "./text";
 export function BriefRow({ brief, lang, open = false }: { brief: Brief; lang: Lang; open?: boolean }) {
   const t = adminText[lang].briefs;
   const [notes, saveNotes, savingNotes] = useActionState(briefNotesAction, {} as FormState);
+  // The dashboard refreshes itself; a panel someone opened stays open, and a note being typed is never
+  // overwritten by the stored one. Once saved, or while untouched, the stored text leads again.
+  const [isOpen, setIsOpen] = useState(open);
+  const [editing, setEditing] = useState(false);
+  const [text, setText] = useState(brief.notes);
+  useEffect(() => {
+    if (notes.ok) setEditing(false);
+  }, [notes]);
+  useEffect(() => {
+    if (!editing) setText(brief.notes);
+  }, [brief.notes, editing]);
   const email = looksLikeEmail(brief.reach) ? brief.reach : "";
   const digits = email ? "" : brief.reach.replace(/\D/g, "").replace(/^0/, "62");
   const whatsapp = digits.length >= 9 ? `https://wa.me/${digits}` : "";
   const delivery = brief.delivered === true ? "ok" : brief.delivered === false ? "failed" : "pending";
   return (
-    <details className="brief-row" id={`brief-${brief.id}`} open={open}>
+    <details className="brief-row" id={`brief-${brief.id}`} open={isOpen} onToggle={(event) => setIsOpen(event.currentTarget.open)}>
       <summary>
         <span className="brief-who">
           <b>{brief.name}</b>
@@ -85,7 +96,7 @@ export function BriefRow({ brief, lang, open = false }: { brief: Brief; lang: La
           <form action={briefStatusAction} className="field">
             <input type="hidden" name="id" value={brief.id} />
             <label htmlFor={`status-${brief.id}`}>Status</label>
-            <select id={`status-${brief.id}`} name="status" defaultValue={brief.status} onChange={(event) => event.currentTarget.form?.requestSubmit()}>
+            <select key={brief.status} id={`status-${brief.id}`} name="status" defaultValue={brief.status} onChange={(event) => event.currentTarget.form?.requestSubmit()}>
               {BRIEF_STATUSES.map((status) => (
                 <option key={status} value={status}>
                   {t.status[status]}
@@ -98,7 +109,15 @@ export function BriefRow({ brief, lang, open = false }: { brief: Brief; lang: La
             <label htmlFor={`notes-${brief.id}`}>
               {t.notes} <i>{t.notesHint}</i>
             </label>
-            <textarea id={`notes-${brief.id}`} name="notes" defaultValue={brief.notes} />
+            <textarea
+              id={`notes-${brief.id}`}
+              name="notes"
+              value={text}
+              onChange={(event) => {
+                setEditing(true);
+                setText(event.target.value);
+              }}
+            />
             <p className="status" aria-live="polite">
               {notes.ok ? t.saved : ""}
             </p>
