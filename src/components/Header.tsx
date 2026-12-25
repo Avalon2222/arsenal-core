@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { site, siteFor } from "@/content/site";
 import { stripLang } from "@/lib/i18n";
+import { AccountNav } from "./AccountLink";
 import { Icon } from "./Icon";
 import { LangSwitch } from "./LangSwitch";
 import { useLang, useLocalize } from "./LangProvider";
@@ -96,6 +97,7 @@ export function Header() {
           </nav>
           <SearchButton />
           <LangSwitch className="top-lang" />
+          <AccountNav variant="top" />
           <Link className="btn btn-primary btn-sm top-cta" href={to("/#contact")}>
             {t.start}
           </Link>
@@ -122,6 +124,7 @@ export function Header() {
           {t.contact}
           <Icon name="arrow" />
         </Link>
+        <AccountNav variant="sheet" onNavigate={close} />
         <LangSwitch className="sheet-lang" />
         <Link className="btn btn-primary btn-block" href={to("/#contact")} onClick={close}>
           {t.start}
