@@ -4195,3 +4195,87 @@ h3.is-found {
     display: none;
   }
 }
+
+/* ---------- account ---------- */
+.auth-wrap {
+  max-width: 560px;
+}
+.auth-card .fields {
+  margin-top: 0;
+}
+.auth-alt {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.auth-alt a,
+.brief-privacy a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.auth-alt a:hover {
+  color: var(--gold);
+}
+.account-grid {
+  display: grid;
+  gap: 28px;
+}
+@media (min-width: 900px) {
+  .account-grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+  }
+}
+.account-grid .aside-card .fields {
+  margin-top: 16px;
+  gap: 14px;
+}
+.account-meta {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.account-briefs {
+  display: grid;
+  gap: 14px;
+  margin-top: 20px;
+}
+.account-briefs li {
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(7, 10, 18, 0.5);
+}
+.account-briefs li > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+.account-briefs b {
+  font-weight: 500;
+}
+.account-briefs span,
+.account-briefs small {
+  font-size: 13px;
+  color: var(--dim);
+}
+.account-briefs p {
+  margin-top: 8px;
+  font-size: 14.5px;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.account-briefs small {
+  display: block;
+  margin-top: 8px;
+}
+.account-briefs em {
+  font-style: normal;
+  color: var(--gold);
+}

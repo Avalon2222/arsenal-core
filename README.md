@@ -4,7 +4,7 @@
 
 The website of ADFA STONES, a two-person digital studio that builds websites, AI chatbots, data dashboards and workflow automations for small businesses, and looks after them every month.
 
-Dark navy, gold accents, serif headlines. Fast, private (no trackers, no cookies) and bilingual. Prices are agreed with each client, so none are published.
+Dark navy, gold accents, serif headlines. Fast, private (no third-party trackers, no advertising cookies) and bilingual. Prices are agreed with each client, so none are published.
 
 ## What is on the site
 
@@ -28,7 +28,10 @@ Deeper pages for when a visitor wants more detail:
 | `/services/[slug]` | One page per service: deliverables, who it fits, three packages, process, related work, FAQ |
 | `/work` | Full portfolio with filters per service |
 | `/pricing` | Package details for every service |
-| `/privacy` | Privacy policy: what the brief form and the assistant do with data |
+| `/privacy` | Privacy policy: what the brief form, the assistant and the visit statistics do with data |
+| `/profile` | Encyclopedia-style profile of the studio |
+| `/login`, `/register`, `/account` | Client accounts: sign in, create an account, see the briefs sent with that email |
+| `/admin` | The studio dashboard, for admins only (see below) |
 
 The old `/about`, `/contact` and `/services` addresses redirect to their sections.
 
@@ -41,20 +44,22 @@ The **Quartermaster** in the corner is a live example of the assistants the stud
 - Next.js 16 (App Router), React 19, TypeScript
 - Plain CSS with design tokens, self-hosted fonts, no UI framework
 - three.js for the main project's scroll scene only, loaded when the visitor gets close to it
-- Static pages; one small API route for the assistant
-- Deployed on Vercel
+- Static public pages; small API routes for the assistant, the search, the brief copy and the visit statistics
+- Postgres on [Neon](https://neon.tech) for accounts, statistics, briefs and chat logs; an in-process [PGlite](https://pglite.dev) stands in for it on a laptop
+- Deployed on Vercel (Singapore region)
 
 ## Run it locally
 
 ```bash
 npm install
+npm run seed       # optional: a month of made-up visits, briefs and two admin accounts
 npm run dev        # http://localhost:3000
-npm test           # assistant and content tests
+npm test           # assistant, content, statistics and account tests
 npm run typecheck
 npm run build
 ```
 
-Requires Node.js 22 or newer.
+Requires Node.js 22 or newer. Without `DATABASE_URL` the development server keeps its data in `.pglite/` (ignored by git), so accounts and the dashboard work offline. After `npm run seed`, sign in at `/login` as `adam@example.com` or `alfarez@example.com` with the password `dev-password-1` to see the dashboard with data in it.
 
 ## Editing the content
 
@@ -113,6 +118,31 @@ Everything the search knows is built from `src/content/` in `src/lib/search/inde
 
 `POST /api/search` is the AI half. The browser calls it only when its own results are weak or the visitor typed a sentence, after a short pause in typing. The model receives the catalogue of entries and returns the ids that fit plus one sentence; ids it invents are dropped, and an answer that mentions a price is discarded. Same origin check as the chat, 40 searches per visitor per 10 minutes, repeated queries answered from a short-lived memory. Without a key the route returns 503 and the browser simply keeps its own results.
 
+## Accounts and the dashboard
+
+Anyone can create an account at `/register`. A plain account only shows, at `/account`, the briefs sent with the same email, and lets the person change their name and password. Passwords are stored as scrypt hashes; a session is an opaque token in an `httpOnly` cookie that lasts 30 days. Login and registration are limited per IP, and every form checks the request origin.
+
+Admins see the dashboard at `/admin`. Registration never grants that role. The first admins come from the `ADMIN_BOOTSTRAP` environment variable, a JSON array of `{ "email", "name", "hash" }` entries applied when the tables are created (make a hash with `hashPassword` in `src/lib/auth/password.ts`; an address that already has an account is left alone). After that, admins promote, demote, reset or remove other accounts from `/admin/users`. The last admin cannot be demoted, and an admin cannot demote themselves.
+
+The dashboard has six pages, in English and Bahasa Indonesia:
+
+| Page | What it shows |
+| --- | --- |
+| Overview | Live visitors, the six headline numbers against the previous period, traffic over time, the funnel from visit to brief, top pages, sources, countries, devices, a busy-hours heatmap, demo clicks, searches, latest chat questions and briefs |
+| Visitors | The same traffic in more depth: entry pages, referrers, campaigns, cities, browsers, systems, languages, events |
+| Briefs | Every brief, with status (new, contacted, quoted, won, lost), private notes and one-click reply by email or WhatsApp |
+| Chat | Conversations with the assistant, turn by turn, and the questions it heard most |
+| Users | Account management |
+| Settings | Name and password of the signed-in admin |
+
+Each range (today, 7, 30, 90 days, 12 months) is a day in Jakarta time. Charts have a hover crosshair and a table view.
+
+## Visit statistics
+
+The site counts its own visits without cookies, local storage or fingerprinting, in the spirit of Plausible. A visitor is a hash of the day's secret salt, the IP address and the user agent; the salt changes every day, so a person cannot be followed from one day to the next, and the raw address is never stored. Country and city come from the request headers that Vercel adds. Bots, browsers that send Do Not Track or Global Privacy Control, and signed-in admins are not counted.
+
+The browser sends three kinds of beacon to `/api/track`: a page view, a leave (time on page and scroll depth) and a named event such as `brief_sent`, `chat_message`, `search`, `demo_click`, `cta` or `outbound`. The brief builder also sends a copy of each brief to `/api/brief`, so the dashboard has it even when the email provider does not. Chat questions are kept for 90 days. All of this is described in the privacy policy, `src/content/privacy.ts`.
+
 ## Environment variables
 
 All optional. See `.env.example`.
@@ -121,6 +151,8 @@ All optional. See `.env.example`.
 | --- | --- |
 | `GROQ_API_KEY` | Turns on AI mode for the assistant and the AI half of the search |
 | `CHAT_MODEL` | Puts one model at the front of the fallback chain |
+| `DATABASE_URL` | Postgres connection string (Neon). Without it, development uses PGlite and production shows the dashboard as unavailable |
+| `ADMIN_BOOTSTRAP` | The first admin accounts, created with the tables (see above) |
 
 ## To do
 

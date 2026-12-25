@@ -1,0 +1,68 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
+import { Icon } from "@/components/Icon";
+import { Monogram } from "@/components/Monogram";
+import { LangSwitch } from "@/components/LangSwitch";
+import { logoutAction } from "@/lib/auth/actions";
+import { site } from "@/content/site";
+import { localize, stripLang } from "@/lib/i18n";
+import type { Lang } from "@/lib/i18n";
+import { adminText } from "./text";
+
+const NAV: { key: keyof (typeof adminText)["en"]["nav"]; href: string; icon: string }[] = [
+  { key: "overview", href: "/admin", icon: "chart" },
+  { key: "visitors", href: "/admin/visitors", icon: "globe" },
+  { key: "briefs", href: "/admin/briefs", icon: "inbox" },
+  { key: "chat", href: "/admin/chat", icon: "chat" },
+  { key: "users", href: "/admin/users", icon: "users" },
+  { key: "settings", href: "/admin/settings", icon: "settings" },
+];
+
+/** The dashboard frame: a sidebar on wide screens, a scrolling tab row on phones. */
+export function Shell({ lang, userName, children, badges }: { lang: Lang; userName: string; children: ReactNode; badges?: Partial<Record<string, number>> }) {
+  const t = adminText[lang];
+  const pathname = stripLang(usePathname() || "/admin");
+  const isActive = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));
+  return (
+    <div className="dash">
+      <aside className="dash-side">
+        <Link className="brand dash-brand" href={localize(lang, "/")} aria-label={`${site.name}, ${t.nav.site}`}>
+          <Monogram />
+          <span className="brand-name">{site.name}</span>
+        </Link>
+        <p className="dash-kicker">{t.brand}</p>
+        <nav className="dash-nav" aria-label={t.brand}>
+          {NAV.map((item) => (
+            <Link key={item.key} href={localize(lang, item.href)} aria-current={isActive(item.href) ? "page" : undefined}>
+              <Icon name={item.icon} />
+              <span>{t.nav[item.key]}</span>
+              {badges?.[item.key] ? <b className="dash-badge">{badges[item.key]}</b> : null}
+            </Link>
+          ))}
+        </nav>
+        <div className="dash-side-foot">
+          <p className="dash-user">
+            <Icon name="user" />
+            <span>{userName}</span>
+          </p>
+          <LangSwitch className="dash-lang" />
+          <a className="dash-link" href={localize(lang, "/")}>
+            <Icon name="browser" />
+            {t.nav.site}
+          </a>
+          <form action={logoutAction}>
+            <input type="hidden" name="lang" value={lang} />
+            <button className="dash-link" type="submit">
+              <Icon name="logout" />
+              {t.nav.logout}
+            </button>
+          </form>
+        </div>
+      </aside>
+      <div className="dash-main">{children}</div>
+    </div>
+  );
+}

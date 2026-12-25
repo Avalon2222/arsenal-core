@@ -1,0 +1,47 @@
+import { recordBrief, visitorFrom } from "@/lib/analytics/record";
+import { readBrief } from "@/lib/brief";
+import { BRIEFS_PER_WINDOW, briefAllowed } from "@/lib/brief";
+import { originAllowed } from "@/lib/chat/guard";
+import { hasDatabase } from "@/lib/db";
+
+export const runtime = "nodejs";
+export const maxDuration = 10;
+
+function json(status: number, body: unknown) {
+  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
+}
+
+/**
+ * Keeps a copy of every brief in the studio's own database, so it shows up in the
+ * dashboard even when the email is slow or lost. The browser calls it once when the
+ * visitor presses Send and once more to say whether the email went through.
+ */
+export async function POST(request: Request) {
+  if (!originAllowed(request.headers)) return json(403, { error: "forbidden" });
+  if (!hasDatabase()) return json(503, { error: "unavailable" });
+  const ip = (request.headers.get("x-forwarded-for") || "").split(",")[0]!.trim() || "anon";
+
+  let payload: { id?: unknown; brief?: unknown; delivered?: unknown; path?: unknown };
+  try {
+    const raw = await request.text();
+    if (raw.length > 12_000) throw new Error("too large");
+    payload = JSON.parse(raw || "{}");
+  } catch {
+    return json(400, { error: "bad_request" });
+  }
+  const id = typeof payload.id === "string" && /^[\w-]{8,40}$/.test(payload.id) ? payload.id : "";
+  const brief = readBrief(payload.brief);
+  if (!id || !brief) return json(400, { error: "bad_request" });
+  const delivered = typeof payload.delivered === "boolean" ? payload.delivered : null;
+  // The first call of a brief counts against the limit; the delivery update of the same brief does not.
+  if (delivered === null && !briefAllowed(`brief:${ip}`)) return json(429, { error: "rate_limit", limit: BRIEFS_PER_WINDOW });
+
+  try {
+    const visitor = await visitorFrom(request.headers);
+    const stored = await recordBrief(visitor, id, brief, delivered, typeof payload.path === "string" ? payload.path : "/");
+    return json(200, { ok: true, id: stored });
+  } catch (error) {
+    console.error("[brief]", error instanceof Error ? error.message : error);
+    return json(500, { error: "failed" });
+  }
+}
