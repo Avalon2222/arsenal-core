@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { NameForm, PasswordForm } from "@/components/account/AuthForms";
+import { PasswordForm, ProfileForm } from "@/components/account/AuthForms";
 import { accountText } from "@/components/account/text";
 import { Card } from "@/components/admin/Card";
 import { PageHead } from "@/components/admin/PageHead";
 import { adminText } from "@/components/admin/text";
+import { avatarUrl } from "@/lib/auth/avatar";
 import { currentUser } from "@/lib/auth/current";
 import { getLang } from "@/lib/lang";
 
@@ -20,7 +21,7 @@ export default async function SettingsPage() {
       <PageHead title={t.title} lead={t.lead} />
       <div className="settings-grid">
         <Card title={a.profile} sub={user.email}>
-          <NameForm name={user.name} />
+          <ProfileForm user={user} avatar={avatarUrl(user)} avatarIsDefault={!user.avatarAt} />
         </Card>
         <Card title={a.security}>
           <PasswordForm />

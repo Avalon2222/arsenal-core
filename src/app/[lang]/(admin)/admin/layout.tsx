@@ -6,6 +6,7 @@ import { Shell } from "@/components/admin/Shell";
 import { adminText } from "@/components/admin/text";
 import { Icon } from "@/components/Icon";
 import { briefCounts, pruneOld } from "@/lib/analytics/queries";
+import { avatarUrl } from "@/lib/auth/avatar";
 import { currentUser } from "@/lib/auth/current";
 import { pruneSessions } from "@/lib/auth/store";
 import { hasDatabase } from "@/lib/db";
@@ -57,7 +58,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   pruneSometimes();
   const counts = await briefCounts().catch(() => null);
   return (
-    <Shell lang={lang} userName={user.name} badges={{ briefs: counts?.new || 0 }}>
+    <Shell lang={lang} user={{ name: user.name, avatar: avatarUrl(user) }} badges={{ briefs: counts?.new || 0 }}>
       {children}
     </Shell>
   );

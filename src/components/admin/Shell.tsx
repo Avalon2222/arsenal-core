@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { Avatar } from "@/components/Avatar";
 import { Icon } from "@/components/Icon";
 import { Monogram } from "@/components/Monogram";
 import { LangSwitch } from "@/components/LangSwitch";
@@ -22,7 +23,7 @@ const NAV: { key: keyof (typeof adminText)["en"]["nav"]; href: string; icon: str
 ];
 
 /** The dashboard frame: a sidebar on wide screens, a scrolling tab row on phones. */
-export function Shell({ lang, userName, children, badges }: { lang: Lang; userName: string; children: ReactNode; badges?: Partial<Record<string, number>> }) {
+export function Shell({ lang, user, children, badges }: { lang: Lang; user: { name: string; avatar: string | null }; children: ReactNode; badges?: Partial<Record<string, number>> }) {
   const t = adminText[lang];
   const pathname = stripLang(usePathname() || "/admin");
   const isActive = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));
@@ -44,10 +45,10 @@ export function Shell({ lang, userName, children, badges }: { lang: Lang; userNa
           ))}
         </nav>
         <div className="dash-side-foot">
-          <p className="dash-user">
-            <Icon name="user" />
-            <span>{userName}</span>
-          </p>
+          <Link className="dash-user" href={localize(lang, "/admin/settings")} title={t.nav.settings}>
+            <Avatar name={user.name} src={user.avatar} size={30} />
+            <span>{user.name}</span>
+          </Link>
           <LangSwitch className="dash-lang" />
           <a className="dash-link" href={localize(lang, "/")}>
             <Icon name="browser" />

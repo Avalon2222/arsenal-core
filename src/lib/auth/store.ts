@@ -1,6 +1,8 @@
 import { createHash, randomBytes } from "node:crypto";
 import { sql } from "../db/index.ts";
 import { hashPassword, normalizeEmail, verifyPassword } from "./password.ts";
+import { cleanProfile } from "./profile.ts";
+import type { AvatarImage, Profile } from "./profile.ts";
 
 export type Role = "admin" | "member";
 
@@ -11,7 +13,9 @@ export type User = {
   role: Role;
   createdAt: string;
   lastLoginAt: string | null;
-};
+  /** When the uploaded photo last changed, or null without one. */
+  avatarAt: string | null;
+} & Profile;
 
 export const SESSION_DAYS = 30;
 
@@ -23,6 +27,8 @@ function toUser(row: Record<string, unknown>): User {
     role: row.role === "admin" ? "admin" : "member",
     createdAt: new Date(row.created_at as string).toISOString(),
     lastLoginAt: row.last_login_at ? new Date(row.last_login_at as string).toISOString() : null,
+    avatarAt: row.avatar_at ? new Date(row.avatar_at as string).toISOString() : null,
+    ...cleanProfile(row),
   };
 }
 
@@ -37,13 +43,31 @@ export async function findUserById(id: number): Promise<User | null> {
 }
 
 /** Adds a user. Returns null when the address is already registered. */
-export async function createUser({ email, name, password, role = "member" }: { email: string; name: string; password: string; role?: Role }): Promise<User | null> {
+export async function createUser({
+  email,
+  name,
+  password,
+  role = "member",
+  profile,
+  avatar,
+}: {
+  email: string;
+  name: string;
+  password: string;
+  role?: Role;
+  profile?: Partial<Profile>;
+  avatar?: AvatarImage | null;
+}): Promise<User | null> {
   const passwordHash = await hashPassword(password);
+  const p = cleanProfile(profile ?? {});
   const rows = await sql(
-    `insert into users (email, name, password_hash, role) values ($1, $2, $3, $4) on conflict (email) do nothing returning *`,
-    [normalizeEmail(email), name.trim().slice(0, 80), passwordHash, role],
+    `insert into users (email, name, password_hash, role, phone, company, city, bio) values ($1, $2, $3, $4, $5, $6, $7, $8) on conflict (email) do nothing returning *`,
+    [normalizeEmail(email), name.trim().slice(0, 80), passwordHash, role, p.phone, p.company, p.city, p.bio],
   );
-  return rows[0] ? toUser(rows[0]) : null;
+  if (!rows[0]) return null;
+  const user = toUser(rows[0]);
+  if (avatar) return (await setAvatar(user.id, avatar)) ?? user;
+  return user;
 }
 
 /** Checks a password and, when it is right, notes the login time. */
@@ -62,6 +86,35 @@ export async function setPassword(userId: number, password: string): Promise<voi
 
 export async function setName(userId: number, name: string): Promise<void> {
   await sql(`update users set name = $2 where id = $1`, [userId, name.trim().slice(0, 80)]);
+}
+
+/** Saves the name and the optional details a person wrote about themselves. */
+export async function updateProfile(userId: number, name: string, profile: Partial<Profile>): Promise<void> {
+  const p = cleanProfile(profile);
+  await sql(`update users set name = $2, phone = $3, company = $4, city = $5, bio = $6 where id = $1`, [userId, name.trim().slice(0, 80), p.phone, p.company, p.city, p.bio]);
+}
+
+/** Stores a new profile photo and stamps the user, so the old picture leaves every cache. */
+export async function setAvatar(userId: number, avatar: AvatarImage): Promise<User | null> {
+  await sql(
+    `insert into avatars (user_id, type, data) values ($1, $2, $3) on conflict (user_id) do update set type = excluded.type, data = excluded.data, updated_at = now()`,
+    [userId, avatar.type, avatar.data],
+  );
+  const rows = await sql(`update users set avatar_at = now() where id = $1 returning *`, [userId]);
+  return rows[0] ? toUser(rows[0]) : null;
+}
+
+export async function removeAvatar(userId: number): Promise<void> {
+  await sql(`delete from avatars where user_id = $1`, [userId]);
+  await sql(`update users set avatar_at = null where id = $1`, [userId]);
+}
+
+/** The stored photo of a user, as bytes ready to serve. */
+export async function avatarOf(userId: number): Promise<{ type: string; bytes: Buffer; updatedAt: string } | null> {
+  const rows = await sql(`select type, data, updated_at from avatars where user_id = $1`, [userId]);
+  const row = rows[0];
+  if (!row) return null;
+  return { type: String(row.type), bytes: Buffer.from(String(row.data), "base64"), updatedAt: new Date(row.updated_at as string).toISOString() };
 }
 
 export async function setRole(userId: number, role: Role): Promise<void> {

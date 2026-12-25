@@ -6,9 +6,10 @@ import type { FormState } from "@/lib/auth/actions";
 import type { User } from "@/lib/auth/store";
 import { formatDateTime } from "@/lib/format";
 import type { Lang } from "@/lib/i18n";
+import { Avatar } from "../Avatar";
 import { adminText } from "./text";
 
-export function UserRow({ user, me, lang, admins }: { user: User; me: number; lang: Lang; admins: number }) {
+export function UserRow({ user, avatar, me, lang, admins }: { user: User; avatar: string | null; me: number; lang: Lang; admins: number }) {
   const t = adminText[lang].users;
   const [reset, resetAction, resetting] = useActionState(userResetAction, {} as FormState);
   const self = user.id === me;
@@ -16,10 +17,19 @@ export function UserRow({ user, me, lang, admins }: { user: User; me: number; la
   return (
     <tr>
       <td>
-        {user.name}
-        {self ? <small> ({t.you})</small> : null}
+        <div className="user-cell">
+          <Avatar name={user.name} src={avatar} size={36} />
+          <div>
+            {user.name}
+            {self ? <small> ({t.you})</small> : null}
+            {user.company || user.city ? <small className="user-sub">{[user.company, user.city].filter(Boolean).join(" · ")}</small> : null}
+          </div>
+        </div>
       </td>
-      <td>{user.email}</td>
+      <td>
+        {user.email}
+        {user.phone ? <small className="user-sub">{user.phone}</small> : null}
+      </td>
       <td>
         <span className={`pill${user.role === "admin" ? " pill-new" : ""}`}>{user.role === "admin" ? t.admin : t.member}</span>
       </td>
