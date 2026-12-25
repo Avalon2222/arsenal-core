@@ -3,6 +3,7 @@ import { servicesFor } from "@/content/services";
 import { contactChannels, site, siteFor } from "@/content/site";
 import { localize } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
+import { AccountLink } from "./AccountLink";
 import { Monogram } from "./Monogram";
 import { SocialLinks } from "./SocialLinks";
 
@@ -22,7 +23,7 @@ const text = {
     brief: "Send a project brief",
     based: "Based in",
     rights: "All rights reserved.",
-    built: "Designed and built in-house. No trackers, no cookies.",
+    built: "Designed and built in-house. No third-party trackers, no advertising cookies.",
   },
   id: {
     home: "beranda",
@@ -39,7 +40,7 @@ const text = {
     brief: "Kirim brief proyek",
     based: "Berbasis di",
     rights: "Hak cipta dilindungi.",
-    built: "Didesain dan dibangun sendiri. Tanpa tracker, tanpa cookie.",
+    built: "Didesain dan dibangun sendiri. Tanpa tracker pihak ketiga, tanpa cookie iklan.",
   },
 };
 
@@ -90,6 +91,9 @@ export async function Footer() {
               </li>
               <li>
                 <Link href={to("/privacy")}>{t.privacy}</Link>
+              </li>
+              <li>
+                <AccountLink />
               </li>
             </ul>
           </nav>
