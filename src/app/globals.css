@@ -437,6 +437,68 @@ h3 {
     display: none;
   }
 }
+/* account links in the header: text on wide screens, one icon on phones */
+.top-account {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  margin-left: 2px;
+}
+.top-account-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-size: 14px;
+  color: var(--muted);
+  white-space: nowrap;
+  transition: color 0.2s var(--ease), background 0.2s var(--ease);
+}
+.top-account-link:hover,
+.top-account-link.is-signed-in {
+  color: var(--text);
+}
+.top-account-link:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+.top-account-link .ic {
+  width: 16px;
+  height: 16px;
+  color: var(--gold);
+}
+.top-account-btn {
+  white-space: nowrap;
+}
+.top-account-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: var(--text);
+}
+.top-account-icon .ic {
+  width: 20px;
+  height: 20px;
+}
+.sheet-account {
+  display: grid;
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+}
+.sheet-account-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.sheet-account-label .ic {
+  width: 18px;
+  height: 18px;
+  color: var(--gold);
+}
 .menu-btn {
   display: grid;
   place-items: center;
@@ -458,9 +520,38 @@ h3 {
   }
   .top-cta {
     display: inline-flex;
-    margin-left: 14px;
+    margin-left: 8px;
   }
+  .top-account {
+    display: inline-flex;
+  }
+  .top-account-icon,
   .menu-btn {
+    display: none;
+  }
+}
+/* Between the phone menu and a wide desktop the bar is full: the mark stands for the name,
+   the search loses its shortcut badge, and everything sits a little closer. */
+@media (min-width: 860px) and (max-width: 1199px) {
+  .top-in {
+    gap: 12px;
+  }
+  .nav {
+    gap: 18px;
+  }
+  .top-search kbd {
+    display: none;
+  }
+  .top-account-link {
+    padding: 0 6px;
+  }
+  .top-cta {
+    margin-left: 2px;
+    padding: 0 14px;
+  }
+}
+@media (min-width: 860px) and (max-width: 1099px) {
+  .brand-name {
     display: none;
   }
 }
