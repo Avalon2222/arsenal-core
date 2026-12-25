@@ -8,6 +8,7 @@ import { LangPicker } from "@/components/LangPicker";
 import { LangProvider } from "@/components/LangProvider";
 import { InPageLinks } from "@/components/InPageLinks";
 import { Reveal } from "@/components/Reveal";
+import { SearchPalette } from "@/components/Search";
 import { servicesFor } from "@/content/services";
 import { site, siteFor } from "@/content/site";
 import { htmlLang, isLang, LANGS, localize, ogLocale } from "@/lib/i18n";
@@ -136,6 +137,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           <main id="main">{children}</main>
           <Footer />
           <Chat />
+          <SearchPalette />
           <Reveal />
           <InPageLinks />
           <LangPicker />

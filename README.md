@@ -32,6 +32,8 @@ Deeper pages for when a visitor wants more detail:
 
 The old `/about`, `/contact` and `/services` addresses redirect to their sections.
 
+**Search** sits in the header (or `⌘K` / `Ctrl K`, or `/` on a keyboard). It knows every page, section, service, package, project, question and founder of the site, in the language of the page, and forgives typos, slang and half sentences: "kosan", "umroh" or "dashbord" land where they should. Choosing a result glides to the right spot on the right page and lights it up for a moment; a project also offers its live demo. When the browser is unsure what a visitor means, the AI reads the search and suggests the entries that fit.
+
 The **Quartermaster** in the corner is a live example of the assistants the studio sells. It answers from the same content files that render the pages, in English and Bahasa Indonesia, and says so when a question is outside what it knows.
 
 ## Stack
@@ -105,13 +107,19 @@ The route only accepts requests from the site's own origin and limits each visit
 
 `POST /api/concierge/arka` lends the same model chain to the concierge of the [Arka Motor Gallery](https://arka.adfastones.com) demo, which is a static site without a server of its own. That demo answers most questions in the browser and only sends the ones its own data cannot answer. The model's only source is the fact sheet the demo publishes at `/concierge.txt`, the route accepts requests from that origin alone, and the same per-visitor limit applies. Without a key or a model it returns 503 and the demo shows its own answer.
 
+## The search
+
+Everything the search knows is built from `src/content/` in `src/lib/search/index.ts`: one entry per page, section, service, package, project, question and founder, each with hidden keywords in both languages. `src/lib/search/match.ts` ranks entries in the browser: whole words, starts of words, parts of words and words with a typo or two, with filler words ("buat", "for") ignored.
+
+`POST /api/search` is the AI half. The browser calls it only when its own results are weak or the visitor typed a sentence, after a short pause in typing. The model receives the catalogue of entries and returns the ids that fit plus one sentence; ids it invents are dropped, and an answer that mentions a price is discarded. Same origin check as the chat, 40 searches per visitor per 10 minutes, repeated queries answered from a short-lived memory. Without a key the route returns 503 and the browser simply keeps its own results.
+
 ## Environment variables
 
 All optional. See `.env.example`.
 
 | Variable | Purpose |
 | --- | --- |
-| `GROQ_API_KEY` | Turns on AI mode for the assistant |
+| `GROQ_API_KEY` | Turns on AI mode for the assistant and the AI half of the search |
 | `CHAT_MODEL` | Puts one model at the front of the fallback chain |
 
 ## To do

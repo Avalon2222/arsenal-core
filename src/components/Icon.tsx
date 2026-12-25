@@ -77,6 +77,12 @@ const paths: Record<string, ReactNode> = {
     </>
   ),
   tiktok: <path d="M13.2 4v11.1a3.6 3.6 0 1 1-3.6-3.6M13.2 4c.3 2.9 2.2 4.8 5 5" />,
+  search: (
+    <>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m16 16 4.5 4.5" />
+    </>
+  ),
   spark: (
     <>
       <path d="M12 3.5 13.9 9.6 20 11.5l-6.1 1.9L12 19.5l-1.9-6.1L4 11.5l6.1-1.9z" />

@@ -4,8 +4,8 @@ import { Icon } from "./Icon";
 export function FaqList({ items }: { items: Faq[] }) {
   return (
     <div className="faq reveal">
-      {items.map((item) => (
-        <details key={item.q}>
+      {items.map((item, index) => (
+        <details key={item.q} id={`faq-${index + 1}`}>
           <summary>
             {item.q}
             <Icon name="plus" />

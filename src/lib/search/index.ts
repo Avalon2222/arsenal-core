@@ -1,0 +1,345 @@
+/**
+ * The site search index: every place a visitor may want to reach, in one language.
+ * Pages, services, packages, projects, questions, founders and a few actions, each with
+ * hidden keywords in English and Indonesian so that "kosan", "umroh" or "harga" land
+ * where they should. The same list, in compact form, is what the AI route reads.
+ * Safe to import from both server and client code.
+ */
+import { generalFaqsFor } from "../../content/faq.ts";
+import { PROFILE_SECTIONS, profileFor } from "../../content/profile.ts";
+import { servicesFor } from "../../content/services.ts";
+import { site } from "../../content/site.ts";
+import { foundersFor } from "../../content/team.ts";
+import { conceptWorkFor } from "../../content/work.ts";
+import type { IconName } from "../../components/Icon.tsx";
+
+export type Lang = "en" | "id";
+
+export type SearchGroup = "page" | "service" | "project" | "package" | "faq" | "person" | "action";
+
+export type SearchEntry = {
+  /** Stable and the same in both languages, e.g. "project:adfa-kos". */
+  id: string;
+  group: SearchGroup;
+  title: string;
+  subtitle: string;
+  /** Hidden words that should also find this entry, in both languages. */
+  keywords: string[];
+  /** One short line for the AI catalogue. */
+  brief: string;
+  /** A path on this site, without language prefix, with the #id of the spot on the page. */
+  href: string;
+  /** The running demo of a project, opened in a new tab. */
+  live?: string;
+  /** External addresses (social profiles, email) open in a new tab. */
+  external?: boolean;
+  /** Special actions handled by the palette itself. */
+  action?: "chat" | "lang";
+  icon: IconName;
+};
+
+/** The number of home questions shown on the home page (the rest are only in the assistant's knowledge). */
+export const HOME_FAQ_COUNT = 6;
+
+/** Words that should find each service, beyond its own name. */
+const serviceWords: Record<string, string[]> = {
+  websites: ["website", "web", "site", "landing page", "company profile", "situs", "laman", "toko online", "katalog", "catalogue", "domain", "seo", "homepage", "profil perusahaan"],
+  "ai-chatbots": ["chatbot", "bot", "whatsapp", "wa", "asisten", "assistant", "ai", "customer service", "cs", "autoreply", "balas otomatis", "telegram", "llm"],
+  "data-dashboards": ["dashboard", "dasbor", "grafik", "chart", "excel", "spreadsheet", "google sheets", "laporan penjualan", "sales report", "kpi", "analytics", "visualisasi", "stok", "stock", "cash flow", "arus kas"],
+  automation: ["automation", "otomasi", "otomatis", "workflow", "rekap", "recap", "invoice", "faktur", "laporan otomatis", "integrasi", "integration", "script", "zapier", "n8n"],
+  "care-plans": ["maintenance", "perawatan", "hosting", "backup", "update", "bulanan", "monthly", "retainer", "support", "uptime", "langganan", "subscription"],
+};
+
+/** Words that should find each concept project, beyond its title and summary. */
+const projectWords: Record<string, string[]> = {
+  "sangga-wastu": ["kontraktor", "contractor", "konstruksi", "construction", "bangunan", "renovasi", "estimasi biaya", "scroll scene", "3d", "arsitek"],
+  "adfa-kos": ["kos", "kosan", "kost", "indekos", "boarding house", "kamar", "room", "sewa", "rent", "penghuni", "tenant", "tur rumah"],
+  "dwara-properti": ["properti", "property", "real estate", "rumah", "house", "agen", "agent", "jual rumah", "listing", "house tour", "perumahan"],
+  "sekar-janji": ["wedding", "pernikahan", "nikah", "wo", "wedding organizer", "pengantin", "bride", "venue", "resepsi"],
+  "arka-motor-gallery": ["showroom", "mobil", "car", "cars", "dealer", "otomotif", "automotive", "kendaraan", "vehicle", "test drive", "putar 360"],
+  "kafilah-zamrud": ["umrah", "umroh", "haji", "hajj", "travel", "biro perjalanan", "ibadah", "mekkah", "makkah", "madinah", "manasik", "jamaah"],
+  "adfa-saos": ["saos", "saus", "sauce", "sambal", "bumbu", "fmcg", "makanan", "food brand", "produsen", "pabrik"],
+  "notaris-wiradipta": ["notaris", "notary", "ppat", "akta", "deed", "legal", "hukum", "kantor notaris", "tanda tangan"],
+  "sela-coffee": ["coffee", "kopi", "cafe", "kafe", "coffee shop", "kedai kopi", "roastery", "menu", "warung kopi"],
+  "dulang-laras": ["catering", "katering", "makanan", "food", "menu", "prasmanan", "buffet", "pesan makanan", "acara", "event"],
+  "garis-barber": ["barber", "barbershop", "pangkas rambut", "cukur", "potong rambut", "booking", "reservasi", "salon", "haircut", "appointment", "umkm"],
+  "tepi-kala": ["cafe chatbot", "kafe", "kopi", "coffee", "chatbot website", "pesan meja", "reservasi", "menu"],
+  "sigap-wa": ["whatsapp", "wa", "chatbot whatsapp", "hijab", "toko baju", "fashion", "order", "pesanan", "balas otomatis", "cs"],
+  telusur: ["dokumen", "document", "sop", "pdf", "klinik", "clinic", "tanya dokumen", "knowledge base", "arsip", "cari di dokumen", "rag"],
+  "laris-board": ["dashboard penjualan", "sales dashboard", "omzet", "revenue", "laporan", "report", "grafik", "chart", "toko", "retail"],
+  takar: ["stok", "stock", "forecast", "prediksi", "ramalan", "food waste", "sisa makanan", "dapur", "bahan baku", "inventory", "inventaris"],
+  "ops-autopilot": ["otomasi", "automation", "google sheets", "spreadsheet", "rekap otomatis", "laporan harian", "daily report", "reminder", "kopi", "autopilot"],
+  "tilik-transfer": ["bukti transfer", "transfer palsu", "fake transfer", "penipuan", "fraud", "scam", "cek bukti", "pembayaran", "payment proof", "m-banking"],
+  "pindai-nota": ["nota", "struk", "receipt", "invoice", "faktur", "kuitansi", "ocr", "scan", "pindai", "pembukuan", "bookkeeping", "pengeluaran", "expense"],
+  "sahut-review": ["review", "ulasan", "google maps", "rating", "bintang", "balas review", "reply review", "reputasi", "bakmi", "restoran", "restaurant"],
+  "ketuk-pos": ["pos", "kasir", "point of sale", "cashier", "mesin kasir", "cafe", "kafe", "pesanan", "order", "struk", "receipt"],
+  "tepat-shift": ["absensi", "attendance", "shift", "jadwal", "schedule", "gaji", "payroll", "slip gaji", "karyawan", "staff", "employee", "bakery", "roti"],
+  tutur: ["voice note", "pesan suara", "vn", "suara", "audio", "transkrip", "order", "pesanan", "grocery", "sayur", "warung", "speech to text"],
+};
+
+/** Words that should find each of the general questions, in the order of content/faq.ts. */
+const generalFaqWords: string[][] = [
+  ["bayar", "payment", "pembayaran", "dp", "uang muka", "deposit", "transfer", "cicil", "termin", "invoice"],
+  ["biaya tambahan", "extra cost", "hidden", "tersembunyi", "domain", "hosting", "whatsapp api", "third party", "pihak ketiga"],
+  ["own", "ownership", "milik", "kepemilikan", "source code", "kode sumber", "hak", "rights", "akun", "account"],
+  ["mulai", "start", "butuh apa", "what do you need", "logo", "konten", "content", "bahan", "materials", "persiapan"],
+  ["revisi", "revision", "changes", "perubahan", "after launch", "setelah launch", "garansi", "warranty", "fix", "perbaikan", "bug"],
+  ["sistem lama", "existing system", "integrasi", "integration", "migrasi", "migration", "ganti sistem", "legacy"],
+  ["klien", "client", "referensi", "references", "testimoni", "testimonial", "portfolio", "bukti"],
+  ["lokasi", "location", "dimana", "where", "kota", "city", "remote", "luar kota", "berbasis", "based"],
+];
+
+const text = {
+  en: {
+    pages: {
+      home: ["Home", "Start of the page", ["beranda", "top", "atas", "mulai", "start", "awal"]],
+      services: ["Services", "The five things we build", ["layanan", "jasa", "what do you do", "offer", "menu layanan"]],
+      work: ["Work", "Concept projects you can try", ["karya", "portfolio", "portofolio", "projects", "proyek", "demo", "contoh", "examples", "hasil kerja", "case study", "studi kasus"]],
+      allWork: ["All projects", "The full portfolio, with filters per service", ["semua proyek", "all work", "daftar proyek", "list", "filter"]],
+      process: ["How a project runs", "Four steps, from first message to launch", ["process", "proses", "langkah", "steps", "cara kerja", "how it works", "alur", "timeline", "berapa lama", "how long"]],
+      packages: ["Packages", "Three sizes for every service. Price agreed after a short chat.", ["harga", "price", "pricing", "biaya", "cost", "tarif", "quote", "penawaran", "paket", "package", "starter", "growth", "pro", "budget", "murah", "mahal", "how much", "berapa"]],
+      comparePackages: ["Compare every package", "Package details for every service, side by side", ["bandingkan", "compare", "pricing page", "detail paket", "tabel"]],
+      about: ["About the studio", "Why the studio exists, and who runs it", ["tentang", "about us", "siapa", "who are you", "company", "perusahaan", "studio", "visi", "misi", "story", "cerita"]],
+      why: ["How we work", "Six principles we keep on every project", ["prinsip", "principles", "values", "nilai", "why us", "kenapa", "mengapa", "cara kami bekerja", "janji"]],
+      faq: ["Questions", "Answers to what people ask before the first call", ["faq", "pertanyaan", "tanya", "questions", "answers", "jawaban", "help", "bantuan"]],
+      contact: ["Start a project", "Send a brief, or write to us", ["contact", "kontak", "hubungi", "brief", "mulai proyek", "pesan", "order", "hire", "sewa jasa", "konsultasi", "consultation", "email", "whatsapp", "tanya harga", "get a quote", "book", "booking"]],
+      profile: ["Studio profile", "Facts about the studio, with sources", ["profil", "profile", "fakta", "facts", "sejarah", "history", "berdiri", "founded", "legal", "resmi", "official", "wiki", "ensiklopedia"]],
+      privacy: ["Privacy policy", "What the brief form and the assistant do with your data", ["privasi", "privacy", "data", "kebijakan", "policy", "cookie", "gdpr", "pdp", "keamanan data"]],
+    },
+    groups: { page: "Pages", service: "Services", project: "Projects", package: "Packages", faq: "Questions", person: "Founders", action: "Actions" },
+    profileSection: (title: string) => `Studio profile · ${title}`,
+    profileSub: "A section of the studio profile",
+    servicePage: "Service",
+    projectSub: (kind: string) => kind,
+    packageSub: (label: string, service: string) => `${label} · ${service}`,
+    faqSub: "Question",
+    faqService: (service: string) => `Question · ${service}`,
+    founder: "Founder",
+    chat: ["Ask the Quartermaster", "The assistant answers in full sentences, day and night", ["chat", "chatbot", "assistant", "asisten", "tanya", "ask", "question", "help", "bantuan", "ai"]],
+    lang: ["Baca dalam Bahasa Indonesia", "Switch this page to Indonesian", ["indonesia", "bahasa", "indonesian", "id", "language", "terjemahan", "translate", "ganti bahasa"]],
+    instagram: ["Instagram", "@adfastones on Instagram", ["ig", "insta", "sosmed", "social", "sosial media"]],
+    tiktok: ["TikTok", "@adfastones on TikTok", ["tt", "video", "sosmed", "social"]],
+    email: ["Email us", site.contact.email, ["mail", "surel", "kirim email", "write", "tulis"]],
+  },
+  id: {
+    pages: {
+      home: ["Beranda", "Bagian paling atas", ["home", "top", "atas", "mulai", "start", "awal"]],
+      services: ["Layanan", "Lima hal yang kami kerjakan", ["services", "jasa", "apa saja", "tawaran", "offer", "menu layanan"]],
+      work: ["Karya", "Proyek konsep yang bisa langsung dicoba", ["work", "portfolio", "portofolio", "projects", "proyek", "demo", "contoh", "examples", "hasil kerja", "case study", "studi kasus"]],
+      allWork: ["Semua proyek", "Portofolio lengkap, dengan filter per layanan", ["all projects", "all work", "daftar proyek", "list", "filter"]],
+      process: ["Cara proyek berjalan", "Empat langkah, dari pesan pertama sampai launch", ["process", "proses", "langkah", "steps", "cara kerja", "how it works", "alur", "timeline", "berapa lama", "how long"]],
+      packages: ["Paket", "Tiga ukuran untuk setiap layanan. Harga disepakati setelah ngobrol singkat.", ["harga", "price", "pricing", "biaya", "cost", "tarif", "quote", "penawaran", "paket", "package", "starter", "growth", "pro", "budget", "murah", "mahal", "how much", "berapa"]],
+      comparePackages: ["Bandingkan semua paket", "Detail paket setiap layanan, berdampingan", ["compare", "pricing page", "detail paket", "tabel", "perbandingan"]],
+      about: ["Tentang studio", "Mengapa studio ini ada, dan siapa yang menjalankannya", ["about", "about us", "siapa", "who are you", "company", "perusahaan", "studio", "visi", "misi", "story", "cerita"]],
+      why: ["Cara kami bekerja", "Enam prinsip yang kami pegang di setiap proyek", ["prinsip", "principles", "values", "nilai", "why us", "kenapa", "mengapa", "how we work", "janji"]],
+      faq: ["Pertanyaan", "Jawaban untuk yang sering ditanya sebelum telepon pertama", ["faq", "pertanyaan", "tanya", "questions", "answers", "jawaban", "help", "bantuan"]],
+      contact: ["Mulai proyek", "Kirim brief, atau tulis ke kami", ["contact", "kontak", "hubungi", "brief", "start a project", "pesan", "order", "hire", "sewa jasa", "konsultasi", "consultation", "email", "whatsapp", "tanya harga", "minta penawaran", "book", "booking"]],
+      profile: ["Profil studio", "Fakta tentang studio, lengkap dengan sumbernya", ["profil", "profile", "fakta", "facts", "sejarah", "history", "berdiri", "founded", "legal", "resmi", "official", "wiki", "ensiklopedia"]],
+      privacy: ["Kebijakan privasi", "Apa yang dilakukan formulir brief dan asisten dengan data Anda", ["privasi", "privacy", "data", "kebijakan", "policy", "cookie", "gdpr", "pdp", "keamanan data"]],
+    },
+    groups: { page: "Halaman", service: "Layanan", project: "Proyek", package: "Paket", faq: "Pertanyaan", person: "Founder", action: "Aksi" },
+    profileSection: (title: string) => `Profil studio · ${title}`,
+    profileSub: "Bagian dari profil studio",
+    servicePage: "Layanan",
+    projectSub: (kind: string) => kind,
+    packageSub: (label: string, service: string) => `${label} · ${service}`,
+    faqSub: "Pertanyaan",
+    faqService: (service: string) => `Pertanyaan · ${service}`,
+    founder: "Founder",
+    chat: ["Tanya Quartermaster", "Asisten yang menjawab dengan kalimat lengkap, siang dan malam", ["chat", "chatbot", "assistant", "asisten", "tanya", "ask", "question", "help", "bantuan", "ai"]],
+    lang: ["Read in English", "Buka halaman ini dalam bahasa Inggris", ["english", "inggris", "bahasa", "en", "language", "terjemahan", "translate", "ganti bahasa"]],
+    instagram: ["Instagram", "@adfastones di Instagram", ["ig", "insta", "sosmed", "social", "sosial media"]],
+    tiktok: ["TikTok", "@adfastones di TikTok", ["tt", "video", "sosmed", "social"]],
+    email: ["Kirim email", site.contact.email, ["mail", "surel", "email kami", "write", "tulis"]],
+  },
+} satisfies Record<Lang, unknown>;
+
+type PageLine = readonly [string, string, string[]];
+
+/** A [title, subtitle, keywords] line as written in `text` above. */
+const line = (value: unknown) => value as PageLine;
+
+const pageHrefs: Record<keyof (typeof text)["en"]["pages"], string> = {
+  home: "/#top",
+  services: "/#services",
+  work: "/#work",
+  allWork: "/work",
+  process: "/#process",
+  packages: "/#pricing",
+  comparePackages: "/pricing",
+  about: "/#about",
+  why: "/#why",
+  faq: "/#faq",
+  contact: "/#contact",
+  profile: "/profile",
+  privacy: "/privacy",
+};
+
+const pageIcons: Partial<Record<keyof typeof pageHrefs, IconName>> = {
+  services: "spark",
+  work: "browser",
+  allWork: "browser",
+  process: "clock",
+  packages: "flow",
+  comparePackages: "flow",
+  about: "user",
+  why: "check",
+  faq: "chat",
+  contact: "mail",
+  profile: "user",
+  privacy: "shield",
+};
+
+const serviceIcons: Record<string, IconName> = { websites: "browser", "ai-chatbots": "chat", "data-dashboards": "chart", automation: "flow", "care-plans": "shield" };
+
+/** `clean("Website · Boarding house")` → "Website Boarding house": the words a keyword list can use. */
+function words(value: string): string[] {
+  return value
+    .split(/[·,/&]+/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+
+const cache: Partial<Record<Lang, SearchEntry[]>> = {};
+
+/** Every searchable entry, in one language. Built once per language. */
+export function searchIndex(lang: Lang): SearchEntry[] {
+  const cached = cache[lang];
+  if (cached) return cached;
+  const t = text[lang];
+  const entries: SearchEntry[] = [];
+
+  for (const [key, line] of Object.entries(t.pages) as unknown as [keyof typeof pageHrefs, PageLine][]) {
+    entries.push({ id: `page:${key}`, group: "page", title: line[0], subtitle: line[1], keywords: line[2], brief: line[1], href: pageHrefs[key], icon: pageIcons[key] || "arrow" });
+  }
+
+  const profile = profileFor(lang);
+  for (const section of PROFILE_SECTIONS) {
+    if (section === "references") continue;
+    entries.push({
+      id: `profile:${section}`,
+      group: "page",
+      title: t.profileSection(profile.sections[section]),
+      subtitle: t.profileSub,
+      keywords: [section, "profil", "profile"],
+      brief: `${profile.sections[section]} (studio profile)`,
+      href: `/profile#${section}`,
+      icon: "user",
+    });
+  }
+
+  const services = servicesFor(lang);
+  for (const service of services) {
+    entries.push({
+      id: `service:${service.slug}`,
+      group: "service",
+      title: service.name,
+      subtitle: service.tagline,
+      keywords: [service.shortName, ...words(service.name), ...(serviceWords[service.slug] || [])],
+      brief: service.summaryId && lang === "id" ? service.summaryId : service.tagline,
+      href: `/services/${service.slug}`,
+      icon: serviceIcons[service.slug] || "spark",
+    });
+    for (const pack of service.packages) {
+      entries.push({
+        id: `package:${service.slug}:${pack.tier}`,
+        group: "package",
+        title: pack.name,
+        subtitle: t.packageSub(pack.label, service.shortName),
+        keywords: [pack.label, pack.tier, service.shortName, ...words(service.name), ...(serviceWords[service.slug] || []).slice(0, 4), "paket", "package", "harga", "price"],
+        brief: `${pack.label} ${service.shortName.toLowerCase()} package: ${pack.meta}. ${pack.bestFor}`,
+        href: `/services/${service.slug}#packages`,
+        icon: "flow",
+      });
+    }
+    service.faqs.forEach((faq, index) => {
+      entries.push({
+        id: `faq:${service.slug}:${index + 1}`,
+        group: "faq",
+        title: faq.q,
+        subtitle: t.faqService(service.shortName),
+        keywords: [service.shortName, ...(serviceWords[service.slug] || []).slice(0, 3)],
+        brief: faq.q,
+        href: `/services/${service.slug}#faq-${index + 1}`,
+        icon: "chat",
+      });
+    });
+  }
+
+  for (const item of conceptWorkFor(lang)) {
+    const serviceNames = item.services.map((slug) => services.find((service) => service.slug === slug)?.shortName || slug);
+    entries.push({
+      id: `project:${item.slug}`,
+      group: "project",
+      title: item.title,
+      subtitle: t.projectSub(item.kind),
+      keywords: [...item.slug.split("-"), ...words(item.kind), ...item.stack, ...serviceNames, ...(projectWords[item.slug] || [])],
+      brief: `${item.kind}: ${item.hook}`,
+      href: `/work#work-${item.slug}`,
+      live: item.live,
+      icon: "browser",
+    });
+  }
+
+  generalFaqsFor(lang)
+    .slice(0, HOME_FAQ_COUNT)
+    .forEach((faq, index) => {
+      entries.push({
+        id: `faq:general:${index + 1}`,
+        group: "faq",
+        title: faq.q,
+        subtitle: t.faqSub,
+        keywords: ["faq", ...(generalFaqWords[index] || [])],
+        brief: faq.q,
+        href: `/#faq-${index + 1}`,
+        icon: "chat",
+      });
+    });
+
+  for (const founder of foundersFor(lang)) {
+    entries.push({
+      id: `person:${founder.id}`,
+      group: "person",
+      title: founder.name,
+      subtitle: `${founder.role} · ${founder.focus}`,
+      keywords: [...founder.name.split(/\s+/), "founder", "pendiri", "tim", "team", "siapa", "who", ...words(founder.focus)],
+      brief: `${founder.role}: ${founder.focus}`,
+      href: `/#founder-${founder.id}`,
+      icon: "user",
+    });
+  }
+
+  const chat = line(t.chat);
+  entries.push({ id: "action:chat", group: "action", title: chat[0], subtitle: chat[1], keywords: chat[2], brief: chat[1], href: "/#assistant", action: "chat", icon: "chat" });
+  const other = line(t.lang);
+  entries.push({ id: "action:lang", group: "action", title: other[0], subtitle: other[1], keywords: other[2], brief: other[1], href: "/", action: "lang", icon: "arrow" });
+  for (const profile of site.social) {
+    const social = line(profile.kind === "instagram" ? t.instagram : t.tiktok);
+    entries.push({ id: `action:${profile.kind}`, group: "action", title: social[0], subtitle: social[1], keywords: [...social[2], profile.handle], brief: social[1], href: profile.href, external: true, icon: profile.kind === "instagram" ? "instagram" : "tiktok" });
+  }
+  if (site.contact.email) {
+    const email = line(t.email);
+    entries.push({ id: "action:email", group: "action", title: email[0], subtitle: email[1], keywords: [...email[2], "email", "kontak", "contact"], brief: `Email: ${site.contact.email}`, href: `mailto:${site.contact.email}`, external: true, icon: "mail" });
+  }
+
+  cache[lang] = entries;
+  return entries;
+}
+
+export function groupLabel(lang: Lang, group: SearchGroup): string {
+  return text[lang].groups[group];
+}
+
+/** Entries that do not depend on a query: the places visitors ask for most. */
+export const QUICK_PICKS = ["page:services", "page:work", "page:packages", "page:contact", "action:chat", "page:profile"];
+
+/**
+ * The index as compact text for the AI route: one line per entry, "id | title | brief".
+ * Packages and service questions are left out: the model can point at the service instead.
+ */
+export function catalogText(lang: Lang): string {
+  return searchIndex(lang)
+    .filter((entry) => entry.group !== "package" && !(entry.group === "faq" && !entry.id.startsWith("faq:general:")) && !entry.external && entry.action !== "lang")
+    .map((entry) => `${entry.id} | ${entry.title} | ${entry.brief.slice(0, 110)}`)
+    .join("\n");
+}
