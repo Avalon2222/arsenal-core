@@ -1,0 +1,106 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { LogoutButton, NameForm, PasswordForm } from "@/components/account/AuthForms";
+import { accountText } from "@/components/account/text";
+import { Icon } from "@/components/Icon";
+import { PageHero } from "@/components/PageHero";
+import { briefsForEmail } from "@/lib/analytics/queries";
+import { currentUser } from "@/lib/auth/current";
+import { localize } from "@/lib/i18n";
+import { getLang } from "@/lib/lang";
+
+/** Rendered per request: it depends on the signed-in user. */
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await getLang();
+  return { title: accountText[lang].account.title, robots: { index: false, follow: false } };
+}
+
+export default async function AccountPage() {
+  const lang = await getLang();
+  const t = accountText[lang].account;
+  const user = await currentUser();
+  if (!user) redirect(localize(lang, `/login?next=${encodeURIComponent(localize(lang, "/account"))}`));
+  const briefs = await briefsForEmail(user.email).catch(() => []);
+  const dateOf = (value: string) => new Intl.DateTimeFormat(lang === "id" ? "id-ID" : "en-GB", { dateStyle: "long" }).format(new Date(value));
+  return (
+    <>
+      <PageHero
+        crumbs={[{ label: t.title }]}
+        eyebrow={t.title}
+        title={
+          <>
+            {t.h1} <em>{user.name}.</em>
+          </>
+        }
+        lead={t.lead}
+      >
+        <div className="cta-row">
+          {user.role === "admin" ? (
+            <Link className="btn btn-primary" href={localize(lang, "/admin")}>
+              {t.dashboard}
+              <Icon name="arrow" className="ic-move" />
+            </Link>
+          ) : null}
+          <LogoutButton className="btn" />
+        </div>
+      </PageHero>
+      <section className="section section-tight">
+        <div className="wrap account-grid">
+          <div className="brief">
+            <h3 className="brief-title">{t.briefs}</h3>
+            {briefs.length ? (
+              <ul className="account-briefs">
+                {briefs.map((brief) => (
+                  <li key={brief.id}>
+                    <div>
+                      <b>{brief.business || brief.name}</b>
+                      <span>{dateOf(brief.at)}</span>
+                    </div>
+                    <p>{brief.details}</p>
+                    <small>
+                      {brief.services.join(", ") || "-"} · {t.status}: <em>{accountText[lang].status[brief.status]}</em>
+                    </small>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <>
+                <p>{t.noBriefs}</p>
+                <div className="brief-actions">
+                  <Link className="btn" href={localize(lang, "/#contact")}>
+                    {t.sendOne}
+                    <Icon name="arrow" className="ic-move" />
+                  </Link>
+                </div>
+              </>
+            )}
+          </div>
+          <div>
+            <div className="aside-card">
+              <h3>{t.profile}</h3>
+              <p className="account-meta">
+                {user.email}
+                <br />
+                {t.memberSince} {dateOf(user.createdAt)}
+                {user.role === "admin" ? (
+                  <>
+                    <br />
+                    {t.admin}
+                  </>
+                ) : null}
+              </p>
+              <NameForm name={user.name} />
+            </div>
+            <div className="aside-card">
+              <h3>{t.security}</h3>
+              <PasswordForm />
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}

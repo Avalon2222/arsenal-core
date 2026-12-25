@@ -1,0 +1,94 @@
+import type { Metadata } from "next";
+import { CtaBand } from "@/components/CtaBand";
+import { PageHero } from "@/components/PageHero";
+import { WorkCard } from "@/components/WorkCard";
+import { WorkGrid } from "@/components/WorkGrid";
+import { servicesFor } from "@/content/services";
+import { site } from "@/content/site";
+import { conceptWorkFor } from "@/content/work";
+import { getLang } from "@/lib/lang";
+import { pageMeta } from "@/lib/meta";
+
+const text = {
+  en: {
+    title: "Work",
+    description: `Concept projects by ${site.name}: websites, AI chatbots, dashboards and automations built for fictional small businesses. Every one is a live product you can try.`,
+    h1: "Proof,",
+    h1em: "not promises.",
+    lead: `${site.name} is a new studio, so there are no client logos to show yet. What we can show is better evidence: concept projects built for businesses like yours. The businesses are invented, the products are real and live, so you can try each one before asking for a quote.`,
+    label: "Concept projects",
+    listTitle: "Built for businesses like yours.",
+    bandTitle: "Yours could be",
+    bandEm: "the next one here.",
+    bandSub: "Early clients get the founders' full attention, and a case study they are proud to be in.",
+  },
+  id: {
+    title: "Karya",
+    description: `Proyek konsep ${site.name}: website, chatbot AI, dashboard, dan otomasi yang dibuat untuk bisnis kecil fiktif. Semuanya produk live yang bisa langsung dicoba.`,
+    h1: "Bukti,",
+    h1em: "bukan janji.",
+    lead: `${site.name} adalah studio baru, jadi belum ada logo klien yang bisa ditampilkan. Yang bisa kami tunjukkan justru bukti yang lebih baik: proyek konsep untuk bisnis seperti milik Anda. Bisnisnya rekaan, produknya nyata dan live, jadi Anda bisa mencoba masing-masing sebelum meminta penawaran.`,
+    label: "Proyek konsep",
+    listTitle: "Dibuat untuk bisnis seperti milik Anda.",
+    bandTitle: "Proyek Anda bisa jadi",
+    bandEm: "yang berikutnya di sini.",
+    bandSub: "Klien awal mendapat perhatian penuh dari para founder, dan studi kasus yang bisa mereka banggakan.",
+  },
+};
+
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await getLang();
+  return pageMeta({ title: text[lang].title, description: text[lang].description, path: "/work", lang });
+}
+
+export default async function WorkPage() {
+  const lang = await getLang();
+  const t = text[lang];
+  const work = conceptWorkFor(lang);
+  const filters = servicesFor(lang)
+    .map((service) => ({ slug: service.slug, label: service.shortName, count: work.filter((item) => item.services.includes(service.slug)).length }))
+    .filter((filter) => filter.count > 0);
+
+  return (
+    <>
+      <PageHero
+        crumbs={[{ label: t.title }]}
+        eyebrow={t.title}
+        title={
+          <>
+            {t.h1} <em>{t.h1em}</em>
+          </>
+        }
+        lead={t.lead}
+      />
+      <section className="section" aria-labelledby="work-list">
+        <div className="wrap">
+          <header className="concepts-head reveal">
+            <p className="label">
+              <span>{t.label}</span>
+            </p>
+            <h2 id="work-list">{t.listTitle}</h2>
+          </header>
+          <WorkGrid
+            wide
+            filters={filters}
+            cards={work.map((item) => ({
+              slug: item.slug,
+              services: item.services,
+              node: <WorkCard item={item} detailed lead={item.featured} sizes="(min-width: 720px) 50vw, 100vw" />,
+            }))}
+          />
+        </div>
+      </section>
+      <CtaBand
+        title={
+          <>
+            {t.bandTitle} <em>{t.bandEm}</em>
+          </>
+        }
+      >
+        {t.bandSub}
+      </CtaBand>
+    </>
+  );
+}

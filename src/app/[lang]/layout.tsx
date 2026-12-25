@@ -1,14 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { notFound } from "next/navigation";
-import { Chat } from "@/components/Chat";
-import { Footer } from "@/components/Footer";
-import { Header } from "@/components/Header";
-import { LangPicker } from "@/components/LangPicker";
+import { Analytics } from "@/components/Analytics";
 import { LangProvider } from "@/components/LangProvider";
-import { InPageLinks } from "@/components/InPageLinks";
-import { Reveal } from "@/components/Reveal";
-import { SearchPalette } from "@/components/Search";
 import { servicesFor } from "@/content/services";
 import { site, siteFor } from "@/content/site";
 import { htmlLang, isLang, LANGS, localize, ogLocale } from "@/lib/i18n";
@@ -118,6 +112,7 @@ function organization(lang: Lang) {
   };
 }
 
+/** The document shell shared by the public site and the dashboard: fonts, metadata, language. */
 export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
   const { lang: value } = await params;
   if (!isLang(value)) notFound();
@@ -130,17 +125,8 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
       </head>
       <body>
         <LangProvider lang={lang}>
-          <a className="skip" href="#main">
-            {lang === "id" ? "Langsung ke konten" : "Skip to content"}
-          </a>
-          <Header />
-          <main id="main">{children}</main>
-          <Footer />
-          <Chat />
-          <SearchPalette />
-          <Reveal />
-          <InPageLinks />
-          <LangPicker />
+          {children}
+          <Analytics />
         </LangProvider>
       </body>
     </html>
