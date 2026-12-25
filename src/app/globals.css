@@ -344,6 +344,8 @@ h3 {
   margin-right: -0.2em;
   line-height: 1;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   background: linear-gradient(180deg, #f8dc96, #f2c66d 50%, #d6a64c);
   -webkit-background-clip: text;
   background-clip: text;
@@ -553,6 +555,21 @@ h3 {
 @media (min-width: 860px) and (max-width: 1099px) {
   .brand-name {
     display: none;
+  }
+}
+/* English labels are longer: up to a wide desktop the bar still needs a little room. */
+@media (min-width: 1200px) and (max-width: 1439px) {
+  .top-in {
+    gap: 14px;
+  }
+  .nav {
+    gap: 22px;
+  }
+  .top-search kbd {
+    display: none;
+  }
+  .top-cta {
+    margin-left: 4px;
   }
 }
 
