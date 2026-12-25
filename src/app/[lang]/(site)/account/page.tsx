@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LogoutButton, PasswordForm, ProfileForm } from "@/components/account/AuthForms";
 import { accountText } from "@/components/account/text";
+import { AutoRefresh } from "@/components/admin/AutoRefresh";
 import { Avatar } from "@/components/Avatar";
 import { Icon } from "@/components/Icon";
 import { PageHero } from "@/components/PageHero";
@@ -30,6 +31,7 @@ export default async function AccountPage() {
   const dateOf = (value: string) => new Intl.DateTimeFormat(lang === "id" ? "id-ID" : "en-GB", { dateStyle: "long" }).format(new Date(value));
   return (
     <>
+      <AutoRefresh every={60_000} />
       <PageHero
         crumbs={[{ label: t.title }]}
         eyebrow={t.title}

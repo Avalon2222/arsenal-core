@@ -5,6 +5,8 @@ export const adminText = {
   en: {
     brand: "Dashboard",
     nav: { overview: "Overview", visitors: "Visitors", briefs: "Briefs", chat: "Chat", users: "Users", settings: "Settings", site: "Open the site", logout: "Sign out" },
+    sync: "Updates live",
+    syncHint: "Refreshes every 30 seconds while this tab is open, so every admin sees the same thing.",
     ranges: { today: "Today", "7d": "7 days", "30d": "30 days", "90d": "90 days", "12m": "12 months" },
     vs: "vs the period before",
     live: (n: number) => (n === 1 ? "1 visitor on the site now" : `${n} visitors on the site now`),
@@ -113,6 +115,7 @@ export const adminText = {
         "Visitors are counted without cookies: the IP address and browser are mixed with a random daily salt and hashed, so a visitor is one visit per day and can never be traced back.",
         "Crawlers, link previews, your own visits while signed in as admin, and browsers that send Do Not Track or Global Privacy Control are not counted.",
         "Chat conversations are kept for 90 days, page statistics for about a year. Briefs and accounts stay until you delete them.",
+        "Every admin sees the same data. An open dashboard refreshes itself every 30 seconds, so a status or note one admin changes appears for the other without a reload.",
       ],
     },
     errors: { unavailable: "The database is not connected yet. Add DATABASE_URL to the project and redeploy.", forbidden: "This page is for the studio's admins." },
@@ -120,6 +123,8 @@ export const adminText = {
   id: {
     brand: "Dashboard",
     nav: { overview: "Ringkasan", visitors: "Pengunjung", briefs: "Brief", chat: "Chat", users: "Pengguna", settings: "Pengaturan", site: "Buka situs", logout: "Keluar" },
+    sync: "Update otomatis",
+    syncHint: "Diperbarui tiap 30 detik selama tab ini terbuka, jadi semua admin melihat data yang sama.",
     ranges: { today: "Hari ini", "7d": "7 hari", "30d": "30 hari", "90d": "90 hari", "12m": "12 bulan" },
     vs: "dibanding periode sebelumnya",
     live: (n: number) => `${n} pengunjung sedang di situs`,
@@ -228,6 +233,7 @@ export const adminText = {
         "Pengunjung dihitung tanpa cookie: alamat IP dan browser dicampur dengan salt acak harian lalu di-hash, jadi satu pengunjung dihitung satu kunjungan per hari dan tidak bisa dilacak balik.",
         "Crawler, pratinjau tautan, kunjungan Anda sendiri saat masuk sebagai admin, dan browser yang mengirim Do Not Track atau Global Privacy Control tidak dihitung.",
         "Percakapan chat disimpan 90 hari, statistik halaman sekitar setahun. Brief dan akun tetap ada sampai Anda hapus.",
+        "Semua admin melihat data yang sama. Dashboard yang terbuka diperbarui sendiri tiap 30 detik, jadi status atau catatan yang diubah satu admin muncul di layar admin lain tanpa reload.",
       ],
     },
     errors: { unavailable: "Database belum terhubung. Tambahkan DATABASE_URL ke proyek lalu deploy ulang.", forbidden: "Halaman ini khusus admin studio." },
