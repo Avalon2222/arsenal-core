@@ -9,11 +9,11 @@ const kafilahZamrud: ConceptCase = {
     summary:
       "A bilingual website for an umrah and hajj travel agency. Scrolling is the journey: register at the office, walk through the airport, fly above the clouds, land in Jeddah at dusk and arrive in Makkah. Behind it: seven packages, twenty departures with seats left, a cost calculator, an interactive manasik guide, a registration tracker and an assistant that works out the cost from one sentence.",
     proves: "Websites that earn trust before the first call, for a journey people spend years saving for.",
-    stack: ["Next.js", "TypeScript", "three.js", "Scroll journey", "AI chat"],
+    stack: ["Next.js", "TypeScript", "WebGL", "Scroll journey", "AI chat"],
     services: ["websites", "ai-chatbots"],
     live: "https://kafilahzamrud.adfastones.com",
     image: "kafilah-zamrud",
-    imageAlt: "Kafilah Zamrud: the Kaaba at sunset between the arches of the Grand Mosque, with a line below counting the distance left",
+    imageAlt: "Kafilah Zamrud: the Kaaba at night, seen through a marble arch of the Grand Mosque, with a line below counting the distance left",
     by: "adam",
     caseStudy: {
       problem:
@@ -30,7 +30,7 @@ const kafilahZamrud: ConceptCase = {
     summary:
       "Website dua bahasa untuk travel umrah dan haji khusus. Scroll-nya adalah perjalanannya: daftar di kantor, lewat bandara, terbang di atas awan, mendarat di Jeddah saat senja, lalu tiba di Makkah. Di baliknya ada tujuh paket, dua puluh jadwal dengan sisa kursi, kalkulator biaya, panduan manasik interaktif, pelacak pendaftaran, serta asisten yang menghitung biaya dari satu kalimat.",
     proves: "Website yang membangun rasa percaya sejak sebelum telepon pertama, untuk ibadah yang ditabung bertahun-tahun.",
-    imageAlt: "Kafilah Zamrud: Ka'bah saat matahari terbenam di antara lengkung Masjidil Haram, dengan garis penghitung sisa jarak di bawahnya",
+    imageAlt: "Kafilah Zamrud: Ka'bah di malam hari, terlihat dari balik lengkung marmer Masjidil Haram, dengan garis penghitung sisa jarak di bawahnya",
     caseStudy: {
       problem:
         "Umrah ditabung bertahun-tahun, sering kali untuk orang tua, dan orang khawatir salah pilih travel. Padahal kebanyakan travel menjualnya lewat poster harga dan nomor WhatsApp. Keluarga bertanya satu per satu soal hotel, sisa kursi, dan cicilan, lalu setelah membayar masih harus bertanya lagi dokumennya sudah sampai mana.",
