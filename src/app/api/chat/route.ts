@@ -1,9 +1,13 @@
+import { briefCounts, briefsForEmail } from "@/lib/analytics/queries";
 import { recordChat, visitorFrom } from "@/lib/analytics/record";
+import { currentUser } from "@/lib/auth/current";
 import { quickAnswer } from "@/lib/chat/answer";
 import { LIMIT_PER_WINDOW, originAllowed, rateLimit } from "@/lib/chat/guard";
 import { systemPrompt } from "@/lib/chat/knowledge";
 import { askModel } from "@/lib/chat/model";
 import type { ChatMessage } from "@/lib/chat/model";
+import { personContext } from "@/lib/chat/person";
+import type { Person } from "@/lib/chat/person";
 import { hasDatabase } from "@/lib/db";
 
 export const runtime = "nodejs";
@@ -26,14 +30,28 @@ function json(status: number, body: unknown, headers: Record<string, string> = {
  */
 
 /** Writes one exchange to the database without making the visitor wait for it. */
-function log(request: Request, payload: { conversation?: unknown; lang?: unknown }, question: string, reply: string, mode: string, ms: number) {
+function log(request: Request, payload: { conversation?: unknown; lang?: unknown }, question: string, reply: string, mode: string, ms: number, userId: number | null) {
   if (!hasDatabase()) return;
   const conversation = typeof payload.conversation === "string" && /^[\w-]{8,40}$/.test(payload.conversation) ? payload.conversation : "";
   if (!conversation) return;
   void visitorFrom(request.headers)
-    .then((visitor) => recordChat(visitor, { conversation, lang: payload.lang === "id" ? "id" : "en", question, reply, mode, ms }))
+    .then((visitor) => recordChat(visitor, { conversation, lang: payload.lang === "id" ? "id" : "en", question, reply, mode, ms, userId }))
     .catch((error) => console.error("[chat] log failed", error instanceof Error ? error.message : error));
 }
+/** What the assistant may know about the signed-in person: who they are and where their briefs stand. */
+async function personFor(user: NonNullable<Awaited<ReturnType<typeof currentUser>>>): Promise<Person> {
+  const briefs = user.role === "admin" ? [] : await briefsForEmail(user.email).catch(() => []);
+  const newBriefs = user.role === "admin" ? await briefCounts().then((counts) => counts.new).catch(() => 0) : undefined;
+  return {
+    name: user.name,
+    role: user.role,
+    company: user.company,
+    city: user.city,
+    briefs: briefs.map((brief) => ({ business: brief.business, status: brief.status, at: brief.at, services: brief.services })),
+    newBriefs,
+  };
+}
+
 export async function POST(request: Request) {
   if (!originAllowed(request.headers)) return json(403, { error: "forbidden" });
 
@@ -69,19 +87,21 @@ export async function POST(request: Request) {
 
   const earlier = history.slice(0, -1).filter((message) => message.role === "user").map((message) => message.content);
   const started = Date.now();
+  const user = await currentUser();
+  const person = user ? await personFor(user) : undefined;
   const quick = () => {
-    const reply = quickAnswer(question, earlier).reply;
-    log(request, payload, question, reply, "quick", Date.now() - started);
+    const reply = quickAnswer(question, earlier, person).reply;
+    log(request, payload, question, reply, "quick", Date.now() - started, user?.id ?? null);
     return json(200, { reply, mode: "quick" }, quotaHeaders);
   };
 
   const key = process.env.GROQ_API_KEY || process.env.CHAT_API_KEY;
   if (!key) return quick();
 
-  const result = await askModel(key, [{ role: "system", content: systemPrompt() }, ...history]);
+  const result = await askModel(key, [{ role: "system", content: systemPrompt(person ? personContext(person) : "") }, ...history]);
   console.info("[chat]", JSON.stringify({ mode: result.reply ? "ai" : "quick", model: result.model || null, attempts: result.attempts, ms: Date.now() - started }));
 
   if (!result.reply) return quick();
-  log(request, payload, question, result.reply, "ai", Date.now() - started);
+  log(request, payload, question, result.reply, "ai", Date.now() - started, user?.id ?? null);
   return json(200, { reply: result.reply, mode: "ai" }, quotaHeaders);
 }

@@ -7,6 +7,8 @@ import { getService, projectServices, services } from "../../content/services.ts
 import type { Service } from "../../content/services.ts";
 import { processSteps } from "../../content/process.ts";
 import { contactChannels, site } from "../../content/site.ts";
+import { firstNameOf, statusWord } from "./person.ts";
+import type { Person } from "./person.ts";
 import { founders } from "../../content/team.ts";
 import { conceptWorkFor } from "../../content/work.ts";
 
@@ -274,10 +276,35 @@ function identityAnswer(lang: Lang): string {
     : `I am the Quartermaster, the automated assistant on ${site.name}'s site. I answer from what is written on this site and say so when I do not know. To talk to a human, ${briefLink(lang)}.`;
 }
 
-function greetingAnswer(lang: Lang): string {
+function greetingAnswer(lang: Lang, person?: Person): string {
+  const first = person ? firstNameOf(person.name) : "";
+  if (person?.role === "admin") {
+    return lang === "id"
+      ? `Halo, ${first}! Dashboard ada di [/admin](/admin)${person.newBriefs ? `, dan ada ${person.newBriefs} brief baru yang menunggu di [halaman brief](/admin/briefs)` : ""}. Ada yang bisa saya bantu?`
+      : `Hello, ${first}! The dashboard is at [/admin](/admin)${person.newBriefs ? `, and ${person.newBriefs} new briefs are waiting on [the briefs page](/admin/briefs)` : ""}. What can I do for you?`;
+  }
+  const hello = first ? (lang === "id" ? `Halo, ${first}!` : `Hello, ${first}!`) : lang === "id" ? "Halo!" : "Hello!";
   return lang === "id"
-    ? `Halo! Saya Quartermaster, asisten ${site.name}. Tanya saja soal layanan, paket, atau lama pengerjaan. Misalnya: "apa isi paket website?"`
-    : `Hello! I am the Quartermaster, ${site.name}'s assistant. Ask me about services, packages or timelines. For example: "what is in a website package?"`;
+    ? `${hello} Saya Quartermaster, asisten ${site.name}. Tanya saja soal layanan, paket, atau lama pengerjaan${person?.briefs.length ? ", atau status brief Anda" : ""}. Misalnya: "apa isi paket website?"`
+    : `${hello} I am the Quartermaster, ${site.name}'s assistant. Ask me about services, packages or timelines${person?.briefs.length ? ", or the status of your brief" : ""}. For example: "what is in a website package?"`;
+}
+
+/** What a signed-in client gets when they ask about their own brief. */
+function briefStatusAnswer(lang: Lang, person: Person): string {
+  if (person.role === "admin") {
+    return lang === "id"
+      ? `${person.newBriefs ? `Ada ${person.newBriefs} brief baru yang menunggu` : "Tidak ada brief baru yang menunggu"} di [halaman brief](/admin/briefs).`
+      : `${person.newBriefs ? `${person.newBriefs} new briefs are waiting` : "No new briefs are waiting"} on [the briefs page](/admin/briefs).`;
+  }
+  if (!person.briefs.length) {
+    return lang === "id"
+      ? `Belum ada brief dengan email akun Anda. Kalau mau, ${briefLink(lang)}, nama Anda sudah terisi otomatis.`
+      : `There is no brief under your account's email yet. If you like, ${briefLink(lang)}, your name is already filled in.`;
+  }
+  const lines = person.briefs.slice(0, 3).map((brief) => (lang === "id" ? `- **${brief.business || "Brief"}** (${brief.at.slice(0, 10)}): ${statusWord(brief.status, "id")}` : `- **${brief.business || "Brief"}** (${brief.at.slice(0, 10)}): ${statusWord(brief.status, "en")}`));
+  return lang === "id"
+    ? `Brief Anda:\n${lines.join("\n")}\nFounder membalas lewat email. Detailnya ada di [halaman akun Anda](/account).`
+    : `Your briefs:\n${lines.join("\n")}\nA founder replies by email. The details are on [your account page](/account).`;
 }
 
 function thanksAnswer(lang: Lang): string {
@@ -298,7 +325,7 @@ export type QuickAnswer = { reply: string; topic: string; lang: Lang };
  * @param question the visitor's latest message
  * @param earlier  the visitor's previous messages, oldest first (used to resolve "how much is it?")
  */
-export function quickAnswer(question: string, earlier: string[] = []): QuickAnswer {
+export function quickAnswer(question: string, earlier: string[] = [], person?: Person): QuickAnswer {
   const lang = detectLang(question);
   const tokens = tokenize(question);
   const topics = detectTopics(tokens);
@@ -306,6 +333,10 @@ export function quickAnswer(question: string, earlier: string[] = []): QuickAnsw
   const done = (topic: string, reply: string): QuickAnswer => ({ reply, topic, lang });
 
   if (tokens.length === 0) return done("unknown", unknownAnswer(lang));
+  // "What is the status of my brief?" from someone who is signed in: their own briefs come before any topic.
+  if (person && /\b(briefs?|status|penawaran|quotes?)\b/i.test(question) && /\b(saya|aku|gw|gue|my|mine|kami|baru|new|masuk|menunggu|waiting)\b/i.test(question)) {
+    return done("brief_status", briefStatusAnswer(lang, person));
+  }
 
   let service = detectService(question);
 
@@ -353,7 +384,7 @@ export function quickAnswer(question: string, earlier: string[] = []): QuickAnsw
   if (topics.has("services") || /what (do|can) you (do|build|make)|bisa (apa|bikin)/.test(raw)) return done("services", servicesOverview(lang));
   if (topics.has("identity")) return done("identity", identityAnswer(lang));
   if (topics.has("thanks")) return done("thanks", thanksAnswer(lang));
-  if (topics.has("greeting")) return done("greeting", greetingAnswer(lang));
+  if (topics.has("greeting")) return done("greeting", greetingAnswer(lang, person));
 
   return done("unknown", unknownAnswer(lang));
 }

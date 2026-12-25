@@ -35,6 +35,7 @@ const paths: Record<string, ReactNode> = {
   arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
   "arrow-up": <path d="M7 17 17 7M8 7h9v9" />,
   "arrow-down": <path d="M12 5v14M6 13l6 6 6-6" />,
+  chevron: <path d="m6 9.5 6 6 6-6" />,
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   plus: <path d="M12 5v14M5 12h14" />,
   globe: (

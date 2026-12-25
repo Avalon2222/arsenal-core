@@ -132,8 +132,11 @@ async function lastSource(visitorId: string): Promise<string | null> {
   return rows[0] ? String(rows[0].source) : null;
 }
 
-export async function recordChat(visitor: Visitor | null, input: { conversation: string; lang: string; question: string; reply: string; mode: string; ms: number }): Promise<void> {
-  await sql(`insert into chat_messages (visitor, conversation, lang, question, reply, mode, ms) values ($1, $2, $3, $4, $5, $6, $7)`, [
+export async function recordChat(
+  visitor: Visitor | null,
+  input: { conversation: string; lang: string; question: string; reply: string; mode: string; ms: number; userId?: number | null },
+): Promise<void> {
+  await sql(`insert into chat_messages (visitor, conversation, lang, question, reply, mode, ms, user_id) values ($1, $2, $3, $4, $5, $6, $7, $8)`, [
     visitor?.id ?? null,
     input.conversation.slice(0, 40),
     input.lang,
@@ -141,5 +144,6 @@ export async function recordChat(visitor: Visitor | null, input: { conversation:
     input.reply.slice(0, 2000),
     input.mode,
     Math.round(input.ms),
+    input.userId ?? null,
   ]);
 }

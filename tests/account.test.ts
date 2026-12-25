@@ -73,3 +73,40 @@ test("users keep profile details and a photo that can be replaced and removed", 
   assert.equal((await findUserById(user.id))?.avatarAt, null);
   assert.equal(await avatarOf(user.id), null);
 });
+
+test("the assistant knows who is signed in", async () => {
+  const { personContext } = await import("../src/lib/chat/person.ts");
+  const { quickAnswer } = await import("../src/lib/chat/answer.ts");
+  const { systemPrompt } = await import("../src/lib/chat/knowledge.ts");
+  const client = { name: "Sari Dewi", role: "member" as const, company: "Toko Kue Sari", city: "Bandung", briefs: [{ business: "Toko Kue Sari", status: "quoted", at: "2026-12-20T03:00:00.000Z", services: ["Website"] }] };
+  const admin = { name: "Adam Mucoffa", role: "admin" as const, briefs: [], newBriefs: 3 };
+
+  const context = personContext(client);
+  assert.match(context, /Sari Dewi/);
+  assert.match(context, /Toko Kue Sari, Bandung/);
+  assert.match(context, /2026-12-20.*quote was sent/);
+  assert.match(personContext(admin), /founder and admin/);
+  assert.match(personContext(admin), /3 new briefs/);
+  assert.ok(systemPrompt(context).endsWith(context), "the block is appended to the prompt");
+  assert.equal(systemPrompt().includes("SIGNED-IN"), false);
+
+  assert.match(quickAnswer("halo", [], client).reply, /^Halo, Sari!/);
+  assert.match(quickAnswer("hello", [], admin).reply, /^Hello, Adam!.*3 new briefs/);
+  assert.match(quickAnswer("halo").reply, /^Halo! Saya Quartermaster/);
+  assert.match(quickAnswer("bagaimana status brief saya?", [], client).reply, /Toko Kue Sari.*penawaran sudah dikirim/);
+  assert.match(quickAnswer("how many new briefs are waiting?", [], admin).reply, /3 new briefs/);
+  assert.match(quickAnswer("status brief saya", [], { ...client, briefs: [] }).reply, /Belum ada brief/);
+  assert.doesNotMatch(quickAnswer("apa isi paket website?", [], client).reply, /Sari/, "a plain question is not a greeting");
+});
+
+test("chats are logged with the account that asked", async () => {
+  const { recordChat } = await import("../src/lib/analytics/record.ts");
+  const { listConversations } = await import("../src/lib/analytics/queries.ts");
+  const { rangeFor } = await import("../src/lib/analytics/range.ts");
+  const user = await createUser({ email: "chat@example.com", name: "Rina Chat", password: "long-enough-pw" });
+  await recordChat(null, { conversation: "conv-with-user-1", lang: "id", question: "status brief saya", reply: "...", mode: "quick", ms: 5, userId: user!.id });
+  await recordChat(null, { conversation: "conv-anonymous-1", lang: "id", question: "halo", reply: "...", mode: "quick", ms: 5 });
+  const list = await listConversations(rangeFor("today"));
+  assert.equal(list.find((c) => c.id === "conv-with-user-1")?.who, "Rina Chat");
+  assert.equal(list.find((c) => c.id === "conv-anonymous-1")?.who, "");
+});

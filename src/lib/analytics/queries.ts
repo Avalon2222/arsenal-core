@@ -241,17 +241,18 @@ export async function briefsForEmail(email: string): Promise<Brief[]> {
 
 /* ---------- chat ---------- */
 
-export type Conversation = { id: string; startedAt: string; lang: string; mode: string; messages: number; first: string };
+export type Conversation = { id: string; startedAt: string; lang: string; mode: string; messages: number; first: string; who: string };
 export type ChatTurn = { id: number; at: string; question: string; reply: string; mode: string; ms: number };
 
 export async function listConversations(range: Range, limit = 60): Promise<Conversation[]> {
   const rows = await sql(
-    `select conversation as id, min(at) as started, max(lang) as lang, max(mode) as mode, count(*)::int as messages,
-            (array_agg(question order by at))[1] as first
-     from chat_messages ${where} and conversation is not null group by conversation order by started desc limit $3`,
+    `select c.conversation as id, min(c.at) as started, max(c.lang) as lang, max(c.mode) as mode, count(*)::int as messages,
+            (array_agg(c.question order by c.at))[1] as first, max(u.name) as who
+     from chat_messages c left join users u on u.id = c.user_id
+     where c.at >= $1 and c.at < $2 and c.conversation is not null group by c.conversation order by started desc limit $3`,
     [range.from.toISOString(), range.to.toISOString(), limit],
   );
-  return rows.map((row) => ({ id: s(row.id), startedAt: new Date(row.started as string).toISOString(), lang: s(row.lang), mode: s(row.mode), messages: n(row.messages), first: s(row.first) }));
+  return rows.map((row) => ({ id: s(row.id), startedAt: new Date(row.started as string).toISOString(), lang: s(row.lang), mode: s(row.mode), messages: n(row.messages), first: s(row.first), who: s(row.who) }));
 }
 
 export async function conversationTurns(id: string): Promise<ChatTurn[]> {

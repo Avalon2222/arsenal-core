@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { ContactChannel } from "@/content/site";
+import { useAccount } from "@/lib/auth/me-client";
 import { briefAllowed, briefRequests, readBrief, SEND_TIMEOUT_MS } from "@/lib/brief";
 import { localize } from "@/lib/i18n";
 import { newId, track } from "@/lib/track";
@@ -121,6 +122,15 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
   const [name, setName] = useState("");
   const [business, setBusiness] = useState("");
   const [reach, setReach] = useState("");
+  const { me } = useAccount();
+
+  // Someone who is signed in does not have to type what their account already knows.
+  useEffect(() => {
+    if (!me) return;
+    setName((value) => value || me.name);
+    setReach((value) => value || me.email);
+    setBusiness((value) => value || me.company);
+  }, [me]);
   const [picked, setPicked] = useState<string[]>([]);
   const [pack, setPack] = useState("unsure");
   const [timeline, setTimeline] = useState(TIMELINES[1]!);
