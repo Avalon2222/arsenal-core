@@ -122,7 +122,7 @@ Everything the search knows is built from `src/content/` in `src/lib/search/inde
 
 Anyone can create an account at `/register`. A plain account only shows, at `/account`, the briefs sent with the same email, and lets the person change their name and password. Passwords are stored as scrypt hashes; a session is an opaque token in an `httpOnly` cookie that lasts 30 days. Login and registration are limited per IP, and every form checks the request origin.
 
-Admins see the dashboard at `/admin`. Registration never grants that role: the first admins are inserted straight into the `users` table (or seeded locally), and after that admins promote, demote, reset or remove other accounts from `/admin/users`. The last admin cannot be demoted, and an admin cannot demote themselves.
+Admins see the dashboard at `/admin`. Registration never grants that role. The first admins come from the `ADMIN_BOOTSTRAP` environment variable, a JSON array of `{ "email", "name", "hash" }` entries applied when the tables are created (make a hash with `hashPassword` in `src/lib/auth/password.ts`; an address that already has an account is left alone). After that, admins promote, demote, reset or remove other accounts from `/admin/users`. The last admin cannot be demoted, and an admin cannot demote themselves.
 
 The dashboard has six pages, in English and Bahasa Indonesia:
 
@@ -152,6 +152,7 @@ All optional. See `.env.example`.
 | `GROQ_API_KEY` | Turns on AI mode for the assistant and the AI half of the search |
 | `CHAT_MODEL` | Puts one model at the front of the fallback chain |
 | `DATABASE_URL` | Postgres connection string (Neon). Without it, development uses PGlite and production shows the dashboard as unavailable |
+| `ADMIN_BOOTSTRAP` | The first admin accounts, created with the tables (see above) |
 
 ## To do
 

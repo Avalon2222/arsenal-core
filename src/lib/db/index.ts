@@ -156,14 +156,44 @@ let schemaReady: Promise<void> | null = null;
 export function ensureSchema(fn: Query): Promise<void> {
   schemaReady ??= (async () => {
     const rows = await fn(`select to_regclass('public.meta') as t`);
-    if (rows[0]?.t) {
-      const version = await fn(`select value from meta where key = 'schema'`);
-      if (version[0]?.value === String(SCHEMA_VERSION)) return;
+    const version = rows[0]?.t ? await fn(`select value from meta where key = 'schema'`) : [];
+    if (version[0]?.value !== String(SCHEMA_VERSION)) {
+      for (const statement of SCHEMA) await fn(statement);
+      await fn(`insert into meta (key, value) values ('schema', $1) on conflict (key) do update set value = excluded.value`, [String(SCHEMA_VERSION)]);
     }
-    for (const statement of SCHEMA) await fn(statement);
-    await fn(`insert into meta (key, value) values ('schema', $1) on conflict (key) do update set value = excluded.value`, [String(SCHEMA_VERSION)]);
+    await bootstrapAdmins(fn);
   })();
   return schemaReady;
+}
+
+/**
+ * The first admins, from the ADMIN_BOOTSTRAP environment variable: a JSON array of
+ * `{ "email", "name", "hash" }` where `hash` is a password hash made with
+ * `hashPassword` in src/lib/auth/password.ts. Runs once per cold start, so a fresh
+ * database starts with its admins and no one has to touch it by hand. An address
+ * that already has an account is left alone; registration never grants the role.
+ */
+export async function bootstrapAdmins(fn: Query, raw = process.env.ADMIN_BOOTSTRAP): Promise<number> {
+  if (!raw) return 0;
+  let entries: unknown;
+  try {
+    entries = JSON.parse(raw);
+  } catch {
+    return 0;
+  }
+  if (!Array.isArray(entries)) return 0;
+  let added = 0;
+  for (const entry of entries) {
+    if (!entry || typeof entry !== "object") continue;
+    const { email, name, hash } = entry as Record<string, unknown>;
+    if (typeof email !== "string" || typeof hash !== "string" || !email.includes("@")) continue;
+    const rows = await fn(
+      `insert into users (email, name, password_hash, role) values ($1, $2, $3, 'admin') on conflict (email) do nothing returning id`,
+      [email.trim().toLowerCase(), typeof name === "string" && name.trim() ? name.trim() : email, hash],
+    );
+    added += rows.length;
+  }
+  return added;
 }
 
 /** Forgets the open connection and schema state, for the tests. */

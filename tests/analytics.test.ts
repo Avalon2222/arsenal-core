@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { ensureSchema, openLocal, resetDatabase, useDatabase } from "../src/lib/db/index.ts";
+import { SCHEMA, bootstrapAdmins, ensureSchema, openLocal, resetDatabase, useDatabase } from "../src/lib/db/index.ts";
 import { recordBrief, recordChat, recordEvent, recordLeave, recordView, saltForToday } from "../src/lib/analytics/record.ts";
 import type { Visitor } from "../src/lib/analytics/record.ts";
 import { briefCounts, byColumn, funnel, heatmap, listBriefs, listConversations, live, series, topEvents, topPages, topSources, totals, updateBrief } from "../src/lib/analytics/queries.ts";
@@ -180,4 +180,24 @@ test("users register once, sign in with the right password and carry a session",
   assert.equal((await listUsers())[0]!.role, "admin");
   await deleteSession(token);
   assert.equal(await userForToken(token), null);
+});
+
+test("the first admins come from ADMIN_BOOTSTRAP and are never overwritten", async () => {
+  const query = await openLocal("");
+  for (const statement of SCHEMA) await query(statement);
+  const hash = await hashPassword("first-password-1");
+  const raw = JSON.stringify([
+    { email: "Owner@Example.com", name: "Owner", hash },
+    { email: "not-an-email", name: "x", hash },
+    { nope: true },
+  ]);
+  assert.equal(await bootstrapAdmins(query, raw), 1);
+  assert.equal(await bootstrapAdmins(query, raw), 0);
+  assert.equal(await bootstrapAdmins(query, "{bad json"), 0);
+  assert.equal(await bootstrapAdmins(query, undefined), 0);
+  const rows = await query(`select email, name, role, password_hash from users where email = $1`, ["owner@example.com"]);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].role, "admin");
+  assert.equal(rows[0].name, "Owner");
+  assert.equal(await verifyPassword("first-password-1", String(rows[0].password_hash)), true);
 });
