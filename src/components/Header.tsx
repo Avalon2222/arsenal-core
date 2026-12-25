@@ -9,6 +9,7 @@ import { Icon } from "./Icon";
 import { LangSwitch } from "./LangSwitch";
 import { useLang, useLocalize } from "./LangProvider";
 import { Monogram } from "./Monogram";
+import { SearchButton } from "./Search";
 
 const text = {
   en: { home: "home", primary: "Primary", start: "Start a project", close: "Close menu", open: "Open menu", menu: "Menu", contact: "Contact" },
@@ -93,6 +94,7 @@ export function Header() {
               </Link>
             ))}
           </nav>
+          <SearchButton />
           <LangSwitch className="top-lang" />
           <Link className="btn btn-primary btn-sm top-cta" href={to("/#contact")}>
             {t.start}

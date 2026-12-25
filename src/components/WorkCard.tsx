@@ -100,7 +100,7 @@ export async function WorkCard({
     </>
   );
   return (
-    <article className={["work-card", item.concept ? "is-concept" : "", lead ? "is-lead" : "", lead && flip ? "is-flipped" : ""].filter(Boolean).join(" ")}>
+    <article id={`work-${item.slug}`} className={["work-card", item.concept ? "is-concept" : "", lead ? "is-lead" : "", lead && flip ? "is-flipped" : ""].filter(Boolean).join(" ")}>
       <a className="shot" href={item.live} target="_blank" rel="noopener" aria-label={`${item.title}, ${t.live.toLowerCase()}`} tabIndex={-1}>
         <Shot item={item} sizes={sizes} />
       </a>

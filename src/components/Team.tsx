@@ -19,7 +19,7 @@ export async function Team() {
   return (
     <div className={`team reveal${founders.length > 1 ? " pair" : ""}`}>
       {founders.map((founder) => (
-        <article key={founder.id} className="founder">
+        <article key={founder.id} id={`founder-${founder.id}`} className="founder">
           {teamImages[founder.id] ? (
             <Image className="founder-mark" src={teamImages[founder.id]!} alt={photoAlt(founder.name)} sizes="120px" placeholder="blur" />
           ) : (

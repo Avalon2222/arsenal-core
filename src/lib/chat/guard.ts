@@ -34,7 +34,7 @@ const counters = new Map<string, Counter>();
  * A small in-memory limiter. Each server instance keeps its own counters, which is
  * enough to stop one visitor from hammering the endpoint.
  */
-export function rateLimit(ip: string, now = Date.now()): { blocked: boolean; remaining: number; resetSeconds: number } {
+export function rateLimit(ip: string, now = Date.now(), limit = LIMIT_PER_WINDOW): { blocked: boolean; remaining: number; resetSeconds: number } {
   const key = createHash("sha256").update(ip).digest("hex").slice(0, 16);
   if (counters.size > 5000) {
     for (const [name, counter] of counters) if (now - counter.start > WINDOW_MS) counters.delete(name);
@@ -44,8 +44,8 @@ export function rateLimit(ip: string, now = Date.now()): { blocked: boolean; rem
   counter.count += 1;
   counters.set(key, counter);
   return {
-    blocked: counter.count > LIMIT_PER_WINDOW,
-    remaining: Math.max(0, LIMIT_PER_WINDOW - counter.count),
+    blocked: counter.count > limit,
+    remaining: Math.max(0, limit - counter.count),
     resetSeconds: Math.max(1, Math.ceil((counter.start + WINDOW_MS - now) / 1000)),
   };
 }

@@ -19,6 +19,12 @@ const PER_CALL_MS = 12_000;
 
 export type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
 export type ModelResult = { reply?: string; model?: string; attempts: { model: string; result: string }[] };
+export type ModelOptions = {
+  maxTokens?: number;
+  temperature?: number;
+  /** Request fields that not every model accepts (response_format, ...). Dropped on the retry after a 400. */
+  extra?: Record<string, unknown>;
+};
 
 function modelList(): ModelChoice[] {
   const preferred = (process.env.CHAT_MODEL || "").trim();
@@ -54,15 +60,16 @@ async function call(key: string, body: Record<string, unknown>, remainingMs: num
 }
 
 /** Tries each model in turn. A 400 is retried once without model-specific parameters. */
-export async function askModel(key: string, messages: ChatMessage[]): Promise<ModelResult> {
+export async function askModel(key: string, messages: ChatMessage[], options: ModelOptions = {}): Promise<ModelResult> {
   const deadline = Date.now() + DEADLINE_MS;
   const attempts: ModelResult["attempts"] = [];
+  const maxTokens = options.maxTokens ?? MAX_TOKENS;
   for (const model of modelList()) {
     for (const full of [true, false]) {
       const remaining = deadline - Date.now();
       if (remaining < 1500) return { attempts };
-      const base = { model: model.id, temperature: 0.4, messages };
-      const body = full ? { ...base, max_completion_tokens: MAX_TOKENS, ...(model.extra || {}) } : { ...base, max_tokens: MAX_TOKENS };
+      const base = { model: model.id, temperature: options.temperature ?? 0.4, messages };
+      const body = full ? { ...base, max_completion_tokens: maxTokens, ...(model.extra || {}), ...(options.extra || {}) } : { ...base, max_tokens: maxTokens };
       try {
         const reply = await call(key, body, remaining);
         if (!reply) throw new Error("empty");

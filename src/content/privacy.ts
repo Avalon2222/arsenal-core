@@ -7,7 +7,7 @@ import { site } from "./site.ts";
 export type PrivacySection = { id: string; title: string; paragraphs?: string[]; items?: { term?: string; text: string }[] };
 
 /** ISO date of the last change to the text below. */
-export const PRIVACY_UPDATED = "2026-12-23";
+export const PRIVACY_UPDATED = "2026-12-25";
 
 const email = site.contact.email;
 
@@ -18,6 +18,7 @@ const en: PrivacySection[] = [
     items: [
       { term: "Your brief", text: "Your name, your email address or WhatsApp number, the services, package and timeline you pick, and whatever you write about your project. Your business name is optional. Nothing leaves your browser until you press Send." },
       { term: "Chat messages", text: "What you type to the Quartermaster, so it can answer. We do not save conversations. Please do not write anything private there." },
+      { term: "Searches", text: "What you type into the site search is matched in your own browser. A search the browser cannot place is also sent to the AI model, which only points at pages of this site. Searches are not saved." },
       { term: "Emails and direct messages", text: "What you send us by email, Instagram or TikTok, so we can reply." },
       { term: "Technical data", text: "Like any website, our hosting processes your IP address and browser type to deliver pages and to block abuse." },
     ],
@@ -40,7 +41,7 @@ const en: PrivacySection[] = [
       { term: "Vercel", text: "hosts this site." },
       { term: "Web3Forms", text: "delivers your brief to our inboxes." },
       { term: "Google (Gmail)", text: "holds our email, including briefs." },
-      { term: "Groq", text: "runs the AI model that answers in the chat." },
+      { term: "Groq", text: "runs the AI model that answers in the chat and helps the site search." },
     ],
   },
   {
@@ -70,6 +71,7 @@ const id: PrivacySection[] = [
     items: [
       { term: "Brief Anda", text: "Nama, email atau nomor WhatsApp, layanan, paket dan waktu yang dipilih, serta cerita Anda tentang proyeknya. Nama bisnis opsional. Tidak ada yang keluar dari browser sebelum Anda menekan Kirim." },
       { term: "Pesan di chat", text: "Yang Anda ketik ke Quartermaster, supaya ia bisa menjawab. Percakapannya tidak kami simpan. Mohon jangan menulis data pribadi di sana." },
+      { term: "Pencarian", text: "Yang Anda ketik di kolom pencarian dicocokkan di browser Anda sendiri. Pencarian yang tidak bisa ditebak browser juga dikirim ke model AI, yang hanya menunjuk ke halaman situs ini. Pencarian tidak kami simpan." },
       { term: "Email dan DM", text: "Yang Anda kirim lewat email, Instagram, atau TikTok, supaya kami bisa membalas." },
       { term: "Data teknis", text: "Seperti website lain, hosting kami memproses alamat IP dan jenis browser untuk menampilkan halaman dan mencegah penyalahgunaan." },
     ],
@@ -92,7 +94,7 @@ const id: PrivacySection[] = [
       { term: "Vercel", text: "menjalankan hosting situs ini." },
       { term: "Web3Forms", text: "mengantar brief Anda ke inbox kami." },
       { term: "Google (Gmail)", text: "menyimpan email kami, termasuk brief." },
-      { term: "Groq", text: "menjalankan model AI yang menjawab di chat." },
+      { term: "Groq", text: "menjalankan model AI yang menjawab di chat dan membantu pencarian situs." },
     ],
   },
   {
