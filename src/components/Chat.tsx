@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { firstNameOf, useAccount } from "@/lib/auth/me-client";
 import type { ReactNode } from "react";
 import { site } from "@/content/site";
 import { localize } from "@/lib/i18n";
@@ -18,7 +19,12 @@ const OPEN_EVENT = "quartermaster:open";
 const TEXT = {
   en: {
     greeting: `Hello! I am the Quartermaster, ${site.name}'s assistant. Ask me about services, packages or timelines, in English or Bahasa Indonesia.`,
+    greetingFor: (name: string, role: string) =>
+      role === "admin"
+        ? `Hello, ${name}! Good to see you. I can walk you through the services and packages the way a visitor sees them, or you can ask me how many briefs are waiting.`
+        : `Hello, ${name}! Welcome back. Ask me about services, packages or timelines, or about the status of your brief.`,
     suggestions: ["What is in a website package?", "Can a chatbot take orders on WhatsApp?", "How long does a dashboard take?", "Apa isi paket chatbot?"],
+    suggestionsFor: { admin: ["How many new briefs are waiting?", "What is in a website package?", "How long does a dashboard take?"], member: ["What is the status of my brief?", "What is in a website package?", "How long does a dashboard take?"] } as Record<string, string[]>,
     modes: { idle: "Services, packages, timelines", ai: "AI answers, live", quick: "Quick answers mode" } as Record<Mode, string>,
     busy: "That is a lot of questions in a short time. Give me a few minutes, or [send a brief](/#contact) in the meantime.",
     offline: "I could not reach the server just now. Please try again in a moment, or [send a brief](/#contact) instead.",
@@ -32,7 +38,12 @@ const TEXT = {
   },
   id: {
     greeting: `Halo! Saya Quartermaster, asisten ${site.name}. Tanyakan soal layanan, paket, atau lama pengerjaan, dalam Bahasa Indonesia atau Inggris.`,
+    greetingFor: (name: string, role: string) =>
+      role === "admin"
+        ? `Halo, ${name}! Senang bertemu lagi. Saya bisa menjelaskan layanan dan paket seperti yang dilihat pengunjung, atau tanyakan berapa brief yang sedang menunggu.`
+        : `Halo, ${name}! Selamat datang kembali. Tanyakan soal layanan, paket, lama pengerjaan, atau status brief Anda.`,
     suggestions: ["Apa isi paket website?", "Bisa chatbot terima order di WhatsApp?", "Berapa lama bikin dashboard?", "What is in a chatbot package?"],
+    suggestionsFor: { admin: ["Ada berapa brief baru yang menunggu?", "Apa isi paket website?", "Berapa lama bikin dashboard?"], member: ["Bagaimana status brief saya?", "Apa isi paket website?", "Berapa lama bikin dashboard?"] } as Record<string, string[]>,
     modes: { idle: "Layanan, paket, waktu", ai: "Jawaban AI, live", quick: "Mode jawaban cepat" } as Record<Mode, string>,
     busy: "Pertanyaannya banyak sekali dalam waktu singkat. Beri saya beberapa menit, atau [kirim brief](/#contact) dulu.",
     offline: "Saya belum bisa terhubung ke server. Coba lagi sebentar, atau [kirim brief](/#contact) saja.",
@@ -130,6 +141,14 @@ export function Chat() {
   const t = TEXT[lang];
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([{ role: "assistant", content: t.greeting }]);
+  const { me } = useAccount();
+  const suggestions = me ? t.suggestionsFor[me.role] || t.suggestions : t.suggestions;
+
+  // A signed-in person is greeted by name, as long as the conversation has not started yet.
+  useEffect(() => {
+    const greeting = me ? t.greetingFor(firstNameOf(me.name), me.role) : t.greeting;
+    setMessages((current) => (current.length === 1 && current[0]!.role === "assistant" ? [{ role: "assistant", content: greeting }] : current));
+  }, [me, t]);
   const [pending, setPending] = useState(false);
   const [mode, setMode] = useState<Mode>("idle");
   const [draft, setDraft] = useState("");
@@ -278,7 +297,7 @@ export function Chat() {
 
         {!asked ? (
           <div className="chat-chips">
-            {t.suggestions.map((suggestion) => (
+            {suggestions.map((suggestion) => (
               <button key={suggestion} type="button" className="chip" onClick={() => void send(suggestion)}>
                 {suggestion}
               </button>

@@ -28,6 +28,7 @@ export default async function ChatPage({ searchParams }: PageProps<"/[lang]/admi
               <summary>
                 <b>{conversation.first}</b>
                 <small>
+                  {conversation.who ? <span className="convo-who">{conversation.who}</span> : null}
                   {t.messages(conversation.messages)} · {conversation.mode === "ai" ? t.mode.ai : t.mode.quick} · {conversation.lang === "id" ? "ID" : "EN"}
                 </small>
                 <small title={formatDateTime(conversation.startedAt, lang, "long")}>{timeAgo(conversation.startedAt, lang)}</small>

@@ -73,7 +73,7 @@ export async function sql(text: string, params: unknown[] = []): Promise<Row[]> 
   return query!(text, params);
 }
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 /** Every table, written so that running it twice changes nothing. */
 export const SCHEMA: string[] = [
@@ -174,6 +174,7 @@ export const SCHEMA: string[] = [
     ms integer
   )`,
   `create index if not exists chat_at on chat_messages(at)`,
+  `alter table chat_messages add column if not exists user_id bigint`,
 ];
 
 let schemaReady: Promise<void> | null = null;
