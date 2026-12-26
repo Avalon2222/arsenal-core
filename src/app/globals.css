@@ -933,6 +933,12 @@ img.avatar {
     display: none;
   }
 }
+/* English labels run longer: there the shortcut hint gives its room to the WhatsApp button. */
+@media (min-width: 1440px) {
+  :lang(en) .top-search kbd {
+    display: none;
+  }
+}
 
 .sheet {
   position: fixed;
@@ -1009,6 +1015,31 @@ img.avatar {
   }
   .sheet .btn + .btn {
     margin-top: 10px;
+  }
+}
+@media (max-height: 660px) {
+  .sheet a.sheet-link {
+    padding: 8px 2px;
+    font-size: 20px;
+  }
+}
+@media (max-height: 600px) {
+  .sheet {
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+  }
+  .sheet a.sheet-link {
+    padding: 6px 2px;
+    font-size: 19px;
+  }
+  .sheet-lang {
+    margin: 8px 0 0;
+  }
+  .sheet .btn {
+    min-height: 42px;
+    margin-top: 10px;
+  }
+  .sheet .btn + .btn {
+    margin-top: 8px;
   }
 }
 @media (min-width: 860px) {

@@ -109,7 +109,10 @@
 .bo-tip .text-link {
   display: flex;
   margin-top: 6px;
+  border-color: var(--gold-line);
   font-size: 13.5px;
+  font-weight: 500;
+  color: var(--gold);
 }
 .bo-tip-done {
   border-color: var(--border);

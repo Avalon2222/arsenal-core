@@ -13,7 +13,7 @@ import { useLang } from "./LangProvider";
 const text = {
   en: {
     login: "Sign in",
-    register: "Create account",
+    register: "Sign up",
     account: "My account",
     dashboard: "Dashboard",
     menu: "Account menu",
@@ -76,7 +76,7 @@ function canHover(): boolean {
 }
 
 /**
- * The account links in the header. On a wide screen: "Sign in" and "Create account",
+ * The account links in the header. On a wide screen: "Sign in" and "Sign up",
  * or the person's photo and first name once signed in, which opens a menu on hover or
  * click with the pages for their role. On a phone the header shows the photo alone
  * and the same menu opens under the bar; the menu sheet lists the link in full too.
