@@ -36,7 +36,7 @@ export const principles = [
   },
   {
     title: "You own everything",
-    text: "Domain, hosting, data and source code sit in your accounts from day one. Leaving us is always easy.",
+    text: "Domain, hosting and data sit in your own accounts from day one, and the source code is yours in full once the project is paid. Leaving us is always easy.",
   },
   {
     title: "Honest about limits",
@@ -82,7 +82,7 @@ export const processStepsId = [
 export const principlesId = [
   { title: "Harga disepakati dulu, tertulis", text: "Anda menyetujui scope, harga, dan tanggal sebelum apa pun dimulai. Kalau kami salah hitung, itu urusan kami." },
   { title: "Langsung dengan pembuatnya", text: "Dua founder, tanpa account manager. Orang yang membalas pesan Anda adalah orang yang menulis kode Anda." },
-  { title: "Semuanya milik Anda", text: "Domain, hosting, data, dan source code ada di akun Anda sejak hari pertama. Pindah dari kami selalu mudah." },
+  { title: "Semuanya milik Anda", text: "Domain, hosting, dan data ada di akun Anda sendiri sejak hari pertama, dan source code sepenuhnya milik Anda begitu proyek lunas. Pindah dari kami selalu mudah." },
   { title: "Jujur soal batasan", text: "Kalau chatbot tidak tahu, ia bilang tidak tahu. Kalau deadline terancam, Anda dengar dari kami lebih dulu." },
   { title: "Cepat secara default", text: "Setiap build dicek kecepatannya di HP sebelum Anda melihat preview." },
   { title: "Dua bahasa", text: "Kami bekerja, menulis, dan membangun dalam Bahasa Indonesia dan Inggris, begitu juga produk yang kami kirim." },

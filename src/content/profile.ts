@@ -36,6 +36,7 @@ const refText = {
     pricing: "Packages and prices",
     process: "How we work",
     privacy: "Privacy policy",
+    terms: "Terms of service",
     pdpBy: "Republic of Indonesia",
     pdp: "Law No. 27 of 2022 on Personal Data Protection",
     pdpNote: "Regulation database of the Audit Board of Indonesia (BPK).",
@@ -53,6 +54,7 @@ const refText = {
     pricing: "Paket dan harga",
     process: "Cara kerja",
     privacy: "Kebijakan privasi",
+    terms: "Syarat layanan",
     pdpBy: "Republik Indonesia",
     pdp: "Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi",
     pdpNote: "Database Peraturan BPK.",
@@ -75,6 +77,7 @@ export function profileRefs(lang: Lang): ProfileRef[] {
     ...servicesFor(lang).map((service) => ({ key: `service-${service.slug}`, by: COMPANY_NAME, title: `${t.servicePage}: ${service.name}`, href: `/services/${service.slug}` })),
     { key: "process", by: COMPANY_NAME, title: t.process, href: "/#process" },
     { key: "privacy", by: COMPANY_NAME, title: t.privacy, href: "/privacy" },
+    { key: "terms", by: COMPANY_NAME, title: t.terms, href: "/terms" },
     { key: "pdp", by: t.pdpBy, title: t.pdp, href: "https://peraturan.bpk.go.id/Details/229798/uu-no-27-tahun-2022", note: t.pdpNote },
     { key: "instagram", by: "Instagram", title: t.instagram, href: social("instagram") },
     { key: "tiktok", by: "TikTok", title: t.tiktok, href: social("tiktok") },
@@ -207,24 +210,22 @@ const en: ProfileText = {
   },
   name: [
     `ADFA is an abbreviation of ${COMPANY_EXPANSION}. The name is written in capitals: ${COMPANY_NAME}.[^home]`,
-    `The first version of the studio website went up under a working name, Arsenal Core. On 19 December 2026 it was renamed ADFA STONE and, later the same day, ${COMPANY_NAME}.[^records]`,
     "The logo is a keystone, the wedge-shaped stone at the top of an arch that locks the other stones in place, with a serif letter A cut into it. It is drawn in gold on dark navy, the two colours used throughout the website.[^home]",
   ],
   history: {
     intro: "The website and the first concept projects were built in the days before the official founding date, 22 December 2026. Dates follow Western Indonesia Time (WIB).[^records]",
     events: [
-      { date: "18 December 2026", iso: "2026-12-18", text: "The first version of the website is published under the working name Arsenal Core." },
       {
         date: "19 December 2026",
         iso: "2026-12-19",
-        text: `The studio takes the name ${COMPANY_NAME} and the keystone logo. The website becomes bilingual, and the first eight concept projects are added, starting with Sela Coffee & Roastery, Laris Board, Ops Autopilot and Tepi Kala.`,
+        text: `The studio takes the name ${COMPANY_NAME} and the keystone logo. Its website, first published the day before, becomes bilingual, and the first eight concept projects are added, starting with Sela Coffee & Roastery, Laris Board, Ops Autopilot and Tepi Kala.`,
       },
       { date: "20 December 2026", iso: "2026-12-20", text: "Six more concept projects follow, and the portfolio is narrowed to concept projects only." },
       { date: "21 December 2026", iso: "2026-12-21", text: "The studio opens its Instagram account, @adfastones." },
       {
         date: "22 December 2026",
         iso: "2026-12-22",
-        text: `Official founding date of ${COMPANY_NAME}. The TikTok account @adfastones is opened. Listed prices are removed from the website: from here on, each project is priced in a written quote. Dulang Laras Catering joins the portfolio.`,
+        text: `Official founding date of ${COMPANY_NAME}. The TikTok account @adfastones is opened, and Dulang Laras Catering joins the portfolio.`,
       },
       {
         date: "23 December 2026",
@@ -239,7 +240,7 @@ const en: ProfileText = {
       {
         date: "26 December 2026",
         iso: "2026-12-26",
-        text: "Prices return to the website: three packages named Foundation, Pillar and Keystone, a start-from price for every single service, and promo videos for Reels and TikTok as a fifth service. A package builder shows the total of any combination, and care after launch becomes optional with a free first month.",
+        text: "The price list is published: three packages named Foundation, Pillar and Keystone, a start-from price for every single service, and promo videos for Reels and TikTok as a fifth service. A package builder shows the total of any combination, and care after launch becomes optional with a free first month.",
       },
     ],
   },
@@ -269,8 +270,8 @@ const en: ProfileText = {
     terms: [
       { term: "Payment", text: "50% to start and 50% on launch, by bank transfer in rupiah.[^faq]" },
       { term: "Third-party costs", text: "A domain, paid hosting, WhatsApp Business Platform charges and AI usage are billed at cost, with no markup.[^faq]" },
-      { term: "Ownership", text: "Domain, hosting, data and source code are registered to the client.[^faq]" },
-      { term: "After launch", text: "Two revision rounds are guaranteed in every project, and errors in the studio's work are fixed free for sixty days.[^pricing]" },
+      { term: "Ownership", text: "Domain, hosting and data are opened in the client's name from the first day. The source code and design pass to the client with the final payment.[^faq][^terms]" },
+      { term: "After launch", text: "Two revision rounds are guaranteed in every website, chatbot, dashboard and automation project, and one in every promo video. Errors in the studio's work are fixed free for sixty days.[^pricing]" },
       { term: "Care plans", text: "Never required. The first month is free; after that a client pays per change, per month with no notice period, or once a year.[^faq]" },
     ],
   },
@@ -279,7 +280,7 @@ const en: ProfileText = {
     items: [
       "The price is agreed first, in writing, together with the scope and the date.",
       "Clients talk directly to the two founders who do the work, with no account managers in between.",
-      "The client owns the domain, hosting, data and source code from day one.",
+      "The domain, hosting and data sit in the client's own accounts from day one, and the source code becomes the client's once the project is paid.",
       "Limits are stated openly: a chatbot that does not know says so, and a deadline at risk is reported early.",
       "Every build is checked for speed on a phone before the client sees a preview.",
       "The studio works, writes and builds in English and Bahasa Indonesia.",
@@ -297,8 +298,8 @@ const en: ProfileText = {
   },
   site: [
     "The concept projects are written in TypeScript, most of them with Next.js and the rest with React. Scroll-driven scenes use three.js or WebGL, and the AI features use language, vision and speech models served by Groq.[^work]",
-    "The studio's own website was designed and built in-house and is hosted on Vercel. It is available in English and Indonesian, and it sets no advertising pixels, analytics or tracking cookies.[^home][^privacy]",
-    "The website has a built-in assistant, the Quartermaster, which answers questions about the services using an AI model run by Groq. Conversations are kept for 90 days and then deleted. Project briefs are sent from the visitor's browser through Web3Forms to the studio's inboxes.[^privacy]",
+    "The studio's own website was designed and built in-house and is hosted on Vercel. It is available in English and Indonesian. It sets no advertising pixels and no tracking cookies; visits are counted by the site itself, without cookies, and those figures are deleted after 400 days.[^home][^privacy]",
+    "The website has a built-in assistant, the Quartermaster, which answers questions about the services using an AI model run by Groq. Conversations are kept for 90 days and then deleted. Project briefs are sent from the visitor's browser through Web3Forms to the studio's inboxes, and a copy is kept in the studio's own database so that a brief is not lost when an email fails.[^privacy]",
     "The privacy policy refers to Indonesia's Personal Data Protection Law (Law No. 27 of 2022), under which visitors can ask to see, correct or delete their data.[^privacy][^pdp]",
   ],
   founders: {
@@ -378,24 +379,22 @@ const id: ProfileText = {
   },
   name: [
     `ADFA adalah singkatan dari ${COMPANY_EXPANSION}. Namanya ditulis dengan huruf kapital: ${COMPANY_NAME}.[^home]`,
-    `Versi pertama situs studio tayang dengan nama kerja Arsenal Core. Pada 19 Desember 2026 namanya diganti menjadi ADFA STONE, lalu pada hari yang sama menjadi ${COMPANY_NAME}.[^records]`,
     "Logonya berupa keystone, yaitu batu kunci berbentuk baji di puncak lengkungan yang mengunci batu-batu lain, dengan huruf A bergaya serif yang dipotong di dalamnya. Logo ini digambar dengan warna emas di atas biru navy gelap, dua warna yang dipakai di seluruh situs.[^home]",
   ],
   history: {
     intro: "Situs dan proyek konsep pertama dibangun pada hari-hari sebelum tanggal resmi pendirian, 22 Desember 2026. Tanggal mengikuti Waktu Indonesia Barat (WIB).[^records]",
     events: [
-      { date: "18 Desember 2026", iso: "2026-12-18", text: "Versi pertama situs tayang dengan nama kerja Arsenal Core." },
       {
         date: "19 Desember 2026",
         iso: "2026-12-19",
-        text: `Studio memakai nama ${COMPANY_NAME} dan logo keystone. Situs menjadi dua bahasa, dan delapan proyek konsep pertama ditambahkan, dimulai dari Sela Coffee & Roastery, Laris Board, Ops Autopilot, dan Tepi Kala.`,
+        text: `Studio memakai nama ${COMPANY_NAME} dan logo keystone. Situsnya, yang pertama tayang sehari sebelumnya, menjadi dua bahasa, dan delapan proyek konsep pertama ditambahkan, dimulai dari Sela Coffee & Roastery, Laris Board, Ops Autopilot, dan Tepi Kala.`,
       },
       { date: "20 Desember 2026", iso: "2026-12-20", text: "Enam proyek konsep berikutnya menyusul, dan portofolio dikhususkan untuk proyek konsep." },
       { date: "21 Desember 2026", iso: "2026-12-21", text: "Studio membuka akun Instagram, @adfastones." },
       {
         date: "22 Desember 2026",
         iso: "2026-12-22",
-        text: `Tanggal resmi pendirian ${COMPANY_NAME}. Akun TikTok @adfastones dibuka. Daftar harga dihapus dari situs: sejak itu setiap proyek dihargai lewat penawaran tertulis. Dulang Laras Catering masuk ke portofolio.`,
+        text: `Tanggal resmi pendirian ${COMPANY_NAME}. Akun TikTok @adfastones dibuka, dan Dulang Laras Catering masuk ke portofolio.`,
       },
       {
         date: "23 Desember 2026",
@@ -410,7 +409,7 @@ const id: ProfileText = {
       {
         date: "26 Desember 2026",
         iso: "2026-12-26",
-        text: "Harga kembali ke situs: tiga paket bernama Foundation, Pillar, dan Keystone, harga mulai dari untuk setiap layanan satuan, dan video promosi untuk Reels dan TikTok sebagai layanan kelima. Penyusun paket menampilkan total dari kombinasi apa pun, dan perawatan setelah launch menjadi opsional dengan bulan pertama gratis.",
+        text: "Daftar harga diterbitkan: tiga paket bernama Foundation, Pillar, dan Keystone, harga mulai dari untuk setiap layanan satuan, dan video promosi untuk Reels dan TikTok sebagai layanan kelima. Penyusun paket menampilkan total dari kombinasi apa pun, dan perawatan setelah launch menjadi opsional dengan bulan pertama gratis.",
       },
     ],
   },
@@ -440,8 +439,8 @@ const id: ProfileText = {
     terms: [
       { term: "Pembayaran", text: "50% di awal dan 50% saat launch, lewat transfer bank dalam rupiah.[^faq]" },
       { term: "Biaya pihak ketiga", text: "Domain, hosting berbayar, biaya WhatsApp Business Platform, dan pemakaian AI ditagih sesuai biaya asli, tanpa markup.[^faq]" },
-      { term: "Kepemilikan", text: "Domain, hosting, data, dan source code terdaftar atas nama klien.[^faq]" },
-      { term: "Setelah launch", text: "Dua putaran revisi dijamin di setiap proyek, dan kesalahan dari pekerjaan studio diperbaiki gratis selama enam puluh hari.[^pricing]" },
+      { term: "Kepemilikan", text: "Domain, hosting, dan data dibuka atas nama klien sejak hari pertama. Source code dan desain beralih ke klien saat pelunasan.[^faq][^terms]" },
+      { term: "Setelah launch", text: "Dua putaran revisi dijamin di setiap proyek website, chatbot, dashboard, dan otomasi, dan satu putaran di setiap video promosi. Kesalahan dari pekerjaan studio diperbaiki gratis selama enam puluh hari.[^pricing]" },
       { term: "Paket perawatan", text: "Tidak pernah wajib. Bulan pertama gratis; setelah itu klien membayar per perubahan, per bulan tanpa masa pemberitahuan, atau sekali setahun.[^faq]" },
     ],
   },
@@ -450,7 +449,7 @@ const id: ProfileText = {
     items: [
       "Harga disepakati lebih dulu secara tertulis, bersama scope dan tanggalnya.",
       "Klien berbicara langsung dengan dua pendiri yang mengerjakannya, tanpa account manager di tengah.",
-      "Domain, hosting, data, dan source code menjadi milik klien sejak hari pertama.",
+      "Domain, hosting, dan data ada di akun klien sendiri sejak hari pertama, dan source code menjadi milik klien begitu proyek lunas.",
       "Batasan disampaikan terbuka: chatbot yang tidak tahu akan bilang tidak tahu, dan deadline yang terancam dikabarkan lebih awal.",
       "Setiap build dicek kecepatannya di HP sebelum klien melihat preview.",
       "Studio bekerja, menulis, dan membangun dalam Bahasa Indonesia dan Inggris.",
@@ -468,8 +467,8 @@ const id: ProfileText = {
   },
   site: [
     "Proyek-proyek konsep ditulis dengan TypeScript, sebagian besar memakai Next.js dan sisanya React. Adegan yang bergerak mengikuti scroll memakai three.js atau WebGL, sedangkan fitur AI memakai model bahasa, visual, dan suara yang dijalankan Groq.[^work]",
-    "Situs studio sendiri didesain dan dibangun secara mandiri, dengan hosting di Vercel. Situs ini tersedia dalam Bahasa Indonesia dan Inggris, tanpa pixel iklan, analytics, maupun cookie pelacak.[^home][^privacy]",
-    "Situs memiliki asisten bawaan bernama Quartermaster yang menjawab pertanyaan seputar layanan dengan model AI yang dijalankan Groq. Percakapannya disimpan 90 hari lalu dihapus. Brief proyek dikirim dari browser pengunjung lewat Web3Forms ke inbox studio.[^privacy]",
+    "Situs studio sendiri didesain dan dibangun secara mandiri, dengan hosting di Vercel. Situs ini tersedia dalam Bahasa Indonesia dan Inggris, tanpa pixel iklan dan tanpa cookie pelacak; kunjungan dihitung oleh situs ini sendiri tanpa cookie, dan angkanya dihapus setelah 400 hari.[^home][^privacy]",
+    "Situs memiliki asisten bawaan bernama Quartermaster yang menjawab pertanyaan seputar layanan dengan model AI yang dijalankan Groq. Percakapannya disimpan 90 hari lalu dihapus. Brief proyek dikirim dari browser pengunjung lewat Web3Forms ke inbox studio, dan salinannya disimpan di database studio sendiri supaya brief tidak hilang saat email gagal.[^privacy]",
     "Kebijakan privasinya merujuk pada Undang-Undang Pelindungan Data Pribadi (UU No. 27 Tahun 2022), yang memberi pengunjung hak untuk melihat, memperbaiki, atau menghapus datanya.[^privacy][^pdp]",
   ],
   founders: {

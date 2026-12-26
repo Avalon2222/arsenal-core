@@ -123,7 +123,7 @@ export const services: Service[] = [
       },
       {
         q: "What about the domain and hosting?",
-        a: "We register or connect the domain in your name and deploy to hosting that suits the site. Most small sites run comfortably on a free tier. Anything paid is billed at cost and agreed first.",
+        a: "We register or connect the domain in your name and deploy to hosting that suits the site and whose terms allow business use. Hosting a small site costs little, and you see the figure before you commit: it is billed at cost, with no markup.",
       },
       {
         q: "Can you rebuild our existing site?",
@@ -383,7 +383,7 @@ export const services: Service[] = [
       },
       {
         q: "Where do the automations run?",
-        a: "On cloud services registered to you. Many small workflows fit inside free tiers. Paid usage is billed at cost and estimated upfront.",
+        a: "On cloud services registered to you. A small workflow often fits inside the free allowance of a service that permits business use. Paid usage is billed at cost and estimated upfront.",
       },
     ],
     work: ["ops-autopilot", "tilik-transfer", "tutur"],
@@ -597,9 +597,9 @@ export function getService(slug: string): Service | undefined {
 export const alwaysIncluded = [
   { title: "A published price, fixed in writing", text: "You see the price before you write to us. The blueprint repeats it with the scope and the date, and it does not move after that." },
   { title: "A private preview link", text: "You watch the work take shape from the first days instead of waiting for a big reveal." },
-  { title: "Accounts in your name", text: "Domain, hosting, data and code belong to you from day one. Nothing is held hostage." },
+  { title: "Accounts in your name", text: "Domain, hosting and data are opened in your name from day one, and the code is yours in full once the project is paid. Nothing is held hostage." },
   { title: "Handover you can follow", text: "A short written guide and a walkthrough call, in plain language." },
-  { title: `${REVISIONS.included} revision rounds, guaranteed`, text: "Two rounds of changes are part of every project. Need more? Each extra round has a published price, so there is no surprise." },
+  { title: `${REVISIONS.included} revision rounds, guaranteed`, text: "Two rounds of changes are part of every website, chatbot, dashboard and automation project; a promo video has one. Need more? Each extra round has a published price, so there is no surprise." },
   { title: `${FIX_DAYS} days of free fixes`, text: "Anything we got wrong is fixed for free for two months after launch, and it never counts against your revisions." },
   { title: "Direct line to the builders", text: "You talk to the two people doing the work. Nobody relays messages." },
 ];

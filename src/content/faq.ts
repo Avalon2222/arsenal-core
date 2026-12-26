@@ -14,11 +14,11 @@ export const generalFaqs: Faq[] = [
   },
   {
     q: "Are there costs on top of the package price?",
-    a: "Only third-party ones, and you see them before you commit: a domain name, paid hosting if the project needs it, WhatsApp Business Platform charges and AI usage for chatbots. All are billed at cost with no markup, and many small projects run on free tiers.",
+    a: "Only third-party ones, and you see them before you commit: a domain name, paid hosting if the project needs it, WhatsApp Business Platform charges and AI usage for chatbots. All are billed at cost with no markup, and for a small project they are small: the blueprint lists each one with its estimate.",
   },
   {
     q: "Do I own what you build?",
-    a: "Yes. Domain, hosting, data and source code are registered to you. After the final payment there is nothing you need our permission for.",
+    a: "Yes. Domain, hosting and data are opened in your name from the first day. The source code and design become yours in full with the final payment, and after that there is nothing you need our permission for.",
   },
   {
     q: "What do you need from me to start?",
@@ -57,11 +57,11 @@ export const generalFaqsId: Faq[] = [
   },
   {
     q: "Ada biaya lain di luar harga paket?",
-    a: "Hanya biaya pihak ketiga, dan Anda melihatnya sebelum setuju: nama domain, hosting berbayar kalau proyeknya butuh, biaya WhatsApp Business Platform, dan pemakaian AI untuk chatbot. Semuanya ditagih sesuai biaya asli tanpa markup, dan banyak proyek kecil cukup di tier gratis.",
+    a: "Hanya biaya pihak ketiga, dan Anda melihatnya sebelum setuju: nama domain, hosting berbayar kalau proyeknya butuh, biaya WhatsApp Business Platform, dan pemakaian AI untuk chatbot. Semuanya ditagih sesuai biaya asli tanpa markup, dan untuk proyek kecil jumlahnya ringan: blueprint mencantumkan masing-masing beserta perkiraannya.",
   },
   {
     q: "Apakah hasilnya jadi milik saya?",
-    a: "Ya. Domain, hosting, data, dan source code terdaftar atas nama Anda. Setelah pelunasan, tidak ada yang perlu izin dari kami.",
+    a: "Ya. Domain, hosting, dan data dibuka atas nama Anda sejak hari pertama. Source code dan desain menjadi milik Anda sepenuhnya saat pelunasan, dan setelah itu tidak ada yang perlu izin dari kami.",
   },
   {
     q: "Apa yang perlu saya siapkan untuk mulai?",

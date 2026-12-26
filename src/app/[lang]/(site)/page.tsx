@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Link } from "@/components/Link";
 import { ConceptWork } from "@/components/ConceptWork";
 import { ContactSection } from "@/components/ContactSection";
@@ -16,20 +17,20 @@ import { principlesFor } from "@/content/process";
 import { servicesFor } from "@/content/services";
 import { site } from "@/content/site";
 import { founders } from "@/content/team";
-import { conceptWorkFor, mainWorkFor } from "@/content/work";
+import { conceptWorkFor, mainWorkFor, WORK_PICKS } from "@/content/work";
 import { GATE_FOCUS, GATE_LEAD, GATE_STONES } from "@/content/gate";
 import { gateDemos, gateGroups } from "@/lib/gateDemos";
 import { localize } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
+import { languageAlternates } from "@/lib/meta";
 
 const conceptCount = conceptWorkFor("en").length;
 
 /**
  * Concept projects on the home page, below the main one. Every demo can already be tried in the room behind
- * the arch and /work has them all, so this is a short selection across the services: three websites, then a
- * chatbot, a dashboard and an automation.
+ * the arch and /work has them all, so this is the short selection of content/work.ts.
  */
-const homePicks = ["sekar-janji", "arka-motor-gallery", "kafilah-zamrud", "tepi-kala", "laris-board", "ops-autopilot"];
+const homePicks = WORK_PICKS;
 
 const tools = ["Next.js", "TypeScript", "Python", "WhatsApp Business Platform", "Google Sheets", "DuckDB", "Vercel"];
 
@@ -38,7 +39,7 @@ const text = {
     facts: [
       [`${conceptCount}`, "live demos built for businesses like yours"],
       ["3–5 days", "from approved brief to a live landing page"],
-      ["100%", "of the code and accounts belong to you"],
+      ["100%", "of the code and accounts are yours at handover"],
     ],
     toolsLabel: "Tools we build with",
     builtWith: "Built with",
@@ -61,10 +62,10 @@ const text = {
     whyTitle: "Small on purpose.",
     whySub: "Two founders and no layers in between. That is how the price stays low and the answers stay fast.",
     aboutLabel: "About",
-    aboutTitle: "Good tools should not be reserved for big companies.",
-    aboutP1: "A corner shop with a clear website, an assistant that answers at midnight and a dashboard that shows yesterday's sales competes differently.",
+    aboutTitle: "Good tools should not depend on the size of the company.",
+    aboutP1: "A corner shop with a clear website, an assistant that answers at midnight and a dashboard that shows yesterday's sales competes differently. So does a company of fifty whose reports finally write themselves.",
     aboutP1strong: "None of that needs a large budget any more. It needs someone who knows how to build it properly.",
-    aboutP2: `That is the whole idea behind ${site.name}, short for ${site.expansion}: well-made digital tools, sized and priced for businesses with five employees rather than five hundred. We keep the studio small on purpose, so the people you brief are the people who build.`,
+    aboutP2: `That is the whole idea behind ${site.name}, short for ${site.expansion}: well-made digital tools for every type of business and company, sized and priced to fit a shop run by five people as well as a company of several hundred. We keep the studio small on purpose, so the people you brief are the people who build.`,
     aboutP3: "We are based in Indonesia and work in English and Bahasa Indonesia. Every demo on this site was designed, built and is still run by the two of us, so what you see is exactly what you would get.",
     aboutProfile: "Read the studio profile",
     teamTitle: founders.length > 1 ? "Two founders. No middlemen." : "Founder-led. No middlemen.",
@@ -77,7 +78,7 @@ const text = {
     facts: [
       [`${conceptCount}`, "demo live untuk bisnis seperti milik Anda"],
       ["3–5 hari", "dari brief disetujui sampai landing page tayang"],
-      ["100%", "kode dan akunnya milik Anda"],
+      ["100%", "kode dan akunnya milik Anda saat serah terima"],
     ],
     toolsLabel: "Tools yang kami pakai",
     builtWith: "Dibuat dengan",
@@ -100,10 +101,10 @@ const text = {
     whyTitle: "Sengaja tetap kecil.",
     whySub: "Dua founder, tanpa lapisan di antaranya. Itu sebabnya harga tetap rendah dan jawaban tetap cepat.",
     aboutLabel: "Tentang",
-    aboutTitle: "Tools yang bagus tidak seharusnya hanya untuk perusahaan besar.",
-    aboutP1: "Toko di ujung jalan yang punya website jelas, asisten yang menjawab tengah malam, dan dashboard berisi penjualan kemarin akan bersaing dengan cara yang berbeda.",
+    aboutTitle: "Tools yang bagus tidak seharusnya bergantung pada besar kecilnya perusahaan.",
+    aboutP1: "Toko di ujung jalan yang punya website jelas, asisten yang menjawab tengah malam, dan dashboard berisi penjualan kemarin akan bersaing dengan cara yang berbeda. Begitu juga perusahaan berisi lima puluh orang yang laporannya akhirnya tersusun sendiri.",
     aboutP1strong: "Semua itu tidak lagi butuh anggaran besar. Yang dibutuhkan adalah orang yang tahu cara membangunnya dengan benar.",
-    aboutP2: `Itulah ide di balik ${site.name}, singkatan dari ${site.expansion}: tools digital yang dibuat dengan baik, dengan ukuran dan harga untuk bisnis dengan lima karyawan, bukan lima ratus. Studio ini sengaja kami jaga tetap kecil, supaya orang yang Anda briefing adalah orang yang membangunnya.`,
+    aboutP2: `Itulah ide di balik ${site.name}, singkatan dari ${site.expansion}: tools digital yang dibuat dengan baik untuk semua jenis bisnis dan perusahaan, dengan ukuran dan harga yang pas untuk toko berisi lima orang maupun perusahaan berisi ratusan orang. Studio ini sengaja kami jaga tetap kecil, supaya orang yang Anda briefing adalah orang yang membangunnya.`,
     aboutP3: "Kami berbasis di Indonesia dan bekerja dalam Bahasa Indonesia dan Inggris. Setiap demo di situs ini didesain, dibangun, dan masih dijalankan oleh kami berdua, jadi yang Anda lihat adalah persis yang akan Anda dapat.",
     aboutProfile: "Baca profil studio",
     teamTitle: founders.length > 1 ? "Dua founder. Tanpa perantara." : "Dipimpin founder. Tanpa perantara.",
@@ -113,6 +114,12 @@ const text = {
     faqSub: "Ada pertanyaan lain? Quartermaster di pojok siap menjawab siang dan malam.",
   },
 };
+
+/** The title, description and share card come from the layout; the home page adds its own address. */
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await getLang();
+  return { alternates: { canonical: localize(lang, "/"), languages: languageAlternates("/") } };
+}
 
 export default async function HomePage() {
   const lang = await getLang();

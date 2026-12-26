@@ -75,7 +75,7 @@ export const servicesId: Record<string, ServiceText> = {
       },
       {
         q: "Bagaimana dengan domain dan hosting?",
-        a: "Kami daftarkan atau sambungkan domain atas nama Anda dan deploy ke hosting yang cocok. Kebanyakan website kecil cukup di tier gratis. Kalau ada yang berbayar, ditagih sesuai biaya asli dan disepakati dulu.",
+        a: "Kami daftarkan atau sambungkan domain atas nama Anda dan deploy ke hosting yang cocok dan memang mengizinkan pemakaian bisnis. Biaya hosting website kecil tergolong ringan, dan angkanya Anda lihat sebelum setuju: ditagih sesuai biaya asli, tanpa markup.",
       },
       {
         q: "Bisa bangun ulang website yang sudah ada?",
@@ -259,7 +259,7 @@ export const servicesId: Record<string, ServiceText> = {
       },
       {
         q: "Otomasinya berjalan di mana?",
-        a: "Di layanan cloud yang terdaftar atas nama Anda. Banyak workflow kecil muat di tier gratis. Pemakaian berbayar ditagih sesuai biaya asli dan diperkirakan di awal.",
+        a: "Di layanan cloud yang terdaftar atas nama Anda. Workflow kecil sering muat di kuota gratis layanan yang memang mengizinkan pemakaian bisnis. Pemakaian berbayar ditagih sesuai biaya asli dan diperkirakan di awal.",
       },
     ],
   },
@@ -417,9 +417,9 @@ export const servicesId: Record<string, ServiceText> = {
 export const alwaysIncludedId = [
   { title: "Harga terbuka, dikunci tertulis", text: "Anda melihat harganya sebelum menghubungi kami. Blueprint mengulangnya bersama scope dan tanggal, dan sejak itu tidak berubah." },
   { title: "Link preview pribadi", text: "Anda melihat pekerjaannya terbentuk sejak hari-hari pertama, bukan menunggu satu kejutan besar." },
-  { title: "Akun atas nama Anda", text: "Domain, hosting, data, dan kode milik Anda sejak hari pertama. Tidak ada yang disandera." },
+  { title: "Akun atas nama Anda", text: "Domain, hosting, dan data dibuka atas nama Anda sejak hari pertama, dan kodenya sepenuhnya milik Anda begitu proyek lunas. Tidak ada yang disandera." },
   { title: "Serah terima yang mudah diikuti", text: "Panduan tertulis singkat dan sesi walkthrough, dengan bahasa sederhana." },
-  { title: `${REVISIONS.included} putaran revisi, dijamin`, text: "Dua putaran perubahan adalah bagian dari setiap proyek. Butuh lebih? Setiap putaran tambahan punya harga yang tertera, jadi tidak ada kejutan." },
+  { title: `${REVISIONS.included} putaran revisi, dijamin`, text: "Dua putaran perubahan adalah bagian dari setiap proyek website, chatbot, dashboard, dan otomasi; video promosi mendapat satu putaran. Butuh lebih? Setiap putaran tambahan punya harga yang tertera, jadi tidak ada kejutan." },
   { title: `Perbaikan gratis ${FIX_DAYS} hari`, text: "Semua kesalahan kami diperbaiki gratis selama dua bulan setelah launch, dan itu tidak pernah memotong jatah revisi Anda." },
   { title: "Langsung ke pembuatnya", text: "Anda bicara dengan dua orang yang mengerjakannya. Tidak ada perantara." },
 ];
