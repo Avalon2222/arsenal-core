@@ -5,12 +5,14 @@ import { PageHead } from "@/components/admin/PageHead";
 import { adminText } from "@/components/admin/text";
 import { CURRENCIES, formatMoney } from "@/content/pricing";
 import { briefCounts, isBriefStatus, listBriefs } from "@/lib/analytics/queries";
+import { isAdmin } from "@/lib/auth/current";
 import { localize } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
 
 export const metadata: Metadata = { title: "Briefs" };
 
 export default async function BriefsPage({ searchParams }: PageProps<"/[lang]/admin/briefs">) {
+  if (!(await isAdmin())) return null;
   const lang = await getLang();
   const t = adminText[lang].briefs;
   const params = await searchParams;

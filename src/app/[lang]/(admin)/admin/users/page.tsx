@@ -3,13 +3,14 @@ import { PageHead } from "@/components/admin/PageHead";
 import { adminText } from "@/components/admin/text";
 import { UserRow } from "@/components/admin/UserRow";
 import { avatarUrl } from "@/lib/auth/avatar";
-import { currentUser } from "@/lib/auth/current";
+import { currentUser, isAdmin } from "@/lib/auth/current";
 import { listUsers } from "@/lib/auth/store";
 import { getLang } from "@/lib/lang";
 
 export const metadata: Metadata = { title: "Users" };
 
 export default async function UsersPage() {
+  if (!(await isAdmin())) return null;
   const lang = await getLang();
   const t = adminText[lang].users;
   const me = await currentUser();

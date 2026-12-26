@@ -12,6 +12,7 @@ import { RangePicker } from "@/components/admin/RangePicker";
 import { rangeFromSearch } from "@/components/admin/range";
 import { adminText } from "@/components/admin/text";
 import { byColumn, funnel, heatmap, listBriefs, live, recentQuestions, series, topCountries, topEvents, topPages, topSources, totals } from "@/lib/analytics/queries";
+import { isAdmin } from "@/lib/auth/current";
 import { countryName, flagOf, formatDuration, formatNumber, formatPercent, timeAgo } from "@/lib/format";
 import { localize } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
@@ -20,6 +21,7 @@ import { listChats } from "@/lib/whatsapp/store";
 export const metadata: Metadata = { title: "Dashboard" };
 
 export default async function OverviewPage({ searchParams }: PageProps<"/[lang]/admin">) {
+  if (!(await isAdmin())) return null;
   const lang = await getLang();
   const t = adminText[lang];
   const range = rangeFromSearch(await searchParams);

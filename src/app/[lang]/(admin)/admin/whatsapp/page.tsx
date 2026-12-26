@@ -7,6 +7,7 @@ import { ThreadScroll, WhatsappDelete, WhatsappReply, WhatsappText } from "@/com
 import { Icon } from "@/components/Icon";
 import { whatsappDisplay } from "@/content/site";
 import { whatsappBotAction, whatsappDoneAction } from "@/lib/auth/admin-actions";
+import { isAdmin } from "@/lib/auth/current";
 import { formatDateTime, formatNumber, timeAgo } from "@/lib/format";
 import { localize } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n";
@@ -28,6 +29,7 @@ const nameOf = (chat: WaChat) => chat.name || phoneText(chat.phone) || "WhatsApp
 const kindText = (t: Words, kind: string) => (kind === "text" || kind === "button" || kind === "interactive" || kind === "template" ? "" : t.kinds[kind as keyof Words["kinds"]] || t.kinds.other);
 
 export default async function WhatsappPage({ searchParams }: PageProps<"/[lang]/admin/whatsapp">) {
+  if (!(await isAdmin())) return null;
   const lang = await getLang();
   const t = adminText[lang].whatsapp;
   const picked = Number((await searchParams).chat) || 0;

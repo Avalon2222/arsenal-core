@@ -9,6 +9,7 @@ import { RangePicker } from "@/components/admin/RangePicker";
 import { rangeFromSearch } from "@/components/admin/range";
 import { adminText } from "@/components/admin/text";
 import { byColumn, heatmap, series, topCampaigns, topCities, topCountries, topEvents, topPages, topReferrers, topSources } from "@/lib/analytics/queries";
+import { isAdmin } from "@/lib/auth/current";
 import { countryName, flagOf, formatDuration, formatNumber } from "@/lib/format";
 import { localize } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
@@ -16,6 +17,7 @@ import { getLang } from "@/lib/lang";
 export const metadata: Metadata = { title: "Visitors" };
 
 export default async function VisitorsPage({ searchParams }: PageProps<"/[lang]/admin/visitors">) {
+  if (!(await isAdmin())) return null;
   const lang = await getLang();
   const t = adminText[lang];
   const range = rangeFromSearch(await searchParams);
