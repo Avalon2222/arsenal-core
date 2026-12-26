@@ -8,7 +8,7 @@ import { services } from "../src/content/services.ts";
 import { site, siteFor } from "../src/content/site.ts";
 import { conceptCases } from "../src/content/cases/index.ts";
 import { BUNDLES, CARE, CARE_YEAR, CURRENCIES, formatMoney, REVISIONS, SINGLE, VIDEO } from "../src/content/pricing.ts";
-import { conceptWorkFor, mainWorkFor, work } from "../src/content/work.ts";
+import { conceptWorkFor, demoLink, mainWorkFor, work } from "../src/content/work.ts";
 
 const cases: [string, string][] = [
   ["How much is a landing page?", "price:websites"],
@@ -329,6 +329,18 @@ test("the portfolio only shows concept projects, and every service points at rea
   assert.ok(work.every((item) => item.concept), "only concept projects belong on the studio site");
   for (const service of services) {
     for (const slug of service.work) assert.ok(work.some((item) => item.slug === slug), `${service.slug} lists unknown work "${slug}"`);
+  }
+});
+
+test("a demo opened from the site starts in the language of the page", () => {
+  assert.equal(demoLink("https://kos.adfastones.com", "id"), "https://kos.adfastones.com/?lang=id");
+  assert.equal(demoLink("https://kos.adfastones.com/", "en"), "https://kos.adfastones.com/?lang=en");
+  assert.match(quickAnswer("Can I see some examples?").reply, /\.adfastones\.com\/\?lang=en\)/);
+  assert.match(quickAnswer("boleh lihat contoh karyanya?").reply, /\.adfastones\.com\/\?lang=id\)/);
+  assert.match(quickAnswer("gua punya laundry, enaknya ambil paket apa?").reply, /\.adfastones\.com\/\?lang=id\)/);
+  // No answer links a demo without it.
+  for (const question of ["Can I see some examples?", "boleh lihat contoh karyanya?", "I run a dental clinic, what do you suggest?"]) {
+    assert.doesNotMatch(quickAnswer(question).reply, /\.adfastones\.com\/?\)/, question);
   }
 });
 

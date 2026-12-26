@@ -1,6 +1,6 @@
 import { getImageProps } from "next/image";
 import { servicesFor } from "@/content/services";
-import { conceptWorkFor, primaryService } from "@/content/work";
+import { conceptWorkFor, demoLink, primaryService } from "@/content/work";
 import type { Lang } from "@/lib/i18n";
 import { workImages } from "@/lib/workImages";
 
@@ -16,6 +16,8 @@ export type GateDemo = {
   group: string;
   hook: string;
   live: string;
+  /** The link that opens it, in the language of the page. */
+  open: string;
   /** The address as shown in the browser frame. */
   address: string;
   /** A small copy of the screenshot, and a set of small ones to pick from for a stone. */
@@ -52,6 +54,7 @@ export function gateDemos(lang: Lang): GateDemo[] {
         group: primaryService(item),
         hook: item.hook,
         live: item.live,
+        open: demoLink(item.live, lang),
         address: item.live.replace(/^https?:\/\//, "").replace(/\/$/, ""),
         thumb: sized(THUMB_WIDTH),
         stone: small.split(", ").filter((entry) => STONE_WIDTHS.some((width) => entry.endsWith(` ${width}w`))).join(", "),

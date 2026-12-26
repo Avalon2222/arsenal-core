@@ -14,7 +14,7 @@ import { contactChannels, site, siteText, whatsappLink } from "../../content/sit
 import { firstNameOf, statusWord } from "./person.ts";
 import type { Person } from "./person.ts";
 import { founders } from "../../content/team.ts";
-import { conceptWorkFor } from "../../content/work.ts";
+import { conceptWorkFor, demoLink } from "../../content/work.ts";
 
 export type Lang = "en" | "id";
 
@@ -303,7 +303,7 @@ function workAnswer(lang: Lang, industry?: Industry): string {
   const all = conceptWorkFor(lang);
   const close = industry ? industry.work.map((slug) => all.find((item) => item.slug === slug)).filter((item) => item !== undefined) : [];
   const items = close.length ? close : all.slice(0, 4);
-  const lines = items.map((item) => `- **[${item.title}](${item.live})** (${item.kind})`).join("\n");
+  const lines = items.map((item) => `- **[${item.title}](${demoLink(item.live, lang)})** (${item.kind})`).join("\n");
   if (industry && close.length) {
     return lang === "id"
       ? `Proyek konsep yang paling dekat dengan ${industry.name.id}:\n\n${lines}\n\nSemuanya produk live untuk bisnis fiktif, bukan karya klien. [Lihat semua karya](/work).`
@@ -397,7 +397,7 @@ function recommendAnswer(lang: Lang, money: Money, onWhatsapp: boolean, industry
       .filter((item) => industry.work.includes(item.slug))
       .sort((a, b) => industry.work.indexOf(a.slug) - industry.work.indexOf(b.slug))
       .slice(0, 2)
-      .map((item) => `[${item.title}](${item.live})`)
+      .map((item) => `[${item.title}](${demoLink(item.live, lang)})`)
       .join(lang === "id" ? " dan " : " and ");
     const smaller = BUNDLES[BUNDLES.indexOf(bundle) - 1];
     const lighter = smaller

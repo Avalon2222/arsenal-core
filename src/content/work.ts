@@ -62,6 +62,14 @@ export function primaryService(item: Pick<WorkItem, "services">): string {
   return item.services[0] ?? "websites";
 }
 
+/**
+ * The link that opens a demo from this site. The demo starts in the language of the page
+ * it was opened from, instead of guessing from the browser; a demo with one language ignores it.
+ */
+export function demoLink(live: string, lang: Lang): string {
+  return `${live.replace(/\/$/, "")}/?lang=${lang}`;
+}
+
 export function workList(lang: Lang): WorkItem[] {
   return lang === "id" ? workIdList : work;
 }

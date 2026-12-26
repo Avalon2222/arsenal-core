@@ -648,7 +648,7 @@ export function Gate({ demos, stones, lead, focus, groups }: { demos: GateDemo[]
             </div>
 
             <div className="room-view">
-              <a className="shot room-shot" href={current.live} target="_blank" rel="noopener" aria-label={`${current.title}. ${t.openFull}, ${t.newTab}`} onPointerDown={onSwipeStart} onPointerUp={onSwipeEnd} onPointerCancel={() => (swipeRef.current = null)} onClick={onShotClick}>
+              <a className="shot room-shot" href={current.open} target="_blank" rel="noopener" aria-label={`${current.title}. ${t.openFull}, ${t.newTab}`} onPointerDown={onSwipeStart} onPointerUp={onSwipeEnd} onPointerCancel={() => (swipeRef.current = null)} onClick={onShotClick}>
                 <span className="shot-bar" aria-hidden="true">
                   <i />
                   <i />
@@ -706,7 +706,7 @@ export function Gate({ demos, stones, lead, focus, groups }: { demos: GateDemo[]
               <h3>{current.title}</h3>
               <p className="room-hook">{current.hook}</p>
               <div className="cta-row">
-                <a className="btn btn-primary" href={current.live} target="_blank" rel="noopener">
+                <a className="btn btn-primary" href={current.open} target="_blank" rel="noopener">
                   {t.openFull}
                   <Icon name="arrow-up" />
                 </a>
