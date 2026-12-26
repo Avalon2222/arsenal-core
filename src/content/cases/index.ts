@@ -24,7 +24,7 @@ import tepatShift from "./tepat-shift.ts";
 import tilikTransfer from "./tilik-transfer.ts";
 
 /**
- * Concept projects: demos built for fictional small businesses, one per service.
+ * Concept projects: demos built for fictional businesses, one per service.
  * To add one, create content/cases/<slug>.ts (see the ConceptCase type), import it
  * here and add it to the list. The order here is the order on the site.
  */

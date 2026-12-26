@@ -28,7 +28,7 @@ export const site = {
   initials: COMPANY_INITIALS,
   url: SITE_URL,
   tagline: "Digital tools that earn their keep.",
-  description: `${COMPANY_NAME} (${COMPANY_EXPANSION}) is a two-person studio that builds websites, AI chatbots, data dashboards and automations for small businesses. Clear scope, a price agreed upfront, delivered in days.`,
+  description: `${COMPANY_NAME} (${COMPANY_EXPANSION}) is a two-person studio that builds websites, AI chatbots, data dashboards and automations for every type of business and company. Clear scope, a price agreed upfront, delivered in days.`,
   base: "Indonesia",
   languages: "English and Bahasa Indonesia",
   founded: 2026,
@@ -87,7 +87,7 @@ export const siteText = {
   },
   id: {
     tagline: "Teknologi digital yang benar-benar menghasilkan.",
-    description: `${COMPANY_NAME} (${COMPANY_EXPANSION}) adalah studio dua orang yang membuat website, chatbot AI, dashboard data, dan otomasi untuk bisnis kecil. Scope jelas, harga disepakati di awal, selesai dalam hitungan hari.`,
+    description: `${COMPANY_NAME} (${COMPANY_EXPANSION}) adalah studio dua orang yang membuat website, chatbot AI, dashboard data, dan otomasi untuk semua jenis bisnis dan perusahaan. Scope jelas, harga disepakati di awal, selesai dalam hitungan hari.`,
     base: "Indonesia",
     languages: "Bahasa Indonesia dan Inggris",
     deposit: "50% di awal, 50% saat launch",

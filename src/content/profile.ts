@@ -180,7 +180,7 @@ const en: ProfileText = {
     references: "References",
   },
   lead: [
-    `(short for ${COMPANY_EXPANSION}) is an independent digital services studio based in Indonesia. It designs and builds websites, AI chatbots, data dashboards and workflow automations for small businesses, and offers monthly care plans for what it builds.[^home]`,
+    `(short for ${COMPANY_EXPANSION}) is an independent digital services studio based in Indonesia. It designs and builds websites, AI chatbots, data dashboards and workflow automations for every type of business and company, and offers monthly care plans for what it builds.[^home]`,
     "The studio was officially founded on 22 December 2026 by Adam Mucoffa and Alfarez Prajantoro, and the two founders are its whole team.[^about][^records] It works remotely, in English and Bahasa Indonesia.[^faq]",
     `${COMPANY_NAME} is a new studio and has not published client work yet. Its portfolio consists of {count} concept projects: working demos, open to anyone, built for fictional businesses.[^work][^faq]`,
   ],
@@ -194,7 +194,7 @@ const en: ProfileText = {
     founders: "Founders",
     base: "Based in",
     area: "Clients",
-    areaValue: "Small businesses, served remotely",
+    areaValue: "Every type of business and company, served remotely",
     team: "Team",
     teamValue: "2 people",
     languages: "Languages",
@@ -281,7 +281,7 @@ const en: ProfileText = {
   },
   projects: {
     paragraphs: [
-      "Because the studio is new, its portfolio shows concept projects in place of client work: complete, working products built for fictional small businesses. Each one carries a “Concept project” label on the website and can be opened and tried by anyone.[^work][^faq]",
+      "Because the studio is new, its portfolio shows concept projects in place of client work: complete, working products built for fictional businesses. Each one carries a “Concept project” label on the website and can be opened and tried by anyone.[^work][^faq]",
       "The portfolio currently holds {count} of them. The main project is Sangga Wastu, a website for a design and build contractor whose opening scene turns a working drawing into a finished house as the visitor scrolls.[^work]",
     ],
     columns: { project: "Project", type: "Type", stack: "Built with", demo: "Demo" },
@@ -345,7 +345,7 @@ const id: ProfileText = {
     references: "Referensi",
   },
   lead: [
-    `(singkatan dari ${COMPANY_EXPANSION}) adalah studio layanan digital independen yang berbasis di Indonesia. Studio ini merancang dan membangun website, chatbot AI, dashboard data, dan otomasi workflow untuk bisnis kecil, serta menyediakan paket perawatan bulanan untuk hasil kerjanya.[^home]`,
+    `(singkatan dari ${COMPANY_EXPANSION}) adalah studio layanan digital independen yang berbasis di Indonesia. Studio ini merancang dan membangun website, chatbot AI, dashboard data, dan otomasi workflow untuk semua jenis bisnis dan perusahaan, serta menyediakan paket perawatan bulanan untuk hasil kerjanya.[^home]`,
     "Studio ini resmi didirikan pada 22 Desember 2026 oleh Adam Mucoffa dan Alfarez Prajantoro, dan kedua pendiri itu adalah seluruh timnya.[^about][^records] Pekerjaannya dilakukan secara remote, dalam Bahasa Indonesia dan Inggris.[^faq]",
     `${COMPANY_NAME} adalah studio baru dan belum memublikasikan karya klien. Portofolionya berisi {count} proyek konsep: demo yang benar-benar berjalan, bisa dibuka siapa saja, dan dibuat untuk bisnis fiktif.[^work][^faq]`,
   ],
@@ -359,7 +359,7 @@ const id: ProfileText = {
     founders: "Pendiri",
     base: "Berbasis di",
     area: "Klien",
-    areaValue: "Bisnis kecil, dilayani secara remote",
+    areaValue: "Semua jenis bisnis dan perusahaan, dilayani secara remote",
     team: "Tim",
     teamValue: "2 orang",
     languages: "Bahasa",
@@ -446,7 +446,7 @@ const id: ProfileText = {
   },
   projects: {
     paragraphs: [
-      "Karena studio ini baru, portofolionya menampilkan proyek konsep sebagai pengganti karya klien: produk utuh yang benar-benar berjalan, dibuat untuk bisnis kecil fiktif. Di situs, setiap proyek diberi label “Proyek konsep” dan bisa dibuka serta dicoba siapa saja.[^work][^faq]",
+      "Karena studio ini baru, portofolionya menampilkan proyek konsep sebagai pengganti karya klien: produk utuh yang benar-benar berjalan, dibuat untuk bisnis fiktif. Di situs, setiap proyek diberi label “Proyek konsep” dan bisa dibuka serta dicoba siapa saja.[^work][^faq]",
       "Saat ini jumlahnya {count}. Proyek utamanya adalah Sangga Wastu, website kontraktor design & build yang adegan pembukanya mengubah gambar kerja menjadi rumah jadi selama pengunjung melakukan scroll.[^work]",
     ],
     columns: { project: "Proyek", type: "Jenis", stack: "Dibuat dengan", demo: "Demo" },

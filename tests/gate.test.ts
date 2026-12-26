@@ -2,39 +2,60 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { GATE_FOCUS, GATE_LEAD, GATE_STONES } from "../src/content/gate.ts";
 import { conceptWork } from "../src/content/work.ts";
-import { ARCH_BOX, ARCH_INNER, ARCH_OUTER, KEY_SCALE, KEY_TRANSFORM, LEG_DEPTH, LEG_DEPTH_TALL, archLegs, archStones } from "../src/lib/arch.ts";
+import { ARCH_BOX, ARCH_OUTER, TALL, WIDE, archLegs, keyScale, keyTransform, wheelAngle, wheelPlace, wheelStone, wheelStones, wheelTop } from "../src/lib/arch.ts";
 import { KEYSTONE_PATH } from "../src/lib/keystone.ts";
 
 const numbers = (text: string) => (text.match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
 
-test("the arch has one stone for each demo on it, mirrored around the keystone", () => {
-  const stones = archStones(4);
-  assert.equal(stones.length, GATE_STONES.length);
-  assert.deepEqual(
-    stones.map((stone) => stone.side),
-    ["left", "left", "left", "left", "right", "right", "right", "right"],
-  );
-  for (let index = 0; index < 4; index++) {
-    const left = stones[index]!;
-    const right = stones[stones.length - 1 - index]!;
-    assert.ok(Math.abs(left.box.x + right.box.x + right.box.width) < 0.02, "boxes mirror each other");
-    assert.equal(left.box.y, right.box.y);
-    assert.equal(left.box.width, right.box.width);
-    assert.ok(Math.abs(left.out.x + right.out.x) < 0.002 && left.out.y === right.out.y);
+const BUILDS = { WIDE, TALL };
+
+test("the stones fill half a circle, with one place at the top for the keystone", () => {
+  for (const [name, build] of Object.entries(BUILDS)) {
+    assert.equal((180 / build.pitch) % 1, 0, `${name}: half a circle holds a whole number of stones`);
+    assert.equal(wheelAngle(build, wheelTop(build)), 0, `${name}: a place at the top`);
+    assert.ok(wheelStones(build) * build.pitch - 180 === 2 * build.pitch, `${name}: two stones wait out of sight`);
+  }
+  // On the wide arch the demos of GATE_STONES stand left and right of the keystone when the page opens.
+  assert.equal(180 / WIDE.pitch - 1, GATE_STONES.length);
+});
+
+test("a stone changes its demo only where nobody can see it", () => {
+  for (const [name, build] of Object.entries(BUILDS)) {
+    const stones = wheelStones(build);
+    const hidden = 90 + build.pitch / 2;
+    const places = Array.from({ length: stones }, (_, stone) => wheelPlace(build, stone, 0));
+    for (let step = 1; step <= 4000; step++) {
+      const turn = step / 100;
+      const now = places.map((_, stone) => wheelPlace(build, stone, turn));
+      assert.equal(new Set(now).size, stones, `${name}: every stone has a place of its own`);
+      now.forEach((place, stone) => {
+        const angle = wheelAngle(build, place, turn);
+        assert.ok(Math.abs(angle) <= (stones * build.pitch) / 2 + 1e-6, `${name}: stone ${stone} at ${angle}`);
+        if (place === places[stone]) return;
+        assert.equal(place, places[stone]! + stones, `${name}: it goes on one round further`);
+        assert.ok(wheelAngle(build, places[stone]!, turn) <= -hidden, `${name}: it had gone down on the left`);
+        assert.ok(angle >= hidden, `${name}: it starts again below the springline on the right`);
+        places[stone] = place;
+      });
+    }
+    // Against the clock: as the wheel turns, a place moves to the left.
+    assert.ok(wheelAngle(build, 3, 1) < wheelAngle(build, 3, 0));
   }
 });
 
-test("every stone lies in the ring, above the springline, and has a label spot on the drawing", () => {
-  for (const stone of archStones(4)) {
-    const { x, y, width, height } = stone.box;
-    assert.ok(x >= -ARCH_OUTER - 0.01 && x + width <= ARCH_OUTER + 0.01);
-    assert.ok(y >= -ARCH_OUTER - 0.01 && y + height <= 0.01);
-    // No stone reaches across the middle, where the keystone stands.
-    assert.ok(stone.side === "left" ? x + width < 0 : x > 0);
-    assert.ok(stone.at.x > 0 && stone.at.x < 1 && stone.at.y > 0 && stone.at.y < 1);
-    assert.ok(Math.abs(Math.hypot(stone.out.x, stone.out.y) - 1) < 0.01);
-    assert.ok(stone.out.y <= 0, "a chosen stone moves up and outwards, never down");
-    assert.doesNotMatch(stone.d, /NaN|undefined/);
+test("the picture on a stone covers it at every angle", () => {
+  for (const build of Object.values(BUILDS)) {
+    const { box, d, clip, face } = wheelStone(build);
+    assert.doesNotMatch(d + clip, /NaN|undefined/);
+    const centre = { x: face.x + face.size / 2, y: face.y + face.size / 2 };
+    assert.ok(Math.abs(centre.x - box.width / 2) < 0.02, "the picture turns around the axis of the stone");
+    const corners = numbers(clip);
+    for (let index = 0; index < corners.length; index += 2) {
+      const x = (corners[index]! / 100) * box.width;
+      const y = (corners[index + 1]! / 100) * box.height;
+      assert.ok(x > -0.1 && x < box.width + 0.1 && y > -0.1 && y < box.height + 0.1);
+      assert.ok(Math.hypot(x - centre.x, y - centre.y) <= face.size / 2, "inside the circle the turning picture always covers");
+    }
   }
 });
 
@@ -42,36 +63,36 @@ test("the keystone is the brand mark itself, enlarged into its slot", () => {
   // The first move and the two line ends of the mark give its four corners.
   const [left, top, , , , , , right, , bottomRight, bottom] = numbers(KEYSTONE_PATH);
   assert.equal((left! + right!) / 2, 32, "the mark is centred in its 64 box");
-  const [shiftX, shiftY, scale] = numbers(KEY_TRANSFORM);
-  assert.ok(Math.abs(scale! - KEY_SCALE) < 0.001);
-  // Centred on the axis of the arch, and standing a little proud of the ring at both ends.
-  assert.ok(Math.abs(shiftX! + 32 * scale!) < 0.05);
-  const topY = shiftY! + top! * scale!;
-  const bottomY = shiftY! + bottom! * scale!;
-  assert.ok(topY < -ARCH_OUTER && topY > -ARCH_OUTER - 80, `top of the keystone at ${topY}`);
-  assert.ok(bottomY > -ARCH_INNER && bottomY < -ARCH_INNER + 60, `bottom of the keystone at ${bottomY}`);
-  // The neighbouring stones start beside it, not under it.
-  const halfBottom = (bottomRight! - 32) * scale!;
-  const stones = archStones(4);
-  const beside = stones[4]!;
-  assert.ok(beside.box.x > halfBottom, "the first stone on the right clears the keystone at its narrow end");
+  for (const [name, build] of Object.entries(BUILDS)) {
+    const [shiftX, shiftY, scale] = numbers(keyTransform(build));
+    assert.ok(Math.abs(scale! - keyScale(build)) < 0.001);
+    // Centred on the axis of the arch, and standing a little proud of the ring at both ends.
+    assert.ok(Math.abs(shiftX! + 32 * scale!) < 0.05);
+    const topY = shiftY! + top! * scale!;
+    const bottomY = shiftY! + bottom! * scale!;
+    assert.ok(topY < -ARCH_OUTER && topY > ARCH_BOX.y, `${name}: top of the keystone at ${topY}`);
+    assert.ok(bottomY > -build.inner && bottomY < -build.inner + 60, `${name}: bottom of the keystone at ${bottomY}`);
+    // It hides most of the stone that passes behind it.
+    const cover = (Math.atan2((bottomRight! - 32) * scale!, -bottomY) * 180) / Math.PI;
+    assert.ok(cover > (build.pitch / 2) * 0.7 && cover <= build.pitch / 2, `${name}: the keystone covers ${cover} degrees on each side`);
+  }
 });
 
 test("the legs run from the springline to their depth, on both sides", () => {
-  for (const [blocks, depth] of [
-    [3, LEG_DEPTH],
-    [7, LEG_DEPTH_TALL],
+  for (const [blocks, build] of [
+    [3, WIDE],
+    [7, TALL],
   ] as const) {
-    const legs = archLegs(blocks, depth);
+    const legs = archLegs(build, blocks);
     assert.equal(legs.length, blocks * 2);
     for (const leg of legs) {
-      assert.ok(leg.y > 0 && leg.y + leg.height <= depth + 0.01);
-      assert.equal(leg.width, ARCH_OUTER - ARCH_INNER);
-      assert.ok(leg.x === -ARCH_OUTER || leg.x === ARCH_INNER);
+      assert.ok(leg.y > 0 && leg.y + leg.height <= build.legs + 0.01);
+      assert.equal(leg.width, ARCH_OUTER - build.inner);
+      assert.ok(leg.x === -ARCH_OUTER || leg.x === build.inner);
     }
-    assert.ok(Math.abs(Math.max(...legs.map((leg) => leg.y + leg.height)) - depth) < 0.5);
+    assert.ok(Math.abs(Math.max(...legs.map((leg) => leg.y + leg.height)) - build.legs) < 0.5);
   }
-  assert.ok(ARCH_BOX.y + ARCH_BOX.height >= LEG_DEPTH, "the drawing has room for the legs");
+  assert.ok(ARCH_BOX.y + ARCH_BOX.height >= WIDE.legs, "the drawing has room for the legs");
 });
 
 test("each stone carries a concept demo that is live on our own domain and has a screenshot", () => {

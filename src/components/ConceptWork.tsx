@@ -6,12 +6,12 @@ const text = {
   en: {
     label: "Concept projects",
     title: "Built for businesses like yours.",
-    note: "Each demo below was made for a fictional small business, so you can try the real thing before asking for a quote. The businesses are invented. The products are live.",
+    note: "Each demo below was made for a fictional business, so you can try the real thing before asking for a quote. The businesses are invented. The products are live.",
   },
   id: {
     label: "Proyek konsep",
     title: "Dibuat untuk bisnis seperti milik Anda.",
-    note: "Setiap demo di bawah ini dibuat untuk satu bisnis kecil fiktif, supaya Anda bisa mencoba hasil nyatanya sebelum meminta penawaran. Bisnisnya rekaan. Produknya benar-benar live.",
+    note: "Setiap demo di bawah ini dibuat untuk satu bisnis fiktif, supaya Anda bisa mencoba hasil nyatanya sebelum meminta penawaran. Bisnisnya rekaan. Produknya benar-benar live.",
   },
 };
 

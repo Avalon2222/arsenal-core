@@ -4316,30 +4316,96 @@ fieldset.field {
   width: 13px;
   height: 13px;
 }
+.pal-esc-word {
+  display: none;
+}
+/* On a phone the search is a small card under the header: four rows, and the rest is a swipe away.
+   The page stays visible around it. */
 @media (max-width: 639px) {
   .pal-root {
-    padding: 8px;
+    padding: calc(var(--header) + 8px) 12px 12px;
+  }
+  .pal-backdrop {
+    background: rgba(4, 6, 12, 0.4);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
   .pal {
+    width: min(420px, 100%);
     border-radius: 16px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   }
   .pal-head {
-    padding-left: 14px;
+    gap: 9px;
+    padding: 3px 8px 3px 13px;
+  }
+  .pal-search-ic {
+    width: 17px;
+    height: 17px;
   }
   .pal-input {
+    height: 42px;
+    /* Below 16px an iPhone zooms into the page when the field gets the focus. */
     font-size: 16px;
   }
-  .pal-body {
-    max-height: calc(100dvh - 150px);
-  }
-  .pal-tag,
-  .pal-foot-demo,
   .pal-esc {
+    min-height: 32px;
+    border-color: transparent;
+    background: transparent;
+    font-size: 10.5px;
+  }
+  .pal-esc-key {
     display: none;
   }
+  .pal-esc-word {
+    display: inline;
+  }
+  .pal-body {
+    /* Four and a half rows: the cut one shows that there is more. */
+    max-height: min(212px, calc(var(--view, 100dvh) - var(--header) - 76px));
+    padding: 4px 6px 6px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .pal-group {
+    padding: 8px 8px 3px;
+    font-size: 9.5px;
+  }
+  .pal-item {
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    gap: 10px;
+    min-height: 42px;
+    padding: 5px 8px 5px 7px;
+    border-radius: 10px;
+  }
+  .pal-ic {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+  }
+  .pal-ic .ic {
+    width: 14px;
+    height: 14px;
+  }
+  .pal-title {
+    font-size: 14px;
+  }
+  .pal-live {
+    padding: 4px 8px;
+    font-size: 9.5px;
+  }
+  .pal-ai {
+    margin: 4px 2px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+  }
+  .pal-empty {
+    padding: 12px 8px 4px;
+    font-size: 13px;
+  }
+  .pal-item:not(.pal-from-ai) .pal-sub,
+  .pal-tag,
   .pal-foot {
-    gap: 12px;
-    padding: 8px 14px;
+    display: none;
   }
   .search-open .fab {
     opacity: 0;

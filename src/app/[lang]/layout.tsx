@@ -29,8 +29,8 @@ export function generateStaticParams() {
 }
 
 const titles: Record<Lang, string> = {
-  en: "Websites, AI chatbots and dashboards for small businesses",
-  id: "Website, chatbot AI, dan dashboard untuk bisnis kecil",
+  en: "Websites, AI chatbots and dashboards for every type of business and company",
+  id: "Website, chatbot AI, dan dashboard untuk semua jenis bisnis dan perusahaan",
 };
 
 export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {

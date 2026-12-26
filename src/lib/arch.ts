@@ -2,49 +2,59 @@
  * The geometry of the arch on the home page.
  *
  * The brand mark is a keystone, the top stone that locks an arch. Here the arch is drawn in full:
- * the mark itself sits at the top, scaled up, and the stones on both sides each carry one demo.
+ * the mark itself sits at the top, scaled up, and the stones that turn behind it each carry one demo.
  * Everything is in one coordinate system: the centre of the arch is (0, 0), y grows downwards and
  * the springline (where the curve ends and the legs begin) is y = 0.
  */
 
-/** Outer and inner radius of the ring of stones. */
+/** Outer radius of the ring of stones. */
 export const ARCH_OUTER = 1000;
-export const ARCH_INNER = 720;
 
-/** The keystone runs a little past the ring on both sides, the way a real one does. */
-const KEY_TOP = 1040;
-const KEY_BOTTOM = 690;
+/**
+ * The arch comes in two builds. On a wide screen the ring is slender and leaves room for the headline
+ * inside it. On a phone the ring is much deeper and has fewer, larger stones, so a demo can be
+ * recognised and hit with a thumb.
+ */
+export type ArchBuild = {
+  /** Inner radius of the ring. */
+  inner: number;
+  /** The angle from one stone to the next; half a circle holds a whole number of them. */
+  pitch: number;
+  /** The keystone runs a little past the ring on both sides, the way a real one does. */
+  key: { top: number; bottom: number };
+  /** How far below the springline the legs run. */
+  legs: number;
+};
 
-/** The mark in its own 64 × 64 box (see lib/keystone.ts): corners of the stone, top and bottom. */
-const MARK = { top: 13.82, bottom: 51.99, halfTop: 17.59, halfBottom: 9.61, centre: 32 };
+export const WIDE: ArchBuild = { inner: 720, pitch: 20, key: { top: 1040, bottom: 690 }, legs: 600 };
+/**
+ * On an upright screen the arch rests as a fan above the headline, without legs. They come down when
+ * the walk begins, and then reach far enough for the passage to be as tall as a phone.
+ */
+export const TALL: ArchBuild = { inner: 560, pitch: 30, key: { top: 1050, bottom: 520 }, legs: 1500 };
 
-/** How much the mark is enlarged, and where its box lands, so that it fills the keystone slot. */
-export const KEY_SCALE = (KEY_TOP - KEY_BOTTOM) / (MARK.bottom - MARK.top);
-export const KEY_TRANSFORM = `translate(${round(-MARK.centre * KEY_SCALE)} ${round(-KEY_TOP - MARK.top * KEY_SCALE)}) scale(${round(KEY_SCALE, 4)})`;
+export const ARCH_BOX = { x: -1060, y: -1082, width: 2120, height: 1082 + WIDE.legs + 18 };
 
 /** Width of the joints between stones. */
 const JOINT = 9;
 
-/** How far below the springline the legs run. */
-export const LEG_DEPTH = 600;
-
-export const ARCH_BOX = { x: -1060, y: -1082, width: 2120, height: 1082 + LEG_DEPTH + 18 };
-
-export type ArchStone = {
-  /** Outline of the stone. */
-  d: string;
-  /** The smallest upright rectangle around it, for the photo. */
-  box: { x: number; y: number; width: number; height: number };
-  /** Centre of the stone, as a fraction of ARCH_BOX, for a label laid over the drawing. */
-  at: { x: number; y: number };
-  /** The direction away from the centre of the arch: a chosen stone moves out along it. */
-  out: { x: number; y: number };
-  side: "left" | "right";
-};
+/** The mark in its own 64 × 64 box (see lib/keystone.ts): top and bottom of the stone, and its axis. */
+const MARK = { top: 13.82, bottom: 51.99, centre: 32 };
 
 function round(value: number, digits = 2): number {
   const factor = 10 ** digits;
   return Math.round(value * factor) / factor;
+}
+
+/** How much the mark is enlarged so that it fills the keystone slot. */
+export function keyScale({ key }: ArchBuild): number {
+  return (key.top - key.bottom) / (MARK.bottom - MARK.top);
+}
+
+/** The SVG transform that puts the mark into its slot. */
+export function keyTransform(build: ArchBuild): string {
+  const scale = keyScale(build);
+  return `translate(${round(-MARK.centre * scale)} ${round(-build.key.top - MARK.top * scale)}) scale(${round(scale, 4)})`;
 }
 
 /** A point on a circle around the centre: 0° is straight up, positive angles turn to the right. */
@@ -55,94 +65,78 @@ function polar(radius: number, degrees: number): [number, number] {
 
 const point = ([x, y]: [number, number]) => `${round(x)} ${round(y)}`;
 
-/**
- * Where the first stone on the right begins: on a line parallel to the side of the keystone, one
- * joint away from it. The mark's sides are not radii of this arch, so the neighbouring stones follow
- * the mark instead of the other way round.
- */
-function besideKeystone(radius: number): number {
-  const top: [number, number] = [MARK.halfTop * KEY_SCALE, -KEY_TOP];
-  const bottom: [number, number] = [MARK.halfBottom * KEY_SCALE, -KEY_BOTTOM];
-  const along = [bottom[0] - top[0], bottom[1] - top[1]];
-  const length = Math.hypot(along[0]!, along[1]!);
-  // The normal that points to the right of the side, away from the keystone.
-  const normal = [along[1]! / length, -along[0]! / length];
-  const origin = [top[0] + normal[0]! * JOINT, top[1] + normal[1]! * JOINT];
-  // Solve |origin + t * along| = radius for the crossing that lies on the ring.
-  const a = along[0]! ** 2 + along[1]! ** 2;
-  const b = 2 * (origin[0]! * along[0]! + origin[1]! * along[1]!);
-  const c = origin[0]! ** 2 + origin[1]! ** 2 - radius ** 2;
-  const root = Math.sqrt(b * b - 4 * a * c);
-  const candidates = [(-b + root) / (2 * a), (-b - root) / (2 * a)].map((t) => [origin[0]! + t * along[0]!, origin[1]! + t * along[1]!] as [number, number]);
-  const hit = candidates.find(([, y]) => y < 0) ?? candidates[0]!;
-  return (Math.atan2(hit[0], -hit[1]) * 180) / Math.PI;
+export type WheelStone = {
+  /** The smallest rectangle around the stone when it stands at the top of the arch. */
+  box: { x: number; y: number; width: number; height: number };
+  /** Its outline, inside a box of that size. */
+  d: string;
+  /** The same outline as a CSS clip, in percentages of the box, so it scales with the arch. */
+  clip: string;
+  /** The square around the middle of the stone that covers it at every angle: its picture stays upright while the stone turns. */
+  face: { x: number; y: number; size: number };
+};
+
+/** The one shape all stones of the ring share. */
+export function wheelStone({ inner, pitch }: ArchBuild): WheelStone {
+  // The joint is equally wide from the inner to the outer edge, so its angle differs between the two.
+  const half = (radius: number) => pitch / 2 - (Math.asin(JOINT / 2 / radius) * 180) / Math.PI;
+  const outerHalf = half(ARCH_OUTER);
+  const innerHalf = half(inner);
+  const right = polar(ARCH_OUTER, outerHalf)[0];
+  const bottom = polar(inner, innerHalf)[1];
+  const box = { x: -right, y: -ARCH_OUTER, width: right * 2, height: bottom + ARCH_OUTER };
+  const local = ([x, y]: [number, number]) => [x - box.x, y - box.y] as [number, number];
+  const corner = (radius: number, angle: number) => point(local(polar(radius, angle)));
+  const d = `M${corner(ARCH_OUTER, -outerHalf)}A${ARCH_OUTER} ${ARCH_OUTER} 0 0 1 ${corner(ARCH_OUTER, outerHalf)}L${corner(inner, innerHalf)}A${inner} ${inner} 0 0 0 ${corner(inner, -innerHalf)}Z`;
+  const steps = 16;
+  const arc = (radius: number, from: number, to: number) => Array.from({ length: steps + 1 }, (_, index) => local(polar(radius, from + ((to - from) * index) / steps)));
+  const outline = [...arc(ARCH_OUTER, -outerHalf, outerHalf), ...arc(inner, innerHalf, -innerHalf)];
+  const clip = `polygon(${outline.map(([x, y]) => `${round((x / box.width) * 100, 3)}% ${round((y / box.height) * 100, 3)}%`).join(", ")})`;
+  const middle = -(ARCH_OUTER + inner) / 2;
+  const reach = Math.max(...[polar(ARCH_OUTER, outerHalf), polar(inner, innerHalf)].map(([x, y]) => Math.hypot(x, y - middle))) + 3;
+  return {
+    box: { x: round(box.x), y: round(box.y), width: round(box.width), height: round(box.height) },
+    d,
+    clip,
+    face: { x: round(-reach - box.x), y: round(middle - reach - box.y), size: round(reach * 2) },
+  };
 }
 
 /**
- * The stones of one arch, in reading order: up the left leg to the keystone, then down the right.
- * `perSide` stones share each half between the keystone and the springline.
+ * The stones form a wheel around the centre of the arch. One place is always at the top, behind the
+ * keystone, which does not turn. There are two stones more than half a circle needs: they wait out of
+ * sight below the springline, so one is ready to come up on the right while another goes down on the left.
  */
-export function archStones(perSide: number): ArchStone[] {
-  const startOuter = besideKeystone(ARCH_OUTER);
-  const startInner = besideKeystone(ARCH_INNER);
-  const middle = (ARCH_OUTER + ARCH_INNER) / 2;
-  const jointAngle = (JOINT / middle) * (180 / Math.PI);
-  const start = (startOuter + startInner) / 2;
-  const span = (90 - start - jointAngle * (perSide - 1)) / perSide;
+export const wheelStones = ({ pitch }: ArchBuild) => 180 / pitch + 2;
 
-  /** One stone on the right half, or its mirror image on the left. */
-  const stone = (index: number, side: "left" | "right"): ArchStone => {
-    const flip = side === "left" ? -1 : 1;
-    const from = start + index * (span + jointAngle);
-    const to = index === perSide - 1 ? 90 : from + span;
-    const fromOuter = index === 0 ? startOuter : from;
-    const fromInner = index === 0 ? startInner : from;
-    const corners = [polar(ARCH_OUTER, fromOuter), polar(ARCH_OUTER, to), polar(ARCH_INNER, to), polar(ARCH_INNER, fromInner)].map(([x, y]) => [x * flip, y] as [number, number]);
-    // Outer edge away from the keystone, back along the inner edge: clockwise on the right, the other way in the mirror.
-    const [outward, inward] = side === "right" ? [1, 0] : [0, 1];
-    const d = `M${point(corners[0]!)}A${ARCH_OUTER} ${ARCH_OUTER} 0 0 ${outward} ${point(corners[1]!)}L${point(corners[2]!)}A${ARCH_INNER} ${ARCH_INNER} 0 0 ${inward} ${point(corners[3]!)}Z`;
-    const xs = corners.map(([x]) => x);
-    const ys = corners.map(([, y]) => y);
-    const mid = (from + to) / 2;
-    // A label sits towards the outer edge, clear of the middle of the photo.
-    const [cx, cy] = polar(ARCH_INNER + (ARCH_OUTER - ARCH_INNER) * 0.6, mid);
-    const [ox, oy] = polar(1, mid);
-    return {
-      d,
-      box: { x: round(Math.min(...xs)), y: round(Math.min(...ys)), width: round(Math.max(...xs) - Math.min(...xs)), height: round(Math.max(...ys) - Math.min(...ys)) },
-      at: { x: round((cx * flip - ARCH_BOX.x) / ARCH_BOX.width, 4), y: round((cy - ARCH_BOX.y) / ARCH_BOX.height, 4) },
-      out: { x: round(ox * flip, 3), y: round(oy, 3) },
-      side,
-    };
-  };
+/** The place at the top of the arch when the wheel has not turned yet; place 0 is the foot on the left. */
+export const wheelTop = ({ pitch }: ArchBuild) => Math.floor(90 / pitch);
 
-  const order = Array.from({ length: perSide }, (_, index) => index);
-  const right = order.map((index) => stone(index, "right"));
-  const left = order.map((index) => stone(index, "left"));
-  return [...left.reverse(), ...right];
+/** Where a place stands, in degrees from the top, after the wheel has turned by `turn` places against the clock. */
+export function wheelAngle(build: ArchBuild, place: number, turn = 0): number {
+  return (place - wheelTop(build) - turn) * build.pitch;
+}
+
+/** The place a stone holds. Each time it has gone all the way down on the left it starts again on the right, one round further. */
+export function wheelPlace(build: ArchBuild, stone: number, turn: number): number {
+  const stones = wheelStones(build);
+  const lowest = Math.floor(wheelTop(build) + turn - stones / 2) + 1;
+  return lowest + ((((stone - lowest) % stones) + stones) % stones);
 }
 
 /** The plain blocks of the two legs, from the springline down. */
-export function archLegs(blocks = 3, depth = LEG_DEPTH): { x: number; y: number; width: number; height: number }[] {
+export function archLegs({ inner, legs: depth }: ArchBuild, blocks: number): { x: number; y: number; width: number; height: number }[] {
   const height = (depth - JOINT * blocks) / blocks;
   const out: { x: number; y: number; width: number; height: number }[] = [];
-  for (const x of [-ARCH_OUTER, ARCH_INNER]) {
+  for (const x of [-ARCH_OUTER, inner]) {
     for (let index = 0; index < blocks; index++) {
-      out.push({ x, y: round(JOINT + index * (height + JOINT)), width: ARCH_OUTER - ARCH_INNER, height: round(height) });
+      out.push({ x, y: round(JOINT + index * (height + JOINT)), width: ARCH_OUTER - inner, height: round(height) });
     }
   }
   return out;
 }
 
-/**
- * On an upright screen the arch rests as a fan above the headline, without legs. They come down when
- * the walk begins, and then reach far enough for the passage to be as tall as a phone.
- */
-export const LEG_DEPTH_TALL = 1500;
-
-const passage = (depth: number) => `M${-ARCH_INNER} ${depth + 18}V0A${ARCH_INNER} ${ARCH_INNER} 0 0 1 ${ARCH_INNER} 0V${depth + 18}Z`;
-
-/** The opening under the arch: the half circle alone, or with the passage between the legs. */
-export const ARCH_OPENING = `M${-ARCH_INNER} 0A${ARCH_INNER} ${ARCH_INNER} 0 0 1 ${ARCH_INNER} 0Z`;
-export const ARCH_PASSAGE = passage(LEG_DEPTH);
-export const ARCH_PASSAGE_TALL = passage(LEG_DEPTH_TALL);
+/** The opening under the arch: the half circle alone. */
+export const archOpening = ({ inner }: ArchBuild) => `M${-inner} 0A${inner} ${inner} 0 0 1 ${inner} 0Z`;
+/** The opening with the passage between the legs. */
+export const archPassage = ({ inner, legs }: ArchBuild) => `M${-inner} ${legs + 18}V0A${inner} ${inner} 0 0 1 ${inner} 0V${legs + 18}Z`;

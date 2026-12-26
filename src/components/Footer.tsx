@@ -10,7 +10,7 @@ import { SocialLinks } from "./SocialLinks";
 const text = {
   en: {
     home: "home",
-    blurb: "Websites, AI chatbots, dashboards and automations for small businesses. Clear scope, a price agreed upfront, delivered in days.",
+    blurb: "Websites, AI chatbots, dashboards and automations for every type of business and company. Clear scope, a price agreed upfront, delivered in days.",
     services: "Services",
     studio: "Studio",
     work: "Work",
@@ -27,7 +27,7 @@ const text = {
   },
   id: {
     home: "beranda",
-    blurb: "Website, chatbot AI, dashboard, dan otomasi untuk bisnis kecil. Scope jelas, harga disepakati di awal, selesai dalam hitungan hari.",
+    blurb: "Website, chatbot AI, dashboard, dan otomasi untuk semua jenis bisnis dan perusahaan. Scope jelas, harga disepakati di awal, selesai dalam hitungan hari.",
     services: "Layanan",
     studio: "Studio",
     work: "Karya",
