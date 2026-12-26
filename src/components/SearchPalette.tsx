@@ -13,6 +13,7 @@ import { landOn, rememberLanding } from "@/lib/search/land";
 import { normalize, queryWords, rank, wantsAi } from "@/lib/search/match";
 import type { Match } from "@/lib/search/match";
 import { openAssistant } from "./Chat";
+import { useCurrency } from "./Currency";
 import { Icon } from "./Icon";
 import { useLang } from "./LangProvider";
 import { SEARCH_EVENT, searchKey } from "./Search";
@@ -104,11 +105,12 @@ function highlight(title: string, query: string): ReactNode {
 /** Mounted by components/Search.tsx when the search is first needed; `from` is what had the keyboard focus if it was opened right then. */
 export function SearchPalette({ opened, from }: { opened: boolean; from: HTMLElement | null }) {
   const lang = useLang();
+  const currency = useCurrency();
   const t = TEXT[lang];
   const router = useRouter();
   const rawPath = usePathname() || "/";
   const pathname = stripLang(rawPath);
-  const index = useMemo(() => searchIndex(lang), [lang]);
+  const index = useMemo(() => searchIndex(lang, currency), [lang, currency]);
   const byId = useMemo(() => new Map(index.map((entry) => [entry.id, entry])), [index]);
 
   const [open, setOpen] = useState(opened);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { BUNDLE_IDS, formatIdr, normalizeSelection, pricingFor, quote, quoteTotals, selectedServices, selectionLines, selectionTitle } from "@/content/pricing";
+import { BUNDLE_IDS, formatMoney, normalizeSelection, pricingFor, quote, quoteTotals, selectedServices, selectionLines, selectionTitle } from "@/content/pricing";
 import type { BundleId, Selection } from "@/content/pricing";
 import { whatsappLink } from "@/content/site";
 import type { ContactChannel } from "@/content/site";
@@ -9,6 +9,7 @@ import { Link } from "./Link";
 import { useAccount } from "@/lib/auth/me-client";
 import { briefAllowed, briefRequests, readBrief, SEND_TIMEOUT_MS } from "@/lib/brief";
 import { newId, track } from "@/lib/track";
+import { useCurrency } from "./Currency";
 import { Icon } from "./Icon";
 import { useLang } from "./LangProvider";
 import { LegalText } from "./legal/LegalText";
@@ -140,6 +141,7 @@ export function BriefBuilder({
   changeHref?: string;
 }) {
   const lang = useLang();
+  const currency = useCurrency();
   const t = TEXT[lang];
   const p = pricingFor(lang);
   const PACKAGES = [
@@ -198,7 +200,7 @@ export function BriefBuilder({
   // What travels with the brief: the builder's selection, or the package ticked here.
   const chosenSelection: Selection | null = selection ?? ((BUNDLE_IDS as readonly string[]).includes(pack) ? normalizeSelection({ bundle: pack as BundleId }) : null);
   const packLabel = selection ? selectionTitle(selection, lang) : PACKAGES.find((option) => option.value === pack)?.label || t.unsure;
-  const estimate = selection ? quote(selection) : null;
+  const estimate = selection ? quote(selection, currency) : null;
 
   const toggle = (slug: string) => setPicked((current) => (current.includes(slug) ? current.filter((item) => item !== slug) : [...current, slug]));
 
@@ -223,7 +225,7 @@ export function BriefBuilder({
       `${t.name}: ${name.trim()}`,
       business.trim() ? `${t.business}: ${business.trim()}` : "",
       `${t.reachAt}: ${reach.trim()}`,
-      ...(selection ? selectionLines(selection, lang) : [`${t.services}: ${chosenServices.length ? chosenServices.join(", ") : t.unsure}`, `${t.pack}: ${packLabel}`]),
+      ...(selection ? selectionLines(selection, lang, currency) : [`${t.services}: ${chosenServices.length ? chosenServices.join(", ") : t.unsure}`, `${t.pack}: ${packLabel}`]),
       `${t.timeline}: ${timeline}`,
     ].filter(Boolean);
     const lines = [`${t.briefFor} ${companyName}`, "", ...facts, "", t.need, details.trim()];
@@ -249,7 +251,7 @@ export function BriefBuilder({
     setDelivery("sending");
     setStatus("");
     const chosen = services.filter((option) => picked.includes(option.slug)).map((option) => option.name);
-    const clean = readBrief({ name, business, reach, services: chosen, pack: packLabel, timeline, details, lang, website: trap, selection: chosenSelection });
+    const clean = readBrief({ name, business, reach, services: chosen, pack: packLabel, timeline, details, lang, website: trap, selection: chosenSelection, currency });
     // A filled hidden field means a bot: act as if it worked and send nothing.
     if (!clean) {
       setDelivery("sent");
@@ -291,7 +293,7 @@ export function BriefBuilder({
       await Promise.any([emails, store(null)]);
       setDelivery("sent");
       setStatus(t.sent);
-      track("brief_sent", selection ? "builder" : pack, { services: chosen.length, estimate: estimate?.once ?? 0 });
+      track("brief_sent", selection ? "builder" : pack, { services: chosen.length, estimate: estimate?.once ?? 0, currency });
     } catch {
       setDelivery("failed");
       setStatus(t.sendFailed);
@@ -353,7 +355,7 @@ export function BriefBuilder({
                 <b>{selectionTitle(selection, lang)}</b>
                 <span>
                   {t.estimate}: {quoteTotals(estimate, lang)}
-                  {estimate.saved ? ` (${t.saving} ${formatIdr(estimate.saved, lang)})` : ""}
+                  {estimate.saved ? ` (${t.saving} ${formatMoney(estimate.saved, currency, lang)})` : ""}
                 </span>
               </div>
               <a className="btn btn-sm" href={changeHref}>

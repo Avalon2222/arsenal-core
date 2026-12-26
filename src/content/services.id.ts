@@ -2,7 +2,7 @@
  * Indonesian copy for content/services.ts. Only the words live here: slugs, prices, tiers,
  * icons and portfolio links always come from the English file, so they can never drift apart.
  */
-import { CARE, FIX_DAYS, REVISIONS, VIDEO, VIDEO_SECONDS } from "./pricing.ts";
+import { FIX_DAYS, REVISIONS, VIDEO, VIDEO_SECONDS } from "./pricing.ts";
 
 type PackageText = { label: string; name: string; meta: string; bestFor: string; features: string[]; priceNote?: string };
 
@@ -352,7 +352,7 @@ export const servicesId: Record<string, ServiceText> = {
         name: "Per perubahan",
         meta: "Dibalas maksimal 2 hari kerja",
         bestFor: "Untuk owner yang lebih suka bayar hanya saat ada yang perlu diubah.",
-        priceNote: `Mulai Rp ${CARE.payg.perChange.toLocaleString("id-ID")} per perubahan`,
+        priceNote: "Mulai {perChange} per perubahan",
         features: [
           "Situs Anda tetap online dan tetap milik Anda",
           `Error dari kami diperbaiki gratis ${FIX_DAYS} hari`,
@@ -400,7 +400,7 @@ export const servicesId: Record<string, ServiceText> = {
       },
       {
         q: "Apa maksudnya bayar saat butuh?",
-        a: `Tidak ada tagihan bulanan. Saat ada yang perlu diubah, Anda minta, kami hitung per perubahan mulai Rp ${CARE.payg.perChange.toLocaleString("id-ID")}, lalu kami kerjakan. Error dari pekerjaan kami sendiri tetap diperbaiki gratis ${FIX_DAYS} hari setelah launch, dan itu tidak pernah memotong jatah revisi Anda.`,
+        a: `Tidak ada tagihan bulanan. Saat ada yang perlu diubah, Anda minta, kami hitung per perubahan mulai {perChange}, lalu kami kerjakan. Error dari pekerjaan kami sendiri tetap diperbaiki gratis ${FIX_DAYS} hari setelah launch, dan itu tidak pernah memotong jatah revisi Anda.`,
       },
       {
         q: "Apa isi paket setahun?",

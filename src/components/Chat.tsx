@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { site, whatsappLink } from "@/content/site";
 import { localize } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n";
+import { pickedCurrency } from "@/lib/currency";
 import { newId, track } from "@/lib/track";
 import { FabRing } from "./FabRing";
 import { Icon } from "./Icon";
@@ -190,7 +191,7 @@ export function Chat() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         // The greeting is ours, not the model's, so it is left out of the history.
-        body: JSON.stringify({ messages: history.slice(1).slice(-8), conversation: (conversationRef.current ||= newId()), lang }),
+        body: JSON.stringify({ messages: history.slice(1).slice(-8), conversation: (conversationRef.current ||= newId()), lang, currency: pickedCurrency() ?? undefined }),
       });
       track("chat_message");
       if (response.status === 429) {

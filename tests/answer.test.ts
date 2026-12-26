@@ -6,7 +6,7 @@ import { knowledgeText, systemPrompt } from "../src/lib/chat/knowledge.ts";
 import { services } from "../src/content/services.ts";
 import { site, siteFor } from "../src/content/site.ts";
 import { conceptCases } from "../src/content/cases/index.ts";
-import { BUNDLES, CARE, formatIdr, SINGLE, VIDEO } from "../src/content/pricing.ts";
+import { BUNDLES, CARE, CARE_YEAR, CURRENCIES, formatMoney, REVISIONS, SINGLE, VIDEO } from "../src/content/pricing.ts";
 import { conceptWorkFor, mainWorkFor, work } from "../src/content/work.ts";
 
 const cases: [string, string][] = [
@@ -72,26 +72,44 @@ test("replies never contain placeholders or empty links", () => {
 });
 
 test("the quick answers state the published prices, exactly, with the launch note", () => {
-  assert.match(quickAnswer("How much is a landing page?").reply, /IDR 699,999/);
-  assert.match(quickAnswer("How much is a landing page?").reply, /~~IDR 3,500,000~~/);
+  assert.match(quickAnswer("How much is a landing page?").reply, /\*\*\$55\*\*/);
+  assert.match(quickAnswer("How much is a landing page?").reply, /~~\$249~~/);
   assert.match(quickAnswer("berapa harga chatbot whatsapp?").reply, /Rp 1\.999\.999/);
   assert.match(quickAnswer("berapa harga chatbot whatsapp?").reply, /10 klien pertama/);
   const all = quickAnswer("What are your prices?").reply;
-  for (const bundle of BUNDLES) assert.match(all, new RegExp(formatIdr(bundle.price.launch, "en").replace(/[.,]/g, "\\$&")));
+  for (const bundle of BUNDLES) assert.match(all, new RegExp(`\\$${bundle.price.USD.launch}\\b`));
   assert.match(all, /\/build/);
-  assert.match(quickAnswer("how much is a care plan?").reply, /IDR 299,999/);
-  assert.match(quickAnswer("how much is a care plan?").reply, /IDR 2,499,999/);
+  assert.match(quickAnswer("how much is a care plan?").reply, /\$25/);
+  assert.match(quickAnswer("how much is a care plan?").reply, /\$209/);
   assert.match(quickAnswer("berapa harga video reels?").reply, /Rp 299\.999/);
   assert.match(quickAnswer("Any discount?").reply, /first 10 clients/);
   // Only figures from the price list ever appear in an answer.
-  const allowed = new Set([...BUNDLES.flatMap((b) => [b.price.regular, b.price.launch]), ...Object.values(SINGLE).flatMap((m) => [m.regular, m.launch]), VIDEO.one.regular, VIDEO.one.launch, VIDEO.monthly.regular, VIDEO.monthly.launch, CARE.payg.perChange, CARE.monthly.price, CARE.yearly.price, 149_999, 0]);
+  const prices = [...BUNDLES.map((b) => b.price), ...Object.values(SINGLE), VIDEO.one.price, VIDEO.monthly.price, CARE_YEAR];
+  const allowed = Object.fromEntries(CURRENCIES.map((currency) => [currency, new Set([...prices.flatMap((price) => [price[currency].regular, price[currency].launch]), CARE.payg.perChange[currency], CARE.monthly.price[currency], REVISIONS.extra[currency], 0])]));
   for (const question of ["How much is a landing page?", "berapa harga chatbot whatsapp?", "What are your prices?", "berapa harganya?", "how much is a care plan?", "Any discount?", "revisi berapa kali?", "harga video"]) {
-    const amounts = quickAnswer(question).reply.match(/(?:IDR|Rp) ([\d.,]+)/g) || [];
-    for (const amount of amounts) assert.ok(allowed.has(Number(amount.replace(/^(IDR|Rp) /, "").replace(/[.,]/g, ""))), `${question}: ${amount}`);
+    for (const known of [undefined, ...CURRENCIES]) {
+      const { reply } = quickAnswer(question, [], undefined, known);
+      const found = [...reply.matchAll(/(IDR |Rp |US\$|\$)([\d.,]*\d)/g)].map(([, sign, figure]) => ({ currency: sign!.includes("$") ? "USD" : "IDR", value: Number(figure!.replace(/[.,]/g, "")) }));
+      assert.ok(found.length, question);
+      for (const { currency, value } of found) assert.ok(allowed[currency]!.has(value), `${question}: ${currency} ${value}`);
+      // Never two currencies in one answer.
+      assert.equal(new Set(found.map(({ currency }) => currency)).size, 1, question);
+      if (known) assert.equal(found[0]!.currency, known, question);
+    }
   }
-  // The AI knows the same figures.
-  for (const bundle of BUNDLES) assert.ok(systemPrompt().includes(formatIdr(bundle.price.launch, "en")), bundle.id);
+  // The AI knows the same figures, in both currencies.
+  for (const bundle of BUNDLES) for (const currency of CURRENCIES) assert.ok(systemPrompt().includes(formatMoney(bundle.price[currency].launch, currency, "en")), `${bundle.id} ${currency}`);
+  assert.doesNotMatch(systemPrompt(), /\{\w+\}/);
   assert.doesNotMatch(systemPrompt(), /not published/);
+});
+
+test("the currency follows the question, then what the visitor picked, then the language", () => {
+  assert.match(quickAnswer("How much is Foundation in rupiah?", [], undefined, "USD").reply, /IDR 999,999/);
+  assert.match(quickAnswer("harga paket Foundation dalam dolar berapa?").reply, /US\$79/);
+  assert.match(quickAnswer("What are your prices?", [], undefined, "IDR").reply, /IDR 999,999/);
+  assert.match(quickAnswer("berapa harga paketnya?").reply, /Rp 999\.999/);
+  assert.match(systemPrompt("", "IDR"), /quote only IDR/);
+  assert.match(systemPrompt(), /only USD in an English reply and only IDR in an Indonesian one/);
 });
 
 test("every service has priced packages and real work", () => {

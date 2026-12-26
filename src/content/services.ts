@@ -1,5 +1,5 @@
-import { CARE, FIX_DAYS, REVISIONS, SINGLE, VIDEO, VIDEO_SECONDS } from "./pricing.ts";
-import type { Money } from "./pricing.ts";
+import { CARE, FIX_DAYS, flat, REVISIONS, SINGLE, VIDEO, VIDEO_SECONDS } from "./pricing.ts";
+import type { Price } from "./pricing.ts";
 import { alwaysIncludedId, servicesId } from "./services.id.ts";
 
 export type Package = {
@@ -14,10 +14,10 @@ export type Package = {
   features: string[];
   featured?: boolean;
   /** The published price. Left out when the package is free (pay as you go). */
-  price?: Money;
+  price?: Price;
   /** How often the price is paid. */
   period: "once" | "month" | "year";
-  /** A short line under the price: "first month free", "from … per change". */
+  /** A short line under the price: "first month free", "from {perChange} per change" (see fillAmounts). */
   priceNote?: string;
 };
 
@@ -421,7 +421,7 @@ export const services: Service[] = [
         name: "One AI video",
         meta: "3–5 working days",
         bestFor: "A launch, a promo or a product that deserves its own video.",
-        price: VIDEO.one,
+        price: VIDEO.one.price,
         period: "once",
         features: [`One vertical video, up to ${VIDEO_SECONDS} seconds`, "AI cost included", "Script, AI visuals, edit, captions and music", "Cover image and caption text", "1 revision round", "Exported for Reels and TikTok"],
       },
@@ -432,7 +432,7 @@ export const services: Service[] = [
         meta: "One video every ten days or so",
         bestFor: "Keep the feed alive without thinking about it.",
         featured: true,
-        price: { regular: VIDEO.monthly.regular, launch: VIDEO.monthly.launch },
+        price: VIDEO.monthly.price,
         period: "month",
         priceNote: "Cancel any time",
         features: [`${VIDEO.monthly.videos} vertical videos every month, up to ${VIDEO_SECONDS} seconds each`, "AI cost included", "A monthly content plan agreed with you", "Script, AI visuals, edit, captions and music for each", "Cover images and caption text", "1 revision round per video"],
@@ -515,7 +515,7 @@ export const services: Service[] = [
         meta: "Reply within 2 working days",
         bestFor: "For owners who would rather pay only when something changes.",
         period: "once",
-        priceNote: `From IDR ${CARE.payg.perChange.toLocaleString("en-GB")} per change`,
+        priceNote: "From {perChange} per change",
         features: [
           "Your site stays online and stays yours",
           `Errors in our work fixed free for ${FIX_DAYS} days`,
@@ -530,7 +530,7 @@ export const services: Service[] = [
         name: "Monthly care",
         meta: "Reply within 1 working day",
         bestFor: "For sites, chatbots and dashboards that change often.",
-        price: { regular: CARE.monthly.price, launch: CARE.monthly.price },
+        price: flat(CARE.monthly.price),
         period: "month",
         priceNote: "First month free, cancel any time",
         features: [
@@ -549,7 +549,7 @@ export const services: Service[] = [
         meta: "Same-day reply on working days",
         bestFor: "Think about it once a year and let us handle the rest.",
         featured: true,
-        price: { regular: CARE.yearly.price, launch: CARE.yearly.price },
+        price: flat(CARE.yearly.price),
         period: "year",
         priceNote: "Domain and hosting included",
         features: [
@@ -570,7 +570,7 @@ export const services: Service[] = [
       },
       {
         q: "What does pay as you go mean?",
-        a: `No monthly bill. When you need something changed, you ask, we quote it per change, from IDR ${CARE.payg.perChange.toLocaleString("en-GB")}, and do it. Errors in our own work are fixed free for ${FIX_DAYS} days after launch regardless, and that never counts against your revision rounds.`,
+        a: `No monthly bill. When you need something changed, you ask, we quote it per change, from {perChange}, and do it. Errors in our own work are fixed free for ${FIX_DAYS} days after launch regardless, and that never counts against your revision rounds.`,
       },
       {
         q: "What is in the yearly plan?",
