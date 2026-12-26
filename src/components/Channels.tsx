@@ -2,7 +2,7 @@ import { contactChannels } from "@/content/site";
 import { getLang } from "@/lib/lang";
 import { Icon } from "./Icon";
 
-const icons = { email: "mail", whatsapp: "phone", fallback: "user" } as const;
+const icons = { email: "mail", whatsapp: "whatsapp", fallback: "user" } as const;
 
 /** The configured contact channels as tappable rows. */
 export async function Channels() {

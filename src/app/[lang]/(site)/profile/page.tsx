@@ -8,7 +8,7 @@ import { ProfileToc } from "@/components/ProfileToc";
 import { PROFILE_SECTIONS, PROFILE_UPDATED, profileFor, profileRefs } from "@/content/profile";
 import type { ProfileSectionId } from "@/content/profile";
 import { servicesFor } from "@/content/services";
-import { site, siteFor } from "@/content/site";
+import { site, siteFor, whatsappDisplay, whatsappLink } from "@/content/site";
 import { foundersFor } from "@/content/team";
 import { workList } from "@/content/work";
 import { localize } from "@/lib/i18n";
@@ -53,6 +53,7 @@ export default async function ProfilePage() {
   const founders = foundersFor(lang);
   const projects = workList(lang);
   const siteText = siteFor(lang);
+  const whatsapp = whatsappLink(lang);
 
   const longDate = new Intl.DateTimeFormat(lang === "id" ? "id-ID" : "en-GB", { dateStyle: "long", timeZone: "UTC" }).format(new Date(PROFILE_UPDATED));
   const fill = (value: string) => value.replaceAll("{count}", String(projects.length)).replaceAll("{date}", longDate);
@@ -124,6 +125,7 @@ export default async function ProfilePage() {
     },
     { term: t.facts.projects, value: <a href={`#${sectionId("projects")}`}>{fill(t.facts.projectsValue)}</a> },
     { term: t.facts.website, value: <Link href={to("/")}>{shortUrl(site.url)}</Link> },
+    ...(whatsapp ? [{ term: "WhatsApp", value: <a href={whatsapp} target="_blank" rel="noopener">{whatsappDisplay()}</a> }] : []),
     { term: t.facts.email, value: <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a> },
     {
       term: t.facts.social,
@@ -368,6 +370,16 @@ export default async function ProfilePage() {
                     <Link href={to("/")}>{shortUrl(site.url)}</Link>
                   </dd>
                 </div>
+                {whatsapp ? (
+                  <div>
+                    <dt>WhatsApp</dt>
+                    <dd>
+                      <a href={whatsapp} target="_blank" rel="noopener">
+                        {whatsappDisplay()}
+                      </a>
+                    </dd>
+                  </div>
+                ) : null}
                 <div>
                   <dt>{t.channels.email}</dt>
                   <dd>

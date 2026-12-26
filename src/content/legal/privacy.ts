@@ -34,7 +34,7 @@ const en: LegalDoc = {
       title: "Who is responsible",
       blocks: [
         `This policy is published by ${site.name} (“we”, “us”), the digital studio founded and run by Adam Mucoffa and Alfarez Prajantoro, based in ${site.base}. We decide why and how the personal data described here is used, which makes us its **controller** under Law No. 27 of 2022 on Personal Data Protection (the “PDP Law”).`,
-        `It covers adfastones.com, our email, our Instagram and TikTok accounts, and the contact we have with prospective clients, clients and partners.`,
+        `It covers adfastones.com, our email, our WhatsApp, Instagram and TikTok accounts, and the contact we have with prospective clients, clients and partners.`,
         `For anything about personal data, write to ${email} with the subject “Personal data”. One of the founders reads and answers it.`,
       ],
     },
@@ -85,7 +85,7 @@ const en: LegalDoc = {
             {
               title: "Email and direct messages",
               rows: [
-                { term: "Data", text: "What you send us by email, Instagram, TikTok or another channel, with your address or account name." },
+                { term: "Data", text: "What you send us by email, WhatsApp, Instagram, TikTok or another channel, with your address, phone number or account name." },
                 { term: "Purpose", text: "To reply and to remember what we agreed." },
                 { term: "Legal basis", text: "Steps at your request, a contract, or our legitimate interest in handling correspondence." },
                 { term: "Kept", text: "24 months after the last message, or as part of the project records." },
@@ -176,7 +176,7 @@ const en: LegalDoc = {
             { title: "Web3Forms", rows: [{ term: "Task", text: "Delivers your brief to our inboxes" }, { term: "Receives", text: "The contents of the brief. If it is unavailable, FormSubmit may do the same job" }, { term: "Where", text: "Servers outside Indonesia" }] },
             { title: "Google (Gmail and Drive)", rows: [{ term: "Task", text: "Holds our email and working files" }, { term: "Receives", text: "Emails, briefs and project documents" }, { term: "Where", text: "Google's data centres worldwide" }] },
             { title: "Groq", rows: [{ term: "Task", text: "Runs the AI model behind the assistant and part of the search" }, { term: "Receives", text: "Your question, the recent messages of that conversation and, when you are signed in, the account details named above. By its own documentation it does not keep this content by default, apart from short periods needed for reliability and abuse prevention" }, { term: "Where", text: "United States and its other data centres" }] },
-            { title: "Meta (Instagram) and TikTok", rows: [{ term: "Task", text: "Carry the messages you send us there" }, { term: "Receives", text: "Your message and account, under their own policies and as controllers in their own right" }, { term: "Where", text: "Worldwide" }] },
+            { title: "Meta (WhatsApp and Instagram) and TikTok", rows: [{ term: "Task", text: "Carry the messages you send us there" }, { term: "Receives", text: "Your message and your account or phone number, under their own policies and as controllers in their own right" }, { term: "Where", text: "Worldwide" }] },
           ],
         },
         "When we replace or add a provider that handles your data, we update this list first.",
@@ -356,7 +356,7 @@ const id: LegalDoc = {
       title: "Siapa yang bertanggung jawab",
       blocks: [
         `Kebijakan ini diterbitkan oleh ${site.name} (“kami”), studio digital yang didirikan dan dijalankan oleh Adam Mucoffa dan Alfarez Prajantoro, berbasis di ${site.base}. Kami yang menentukan tujuan dan cara data pribadi di halaman ini digunakan, sehingga kami bertindak sebagai **Pengendali Data Pribadi** menurut Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (“UU PDP”).`,
-        "Kebijakan ini berlaku untuk adfastones.com, email kami, akun Instagram dan TikTok kami, serta hubungan kami dengan calon klien, klien, dan mitra.",
+        "Kebijakan ini berlaku untuk adfastones.com, email kami, akun WhatsApp, Instagram, dan TikTok kami, serta hubungan kami dengan calon klien, klien, dan mitra.",
         `Untuk segala hal tentang data pribadi, kirim email ke ${email} dengan subjek “Data pribadi”. Salah satu founder akan membaca dan menjawabnya.`,
       ],
     },
@@ -407,7 +407,7 @@ const id: LegalDoc = {
             {
               title: "Email dan pesan langsung",
               rows: [
-                { term: "Data", text: "Yang Anda kirim lewat email, Instagram, TikTok, atau saluran lain, beserta alamat atau nama akun Anda." },
+                { term: "Data", text: "Yang Anda kirim lewat email, WhatsApp, Instagram, TikTok, atau saluran lain, beserta alamat, nomor telepon, atau nama akun Anda." },
                 { term: "Tujuan", text: "Membalas dan mengingat apa yang sudah disepakati." },
                 { term: "Dasar hukum", text: "Langkah atas permintaan Anda, perjanjian, atau kepentingan yang sah dalam mengelola korespondensi." },
                 { term: "Disimpan", text: "24 bulan setelah pesan terakhir, atau sebagai bagian dari catatan proyek." },
@@ -498,7 +498,7 @@ const id: LegalDoc = {
             { title: "Web3Forms", rows: [{ term: "Tugas", text: "Mengantar brief Anda ke inbox kami" }, { term: "Menerima", text: "Isi brief. Kalau sedang tidak tersedia, FormSubmit dapat mengerjakan tugas yang sama" }, { term: "Lokasi", text: "Server di luar Indonesia" }] },
             { title: "Google (Gmail dan Drive)", rows: [{ term: "Tugas", text: "Menyimpan email dan file kerja kami" }, { term: "Menerima", text: "Email, brief, dan dokumen proyek" }, { term: "Lokasi", text: "Pusat data Google di seluruh dunia" }] },
             { title: "Groq", rows: [{ term: "Tugas", text: "Menjalankan model AI di balik asisten dan sebagian pencarian" }, { term: "Menerima", text: "Pertanyaan Anda, pesan-pesan terakhir di percakapan itu, dan data akun yang disebut di atas kalau Anda sedang masuk. Menurut dokumentasinya, isi ini secara bawaan tidak disimpan, kecuali dalam jangka pendek untuk keandalan layanan dan pencegahan penyalahgunaan" }, { term: "Lokasi", text: "Amerika Serikat dan pusat datanya yang lain" }] },
-            { title: "Meta (Instagram) dan TikTok", rows: [{ term: "Tugas", text: "Membawa pesan yang Anda kirim ke kami di sana" }, { term: "Menerima", text: "Pesan dan akun Anda, menurut kebijakan mereka sendiri dan sebagai pengendali data yang berdiri sendiri" }, { term: "Lokasi", text: "Seluruh dunia" }] },
+            { title: "Meta (WhatsApp dan Instagram) dan TikTok", rows: [{ term: "Tugas", text: "Membawa pesan yang Anda kirim ke kami di sana" }, { term: "Menerima", text: "Pesan serta akun atau nomor telepon Anda, menurut kebijakan mereka sendiri dan sebagai pengendali data yang berdiri sendiri" }, { term: "Lokasi", text: "Seluruh dunia" }] },
           ],
         },
         "Kalau kami mengganti atau menambah penyedia yang memproses data Anda, daftar ini kami perbarui lebih dulu.",

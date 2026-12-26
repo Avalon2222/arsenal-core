@@ -1,12 +1,13 @@
 import { Link } from "./Link";
 import type { ReactNode } from "react";
+import { whatsappLink } from "@/content/site";
 import { localize } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
 import { Icon } from "./Icon";
 
 const text = {
-  en: { label: "Start a project", cta: "Send a brief", pricing: "See packages" },
-  id: { label: "Mulai proyek", cta: "Kirim brief", pricing: "Lihat paket" },
+  en: { label: "Start a project", cta: "Send a brief", pricing: "See packages", whatsapp: "Chat on WhatsApp" },
+  id: { label: "Mulai proyek", cta: "Kirim brief", pricing: "Lihat paket", whatsapp: "Chat di WhatsApp" },
 };
 
 export async function CtaBand({
@@ -24,6 +25,7 @@ export async function CtaBand({
 }) {
   const lang = await getLang();
   const t = text[lang];
+  const whatsapp = whatsappLink(lang);
   return (
     <section className="band" aria-labelledby="band-title">
       <div className="wrap reveal">
@@ -38,6 +40,12 @@ export async function CtaBand({
           <Link className="btn" href={localize(lang, "/pricing")}>
             {t.pricing}
           </Link>
+          {whatsapp ? (
+            <a className="btn" href={whatsapp} target="_blank" rel="noopener">
+              <Icon name="whatsapp" />
+              {t.whatsapp}
+            </a>
+          ) : null}
         </div>
       </div>
     </section>

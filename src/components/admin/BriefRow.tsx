@@ -82,7 +82,7 @@ export function BriefRow({ brief, lang, open = false }: { brief: Brief; lang: La
             ) : null}
             {whatsapp ? (
               <a className="btn btn-sm btn-primary" href={whatsapp} target="_blank" rel="noopener noreferrer">
-                <Icon name="phone" />
+                <Icon name="whatsapp" />
                 {t.whatsapp}
               </a>
             ) : null}

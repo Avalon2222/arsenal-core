@@ -8,7 +8,7 @@
 import { generalFaqsFor } from "../../content/faq.ts";
 import { PROFILE_SECTIONS, profileFor } from "../../content/profile.ts";
 import { servicesFor } from "../../content/services.ts";
-import { site } from "../../content/site.ts";
+import { site, whatsappDisplay, whatsappLink } from "../../content/site.ts";
 import { foundersFor } from "../../content/team.ts";
 import { conceptWorkFor } from "../../content/work.ts";
 import type { IconName } from "../../components/Icon.tsx";
@@ -121,6 +121,7 @@ const text = {
     lang: ["Baca dalam Bahasa Indonesia", "Switch this page to Indonesian", ["indonesia", "bahasa", "indonesian", "id", "language", "terjemahan", "translate", "ganti bahasa"]],
     instagram: ["Instagram", "@adfastones on Instagram", ["ig", "insta", "sosmed", "social", "sosial media"]],
     tiktok: ["TikTok", "@adfastones on TikTok", ["tt", "video", "sosmed", "social"]],
+    whatsapp: ["Chat on WhatsApp", whatsappDisplay(), ["wa", "phone", "number", "nomor", "telepon", "telp", "call", "chat"]],
     email: ["Email us", site.contact.email, ["mail", "surel", "kirim email", "write", "tulis"]],
   },
   id: {
@@ -154,6 +155,7 @@ const text = {
     lang: ["Read in English", "Buka halaman ini dalam bahasa Inggris", ["english", "inggris", "bahasa", "en", "language", "terjemahan", "translate", "ganti bahasa"]],
     instagram: ["Instagram", "@adfastones di Instagram", ["ig", "insta", "sosmed", "social", "sosial media"]],
     tiktok: ["TikTok", "@adfastones di TikTok", ["tt", "video", "sosmed", "social"]],
+    whatsapp: ["Chat di WhatsApp", whatsappDisplay(), ["wa", "phone", "number", "nomor", "telepon", "telp", "hubungi", "chat"]],
     email: ["Kirim email", site.contact.email, ["mail", "surel", "email kami", "write", "tulis"]],
   },
 } satisfies Record<Lang, unknown>;
@@ -324,6 +326,11 @@ export function searchIndex(lang: Lang): SearchEntry[] {
   for (const profile of site.social) {
     const social = line(profile.kind === "instagram" ? t.instagram : t.tiktok);
     entries.push({ id: `action:${profile.kind}`, group: "action", title: social[0], subtitle: social[1], keywords: [...social[2], profile.handle], brief: social[1], href: profile.href, external: true, icon: profile.kind === "instagram" ? "instagram" : "tiktok" });
+  }
+  const whatsapp = whatsappLink(lang);
+  if (whatsapp) {
+    const chatLine = line(t.whatsapp);
+    entries.push({ id: "action:whatsapp", group: "action", title: chatLine[0], subtitle: chatLine[1], keywords: [...chatLine[2], "whatsapp", "kontak", "contact"], brief: `WhatsApp: ${chatLine[1]}`, href: whatsapp, external: true, icon: "whatsapp" });
   }
   if (site.contact.email) {
     const email = line(t.email);

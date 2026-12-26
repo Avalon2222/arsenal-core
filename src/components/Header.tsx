@@ -3,7 +3,7 @@
 import { Link } from "./Link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { site, siteFor } from "@/content/site";
+import { site, siteFor, whatsappLink } from "@/content/site";
 import { stripLang } from "@/lib/i18n";
 import { AccountNav } from "./AccountLink";
 import { Icon } from "./Icon";
@@ -13,8 +13,8 @@ import { Monogram } from "./Monogram";
 import { SearchButton } from "./Search";
 
 const text = {
-  en: { home: "home", primary: "Primary", start: "Start a project", close: "Close menu", open: "Open menu", menu: "Menu", contact: "Contact" },
-  id: { home: "beranda", primary: "Utama", start: "Mulai proyek", close: "Tutup menu", open: "Buka menu", menu: "Menu", contact: "Kontak" },
+  en: { home: "home", primary: "Primary", start: "Start a project", close: "Close menu", open: "Open menu", menu: "Menu", contact: "Contact", whatsapp: "Chat on WhatsApp" },
+  id: { home: "beranda", primary: "Utama", start: "Mulai proyek", close: "Tutup menu", open: "Buka menu", menu: "Menu", contact: "Kontak", whatsapp: "Chat di WhatsApp" },
 };
 
 export function Header() {
@@ -22,6 +22,7 @@ export function Header() {
   const to = useLocalize();
   const t = text[lang];
   const nav = siteFor(lang).nav;
+  const whatsapp = whatsappLink(lang);
   const rawPath = usePathname();
   const pathname = stripLang(rawPath);
   const [open, setOpen] = useState(false);
@@ -129,6 +130,12 @@ export function Header() {
         <Link className="btn btn-primary btn-block" href={to("/#contact")} onClick={close}>
           {t.start}
         </Link>
+        {whatsapp ? (
+          <a className="btn btn-block" href={whatsapp} target="_blank" rel="noopener" onClick={close}>
+            <Icon name="whatsapp" />
+            {t.whatsapp}
+          </a>
+        ) : null}
       </nav>
     </>
   );

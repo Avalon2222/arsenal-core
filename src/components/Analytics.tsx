@@ -90,6 +90,10 @@ export function Analytics() {
         }
         const own = window.location.hostname.replace(/^www\./, "");
         if (host === own) return;
+        if (host === "wa.me") {
+          track("cta", "whatsapp", { from: pathname });
+          return;
+        }
         if (host.endsWith(`.${own}`) || host.endsWith(".vercel.app")) track("demo_click", host.split(".")[0], { from: pathname });
         else track("outbound", host, { from: pathname });
         return;

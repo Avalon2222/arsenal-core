@@ -4,7 +4,7 @@ import { Link } from "./Link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { firstNameOf, useAccount } from "@/lib/auth/me-client";
 import type { ReactNode } from "react";
-import { site } from "@/content/site";
+import { site, whatsappLink } from "@/content/site";
 import { localize } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n";
 import { newId, track } from "@/lib/track";
@@ -31,6 +31,7 @@ const TEXT = {
     busy: "That is a lot of questions in a short time. Give me a few minutes, or [send a brief](/#contact) in the meantime.",
     offline: "I could not reach the server just now. Please try again in a moment, or [send a brief](/#contact) instead.",
     fabSub: "Ask about services and packages",
+    person: "Chat with a founder on WhatsApp",
     close: "Close assistant",
     grow: "Make the assistant larger",
     shrink: "Make the assistant smaller",
@@ -52,6 +53,7 @@ const TEXT = {
     busy: "Pertanyaannya banyak sekali dalam waktu singkat. Beri saya beberapa menit, atau [kirim brief](/#contact) dulu.",
     offline: "Saya belum bisa terhubung ke server. Coba lagi sebentar, atau [kirim brief](/#contact) saja.",
     fabSub: "Tanya soal layanan dan paket",
+    person: "Ngobrol dengan founder di WhatsApp",
     close: "Tutup asisten",
     grow: "Perbesar asisten",
     shrink: "Perkecil asisten",
@@ -271,6 +273,7 @@ export function Chat() {
     if (window.matchMedia("(max-width: 639px)").matches) setOpen(false);
   };
 
+  const whatsapp = whatsappLink(lang);
   const asked = messages.some((message) => message.role === "user");
 
   return (
@@ -299,6 +302,11 @@ export function Chat() {
               {t.modes[mode]}
             </p>
           </div>
+          {whatsapp ? (
+            <a className="chat-close" href={whatsapp} target="_blank" rel="noopener" aria-label={t.person} title={t.person}>
+              <Icon name="whatsapp" />
+            </a>
+          ) : null}
           <button type="button" className="chat-close chat-size" aria-label={tall ? t.shrink : t.grow} aria-pressed={tall} onClick={() => setTall((value) => !value)}>
             <Icon name={tall ? "shrink" : "expand"} />
           </button>

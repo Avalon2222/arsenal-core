@@ -43,7 +43,7 @@ export const site = {
    */
   contact: {
     email: "adfastones@gmail.com",
-    whatsapp: "",
+    whatsapp: "6285121621133",
     fallbackUrl: `${SITE_URL}/#contact`,
     fallbackLabel: "Send us a brief",
   },
@@ -115,13 +115,29 @@ export type ContactChannel = {
   href: string;
 };
 
+const whatsappHello: Record<Lang, string> = {
+  en: `Hello ${COMPANY_NAME}, I found you on adfastones.com and would like to ask about a project.`,
+  id: `Halo ${COMPANY_NAME}, saya dari adfastones.com dan mau tanya soal proyek.`,
+};
+
+/** Opens a chat with the studio, with the first message already typed. Empty while no number is set. */
+export function whatsappLink(lang: Lang = "en", message: string = whatsappHello[lang]): string {
+  const { whatsapp } = site.contact;
+  return whatsapp ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}` : "";
+}
+
+/** The number the way people read it: "+62 851-2162-1133". */
+export function whatsappDisplay(): string {
+  return site.contact.whatsapp.replace(/^62(\d{3})(\d{4})(\d+)$/, "+62 $1-$2-$3");
+}
+
 /** The channels that are actually configured, in the order they should be offered. */
 export function contactChannels(lang: Lang = "en"): ContactChannel[] {
   const { email, whatsapp, fallbackUrl } = site.contact;
   const fallbackLabel = siteText[lang].fallbackLabel;
   const channels: ContactChannel[] = [];
   if (whatsapp) {
-    channels.push({ kind: "whatsapp", label: "WhatsApp", value: `+${whatsapp}`, href: `https://wa.me/${whatsapp}` });
+    channels.push({ kind: "whatsapp", label: "WhatsApp", value: whatsappDisplay(), href: whatsappLink(lang) });
   }
   if (email) {
     channels.push({ kind: "email", label: "Email", value: email, href: `mailto:${email}` });
