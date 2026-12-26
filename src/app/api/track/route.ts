@@ -33,6 +33,8 @@ type Payload = {
  * The answer is always empty: statistics must never slow a visitor down.
  */
 export async function POST(request: Request) {
+  // A preview build shares the database with the live site, but looking at one is not a visit.
+  if (process.env.VERCEL_ENV === "preview") return ok();
   if (!hasDatabase() || !originAllowed(request.headers)) return ok();
   const ip = (request.headers.get("x-forwarded-for") || "").split(",")[0]!.trim() || "anon";
   if (rateLimit(`track:${ip}`, Date.now(), PER_WINDOW).blocked) return ok();
