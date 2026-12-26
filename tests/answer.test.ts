@@ -100,6 +100,9 @@ test("the quick answers state the published prices, exactly, with the launch not
   // The AI knows the same figures, in both currencies.
   for (const bundle of BUNDLES) for (const currency of CURRENCIES) assert.ok(systemPrompt().includes(formatMoney(bundle.price[currency].launch, currency, "en")), `${bundle.id} ${currency}`);
   assert.doesNotMatch(systemPrompt(), /\{\w+\}/);
+  // Each price is named. Written as "regular → launch", the model once quoted the crossed-out figure as the launch price.
+  assert.match(systemPrompt(), /Pillar: .* launch price IDR 2,999,999 \/ \$219 \(regular IDR 11,900,000 \/ \$849\)/);
+  assert.doesNotMatch(systemPrompt(), /→/);
   assert.doesNotMatch(systemPrompt(), /not published/);
 });
 

@@ -1,5 +1,5 @@
 import { alwaysIncluded, services } from "../../content/services.ts";
-import { BUNDLES, CARE, FIX_DAYS, formatMoney, LAUNCH_CLIENTS, pricingFor, REVISIONS, SINGLE, VIDEO, VIDEO_SECONDS } from "../../content/pricing.ts";
+import { BUNDLES, CARE, FIX_DAYS, formatMoney, LAUNCH_CLIENTS, launchOf, pricingFor, regularOf, REVISIONS, SINGLE, VIDEO, VIDEO_SECONDS } from "../../content/pricing.ts";
 import type { Amount, Currency, Price, SingleId } from "../../content/pricing.ts";
 import { generalFaqs } from "../../content/faq.ts";
 import { processSteps } from "../../content/process.ts";
@@ -9,8 +9,11 @@ import { work } from "../../content/work.ts";
 
 /** "IDR 299,999 / $25" */
 const both = (amount: Amount) => `${formatMoney(amount.IDR, "IDR", "en")} / ${formatMoney(amount.USD, "USD", "en")}`;
-/** "IDR 500,000 → IDR 299,999 / $39 → $25": regular, then launch */
-const cut = (price: Price) => (["IDR", "USD"] as const).map((currency) => `${formatMoney(price[currency].regular, currency, "en")} → ${formatMoney(price[currency].launch, currency, "en")}`).join(" / ");
+/**
+ * "launch price IDR 299,999 / $25 (regular IDR 500,000 / $39)". The price to pay comes first and is named: written
+ * as "regular → launch", the model took the crossed-out figure for the launch price.
+ */
+const cut = (price: Price) => `launch price ${both(launchOf(price))} (regular ${both(regularOf(price))})`;
 const fill = (text: string) => text.replaceAll("{perChange}", both(CARE.payg.perChange)).replaceAll("{extraRound}", both(REVISIONS.extra));
 
 /** Which of the two price lists to quote. @param known what the visitor picked, or what their phone number says */
@@ -45,13 +48,13 @@ export function knowledgeText(): string {
 
   return [
     `COMPANY\n${site.name}: ${site.description} Based in ${site.base}, working remotely in ${site.languages}. Founded ${site.founded}.`,
-    `PRICES (published; "start from" prices cover the base scope; the crossed-out regular price applies after the first ${LAUNCH_CLIENTS} clients; the blueprint fixes the final price in writing; written as regular → launch, rupiah / US dollars)\nPackages, one-time:\n${bundles}\nSingle services, start from: ${singles}.\nAI promo videos: one video ${cut(VIDEO.one.price)}; ${VIDEO.monthly.videos} videos a month ${cut(VIDEO.monthly.price)} per month. Up to ${VIDEO_SECONDS} seconds each, AI cost included. Add-on to any package or alone.\nCare after launch, never required, first month free for everyone, nothing charged automatically: pay as you go, no subscription (changes from ${both(CARE.payg.perChange)} each); monthly ${both(CARE.monthly.price)} per month, cancel any time; yearly ${both(CARE.yearly.price)} once, domain and hosting included.\nRevisions: ${REVISIONS.included} rounds included and guaranteed, extra round ${both(REVISIONS.extra)}. Errors in the studio's work fixed free for ${FIX_DAYS} days after launch. Domain, hosting, WhatsApp fees and chatbot AI usage are paid by the client at cost.\nPackage builder with a live total: /build. All prices: /pricing.`,
+    `PRICES (published, for the base scope; the launch price is what the first ${LAUNCH_CLIENTS} clients pay; the regular price is the crossed-out one and applies after that; the blueprint fixes the final price in writing)\nPackages, one-time:\n${bundles}\nSingle services, start from: ${singles}.\nAI promo videos: one video ${cut(VIDEO.one.price)}; ${VIDEO.monthly.videos} videos a month ${cut(VIDEO.monthly.price)} per month. Up to ${VIDEO_SECONDS} seconds each, AI cost included. Add-on to any package or alone.\nCare after launch, never required, first month free for everyone, nothing charged automatically: pay as you go, no subscription (changes from ${both(CARE.payg.perChange)} each); monthly ${both(CARE.monthly.price)} per month, cancel any time; yearly ${both(CARE.yearly.price)} once, domain and hosting included.\nRevisions: ${REVISIONS.included} rounds included and guaranteed, extra round ${both(REVISIONS.extra)}. Errors in the studio's work fixed free for ${FIX_DAYS} days after launch. Domain, hosting, WhatsApp fees and chatbot AI usage are paid by the client at cost.\nPackage builder with a live total: /build. All prices: /pricing.`,
     `SERVICES\n${serviceBlocks.join("\n\n")}`,
     `EVERY PROJECT INCLUDES\n${alwaysIncluded.map((item) => `- ${item.title}: ${item.text}`).join("\n")}`,
     `PROCESS\n${processSteps.map((step) => `${step.step}. ${step.title} (${step.when}): ${step.text}`).join("\n")}`,
     `TERMS\nPayment: ${site.terms.deposit}, by ${site.terms.payment}. Care: optional; monthly care can be stopped any time; the yearly plan is one payment for twelve months.`,
-    // The questions about prices, revisions and care repeat the PRICES block, so they stay out to keep the prompt small.
-    `GENERAL FAQ\n${generalFaqs.filter((faq) => !/two prices|changes after launch|care plan\?/.test(faq.q)).map((faq) => `Q: ${faq.q} A: ${fill(faq.a)}`).join("\n")}`,
+    // The questions about payment, prices, revisions and care repeat the TERMS and PRICES blocks, so they stay out to keep the prompt small.
+    `GENERAL FAQ\n${generalFaqs.filter((faq) => !/payment work|two prices|changes after launch|care plan\?/.test(faq.q)).map((faq) => `Q: ${faq.q} A: ${fill(faq.a)}`).join("\n")}`,
     `WORK (concept projects, not client work: each is a live demo built for a fictional business)\n${work.map((item) => `- ${item.title} (${item.kind}): ${item.hook} ${item.proves} Live: ${item.live}`).join("\n")}\nFull list: /work`,
     `TEAM\n${founders.map((founder) => `- ${founder.name}, ${founder.role} (${founder.focus}): ${founder.bio}`).join("\n")}\nThe studio has two founders.`,
     `CONTACT\nProject brief form: /#contact (the contact section at the bottom of the home page). ${channels} | ${site.social.map((profile) => `${profile.label}: ${profile.href}`).join(" | ")}\nLegal pages: privacy /privacy, terms of service (payment, refunds, ownership, liability) /terms, intellectual property and copies of our work /intellectual-property. For a legal question give the page, never your own legal opinion.`,
