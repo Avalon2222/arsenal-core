@@ -2,8 +2,8 @@
 
 import { Link } from "../Link";
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useRef } from "react";
-import { acceptLegalAction, changePasswordAction, deleteAccountAction, loginAction, logoutAction, registerAction, updateProfileAction } from "@/lib/auth/actions";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { acceptLegalAction, changePasswordAction, deleteAccountAction, loginAction, loginCodeAction, logoutAction, registerAction, updateProfileAction } from "@/lib/auth/actions";
 import type { FormState } from "@/lib/auth/actions";
 import { PROFILE_EVENT } from "@/lib/auth/events";
 import type { Profile } from "@/lib/auth/profile";
@@ -15,6 +15,7 @@ import { Icon } from "../Icon";
 import { LegalText } from "../legal/LegalText";
 import "../legal/legal.css";
 import { AvatarPicker } from "./AvatarPicker";
+import { CodeField } from "./CodeField";
 import { accountText, errorText, validityMessage } from "./text";
 
 const idle: FormState = {};
@@ -81,10 +82,47 @@ function ConsentBoxes() {
   );
 }
 
+/** Email and password, then the code for accounts that ask for one. Starting over begins with an empty form. */
 export function LoginForm({ next }: { next: string }) {
+  const [round, setRound] = useState(0);
+  return <LoginSteps key={round} next={next} restart={() => setRound(round + 1)} />;
+}
+
+function LoginSteps({ next, restart }: { next: string; restart: () => void }) {
+  const [state, action, pending] = useActionState(loginAction, idle);
+  if (state.ticket) return <CodeForm next={next} ticket={state.ticket} restart={restart} />;
+  return <PasswordStep next={next} state={state} action={action} pending={pending} />;
+}
+
+function CodeForm({ next, ticket, restart }: { next: string; ticket: string; restart: () => void }) {
   const lang = useLang();
   const t = accountText[lang].login;
-  const [state, action, pending] = useActionState(loginAction, idle);
+  const [state, action, pending] = useActionState(loginCodeAction, idle);
+  const form = useLocalValidity(lang);
+  return (
+    <form ref={form} className="fields auth-fields" action={action}>
+      <input type="hidden" name="lang" value={lang} />
+      <input type="hidden" name="next" value={next} />
+      <input type="hidden" name="ticket" value={ticket} />
+      <p>{t.codeLead}</p>
+      <CodeField id="login-code" label={t.code} focus />
+      <Message state={state} />
+      <button className="btn btn-primary btn-block" type="submit" disabled={pending}>
+        {pending ? t.busy : t.submit}
+        <Icon name="arrow" className="ic-move" />
+      </button>
+      <p className="auth-alt">
+        <button className="auth-restart" type="button" onClick={restart}>
+          {t.restart}
+        </button>
+      </p>
+    </form>
+  );
+}
+
+function PasswordStep({ next, state, action, pending }: { next: string; state: FormState; action: (form: FormData) => void; pending: boolean }) {
+  const lang = useLang();
+  const t = accountText[lang].login;
   const form = useLocalValidity(lang);
   const reset = whatsappLink(lang, t.forgotMessage);
   return (
@@ -235,7 +273,7 @@ export function ProfileForm({ user, avatar, avatarIsDefault }: { user: { name: s
   );
 }
 
-export function PasswordForm() {
+export function PasswordForm({ minLength = 8 }: { minLength?: number }) {
   const lang = useLang();
   const t = accountText[lang].account;
   const [state, action, pending] = useActionState(changePasswordAction, idle);
@@ -248,11 +286,11 @@ export function PasswordForm() {
       <div className="half">
         <div className="field">
           <label htmlFor="pw-new">{t.newPassword}</label>
-          <input id="pw-new" name="password" type="password" autoComplete="new-password" required minLength={8} />
+          <input id="pw-new" name="password" type="password" autoComplete="new-password" required minLength={minLength} />
         </div>
         <div className="field">
           <label htmlFor="pw-confirm">{t.confirm}</label>
-          <input id="pw-confirm" name="confirm" type="password" autoComplete="new-password" required minLength={8} />
+          <input id="pw-confirm" name="confirm" type="password" autoComplete="new-password" required minLength={minLength} />
         </div>
       </div>
       <Message state={state} okText={t.changed} />

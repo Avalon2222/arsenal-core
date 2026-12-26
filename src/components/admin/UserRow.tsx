@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { userDeleteAction, userResetAction, userRoleAction } from "@/lib/auth/admin-actions";
+import { userDeleteAction, userResetAction, userRoleAction, userTwoStepOffAction } from "@/lib/auth/admin-actions";
 import type { FormState } from "@/lib/auth/actions";
 import type { User } from "@/lib/auth/store";
 import { formatDateTime } from "@/lib/format";
@@ -32,6 +32,7 @@ export function UserRow({ user, avatar, me, lang, admins }: { user: User; avatar
       </td>
       <td>
         <span className={`pill${user.role === "admin" ? " pill-new" : ""}`}>{user.role === "admin" ? t.admin : t.member}</span>
+        {user.twoStep ? <small className="user-sub">{t.twoStep}</small> : null}
       </td>
       <td>
         <small>{formatDateTime(user.createdAt, lang, "date")}</small>
@@ -56,6 +57,19 @@ export function UserRow({ user, avatar, me, lang, admins }: { user: User; avatar
               {t.reset}
             </button>
           </form>
+          {!self && user.twoStep ? (
+            <form
+              action={userTwoStepOffAction}
+              onSubmit={(event) => {
+                if (!window.confirm(t.twoStepConfirm)) event.preventDefault();
+              }}
+            >
+              <input type="hidden" name="id" value={user.id} />
+              <button className="btn" type="submit">
+                {t.twoStepOff}
+              </button>
+            </form>
+          ) : null}
           {!self && user.role !== "admin" ? (
             <form
               action={userDeleteAction}

@@ -4821,6 +4821,23 @@ h3.is-found {
 .auth-alt a:hover {
   color: var(--gold);
 }
+.auth-restart {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.auth-restart:hover {
+  color: var(--gold);
+}
+.code-input {
+  font-family: var(--mono);
+  letter-spacing: 0.3em;
+}
 .account-grid {
   display: grid;
   gap: 28px;

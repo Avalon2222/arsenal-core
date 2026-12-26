@@ -1140,6 +1140,60 @@
   margin-top: 0;
   gap: 14px;
 }
+.settings-stack {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.two-step-lead {
+  font-size: 14px;
+  color: var(--muted);
+}
+.two-step-lead .pill {
+  margin-right: 6px;
+}
+.two-step-list {
+  display: grid;
+  gap: 12px;
+  padding-left: 20px;
+  list-style: decimal;
+  font-size: 14px;
+  color: var(--muted);
+}
+.two-step-qr {
+  display: block;
+  width: min(220px, 100%);
+  margin: 12px 0;
+  border-radius: 10px;
+}
+.two-step-list small {
+  display: block;
+  margin-top: 10px;
+  color: var(--dim);
+}
+.two-step-list code {
+  font-family: var(--mono);
+  color: var(--gold);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+/* The app is on the phone in hand: a button helps there and is dead weight next to a mouse. */
+@media (hover: hover) and (pointer: fine) {
+  .two-step-open {
+    display: none;
+  }
+}
+.two-step-off {
+  margin-top: 14px;
+}
+.two-step-off summary {
+  font-size: 13.5px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.two-step-off .fields {
+  margin-top: 14px;
+}
 .about-list {
   display: grid;
   gap: 10px;

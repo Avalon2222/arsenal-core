@@ -4,9 +4,13 @@ import { revalidatePath } from "next/cache";
 import { deleteBrief, isBriefStatus, updateBrief } from "@/lib/analytics/queries";
 import { sendText } from "@/lib/whatsapp/send";
 import { chatById, deleteChat, saveSent, setBotEnabled, setChatBot, setNeedsHuman, windowOpen } from "@/lib/whatsapp/store";
-import { currentUser } from "./current";
-import { passwordProblem, temporaryPassword } from "./password";
-import { countAdmins, deleteUser, deleteUserSessions, findUserById, setPassword, setRole } from "./store";
+import { currentToken, currentUser } from "./current";
+import { allow, CODE_PER_ACCOUNT, PASSWORD_PER_ACCOUNT } from "./limits";
+import { passwordProblem, temporaryPassword, verifyPassword } from "./password";
+import { countAdmins, deleteUser, deleteUserSessions, findUserByEmail, findUserById, setPassword, setRole } from "./store";
+import { otpauthUri } from "./totp";
+import { checkCode, confirmTwoStep, disableTwoStep, prepareTwoStep } from "./two-step";
+import { encode } from "uqr";
 import type { FormState } from "./actions";
 
 async function requireAdmin() {
@@ -69,7 +73,7 @@ export async function userResetAction(_previous: FormState, form: FormData): Pro
   const target = await findUserById(id);
   if (!target) return { error: "bad" };
   const password = temporaryPassword();
-  if (passwordProblem(password)) return { error: "bad" };
+  if (passwordProblem(password, true)) return { error: "bad" };
   await setPassword(id, password);
   await deleteUserSessions(id);
   return { ok: password };
@@ -82,6 +86,52 @@ export async function userDeleteAction(form: FormData): Promise<void> {
   const target = await findUserById(id);
   if (!target || target.role === "admin") return;
   await deleteUser(id);
+  revalidatePath("/[lang]/(admin)/admin", "layout");
+}
+
+export type TwoStepState = FormState & { setup?: { secret: string; uri: string; size: number; path: string } };
+
+/** Starts the set-up after a password check, and shows the secret as a QR code. Nothing changes until the first code. */
+export async function twoStepStartAction(_previous: TwoStepState, form: FormData): Promise<TwoStepState> {
+  const me = await requireAdmin();
+  if (me.twoStep) return { error: "bad" };
+  if (!(await allow(PASSWORD_PER_ACCOUNT, String(me.id)))) return { error: "too_many" };
+  const stored = await findUserByEmail(me.email);
+  if (!stored || !(await verifyPassword(field(form, "current", 200), stored.passwordHash))) return { error: "current" };
+  const secret = await prepareTwoStep(me.id);
+  const uri = otpauthUri(secret, me.email);
+  const { size, data } = encode(uri, { border: 2 });
+  const path = data.flatMap((row, y) => row.map((dark, x) => (dark ? `M${x} ${y}h1v1h-1z` : ""))).join("");
+  return { setup: { secret, uri, size, path } };
+}
+
+/** The first code from the app turns two-step sign-in on and signs out every other device. */
+export async function twoStepConfirmAction(_previous: FormState, form: FormData): Promise<FormState> {
+  const me = await requireAdmin();
+  if (me.twoStep) return { error: "bad" };
+  if (!(await allow(CODE_PER_ACCOUNT, String(me.id)))) return { error: "too_many" };
+  if (!(await confirmTwoStep(me.id, field(form, "code", 20)))) return { error: "code" };
+  await deleteUserSessions(me.id, await currentToken());
+  revalidatePath("/[lang]/(admin)/admin", "layout");
+  return { ok: "on" };
+}
+
+export async function twoStepOffAction(_previous: FormState, form: FormData): Promise<FormState> {
+  const me = await requireAdmin();
+  if (!(await allow(CODE_PER_ACCOUNT, String(me.id)))) return { error: "too_many" };
+  if (!(await checkCode(me.id, field(form, "code", 20)))) return { error: "code" };
+  await disableTwoStep(me.id);
+  revalidatePath("/[lang]/(admin)/admin", "layout");
+  return { ok: "off" };
+}
+
+/** For someone who lost their phone: another admin takes the second step off their account. */
+export async function userTwoStepOffAction(form: FormData): Promise<void> {
+  const me = await requireAdmin();
+  const id = Number(field(form, "id", 20));
+  if (!Number.isInteger(id) || id === me.id) return;
+  await disableTwoStep(id);
+  await deleteUserSessions(id);
   revalidatePath("/[lang]/(admin)/admin", "layout");
 }
 

@@ -1,3 +1,4 @@
+import { pruneLimits } from "../auth/limits.ts";
 import { pruneSessions } from "../auth/store.ts";
 import { sql } from "../db/index.ts";
 
@@ -24,6 +25,7 @@ export async function pruneOld(): Promise<void> {
   await sql(`delete from wa_messages where at < now() - make_interval(days => $1)`, [RETENTION.whatsappDays]);
   await sql(`delete from wa_contacts where last_at < now() - make_interval(days => $1)`, [RETENTION.whatsappDays]);
   await sql(`delete from briefs where status <> 'won' and updated_at < now() - make_interval(months => $1)`, [RETENTION.briefMonths]);
+  await pruneLimits();
   await pruneSessions();
 }
 
