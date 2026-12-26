@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { GATE_FOCUS, GATE_LEAD, GATE_STONES } from "../src/content/gate.ts";
 import { conceptWork } from "../src/content/work.ts";
-import { ARCH_BOX, ARCH_OUTER, TALL, WIDE, archLegs, keyScale, keyTransform, wheelAngle, wheelPlace, wheelStone, wheelStones, wheelTop } from "../src/lib/arch.ts";
+import { ARCH_BOX, ARCH_OUTER, TALL, WIDE, archLegs, keyScale, keyTransform, wheelAngle, wheelPhase, wheelPlace, wheelPull, wheelStone, wheelStones, wheelTop } from "../src/lib/arch.ts";
 import { KEYSTONE_PATH } from "../src/lib/keystone.ts";
 
 const numbers = (text: string) => (text.match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
@@ -40,6 +40,45 @@ test("a stone changes its demo only where nobody can see it", () => {
     }
     // Against the clock: as the wheel turns, a place moves to the left.
     assert.ok(wheelAngle(build, 3, 1) < wheelAngle(build, 3, 0));
+  }
+});
+
+test("turned back by hand, however far, a stone still changes its demo out of sight and its animation still runs", () => {
+  for (const [name, build] of Object.entries(BUILDS)) {
+    const stones = wheelStones(build);
+    const reach = (stones * build.pitch) / 2;
+    const hidden = 90 + build.pitch / 2;
+    const places = Array.from({ length: stones }, (_, stone) => wheelPlace(build, stone, 0));
+    for (let step = 1; step <= 6000; step++) {
+      const turn = -step / 100;
+      for (let stone = 0; stone < stones; stone++) {
+        const phase = wheelPhase(build, stone, turn);
+        assert.ok(phase >= 0 && phase < stones, `${name}: the time of an animation is never negative`);
+        const place = wheelPlace(build, stone, turn);
+        const angle = wheelAngle(build, place, turn);
+        // What the browser plays and what the script believes are the same angle.
+        const apart = Math.abs(reach - phase * build.pitch - angle) % (reach * 2);
+        assert.ok(Math.min(apart, reach * 2 - apart) < 1e-6, `${name}: stone ${stone} at ${angle}`);
+        if (place === places[stone]) continue;
+        assert.equal(place, places[stone]! - stones, `${name}: it goes back one round`);
+        assert.ok(wheelAngle(build, places[stone]!, turn) >= hidden && angle <= -hidden, `${name}: from below the right foot to below the left one`);
+        places[stone] = place;
+      }
+    }
+  }
+});
+
+test("a stone stays under the hand that turns the wheel", () => {
+  const at = (radius: number, degrees: number) => ({ x: radius * Math.sin((degrees * Math.PI) / 180), y: -radius * Math.cos((degrees * Math.PI) / 180) });
+  for (const build of Object.values(BUILDS)) {
+    const near = (value: number, wanted: number) => assert.ok(Math.abs(value - wanted) < 1e-9, `${value}, not ${wanted}`);
+    // To the left is against the clock, the way the wheel turns by itself.
+    near(wheelPull(build, at(860, 10), at(860, 10 - build.pitch)), 1);
+    near(wheelPull(build, at(860, -50), at(860, -50 + build.pitch)), -1);
+    // All the way round, past the point where the angle jumps from 180 to -180.
+    near(wheelPull(build, at(860, 175), at(860, -175)), -10 / build.pitch);
+    // Close to the centre the wheel does not spin wildly.
+    assert.ok(Math.abs(wheelPull(build, at(20, -60), at(20, 60))) < 0.4);
   }
 });
 
