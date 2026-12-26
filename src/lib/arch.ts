@@ -124,6 +124,24 @@ export function wheelPlace(build: ArchBuild, stone: number, turn: number): numbe
   return lowest + ((((stone - lowest) % stones) + stones) % stones);
 }
 
+/** How far a stone is on its way round, in places: 0 where it comes up on the right, and never below that, however far the wheel was turned back. */
+export function wheelPhase(build: ArchBuild, stone: number, turn: number): number {
+  const stones = wheelStones(build);
+  return (((wheelTop(build) + stones / 2 - stone + turn) % stones) + stones) % stones;
+}
+
+type Point = { x: number; y: number };
+
+/** How many places a hand turns the wheel when it moves from one point to the next. Both count from the centre of the wheel, in units of the drawing. */
+export function wheelPull({ inner, pitch }: ArchBuild, from: Point, to: Point): number {
+  const angle = ({ x, y }: Point) => (Math.atan2(x, -y) * 180) / Math.PI;
+  let by = angle(to) - angle(from);
+  if (by > 180) by -= 360;
+  if (by < -180) by += 360;
+  // On the ring a stone stays under the hand. Near the centre a small move is a large angle, so there it counts for less.
+  return (-by * Math.min(1, Math.hypot(to.x, to.y) / inner)) / pitch;
+}
+
 /** The plain blocks of the two legs, from the springline down. */
 export function archLegs({ inner, legs: depth }: ArchBuild, blocks: number): { x: number; y: number; width: number; height: number }[] {
   const height = (depth - JOINT * blocks) / blocks;

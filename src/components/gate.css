@@ -195,6 +195,13 @@
   -webkit-user-select: none;
   user-select: none;
 }
+/* A finger that moves up or down scrolls the page; one that moves sideways turns the wheel. */
+.gate-arch,
+.wheel,
+.stone,
+.arch-door {
+  touch-action: pan-y pinch-zoom;
+}
 .stone span {
   position: absolute;
   inset: 0;
@@ -204,7 +211,11 @@
 .stone .stone-cut {
   clip-path: var(--clip);
   pointer-events: auto;
-  cursor: pointer;
+  cursor: grab;
+}
+.wheel[data-turning],
+.wheel[data-turning] :is(.stone-hit, .stone-cut) {
+  cursor: grabbing;
 }
 .stone .stone-body {
   transition: transform 0.45s var(--ease);
@@ -308,6 +319,7 @@
 /* The logo is not a stone: a cursor on it leaves the wheel turning. */
 .arch-key path {
   pointer-events: auto;
+  cursor: grab;
 }
 .key-joint {
   fill: #070a12;
@@ -414,6 +426,47 @@
 .gate-now .ic {
   width: 13px;
   height: 13px;
+}
+
+/* The note beside the cursor on the stones. The paragraph follows the cursor, the span in it fades. */
+.gate-hint {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  width: max-content;
+  pointer-events: none;
+}
+.gate-hint span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px 7px 10px;
+  border: 1px solid rgba(242, 198, 109, 0.5);
+  border-radius: 999px;
+  background: rgba(7, 10, 18, 0.92);
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--text);
+  opacity: 0;
+  transform: scale(0.94);
+  transform-origin: 0 0;
+  transition: opacity 0.18s ease, transform 0.25s var(--ease);
+}
+.gate-hint[data-show] span {
+  opacity: 1;
+  transform: none;
+}
+.gate-hint .ic {
+  width: 14px;
+  height: 14px;
+  color: var(--gold);
+}
+.gate-hint i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--dim);
 }
 
 .gate-cue {
@@ -835,12 +888,18 @@
     text-transform: uppercase;
     color: var(--dim);
   }
+  /* An arrow on each side: the stones can be swiped both ways. */
   .gate-tap::before,
   .gate-tap::after {
     content: "";
-    width: 18px;
-    height: 1px;
-    background: var(--border-strong);
+    width: 20px;
+    height: 7px;
+    background: var(--dim);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 7' fill='none' stroke='%23000'%3E%3Cpath d='M20 3.5H1M4 .5l-3 3 3 3'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 7' fill='none' stroke='%23000'%3E%3Cpath d='M20 3.5H1M4 .5l-3 3 3 3'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .gate-tap::after {
+    transform: scaleX(-1);
   }
   .gate-copy h1 {
     font-size: clamp(2.35rem, 11.6vw, 3.9rem);

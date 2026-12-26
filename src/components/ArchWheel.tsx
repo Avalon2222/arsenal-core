@@ -1,8 +1,9 @@
 "use client";
 
 import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import type { CSSProperties, MouseEvent as ReactMouseEvent, RefObject } from "react";
-import { TALL, WIDE, wheelPlace, wheelStone, wheelStones, wheelTop } from "@/lib/arch";
+import { TALL, WIDE, wheelPhase, wheelPlace, wheelPull, wheelStone, wheelStones, wheelTop } from "@/lib/arch";
 import type { ArchBuild } from "@/lib/arch";
 import type { GateDemo } from "@/lib/gateDemos";
 
@@ -15,6 +16,17 @@ const START_MS = 450;
 const FIRST_START_MS = 1500;
 /** A cursor that only crosses the ring on its way elsewhere does not choose a demo. */
 const DWELL_MS = 90;
+/** A hand may tremble this far before a click becomes a turn. */
+const SLOP = { mouse: 5, touch: 8 };
+/** After a push the wheel coasts back to its own pace; each time this long passes, about two thirds of the push is gone. */
+const COAST_MS = 480;
+/** The hardest push that counts, and the point where a push is over, in times the pace of the wheel. */
+const PUSH_MAX = 42;
+const PUSH_OVER = 0.08;
+/** The width of .wheel in gate.css, in units of the drawing. */
+const WHEEL_WIDTH = 2200;
+/** Where a hand can take hold: the stones, and in front of them the logo and the opening on a phone, which stay where they are. A finger may miss them a little. */
+const HANDLES = { mouse: ".stone, .arch-key path, .arch-door", touch: ".gate-arch" };
 
 /** How wide a screenshot is drawn on a stone: a third of the arch on a wide screen, over half of it on a phone. */
 const STONE_SIZES = "(min-width: 1024px) 31vw, 58vw";
@@ -34,6 +46,13 @@ const numbers = (name: string, shape: typeof SHAPE.wide) => ({
 });
 const GEOMETRY = { ...numbers("w", SHAPE.wide), ...numbers("t", SHAPE.tall), "--w-pitch": WIDE.pitch, "--t-pitch": TALL.pitch, "--w-top": wheelTop(WIDE), "--t-top": wheelTop(TALL) } as CSSProperties;
 
+function fetchStone(demo?: GateDemo) {
+  if (!demo) return;
+  const image = new Image();
+  image.sizes = STONE_SIZES;
+  image.srcset = demo.stone;
+}
+
 type Props = {
   /** Every demo in the order it comes round; the first ones stand on the arch when the page opens, from the foot on the left. */
   belt: GateDemo[];
@@ -47,20 +66,39 @@ type Props = {
   /** Which part of the opener is on the screen; in the room behind the arch nobody sees the wheel. */
   phase: RefObject<"hero" | "room" | "both">;
   narrowQuery: string;
+  /** The note beside the cursor that says the wheel can be turned; it is gone once somebody has done so. */
+  hint: RefObject<HTMLElement | null>;
+};
+
+/** A hand on the wheel: a pressed mouse button or a finger. It only turns the wheel once it has moved a little. */
+type Hand = {
+  id: number;
+  x: number;
+  y: number;
+  turning: boolean;
+  /** Taken hold of inside the ring, where only the way to the left or right counts. */
+  inside: boolean;
+  /** The last moments of the turn, to know how hard the wheel was pushed when the hand lets go. */
+  trail: { time: number; turn: number }[];
 };
 
 /**
  * The stones of the arch, turning like a wheel against the clock. Each stone is one link; its picture
  * and its name travel with it and stay upright. The wheel never stops by itself: only a cursor, a
  * finger or the keyboard focus on a stone holds it, and it goes on as soon as the stone is left.
+ * It can also be turned by hand, both ways: dragged with the mouse, swiped with a finger, or with the
+ * arrow keys. A push lets it coast before it falls back into its own pace.
  *
  * While it turns, every stone runs an endless animation that the browser plays without this script, so
- * work elsewhere on the page cannot make it stutter. The script steps in only to brake and to start.
+ * work elsewhere on the page cannot make it stutter. The script steps in only to brake, to start and
+ * to follow a hand.
  */
-export const ArchWheel = memo(function ArchWheel({ belt, chosen, focus, label, describe, onChoose, onEnter, phase, narrowQuery }: Props) {
+export const ArchWheel = memo(function ArchWheel({ belt, chosen, focus, label, describe, onChoose, onEnter, phase, narrowQuery, hint }: Props) {
   const wheelRef = useRef<HTMLDivElement>(null);
   /** Which build is on the screen, and how many whole places the wheel has turned; together they say which demo each stone carries. */
   const [round, setRound] = useState<{ build: ArchBuild; turn: number }>({ build: WIDE, turn: 0 });
+  /** Set by the first turn by hand: from then on every demo may be asked for at any moment. */
+  const [handled, setHandled] = useState(false);
   const chooseRef = useRef(onChoose);
   useEffect(() => {
     chooseRef.current = onChoose;
@@ -75,7 +113,7 @@ export const ArchWheel = memo(function ArchWheel({ belt, chosen, focus, label, d
     let build = WIDE;
     /** Places turned since the page opened. */
     let turn = 0;
-    let animations: { animation: Animation; offset: number }[] = [];
+    let animations: { animation: Animation; stone: number }[] = [];
     /** Set while the browser plays the animations by itself: the moment on its clock at which `turn` was 0. */
     let origin: number | null = null;
     let speed = 0;
@@ -84,6 +122,13 @@ export const ArchWheel = memo(function ArchWheel({ belt, chosen, focus, label, d
     let shown = 0;
     /** Where the wheel has to go before it may rest: a stone that got the focus out of sight is brought round. */
     let target: number | null = null;
+    let hand: Hand | null = null;
+    /** How fast the wheel coasts after a push, in times its own pace; negative is with the clock. */
+    let push: number | null = null;
+    /** A click that ends a turn, or that only caught the coasting wheel, is not a click on a stone. */
+    let clickless = -1000;
+    /** Whether the note beside the cursor is still needed. */
+    let teach = true;
 
     let mouse: { x: number; y: number } | null = null;
     let over: Element | null = null;
@@ -99,16 +144,19 @@ export const ArchWheel = memo(function ArchWheel({ belt, chosen, focus, label, d
     const now = () => (origin === null ? turn : (clock() - origin) / PLACE_MS);
 
     /** Tells React which demos are due. The stones concerned are below the springline, where nobody sees the change. */
-    const deal = () => {
+    const deal = (atOnce = false) => {
       const half = wheelStones(build) / 2;
       const step = Math.floor(wheelTop(build) + turn - half);
       if (step === shown) return;
       shown = step;
-      setRound({ build, turn });
+      const next = { build, turn };
+      // A pushed wheel is so fast that a demo dealt a frame late would be seen changing.
+      if (atOnce) flushSync(() => setRound(next));
+      else setRound(next);
     };
 
     const place = () => {
-      for (const { animation, offset } of animations) animation.currentTime = (turn + offset) * PLACE_MS;
+      for (const { animation, stone } of animations) animation.currentTime = wheelPhase(build, stone, turn) * PLACE_MS;
     };
     /** Takes the stones over from the browser. */
     const grab = () => {
@@ -122,7 +170,7 @@ export const ArchWheel = memo(function ArchWheel({ belt, chosen, focus, label, d
     const release = () => {
       const time = clock();
       origin = time - turn * PLACE_MS;
-      for (const { animation, offset } of animations) animation.startTime = time - (turn + offset) * PLACE_MS;
+      for (const { animation, stone } of animations) animation.startTime = time - wheelPhase(build, stone, turn) * PLACE_MS;
     };
 
     const setUp = () => {
@@ -133,19 +181,17 @@ export const ArchWheel = memo(function ArchWheel({ belt, chosen, focus, label, d
       const stones = wheelStones(build);
       const reach = (stones * build.pitch) / 2;
       const timing = { duration: stones * PLACE_MS, iterations: Infinity, easing: "linear" };
-      if (!still.matches && belt.length > stones) {
+      if (belt.length > stones) {
         wheel.querySelectorAll<HTMLElement>(".stone").forEach((stone, index) => {
           const face = stone.querySelector<HTMLElement>(".stone-face");
           if (index >= stones || !face) return;
-          // One whole lap extra keeps the time positive.
-          const offset = wheelTop(build) + stones / 2 - index + stones;
           for (const [element, sign] of [
             [stone, 1],
             [face, -1],
           ] as const) {
             const animation = element.animate([{ transform: `rotate(${reach * sign}deg)` }, { transform: `rotate(${-reach * sign}deg)` }], timing);
             animation.pause();
-            animations.push({ animation, offset });
+            animations.push({ animation, stone: index });
           }
         });
         place();
@@ -155,15 +201,36 @@ export const ArchWheel = memo(function ArchWheel({ belt, chosen, focus, label, d
     };
 
     const visible = () => !document.hidden && inView && phase.current !== "room";
-    const held = () => pressed || focused !== null || over !== null;
+    // Without motion the wheel never turns by itself, only by hand.
+    const held = () => still.matches || pressed || focused !== null || over !== null;
 
     const run = (time: number) => {
       const passed = Math.min(50, time - last);
       last = time;
       frame = 0;
+      if (hand?.turning) {
+        // The hand has already set the turn; one step per frame is all there is to show.
+        place();
+        deal(true);
+        return;
+      }
+      if (push !== null) {
+        const pace = held() ? 0 : 1;
+        const rest = Math.exp(-passed / COAST_MS);
+        turn += (pace * passed + (push - pace) * COAST_MS * (1 - rest)) / PLACE_MS;
+        push = pace + (push - pace) * rest;
+        const spent = Math.abs(push - pace) < PUSH_OVER;
+        if (spent) push = null;
+        speed = spent ? pace : 0;
+        place();
+        deal(true);
+        if (!spent) frame = requestAnimationFrame(run);
+        else if (pace) release();
+        return;
+      }
       if (target !== null) {
         const left = target - turn;
-        turn = Math.abs(left) < 0.002 ? target : turn + left * Math.min(1, passed / 90);
+        turn = Math.abs(left) < 0.002 || still.matches ? target : turn + left * Math.min(1, passed / 90);
         if (turn === target) target = null;
         place();
         deal();
@@ -191,14 +258,73 @@ export const ArchWheel = memo(function ArchWheel({ belt, chosen, focus, label, d
         frame = 0;
         grab();
         speed = 0;
+        push = null;
+        letGo(false);
         return;
       }
-      if (frame) return;
+      if (frame || hand?.turning) return;
       const turning = origin !== null;
       if (target === null && turning === !held()) return;
       grab();
       last = performance.now();
       frame = requestAnimationFrame(run);
+    };
+
+    /** Where a hand is, seen from the centre of the wheel and in the units of the drawing. */
+    const seen = (x: number, y: number, inside: boolean) => {
+      const box = wheel.getBoundingClientRect();
+      const unit = box.width / WHEEL_WIDTH;
+      return { x: (x - box.x - box.width / 2) / unit, y: inside ? -build.inner : (y - box.bottom) / unit };
+    };
+
+    /** The hand has moved far enough: from here on the wheel follows it. */
+    const takeHold = (held: Hand) => {
+      grab();
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      speed = 0;
+      push = null;
+      target = null;
+      over = null;
+      focused = null;
+      ready = true;
+      held.turning = true;
+      held.trail = [{ time: performance.now(), turn }];
+      wheel.setPointerCapture(held.id);
+      wheel.setAttribute("data-turning", "");
+      teach = false;
+      note(null);
+      setHandled(true);
+    };
+
+    /** The hand is gone. What it gave the wheel in the last moments lets it coast on. */
+    const letGo = (pushed: boolean) => {
+      const was = hand;
+      hand = null;
+      pressed = false;
+      if (!was?.turning) return;
+      const time = performance.now();
+      clickless = time;
+      wheel.removeAttribute("data-turning");
+      if (!pushed || still.matches) return;
+      const end = was.trail.at(-1)!;
+      const start = was.trail.find((moment) => end.time - moment.time < 90) ?? end;
+      const pace = time - end.time < 70 && end.time > start.time ? ((end.turn - start.turn) / (end.time - start.time)) * PLACE_MS : 0;
+      push = Math.max(-PUSH_MAX, Math.min(PUSH_MAX, pace));
+      last = time;
+      if (!frame) frame = requestAnimationFrame(run);
+    };
+
+    /** Keeps the note beside the cursor while that is on a stone. */
+    const note = (at: { x: number; y: number } | null) => {
+      const element = hint.current;
+      if (!element) return;
+      element.toggleAttribute("data-show", at !== null);
+      if (!at) return;
+      const width = element.offsetWidth;
+      const home = element.offsetParent?.getBoundingClientRect();
+      const left = at.x + 18 + width > document.documentElement.clientWidth - 8 ? at.x - 12 - width : at.x + 18;
+      element.style.transform = `translate(${Math.round(left - (home?.x ?? 0))}px, ${Math.round(at.y + 20 - (home?.y ?? 0))}px)`;
     };
 
     /** The stone under the resting cursor, asked anew because stones also move under a cursor that does not. */
@@ -216,6 +342,7 @@ export const ArchWheel = memo(function ArchWheel({ belt, chosen, focus, label, d
       if (!visible() && origin === null && !frame) return;
       const time = performance.now();
       if (focused && document.activeElement !== focused) focused = null;
+      if (hand?.turning) return;
       turn = now();
       deal();
       // While the page scrolls, the stones pass under the cursor; that is no reason to stop and not a choice.
@@ -229,30 +356,96 @@ export const ArchWheel = memo(function ArchWheel({ belt, chosen, focus, label, d
       settle();
     };
 
+    /** Turns the wheel with the hand, as soon as it is clear that the hand means to. */
+    const drag = (held: Hand, event: PointerEvent) => {
+      const { clientX: x, clientY: y } = event;
+      if (!held.turning) {
+        const across = Math.abs(x - held.x);
+        const down = Math.abs(y - held.y);
+        // A finger that moves up or down scrolls the page, on a stone as much as anywhere else.
+        if (event.pointerType === "mouse" ? Math.hypot(across, down) < SLOP.mouse : across < SLOP.touch || across < down) return;
+        takeHold(held);
+        // The stones still moved while a finger made up its mind; under a cursor they were at rest, so nothing is lost there.
+        if (event.pointerType !== "mouse") {
+          held.x = x;
+          held.y = y;
+        }
+      }
+      turn += wheelPull(build, seen(held.x, held.y, held.inside), seen(x, y, held.inside));
+      held.x = x;
+      held.y = y;
+      const time = performance.now();
+      held.trail.push({ time, turn });
+      while (held.trail.length > 2 && time - held.trail[0]!.time > 120) held.trail.shift();
+      if (!frame) frame = requestAnimationFrame(run);
+    };
+
     const onMove = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse") return;
-      mouse = { x: event.clientX, y: event.clientY };
-      if (performance.now() - scrolledAt < 160) return;
-      look(event.target instanceof Element ? event.target : null);
+      if (event.pointerType === "mouse") mouse = { x: event.clientX, y: event.clientY };
+      if (hand?.id === event.pointerId) {
+        // The button was let go where the page could not see it.
+        if (event.pointerType === "mouse" && !(event.buttons & 1)) onUp(event);
+        else if (animations.length && visible()) drag(hand, event);
+        if (hand?.turning) return;
+      }
+      if (event.pointerType !== "mouse" || performance.now() - scrolledAt < 160) return;
+      look(event.target instanceof Element && event.target !== wheel ? event.target : null);
+      if (teach) note(over && !still.matches ? mouse : null);
       settle();
     };
     const onLeave = () => {
+      if (hand?.turning) return;
       mouse = null;
       over = null;
+      if (teach) note(null);
       settle();
     };
     const onDown = (event: PointerEvent) => {
-      if (event.pointerType === "mouse" || !(event.target instanceof Element) || !event.target.closest(".stone")) return;
-      pressed = true;
+      if (!event.isPrimary || event.button !== 0 || event.ctrlKey || !(event.target instanceof Element)) return;
+      // One whose end got lost must not keep the next one out.
+      if (hand) letGo(false);
+      if (!event.target.closest(event.pointerType === "mouse" ? HANDLES.mouse : HANDLES.touch)) return;
+      const from = seen(event.clientX, event.clientY, false);
+      hand = { id: event.pointerId, x: event.clientX, y: event.clientY, turning: false, inside: Math.hypot(from.x, from.y) < build.inner, trail: [] };
+      // The logo and the opening are no stones: only a turn, not a touch, stops the wheel there.
+      pressed = event.target.closest(".stone") !== null;
+      clickless = -1000;
+      if (push !== null) {
+        // A hand on the coasting wheel stops it, and that is all it wanted.
+        if (Math.abs(push) > 4) clickless = Number.POSITIVE_INFINITY;
+        push = null;
+        speed = 0;
+      }
       settle();
     };
-    const onUp = () => {
-      if (!pressed) return;
-      pressed = false;
+    const onUp = (event: PointerEvent) => {
+      if (hand?.id !== event.pointerId) return;
+      if (clickless > 0) clickless = performance.now();
+      letGo(event.type !== "pointercancel");
+      if (event.pointerType === "mouse") look();
       settle();
+    };
+    const onClick = (event: MouseEvent) => {
+      if (event.detail === 0 || performance.now() - clickless > 250 || !(event.target instanceof Element) || !event.target.closest(".gate-arch")) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
     };
     const onScroll = () => {
       scrolledAt = performance.now();
+      if (teach) note(null);
+    };
+    /** The arrow keys go from stone to stone and, past the last one in view, turn the wheel. */
+    const onKey = (event: KeyboardEvent) => {
+      const by = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+      const stone = event.target instanceof Element ? event.target.closest<HTMLElement>(".stone") : null;
+      if (!by || !stone || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const at = now();
+      const next = wheelPlace(build, Number(stone.dataset.stone), at) + by;
+      for (const other of wheel.querySelectorAll<HTMLElement>(".stone")) {
+        const index = Number(other.dataset.stone);
+        if (index < wheelStones(build) && wheelPlace(build, index, at) === next) other.focus({ preventScroll: true });
+      }
     };
     const onFocus = (event: FocusEvent) => {
       const stone = event.target instanceof Element ? event.target.closest<HTMLElement>(".stone") : null;
@@ -289,6 +482,8 @@ export const ArchWheel = memo(function ArchWheel({ belt, chosen, focus, label, d
       frame = 0;
       speed = 0;
       target = null;
+      letGo(false);
+      push = null;
       setUp();
       settle();
     };
@@ -299,6 +494,9 @@ export const ArchWheel = memo(function ArchWheel({ belt, chosen, focus, label, d
     window.addEventListener("pointercancel", onUp);
     window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("visibilitychange", settle);
+    // Before anybody else hears of a click: the opener walks to the demos on one.
+    window.addEventListener("click", onClick, true);
+    wheel.addEventListener("keydown", onKey);
     wheel.addEventListener("focusin", onFocus);
     wheel.addEventListener("focusout", onBlur);
     narrow.addEventListener("change", rebuild);
@@ -316,12 +514,14 @@ export const ArchWheel = memo(function ArchWheel({ belt, chosen, focus, label, d
       window.removeEventListener("pointercancel", onUp);
       window.removeEventListener("scroll", onScroll);
       document.removeEventListener("visibilitychange", settle);
+      window.removeEventListener("click", onClick, true);
+      wheel.removeEventListener("keydown", onKey);
       wheel.removeEventListener("focusin", onFocus);
       wheel.removeEventListener("focusout", onBlur);
       narrow.removeEventListener("change", rebuild);
       still.removeEventListener("change", rebuild);
     };
-  }, [belt.length, narrowQuery, phase]);
+  }, [belt.length, narrowQuery, phase, hint]);
 
   const demoAt = (place: number) => belt[((place % belt.length) + belt.length) % belt.length]!;
   const used = wheelStones(round.build);
@@ -332,14 +532,12 @@ export const ArchWheel = memo(function ArchWheel({ belt, chosen, focus, label, d
     return [highest + 1, highest + 2];
   }, [round, used]);
   useEffect(() => {
-    for (const next of ahead) {
-      const demo = belt[next % belt.length];
-      if (!demo) continue;
-      const image = new Image();
-      image.sizes = STONE_SIZES;
-      image.srcset = demo.stone;
-    }
-  }, [ahead, belt]);
+    if (!handled) for (const next of ahead) fetchStone(belt[next % belt.length]);
+  }, [ahead, belt, handled]);
+  // Turned by hand it may go either way and fast, so the rest is fetched at once.
+  useEffect(() => {
+    if (handled) belt.forEach(fetchStone);
+  }, [belt, handled]);
 
   return (
     <div className="wheel" ref={wheelRef} role="group" aria-label={label} style={GEOMETRY}>

@@ -23,9 +23,10 @@ const TEXT = {
     see: "See it",
     openFull: "Open the demo",
     study: "Read the case study",
-    arch: "Live demos, one on each stone",
+    arch: "Live demos, one on each stone. The arrow keys turn the wheel",
     stone: (label: string, title: string) => `${label}: ${title}. Shows the demo further down this page`,
-    tap: "Tap a stone",
+    tap: "Swipe or tap a stone",
+    hint: ["Drag to spin", "click to view"],
     cue: "Scroll to walk through",
     roomLabel: "Live demos",
     roomTitle: "Which one looks most like your business?",
@@ -46,9 +47,10 @@ const TEXT = {
     see: "Lihat demo",
     openFull: "Buka demonya",
     study: "Baca studi kasusnya",
-    arch: "Demo live, satu di tiap batu",
+    arch: "Demo live, satu di tiap batu. Tombol panah memutar rodanya",
     stone: (label: string, title: string) => `${label}: ${title}. Menampilkan demonya di bawah halaman ini`,
-    tap: "Ketuk batunya",
+    tap: "Geser atau ketuk batunya",
+    hint: ["Seret untuk memutar", "klik untuk melihat"],
     cue: "Scroll untuk masuk",
     roomLabel: "Demo live",
     roomTitle: "Mana yang paling mirip bisnis Anda?",
@@ -140,6 +142,7 @@ export function Gate({ demos, stones, lead, focus, groups }: { demos: GateDemo[]
   const roomRef = useRef<HTMLDivElement>(null);
   const archRef = useRef<HTMLDivElement>(null);
   const phaseRef = useRef<"hero" | "room" | "both">("both");
+  const hintRef = useRef<HTMLParagraphElement>(null);
   const walkedRef = useRef(false);
   const enterRef = useRef<((smooth: boolean, done?: () => void) => void) | null>(null);
   const swipeRef = useRef<{ x: number; y: number; moved: boolean } | null>(null);
@@ -541,7 +544,7 @@ export function Gate({ demos, stones, lead, focus, groups }: { demos: GateDemo[]
               </g>
             </svg>
 
-            <ArchWheel belt={belt} chosen={stone} focus={focus} label={t.arch} describe={describe} onChoose={onStoneChoice} onEnter={onStoneClick} phase={phaseRef} narrowQuery={NARROW_QUERY} />
+            <ArchWheel belt={belt} chosen={stone} focus={focus} label={t.arch} describe={describe} onChoose={onStoneChoice} onEnter={onStoneClick} phase={phaseRef} narrowQuery={NARROW_QUERY} hint={hintRef} />
 
             {/* The keystone stands in front of the wheel and never moves. */}
             <svg className="arch-key" viewBox={`${ARCH_BOX.x} ${ARCH_BOX.y} ${ARCH_BOX.width} ${ARCH_BOX.height}`} aria-hidden="true">
@@ -559,7 +562,7 @@ export function Gate({ demos, stones, lead, focus, groups }: { demos: GateDemo[]
             </svg>
 
             {/* On a phone the opening is a window onto the chosen demo, and the way into it. */}
-            <a className="arch-door" href="#demos" data-slug={onStone.slug} aria-label={t.stone(onStone.label, onStone.title)} onClick={() => choose(onStone.slug, "arch")}>
+            <a className="arch-door" href="#demos" draggable={false} data-slug={onStone.slug} aria-label={t.stone(onStone.label, onStone.title)} onClick={() => choose(onStone.slug, "arch")}>
               <span className="arch-door-tag">
                 <b>{onStone.label}</b>
                 <Icon name="arrow-down" />
@@ -595,6 +598,16 @@ export function Gate({ demos, stones, lead, focus, groups }: { demos: GateDemo[]
               </span>
             </a>
           </div>
+
+          {/* Goes along with a cursor on the stones, until the visitor has turned the wheel once; see ArchWheel. */}
+          <p className="gate-hint" ref={hintRef} aria-hidden="true">
+            <span>
+              <Icon name="spin" />
+              {t.hint[0]}
+              <i />
+              {t.hint[1]}
+            </span>
+          </p>
 
           <p className="gate-cue" aria-hidden="true">
             <i />
