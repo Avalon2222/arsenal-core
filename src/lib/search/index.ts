@@ -13,7 +13,7 @@ import { BUNDLES, currencyOf, formatMoney, NOTHING, pricingFor } from "../../con
 import type { Currency } from "../../content/pricing.ts";
 import { site, whatsappDisplay, whatsappLink } from "../../content/site.ts";
 import { foundersFor } from "../../content/team.ts";
-import { conceptWorkFor } from "../../content/work.ts";
+import { conceptWorkFor, demoLink } from "../../content/work.ts";
 import type { IconName } from "../../components/Icon.tsx";
 
 export type Lang = "en" | "id";
@@ -318,7 +318,7 @@ export function searchIndex(lang: Lang, currency: Currency = currencyOf(lang)): 
       keywords: [...item.slug.split("-"), ...words(item.kind), ...item.stack, ...serviceNames, ...(projectWords[item.slug] || []), ...industries.filter((industry) => industry.work.slice(0, 2).includes(item.slug)).flatMap(newWords)],
       brief: `${item.kind}: ${item.hook}`,
       href: `/work#work-${item.slug}`,
-      live: item.live,
+      live: demoLink(item.live, lang),
       icon: "browser",
     });
   }

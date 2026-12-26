@@ -10,7 +10,7 @@ import type { ProfileSectionId } from "@/content/profile";
 import { servicesFor } from "@/content/services";
 import { site, siteFor, whatsappDisplay, whatsappLink } from "@/content/site";
 import { foundersFor } from "@/content/team";
-import { workList } from "@/content/work";
+import { demoLink, workList } from "@/content/work";
 import { localize } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
@@ -311,7 +311,7 @@ export default async function ProfilePage() {
                         <td data-label={t.projects.columns.type}>{item.kind}</td>
                         <td data-label={t.projects.columns.stack}>{item.stack.join(", ")}</td>
                         <td className="pf-nowrap" data-label={t.projects.columns.demo}>
-                          <a href={item.live} target="_blank" rel="noopener">
+                          <a href={demoLink(item.live, lang)} target="_blank" rel="noopener">
                             {shortUrl(item.live)}
                           </a>
                         </td>

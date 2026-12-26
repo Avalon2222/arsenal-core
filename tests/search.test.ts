@@ -32,7 +32,8 @@ test("every entry leads somewhere on the site, and projects link their demo", ()
       assert.ok(entry.title && entry.subtitle, entry.id);
       if (entry.external) assert.match(entry.href, /^(https:|mailto:)/, entry.id);
       else assert.match(entry.href, /^\/[a-z0-9/-]*(#[a-z0-9-]+)?$/, `${entry.id}: ${entry.href}`);
-      if (entry.group === "project") assert.match(entry.live || "", /^https:\/\//, entry.id);
+      // A demo opened from the search starts in the language of the page.
+      if (entry.group === "project") assert.match(entry.live || "", new RegExp(`^https://[a-z0-9-]+\\.adfastones\\.com/\\?lang=${lang}$`), entry.id);
       assert.ok(!entry.href.includes("github.com"), entry.id);
     }
   }

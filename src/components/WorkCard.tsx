@@ -1,3 +1,4 @@
+import { demoLink } from "@/content/work";
 import type { WorkItem } from "@/content/work";
 import { getLang } from "@/lib/lang";
 import { Icon } from "./Icon";
@@ -53,7 +54,9 @@ export async function WorkCard({
   flip?: boolean;
   brief?: boolean;
 }) {
-  const t = workText[await getLang()];
+  const lang = await getLang();
+  const t = workText[lang];
+  const open = demoLink(item.live, lang);
   const study = detailed ? item.caseStudy : undefined;
   const body = (
     <>
@@ -97,7 +100,7 @@ export async function WorkCard({
         </ul>
       )}
       <div className="work-links">
-        <a href={item.live} target="_blank" rel="noopener">
+        <a href={open} target="_blank" rel="noopener">
           {item.concept ? t.tryIt : t.live}
           <Icon name="arrow-up" />
         </a>
@@ -106,7 +109,7 @@ export async function WorkCard({
   );
   return (
     <article id={`work-${item.slug}`} className={["work-card", item.concept ? "is-concept" : "", lead ? "is-lead" : "", lead && flip ? "is-flipped" : ""].filter(Boolean).join(" ")}>
-      <a className="shot" href={item.live} target="_blank" rel="noopener" aria-label={`${item.title}, ${t.live.toLowerCase()}`} tabIndex={-1}>
+      <a className="shot" href={open} target="_blank" rel="noopener" aria-label={`${item.title}, ${t.live.toLowerCase()}`} tabIndex={-1}>
         <Shot item={item} sizes={sizes} />
       </a>
       {lead ? <div className="lead-body">{body}</div> : body}
