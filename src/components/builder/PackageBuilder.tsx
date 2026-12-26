@@ -1,14 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { betterOffer, BUNDLES, CARE, CARE_YEAR_BY_MONTH, cheapestFor, EMPTY_SELECTION, LAUNCH_CLIENTS, formatIdr, formatIdrShort, getBundle, isEmptySelection, lineName, normalizeSelection, pricingFor, quote, SINGLE, selectedServices, selectionLines, selectionTitle, selectionToParams, VIDEO } from "@/content/pricing";
-import type { BundleId, CareId, Selection, SingleId, VideoId } from "@/content/pricing";
+import { betterOffer, BUNDLES, CARE, CARE_YEAR, cheapestFor, currencyOf, EMPTY_SELECTION, flat, LAUNCH_CLIENTS, formatMoney, formatMoneyShort, getBundle, launchOf, isEmptySelection, lineName, normalizeSelection, onceLaunch, pricingFor, quote, regularOf, SINGLE, selectedServices, selectionLines, selectionTitle, selectionToParams, VIDEO } from "@/content/pricing";
+import type { Amount, BundleId, CareId, Currency, Price as PriceOf, Selection, SingleId, VideoId } from "@/content/pricing";
 import type { ContactChannel } from "@/content/site";
 import { whatsappLink } from "@/content/site";
 import type { BuilderData } from "@/lib/builder";
 import type { Lang } from "@/lib/i18n";
+import { pickCurrency } from "@/lib/currency";
 import { track } from "@/lib/track";
 import { BriefBuilder } from "../BriefBuilder";
+import { CurrencySwitch, Price as Figure, useCurrency } from "../Currency";
 import { CutTag, Deal, Was } from "../Deal";
 import { Icon } from "../Icon";
 import { useLang } from "../LangProvider";
@@ -47,6 +49,7 @@ const TEXT = {
     briefSub: "Your choices travel with the brief, so the founder who replies already knows what you have in mind.",
     waIntro: "Hello, I put together a package on your website:",
     swapped: (name: string, saved: string) => `Now the ${name} package: the same services for ${saved} less.`,
+    swappedSame: (name: string) => `Now the ${name} package: exactly the services you chose, under one name.`,
     offerMore: (extra: string, adds: string, worth: string, name: string) => `Add ${extra} and ${name} brings ${adds} too, worth ${worth} on its own.`,
     offerLess: (saved: string, adds: string, name: string) => `${name} costs ${saved} less and includes ${adds} as well.`,
     takeOffer: (name: string) => `Switch to ${name}`,
@@ -83,6 +86,7 @@ const TEXT = {
     briefSub: "Pilihan Anda ikut terkirim bersama brief, jadi founder yang membalas sudah tahu yang Anda bayangkan.",
     waIntro: "Halo, saya menyusun paket di website Anda:",
     swapped: (name: string, saved: string) => `Jadi paket ${name}: isinya sama, lebih hemat ${saved}.`,
+    swappedSame: (name: string) => `Jadi paket ${name}: isinya persis layanan yang Anda pilih, dalam satu nama.`,
     offerMore: (extra: string, adds: string, worth: string, name: string) => `Tambah ${extra}, paket ${name} sudah termasuk ${adds}, yang satuannya ${worth}.`,
     offerLess: (saved: string, adds: string, name: string) => `Paket ${name} lebih murah ${saved} dan sudah termasuk ${adds}.`,
     takeOffer: (name: string) => `Pakai paket ${name}`,
@@ -91,17 +95,21 @@ const TEXT = {
 
 type Props = {
   initial: Selection;
+  /** From a shared link: the currency its sender was looking at. */
+  initialCurrency?: Currency;
   data: BuilderData;
   companyName: string;
   services: { slug: string; name: string }[];
   channels: ContactChannel[];
 };
 
-function Price({ regular, launch, lang, period, wasLabel }: { regular: number; launch: number; lang: Lang; period?: string; wasLabel?: string }) {
-  if (launch < regular) return <Deal lang={lang} price={{ regular, launch }} label={wasLabel ? pricingFor(lang).paidOnce : pricingFor(lang).from} wasLabel={wasLabel} period={period} size="sm" live />;
+function Price({ price, lang, period, wasLabel }: { price: PriceOf; lang: Lang; period?: string; wasLabel?: string }) {
+  if (price.IDR.launch < price.IDR.regular) return <Deal lang={lang} price={price} label={wasLabel ? pricingFor(lang).paidOnce : pricingFor(lang).from} wasLabel={wasLabel} period={period} size="sm" live />;
   return (
     <p className="bo-price">
-      <b>{formatIdr(launch, lang)}</b>
+      <b>
+        <Figure of={launchOf(price)} />
+      </b>
       {period ? <span>{period}</span> : null}
     </p>
   );
@@ -112,13 +120,19 @@ function Price({ regular, launch, lang, period, wasLabel }: { regular: number; l
  * bottom on phones), then the brief form with the selection attached. The selection also lives in
  * the address bar, so a package can be shared or linked from a card.
  */
-export function PackageBuilder({ initial, data, companyName, services, channels }: Props) {
+export function PackageBuilder({ initial, initialCurrency, data, companyName, services, channels }: Props) {
   const lang = useLang();
   const t = TEXT[lang];
   const p = pricingFor(lang);
   const [selection, setSelection] = useState<Selection>(() => cheapestFor(initial));
   // Set when a choice of single services turned out to be a package: the package replaces it and the saving is said out loud.
-  const [swap, setSwap] = useState<{ bundle: BundleId; saved: number } | null>(null);
+  const [swap, setSwap] = useState<{ bundle: BundleId; saved: Amount } | null>(null);
+  const currency = useCurrency();
+  useEffect(() => {
+    if (initialCurrency) pickCurrency(initialCurrency, false);
+  }, [initialCurrency]);
+  const money = (value: number) => formatMoney(value, currency, lang);
+  const short = (value: number) => formatMoneyShort(value, currency, lang);
   const [open, setOpen] = useState(false);
   // Once the brief section is on screen the bar steps aside: the brief shows the same selection.
   const [away, setAway] = useState(false);
@@ -137,30 +151,34 @@ export function PackageBuilder({ initial, data, companyName, services, channels 
     return () => watcher.disconnect();
   }, []);
   const [copied, setCopied] = useState(false);
-  const q = useMemo(() => quote(selection), [selection]);
+  const both = useMemo(() => ({ IDR: quote(selection, "IDR"), USD: quote(selection, "USD") }), [selection]);
+  const q = both[currency];
+  const oncePrice: PriceOf = { IDR: { regular: both.IDR.onceRegular, launch: both.IDR.once }, USD: { regular: both.USD.onceRegular, launch: both.USD.once } };
   const empty = isEmptySelection(selection);
   const bundle = selection.bundle ? getBundle(selection.bundle) : undefined;
   const covered = useMemo(() => new Set(selectedServices(selection)), [selection]);
   const first = useRef(true);
 
-  // The address bar follows the selection, without adding history entries.
+  // The address bar follows the selection and the currency, without adding history entries.
   useEffect(() => {
     if (first.current) {
       first.current = false;
       return;
     }
-    const params = selectionToParams(selection).toString();
+    const query = selectionToParams(selection);
+    if (currency !== currencyOf(lang)) query.set("currency", currency);
+    const params = query.toString();
     const url = `${window.location.pathname}${params ? `?${params}` : ""}${window.location.hash}`;
     window.history.replaceState(window.history.state, "", url);
-  }, [selection]);
+  }, [selection, currency, lang]);
 
   // Every change is priced the cheapest way the price list allows: services that add up to a package become that package.
   const update = useCallback(
     (patch: Partial<Selection>, label: string) => {
       const asChosen = normalizeSelection({ ...selection, ...patch });
       const best = cheapestFor(asChosen);
-      const saved = quote(asChosen).once - quote(best).once;
-      setSwap(saved > 0 && best.bundle ? { bundle: best.bundle, saved } : null);
+      const saved: Amount = { IDR: onceLaunch(asChosen, "IDR") - onceLaunch(best, "IDR"), USD: onceLaunch(asChosen, "USD") - onceLaunch(best, "USD") };
+      setSwap(best.bundle && best.bundle !== asChosen.bundle ? { bundle: best.bundle, saved } : null);
       setSelection(best);
       track("package_click", label);
     },
@@ -174,7 +192,7 @@ export function PackageBuilder({ initial, data, companyName, services, channels 
     const all = selectedServices(selection);
     update({ bundle: has ? null : selection.bundle, services: has ? all.filter((item) => item !== id) : [...selection.services, id] }, `${has ? "remove" : "add"}:${id}`);
   };
-  const offer = useMemo(() => betterOffer(selection), [selection]);
+  const offer = useMemo(() => betterOffer(selection, currency), [selection, currency]);
   const takeOffer = () => {
     if (offer) update(offer.selection, `offer:${offer.bundle}`);
   };
@@ -192,7 +210,7 @@ export function PackageBuilder({ initial, data, companyName, services, channels 
     }
   };
 
-  const whatsappText = `${t.waIntro}\n${selectionLines(selection, lang).join("\n")}`;
+  const whatsappText = `${t.waIntro}\n${selectionLines(selection, lang, currency).join("\n")}`;
   const whatsapp = channels.some((channel) => channel.kind === "whatsapp") ? whatsappLink(lang, whatsappText) : "";
 
   const summaryBody = (
@@ -206,7 +224,7 @@ export function PackageBuilder({ initial, data, companyName, services, channels 
             <li key={line.id}>
               <span>{lineName(line, lang)}</span>
               <b>
-                {formatIdr(line.launch, lang)}
+                {money(line.launch)}
                 {line.period !== "once" ? <small> {line.period === "month" ? `/${lang === "id" ? "bln" : "mo"}` : `/${lang === "id" ? "thn" : "yr"}`}</small> : null}
               </b>
             </li>
@@ -215,8 +233,8 @@ export function PackageBuilder({ initial, data, companyName, services, channels 
             <li className="bo-line-note">
               <span>{p.care.payg.name}</span>
               <b>
-                {formatIdr(0, lang)}
-                <small> · {lang === "id" ? "mulai" : "from"} {formatIdr(CARE.payg.perChange, lang)} {p.perChange}</small>
+                {money(0)}
+                <small> · {lang === "id" ? "mulai" : "from"} {money(CARE.payg.perChange[currency])} {p.perChange}</small>
               </b>
             </li>
           ) : null}
@@ -228,9 +246,9 @@ export function PackageBuilder({ initial, data, companyName, services, channels 
             <div className="bo-total">
               <span>{t.onceTotal}</span>
               <div>
-                {q.saved ? <Was key={q.onceRegular} amount={q.onceRegular} lang={lang} live /> : null}
+                {q.saved ? <Was key={q.onceRegular} amount={regularOf(oncePrice)} lang={lang} live /> : null}
                 <b key={q.once} className="bo-total-figure">
-                  {formatIdr(q.once, lang)}
+                  {money(q.once)}
                 </b>
               </div>
             </div>
@@ -239,7 +257,7 @@ export function PackageBuilder({ initial, data, companyName, services, channels 
             <div className="bo-total bo-total-sub">
               <span>{t.perMonth}</span>
               <div>
-                <b>{formatIdr(q.monthly, lang)}</b>
+                <b>{money(q.monthly)}</b>
                 {selection.care === "monthly" ? <small>{t.firstMonth}</small> : null}
               </div>
             </div>
@@ -248,16 +266,16 @@ export function PackageBuilder({ initial, data, companyName, services, channels 
             <div className="bo-total bo-total-sub">
               <span>{t.perYear}</span>
               <div>
-                <b>{formatIdr(q.yearly, lang)}</b>
+                <b>{money(q.yearly)}</b>
               </div>
             </div>
           ) : null}
           {q.saved ? (
             <div className="bo-saving" key={q.saved}>
               <span>
-                {t.saving} <CutTag price={{ regular: q.onceRegular, launch: q.once }} />
+                {t.saving} <CutTag price={oncePrice} />
               </span>
-              <b>{formatIdr(q.saved, lang)}</b>
+              <b>{money(q.saved)}</b>
               <small>{t.launch}</small>
             </div>
           ) : null}
@@ -266,7 +284,7 @@ export function PackageBuilder({ initial, data, companyName, services, channels 
       {swap && selection.bundle === swap.bundle ? (
         <p className="bo-tip bo-tip-done" role="status">
           <Icon name="check" />
-          <span>{t.swapped(p.bundles[swap.bundle].name, formatIdr(swap.saved, lang))}</span>
+          <span>{swap.saved[currency] > 0 ? t.swapped(p.bundles[swap.bundle].name, money(swap.saved[currency])) : t.swappedSame(p.bundles[swap.bundle].name)}</span>
         </p>
       ) : null}
       {offer ? (
@@ -274,8 +292,8 @@ export function PackageBuilder({ initial, data, companyName, services, channels 
           <Icon name="spark" />
           <span>
             {offer.extra > 0
-              ? t.offerMore(formatIdr(offer.extra, lang), offer.adds.map((id) => p.single[id]).join(" + "), formatIdr(offer.worth, lang), p.bundles[offer.bundle].name)
-              : t.offerLess(formatIdr(-offer.extra, lang), offer.adds.map((id) => p.single[id]).join(" + "), p.bundles[offer.bundle].name)}
+              ? t.offerMore(money(offer.extra), offer.adds.map((id) => p.single[id]).join(" + "), money(offer.worth), p.bundles[offer.bundle].name)
+              : t.offerLess(money(-offer.extra), offer.adds.map((id) => p.single[id]).join(" + "), p.bundles[offer.bundle].name)}
             <button type="button" className="text-link" onClick={takeOffer}>
               {t.takeOffer(p.bundles[offer.bundle].name)}
               <Icon name="arrow" />
@@ -323,6 +341,7 @@ export function PackageBuilder({ initial, data, companyName, services, channels 
       <section className="section section-tight builder" id="builder" aria-label={t.summary}>
         <div className="wrap bo-grid">
           <div className="bo-steps">
+            <CurrencySwitch className="bo-currency" />
             {/* Step 1: a package, or none */}
             <fieldset className="bo-step">
               <legend>
@@ -347,7 +366,7 @@ export function PackageBuilder({ initial, data, companyName, services, channels 
                         </span>
                       </span>
                       <span className="bo-opt-sub">{words.tagline}</span>
-                      <Price regular={item.price.regular} launch={item.price.launch} lang={lang} />
+                      <Price price={item.price} lang={lang} />
                       <span className="bo-opt-list">
                         {item.services.map((id) => (
                           <span key={id}>{p.single[id]}</span>
@@ -392,7 +411,7 @@ export function PackageBuilder({ initial, data, companyName, services, channels 
                         </span>
                       </span>
                       <span className="bo-opt-sub">{item.bestFor}</span>
-                      {inBundle ? <span className="bo-locked">{t.inBundle}</span> : <Price regular={SINGLE[item.id].regular} launch={SINGLE[item.id].launch} lang={lang} />}
+                      {inBundle ? <span className="bo-locked">{t.inBundle}</span> : <Price price={SINGLE[item.id]} lang={lang} />}
                       <span className="bo-opt-meta">
                         <Icon name="clock" />
                         {item.meta}
@@ -424,7 +443,6 @@ export function PackageBuilder({ initial, data, companyName, services, channels 
                   <span className="bo-opt-sub">{t.noVideoSub}</span>
                 </label>
                 {data.video.map((item) => {
-                  const money = VIDEO[item.id];
                   const active = selection.video === item.id;
                   return (
                     <label key={item.id} className={`bo-opt${active ? " is-on" : ""}`}>
@@ -436,7 +454,7 @@ export function PackageBuilder({ initial, data, companyName, services, channels 
                         </span>
                       </span>
                       <span className="bo-opt-sub">{item.bestFor}</span>
-                      <Price regular={money.regular} launch={money.launch} lang={lang} period={item.id === "monthly" ? t.perMonth : undefined} />
+                      <Price price={VIDEO[item.id].price} lang={lang} period={item.id === "monthly" ? t.perMonth : undefined} />
                       <span className="bo-opt-meta">
                         <Icon name="clock" />
                         {item.meta}
@@ -472,15 +490,15 @@ export function PackageBuilder({ initial, data, companyName, services, channels 
                       <span className="bo-opt-sub">{item.bestFor}</span>
                       {item.id === "payg" ? (
                         <p className="bo-price">
-                          <b>{formatIdr(0, lang)}</b>
+                          <b>{money(0)}</b>
                           <span>
-                            {lang === "id" ? "mulai" : "from"} {formatIdr(CARE.payg.perChange, lang)} {p.perChange}
+                            {lang === "id" ? "mulai" : "from"} {money(CARE.payg.perChange[currency])} {p.perChange}
                           </span>
                         </p>
                       ) : item.id === "monthly" ? (
-                        <Price regular={CARE.monthly.price} launch={CARE.monthly.price} lang={lang} period={t.perMonth} />
+                        <Price price={flat(CARE.monthly.price)} lang={lang} period={t.perMonth} />
                       ) : (
-                        <Price regular={CARE_YEAR_BY_MONTH} launch={CARE.yearly.price} lang={lang} period={t.perYear} wasLabel={p.paidMonthly} />
+                        <Price price={CARE_YEAR} lang={lang} period={t.perYear} wasLabel={p.paidMonthly} />
                       )}
                       <span className="bo-opt-meta">
                         <Icon name={item.id === "payg" ? "check" : item.id === "monthly" ? "clock" : "shield"} />
@@ -505,8 +523,8 @@ export function PackageBuilder({ initial, data, companyName, services, channels 
             <span className="bo-bar-text">
               <small>{empty ? t.summary : selectionTitle(selection, lang)}</small>
               <b>
-                {empty ? t.empty : [q.once ? formatIdrShort(q.once, lang) : "", q.monthly ? `${formatIdrShort(q.monthly, lang)}/${lang === "id" ? "bln" : "mo"}` : "", q.yearly ? `${formatIdrShort(q.yearly, lang)}/${lang === "id" ? "thn" : "yr"}` : ""].filter(Boolean).join(" + ")}
-                {q.saved ? <CutTag price={{ regular: q.onceRegular, launch: q.once }} /> : null}
+                {empty ? t.empty : [q.once ? short(q.once) : "", q.monthly ? `${short(q.monthly)}/${lang === "id" ? "bln" : "mo"}` : "", q.yearly ? `${short(q.yearly)}/${lang === "id" ? "thn" : "yr"}` : ""].filter(Boolean).join(" + ")}
+                {q.saved ? <CutTag price={oncePrice} /> : null}
               </b>
             </span>
             <span className="bo-bar-btn">

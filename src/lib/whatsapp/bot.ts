@@ -48,7 +48,9 @@ const words = {
 export type Answer = { text: string; handover: boolean; mode: "ai" | "quick" };
 
 /** The answer to the customer's last messages: from the model, or from the site's own content when it is unavailable. */
-export async function compose(history: WaMessage[], name = "", key = process.env.GROQ_API_KEY || process.env.CHAT_API_KEY): Promise<Answer> {
+export async function compose(history: WaMessage[], name = "", phone = "", key = process.env.GROQ_API_KEY || process.env.CHAT_API_KEY): Promise<Answer> {
+  // An Indonesian number is quoted in rupiah, any other in dollars.
+  const currency = phone ? (phone.replace(/\D/g, "").startsWith("62") ? "IDR" : "USD") : undefined;
   // The app's own greeting lands after the customer's message but answers nothing, and a failed message was never seen.
   const seen = history.filter((message) => message.status !== "failed");
   const lastOurs = seen.findLastIndex((message) => message.author === "bot" || message.author === "founder");
@@ -68,13 +70,13 @@ export async function compose(history: WaMessage[], name = "", key = process.env
       role: message.author === "customer" ? "user" : "assistant",
       content: `${message.kind === "text" ? "" : `[${message.kind}] `}${message.body}`.slice(0, 1000) || "[file]",
     }));
-    const result = await askModel(key, [{ role: "system", content: whatsappPrompt({ name, first, focus: focusFor(said) }) }, ...turns]);
+    const result = await askModel(key, [{ role: "system", content: whatsappPrompt({ name, first, focus: focusFor(said), currency }) }, ...turns]);
     console.info("[whatsapp]", JSON.stringify({ model: result.model || null, attempts: result.attempts }));
     const text = result.reply ? toWhatsApp(result.reply, detectLang(result.reply)) : "";
     if (text) return { text: intro(text), handover: hasFile || result.reply!.includes(HANDOVER), mode: "ai" };
   }
 
-  const quick = quickAnswer(question, said.slice(0, -open.length), undefined, { onWhatsapp: true });
+  const quick = quickAnswer(question, said.slice(0, -open.length), undefined, { onWhatsapp: true, currency });
   if (quick.topic === "greeting" || quick.topic === "identity") return { text: `${words.intro[lang]} ${words.greeting[lang]}`, handover: hasFile, mode: "quick" };
   if (quick.topic === "unknown" || quick.topic === "contact") return { text: intro(words.person[lang]), handover: true, mode: "quick" };
   return { text: intro(toWhatsApp(quick.reply, quick.lang)), handover: hasFile, mode: "quick" };
@@ -96,7 +98,7 @@ export async function answer({ contactId, messageId }: Pending, settleMs = SETTL
     await setNeedsHuman(contactId, true);
     return "skipped";
   }
-  const reply = await compose(history, chat.name);
+  const reply = await compose(history, chat.name, chat.phone);
   // Composing takes seconds. A founder who answered meanwhile has the last word.
   if (!(await mayAnswer())) return "skipped";
   const result = await sendText(chat, reply.text);

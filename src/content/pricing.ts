@@ -5,10 +5,40 @@
  *
  * Launch pricing: the first LAUNCH_CLIENTS clients pay the `launch` figure; `regular`
  * is the price list that applies after that, and the one shown crossed out.
+ *
+ * Every price exists twice: in rupiah for clients in Indonesia and in US dollars for clients
+ * abroad. The dollar prices are a list of their own, not a conversion, so they stay put when
+ * the exchange rate moves. The site shows one currency at a time.
  */
 import type { Lang } from "../lib/i18n.ts";
 
+export const CURRENCIES = ["USD", "IDR"] as const;
+export type Currency = (typeof CURRENCIES)[number];
+
+/** One figure in both currencies. */
+export type Amount = Record<Currency, number>;
+/** A regular and a launch price, in one currency. */
 export type Money = { regular: number; launch: number };
+/** The same price in both currencies. */
+export type Price = Record<Currency, Money>;
+
+export const isCurrency = (value: unknown): value is Currency => typeof value === "string" && (CURRENCIES as readonly string[]).includes(value);
+
+/** What a page shows until the visitor picks: English opens in dollars, Indonesian in rupiah. */
+export function currencyOf(lang: Lang): Currency {
+  return lang === "id" ? "IDR" : "USD";
+}
+
+const price = (idrRegular: number, idrLaunch: number, usdRegular: number, usdLaunch: number): Price => ({
+  IDR: { regular: idrRegular, launch: idrLaunch },
+  USD: { regular: usdRegular, launch: usdLaunch },
+});
+
+export const launchOf = (value: Price): Amount => ({ IDR: value.IDR.launch, USD: value.USD.launch });
+export const regularOf = (value: Price): Amount => ({ IDR: value.IDR.regular, USD: value.USD.regular });
+/** A price without a discount. */
+export const flat = (amount: Amount): Price => price(amount.IDR, amount.IDR, amount.USD, amount.USD);
+export const NOTHING: Amount = { IDR: 0, USD: 0 };
 
 /** The number of clients the launch prices are held for. */
 export const LAUNCH_CLIENTS = 10;
@@ -18,26 +48,26 @@ export type SingleId = (typeof SINGLE_IDS)[number];
 
 /**
  * One service on its own: a "start from" price for the base scope described on its page.
- * A package must always cost less than any other way of buying the same services (a smaller
- * package plus singles included); tests/pricing.test.ts checks every combination.
+ * A package always costs less than any other way of buying the same services (a smaller
+ * package plus singles included); tests/pricing.test.ts checks every combination in both currencies.
  */
-export const SINGLE: Record<SingleId, Money> = {
-  websites: { regular: 3_500_000, launch: 699_999 },
-  "data-dashboards": { regular: 1_900_000, launch: 499_999 },
-  "ai-chatbots": { regular: 7_900_000, launch: 2_499_999 },
-  automation: { regular: 8_900_000, launch: 2_499_999 },
+export const SINGLE: Record<SingleId, Price> = {
+  websites: price(3_500_000, 699_999, 249, 55),
+  "data-dashboards": price(1_900_000, 499_999, 139, 39),
+  "ai-chatbots": price(7_900_000, 2_499_999, 569, 149),
+  automation: price(8_900_000, 2_499_999, 649, 179),
 };
 
 export const BUNDLE_IDS = ["foundation", "pillar", "keystone"] as const;
 export type BundleId = (typeof BUNDLE_IDS)[number];
 
-export type Bundle = { id: BundleId; services: SingleId[]; price: Money; featured?: boolean };
+export type Bundle = { id: BundleId; services: SingleId[]; price: Price; featured?: boolean };
 
 /** The three packages. Each one holds the base scope of the services it lists. */
 export const BUNDLES: Bundle[] = [
-  { id: "foundation", services: ["websites", "data-dashboards"], price: { regular: 4_700_000, launch: 999_999 } },
-  { id: "pillar", services: ["websites", "data-dashboards", "ai-chatbots"], price: { regular: 11_900_000, launch: 2_999_999 }, featured: true },
-  { id: "keystone", services: ["websites", "data-dashboards", "ai-chatbots", "automation"], price: { regular: 19_900_000, launch: 4_999_999 } },
+  { id: "foundation", services: ["websites", "data-dashboards"], price: price(4_700_000, 999_999, 349, 79) },
+  { id: "pillar", services: ["websites", "data-dashboards", "ai-chatbots"], price: price(11_900_000, 2_999_999, 849, 219), featured: true },
+  { id: "keystone", services: ["websites", "data-dashboards", "ai-chatbots", "automation"], price: price(19_900_000, 4_999_999, 1_399, 349) },
 ];
 
 export function getBundle(id: string): Bundle | undefined {
@@ -52,9 +82,9 @@ export const VIDEO_SECONDS = 30;
 
 /** AI promo videos for Reels and TikTok: one at a time, or three every month. */
 export const VIDEO = {
-  one: { regular: 500_000, launch: 299_999 },
-  monthly: { regular: 1_250_000, launch: 799_999, videos: 3 },
-} as const;
+  one: { price: price(500_000, 299_999, 39, 25) },
+  monthly: { price: price(1_250_000, 799_999, 99, 59), videos: 3 },
+};
 
 export const CARE_IDS = ["payg", "monthly", "yearly"] as const;
 export type CareId = (typeof CARE_IDS)[number];
@@ -62,33 +92,43 @@ export type CareId = (typeof CARE_IDS)[number];
 /** After launch. Nothing is charged automatically: the client picks one of these, and the first month is free for everyone. */
 export const CARE = {
   /** No subscription. Changes are paid for one at a time, from this amount. */
-  payg: { perChange: 149_999 },
-  monthly: { price: 299_999, freeMonths: 1 },
-  yearly: { price: 2_499_999 },
-} as const;
+  payg: { perChange: { IDR: 149_999, USD: 12 } },
+  monthly: { price: { IDR: 299_999, USD: 25 }, freeMonths: 1 },
+  yearly: { price: { IDR: 2_499_999, USD: 209 } },
+};
 
 /** Revisions: this many rounds are included in every project; more are paid per round. */
-export const REVISIONS = { included: 2, extra: 149_999 } as const;
+export const REVISIONS = { included: 2, extra: { IDR: 149_999, USD: 12 } };
 
 /** Days after launch during which errors in the work are fixed for free, in every package. */
 export const FIX_DAYS = 60;
 
 /* ---------- money ---------- */
 
-/** 999999 → "Rp 999.999" (id) or "IDR 999,999" (en). */
-export function formatIdr(value: number, lang: Lang): string {
-  const digits = new Intl.NumberFormat(lang === "id" ? "id-ID" : "en-GB", { maximumFractionDigits: 0 }).format(Math.round(value));
-  return lang === "id" ? `Rp ${digits}` : `IDR ${digits}`;
+const digits = (value: number, lang: Lang, fraction = 0) => new Intl.NumberFormat(lang === "id" ? "id-ID" : "en-GB", { maximumFractionDigits: fraction }).format(value);
+
+/** 999999 IDR → "Rp 999.999" (id) or "IDR 999,999" (en); 1399 USD → "US$1.399" (id) or "$1,399" (en). */
+export function formatMoney(value: number, currency: Currency, lang: Lang): string {
+  const figure = digits(Math.round(value), lang);
+  if (currency === "USD") return lang === "id" ? `US$${figure}` : `$${figure}`;
+  return lang === "id" ? `Rp ${figure}` : `IDR ${figure}`;
 }
 
-/** 1200000 → "Rp 1,2 juta" / "IDR 1.2M", for tight spots such as a phone's summary bar. */
-export function formatIdrShort(value: number, lang: Lang): string {
-  if (value >= 1_000_000) {
-    const m = Math.round(value / 100_000) / 10;
-    const digits = new Intl.NumberFormat(lang === "id" ? "id-ID" : "en-GB", { maximumFractionDigits: 1 }).format(m);
-    return lang === "id" ? `Rp ${digits} jt` : `IDR ${digits}M`;
+/** 1200000 IDR → "Rp 1,2 jt" / "IDR 1.2M", for tight spots such as a phone's summary bar. Dollars are short already. */
+export function formatMoneyShort(value: number, currency: Currency, lang: Lang): string {
+  if (currency === "IDR" && value >= 1_000_000) {
+    const millions = digits(Math.round(value / 100_000) / 10, lang, 1);
+    return lang === "id" ? `Rp ${millions} jt` : `IDR ${millions}M`;
   }
-  return formatIdr(value, lang);
+  return formatMoney(value, currency, lang);
+}
+
+/**
+ * Sentences that hold a price write it as {perChange} or {extraRound}, because the same sentence is
+ * read in either currency. Every place that prints such a sentence passes it through here.
+ */
+export function fillAmounts(text: string, currency: Currency, lang: Lang): string {
+  return text.replaceAll("{perChange}", formatMoney(CARE.payg.perChange[currency], currency, lang)).replaceAll("{extraRound}", formatMoney(REVISIONS.extra[currency], currency, lang));
 }
 
 /* ---------- a client's selection ---------- */
@@ -139,15 +179,17 @@ export function selectedServices(selection: Selection): SingleId[] {
 }
 
 /** What the one-off part of a selection costs at launch prices. */
-function onceLaunch(selection: Selection): number {
-  const bundle = selection.bundle ? getBundle(selection.bundle)!.price.launch : 0;
-  return bundle + selection.services.reduce((total, id) => total + SINGLE[id].launch, 0);
+export function onceLaunch(selection: Selection, currency: Currency): number {
+  const bundle = selection.bundle ? getBundle(selection.bundle)!.price[currency].launch : 0;
+  return bundle + selection.services.reduce((total, id) => total + SINGLE[id][currency].launch, 0);
 }
 
 /**
  * The cheapest way to buy exactly the services of a selection: the package that saves most, with
- * the rest as single services. Videos and care stay as chosen. The builder and the brief both run
- * a selection through this, so nobody is quoted more than the price list allows.
+ * the rest as single services. Where two ways cost the same, the larger package wins, so a choice
+ * that equals a package is called by its name. Videos and care stay as chosen. The builder and the
+ * brief both run a selection through this, so nobody is quoted more than the price list allows.
+ * The answer is the same in both currencies; tests/pricing.test.ts holds the price list to that.
  */
 export function cheapestFor(input: Selection): Selection {
   const selection = normalizeSelection(input);
@@ -156,7 +198,7 @@ export function cheapestFor(input: Selection): Selection {
   for (const bundle of BUNDLES) {
     if (!bundle.services.every((id) => wanted.includes(id))) continue;
     const candidate = normalizeSelection({ ...selection, bundle: bundle.id, services: wanted });
-    if (onceLaunch(candidate) < onceLaunch(best)) best = candidate;
+    if (CURRENCIES.every((currency) => onceLaunch(candidate, currency) <= onceLaunch(best, currency))) best = candidate;
   }
   return best;
 }
@@ -177,18 +219,18 @@ export type Offer = {
  * extra services cost alone. Only offered while the step up is no bigger than the current total,
  * so a small order is never pushed towards the largest package.
  */
-export function betterOffer(input: Selection): Offer | null {
+export function betterOffer(input: Selection, currency: Currency): Offer | null {
   const selection = cheapestFor(input);
   const wanted = selectedServices(selection);
   if (!wanted.length) return null;
-  const now = onceLaunch(selection);
+  const now = onceLaunch(selection, currency);
   let best: Offer | null = null;
   for (const bundle of BUNDLES) {
     const adds = bundle.services.filter((id) => !wanted.includes(id));
     if (!adds.length) continue;
     const candidate = normalizeSelection({ ...selection, bundle: bundle.id, services: wanted });
-    const extra = onceLaunch(candidate) - now;
-    const worth = adds.reduce((total, id) => total + SINGLE[id].launch, 0);
+    const extra = onceLaunch(candidate, currency) - now;
+    const worth = adds.reduce((total, id) => total + SINGLE[id][currency].launch, 0);
     if (extra >= worth || extra > now) continue;
     if (!best || extra < best.extra) best = { bundle: bundle.id, selection: candidate, adds, extra, worth };
   }
@@ -216,8 +258,8 @@ export function selectionFromParams(params: URLSearchParams): Selection {
 
 /* ---------- what the launch price saves ---------- */
 
-/** A year of monthly care, the figure the yearly plan is compared with. */
-export const CARE_YEAR_BY_MONTH = CARE.monthly.price * 12;
+/** The yearly plan next to a year of monthly care, the figure it is compared with. */
+export const CARE_YEAR: Price = price(CARE.monthly.price.IDR * 12, CARE.yearly.price.IDR, CARE.monthly.price.USD * 12, CARE.yearly.price.USD);
 
 export type Discount = { percent: number; saved: number };
 
@@ -228,8 +270,8 @@ export function discountOf({ regular, launch }: Money): Discount | null {
 }
 
 /** What a package saves against its services bought one by one, at launch prices. */
-export function bundleSaving(bundle: Bundle): number {
-  return bundle.services.reduce((total, id) => total + SINGLE[id].launch, 0) - bundle.price.launch;
+export function bundleSaving(bundle: Bundle, currency: Currency): number {
+  return bundle.services.reduce((total, id) => total + SINGLE[id][currency].launch, 0) - bundle.price[currency].launch;
 }
 
 /** The largest percentage in a list of prices, for "save up to". */
@@ -249,6 +291,7 @@ export type QuoteLine = {
 };
 
 export type Quote = {
+  currency: Currency;
   lines: QuoteLine[];
   /** Paid once, at launch prices and at regular prices. */
   once: number;
@@ -260,30 +303,30 @@ export type Quote = {
   saved: number;
 };
 
-export function quote(input: Selection): Quote {
+export function quote(input: Selection, currency: Currency): Quote {
   const selection = normalizeSelection(input);
   const lines: QuoteLine[] = [];
   if (selection.bundle) {
     const bundle = getBundle(selection.bundle)!;
-    lines.push({ id: `bundle:${bundle.id}`, kind: "bundle", period: "once", ...bundle.price });
+    lines.push({ id: `bundle:${bundle.id}`, kind: "bundle", period: "once", ...bundle.price[currency] });
   }
-  for (const id of selection.services) lines.push({ id: `service:${id}`, kind: "service", period: "once", ...SINGLE[id] });
-  if (selection.video === "one") lines.push({ id: "video:one", kind: "video", period: "once", regular: VIDEO.one.regular, launch: VIDEO.one.launch });
-  if (selection.video === "monthly") lines.push({ id: "video:monthly", kind: "video", period: "month", regular: VIDEO.monthly.regular, launch: VIDEO.monthly.launch });
-  if (selection.care === "monthly") lines.push({ id: "care:monthly", kind: "care", period: "month", regular: CARE.monthly.price, launch: CARE.monthly.price });
-  if (selection.care === "yearly") lines.push({ id: "care:yearly", kind: "care", period: "year", regular: CARE.yearly.price, launch: CARE.yearly.price });
+  for (const id of selection.services) lines.push({ id: `service:${id}`, kind: "service", period: "once", ...SINGLE[id][currency] });
+  if (selection.video === "one") lines.push({ id: "video:one", kind: "video", period: "once", ...VIDEO.one.price[currency] });
+  if (selection.video === "monthly") lines.push({ id: "video:monthly", kind: "video", period: "month", ...VIDEO.monthly.price[currency] });
+  if (selection.care === "monthly") lines.push({ id: "care:monthly", kind: "care", period: "month", regular: CARE.monthly.price[currency], launch: CARE.monthly.price[currency] });
+  if (selection.care === "yearly") lines.push({ id: "care:yearly", kind: "care", period: "year", regular: CARE.yearly.price[currency], launch: CARE.yearly.price[currency] });
   const sum = (period: QuoteLine["period"], key: "launch" | "regular") => lines.filter((line) => line.period === period).reduce((total, line) => total + line[key], 0);
   const once = sum("once", "launch");
   const onceRegular = sum("once", "regular");
-  return { lines, once, onceRegular, monthly: sum("month", "launch"), yearly: sum("year", "launch"), saved: onceRegular - once };
+  return { currency, lines, once, onceRegular, monthly: sum("month", "launch"), yearly: sum("year", "launch"), saved: onceRegular - once };
 }
 
-/** Reads a stored quote back from JSON, or null when it is not one. */
+/** Reads a stored quote back from JSON, or null when it is not one. Quotes from before the dollar prices carry no currency: they are in rupiah. */
 export function readQuote(value: unknown): Quote | null {
   if (!value || typeof value !== "object") return null;
   const raw = value as Partial<Quote>;
   if (!Array.isArray(raw.lines) || typeof raw.once !== "number") return null;
-  return { lines: raw.lines as QuoteLine[], once: raw.once, onceRegular: Number(raw.onceRegular) || 0, monthly: Number(raw.monthly) || 0, yearly: Number(raw.yearly) || 0, saved: Number(raw.saved) || 0 };
+  return { currency: isCurrency(raw.currency) ? raw.currency : "IDR", lines: raw.lines as QuoteLine[], once: raw.once, onceRegular: Number(raw.onceRegular) || 0, monthly: Number(raw.monthly) || 0, yearly: Number(raw.yearly) || 0, saved: Number(raw.saved) || 0 };
 }
 
 /* ---------- words ---------- */
@@ -324,10 +367,12 @@ type PricingText = {
   videoNone: string;
   care: Record<CareId, { name: string; meta: string }>;
   revisions: string;
+  /** Holds {extraRound}. */
   extraRevision: string;
   fixes: string;
   thirdParty: string;
   thirdPartyYearly: string;
+  currency: { label: string; names: Record<Currency, string>; note: string };
   summary: { pack: string; services: string; video: string; care: string; estimate: string; onceTotal: string; perMonthTotal: string; perYearTotal: string; saving: string; custom: string; none: string };
 };
 
@@ -368,10 +413,11 @@ const en: PricingText = {
     yearly: { name: "Done for a year", meta: "One payment, domain and hosting included" },
   },
   revisions: `${REVISIONS.included} revision rounds included, guaranteed`,
-  extraRevision: `Extra revision round: ${formatIdr(REVISIONS.extra, "en")}`,
+  extraRevision: "Extra revision round: {extraRound}",
   fixes: `Errors in our work fixed free for ${FIX_DAYS} days after launch`,
   thirdParty: "Domain, hosting, WhatsApp and the AI usage of chatbots and automations are paid by you at cost, with no markup. AI video prices already include the AI cost.",
   thirdPartyYearly: "In the yearly plan, a standard domain and hosting are included. WhatsApp fees stay separate because they depend on how busy your chat is.",
+  currency: { label: "Currency", names: { USD: "US dollars", IDR: "Indonesian rupiah" }, note: "USD for clients abroad, IDR for clients in Indonesia." },
   summary: {
     pack: "Package",
     services: "Services",
@@ -424,10 +470,11 @@ const id: PricingText = {
     yearly: { name: "Terima beres setahun", meta: "Sekali bayar, termasuk domain dan hosting" },
   },
   revisions: `${REVISIONS.included} putaran revisi termasuk, dijamin`,
-  extraRevision: `Putaran revisi tambahan: ${formatIdr(REVISIONS.extra, "id")}`,
+  extraRevision: "Putaran revisi tambahan: {extraRound}",
   fixes: `Error dari kami diperbaiki gratis ${FIX_DAYS} hari setelah launch`,
   thirdParty: "Domain, hosting, WhatsApp, serta pemakaian AI untuk chatbot dan otomasi ditanggung Anda sesuai biaya asli, tanpa markup. Harga video AI sudah termasuk biaya AI-nya.",
   thirdPartyYearly: "Di paket setahun, domain dan hosting standar sudah termasuk. Biaya WhatsApp tetap terpisah karena tergantung ramainya chat.",
+  currency: { label: "Mata uang", names: { USD: "Dolar AS", IDR: "Rupiah" }, note: "IDR untuk klien di Indonesia, USD untuk klien di luar negeri." },
   summary: {
     pack: "Paket",
     services: "Layanan",
@@ -457,23 +504,23 @@ export function lineName(line: Pick<QuoteLine, "id">, lang: Lang): string {
   return t.care[key as CareId]?.name ?? key;
 }
 
-/** One line per period, e.g. "IDR 2,999,999 one-time · IDR 799,999 per month". */
 /** The totals as separate rows: one-off, per month, per year. Only the ones that apply. */
 export function quoteTotalLines(q: Quote, lang: Lang): { label: string; value: string }[] {
   const t = pricingFor(lang);
   const rows: { label: string; value: string }[] = [];
-  if (q.once) rows.push({ label: t.summary.onceTotal, value: formatIdr(q.once, lang) });
-  if (q.monthly) rows.push({ label: t.summary.perMonthTotal, value: formatIdr(q.monthly, lang) });
-  if (q.yearly) rows.push({ label: t.summary.perYearTotal, value: formatIdr(q.yearly, lang) });
+  if (q.once) rows.push({ label: t.summary.onceTotal, value: formatMoney(q.once, q.currency, lang) });
+  if (q.monthly) rows.push({ label: t.summary.perMonthTotal, value: formatMoney(q.monthly, q.currency, lang) });
+  if (q.yearly) rows.push({ label: t.summary.perYearTotal, value: formatMoney(q.yearly, q.currency, lang) });
   return rows;
 }
 
+/** One line, e.g. "$219 one-time · $59 per month". */
 export function quoteTotals(q: Quote, lang: Lang): string {
   const t = pricingFor(lang);
   const parts: string[] = [];
-  if (q.once) parts.push(`${formatIdr(q.once, lang)} ${t.once}`);
-  if (q.monthly) parts.push(`${formatIdr(q.monthly, lang)} ${t.perMonth}`);
-  if (q.yearly) parts.push(`${formatIdr(q.yearly, lang)} ${t.perYear}`);
+  if (q.once) parts.push(`${formatMoney(q.once, q.currency, lang)} ${t.once}`);
+  if (q.monthly) parts.push(`${formatMoney(q.monthly, q.currency, lang)} ${t.perMonth}`);
+  if (q.yearly) parts.push(`${formatMoney(q.yearly, q.currency, lang)} ${t.perYear}`);
   return parts.join(" · ") || (lang === "id" ? "Belum ada pilihan" : "Nothing chosen yet");
 }
 
@@ -489,15 +536,15 @@ export function selectionTitle(selection: Selection, lang: Lang): string {
 }
 
 /** The selection and its price as plain text lines, for the brief and the email. */
-export function selectionLines(selection: Selection, lang: Lang): string[] {
+export function selectionLines(selection: Selection, lang: Lang, currency: Currency): string[] {
   const t = pricingFor(lang);
-  const q = quote(selection);
+  const q = quote(selection, currency);
   const lines = [
     `${t.summary.pack}: ${selection.bundle ? t.bundles[selection.bundle].name : t.summary.custom}`,
     `${t.summary.services}: ${selectedServices(selection).map((id) => t.single[id]).join(", ") || t.summary.none}`,
     `${t.summary.video}: ${selection.video === "none" ? t.videoNone : t.video[selection.video].name}`,
     `${t.summary.care}: ${t.care[selection.care].name}`,
-    `${t.summary.estimate}: ${quoteTotals(q, lang)}${q.saved ? ` (${t.launch.toLowerCase()}, ${t.summary.saving.toLowerCase()} ${formatIdr(q.saved, lang)})` : ""}`,
+    `${t.summary.estimate}: ${quoteTotals(q, lang)}${q.saved ? ` (${t.launch.toLowerCase()}, ${t.summary.saving.toLowerCase()} ${formatMoney(q.saved, q.currency, lang)})` : ""}`,
   ];
   return lines;
 }

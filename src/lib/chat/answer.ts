@@ -7,10 +7,10 @@ import { detectIndustry } from "../../content/industries.ts";
 import type { Industry } from "../../content/industries.ts";
 import { getService, getServiceFor, projectServicesFor, servicesFor } from "../../content/services.ts";
 import type { Service } from "../../content/services.ts";
-import { betterOffer, BUNDLES, CARE, cheapestFor, EMPTY_SELECTION, FIX_DAYS, formatIdr, getBundle, LAUNCH_CLIENTS, pricingFor, quote, REVISIONS, SINGLE, SINGLE_IDS, VIDEO } from "../../content/pricing.ts";
-import type { Bundle, SingleId } from "../../content/pricing.ts";
+import { betterOffer, BUNDLES, CARE, cheapestFor, currencyOf, EMPTY_SELECTION, fillAmounts, FIX_DAYS, formatMoney, getBundle, LAUNCH_CLIENTS, launchOf, NOTHING, onceLaunch, pricingFor, regularOf, REVISIONS, SINGLE, SINGLE_IDS, VIDEO } from "../../content/pricing.ts";
+import type { Amount, Bundle, Currency, SingleId } from "../../content/pricing.ts";
 import { processSteps } from "../../content/process.ts";
-import { contactChannels, site, whatsappLink } from "../../content/site.ts";
+import { contactChannels, site, siteText, whatsappLink } from "../../content/site.ts";
 import { firstNameOf, statusWord } from "./person.ts";
 import type { Person } from "./person.ts";
 import { founders } from "../../content/team.ts";
@@ -53,7 +53,7 @@ const SERVICE_WORDS: Record<string, string[]> = {
 };
 
 const TOPIC_WORDS: Record<string, string[]> = {
-  price: ["price", "prices", "pricing", "priced", "cost", "costs", "much", "fee", "fees", "rate", "rates", "budget", "cheap", "cheapest", "expensive", "quote", "harga", "biaya", "tarif", "murah", "mahal", "paket", "package", "packages", "tier", "tiers", "berapa", "foundation", "pillar", "keystone", "bundle", "bundles", "launching", "launch"],
+  price: ["price", "prices", "pricing", "priced", "cost", "costs", "much", "fee", "fees", "rate", "rates", "budget", "cheap", "cheapest", "expensive", "quote", "harga", "biaya", "tarif", "murah", "mahal", "paket", "package", "packages", "tier", "tiers", "berapa", "foundation", "pillar", "keystone", "bundle", "bundles", "launching", "launch", "usd", "dollar", "dollars", "dolar", "idr", "rupiah"],
   time: ["long", "timeline", "timelines", "fast", "quick", "quickly", "days", "weeks", "deadline", "soon", "lama", "cepat", "kapan", "hari", "minggu", "selesai", "durasi", "turnaround", "deliver", "delivery"],
   payment: ["payment", "payments", "pay", "paying", "deposit", "upfront", "installment", "installments", "transfer", "dp", "bayar", "pembayaran", "cicil", "cicilan", "termin", "refund"],
   process: ["process", "steps", "step", "proses", "langkah", "alur", "mulai", "begin", "start", "started", "onboarding", "blueprint", "brief"],
@@ -152,9 +152,18 @@ function detectTopics(tokens: string[]): Set<string> {
 
 /* ---------- answer builders ---------- */
 
-function money(value: number, lang: Lang): string {
-  return formatIdr(value, lang);
+/**
+ * The currency of an answer: the one named in the question, otherwise the one the visitor picked on
+ * the site or that goes with their phone number, otherwise the one that goes with their language.
+ */
+export function currencyFor(question: string, lang: Lang, known?: Currency): Currency {
+  if (/\b(usd|dollars?|dolar)\b|\$/i.test(question)) return "USD";
+  if (/\b(idr|rp|rupiah)\b/i.test(question)) return "IDR";
+  return known ?? currencyOf(lang);
 }
+
+/** Writes the amounts of one answer: a listed figure, or with `sum` a figure already worked out in the answer's currency. */
+type Money = { (amount: Amount): string; currency: Currency; sum: (value: number) => string };
 
 function periodWord(period: "once" | "month" | "year", lang: Lang): string {
   const t = pricingFor(lang);
@@ -162,14 +171,15 @@ function periodWord(period: "once" | "month" | "year", lang: Lang): string {
 }
 
 /** One line per package: label, price (regular crossed out), name and delivery time. */
-function packLine(lang: Lang, service: Service): string {
+function packLine(lang: Lang, service: Service, money: Money): string {
   const t = pricingFor(lang);
   return service.packages
     .map((pack) => {
       const price = pack.price
-        ? `${pack.price.launch < pack.price.regular ? `~~${money(pack.price.regular, lang)}~~ ` : ""}**${money(pack.price.launch, lang)}** ${periodWord(pack.period, lang)}`
-        : `**${money(0, lang)}**${pack.priceNote ? `, ${pack.priceNote.toLowerCase()}` : ""}`;
-      return `- **${pack.name}** (${pack.label.toLowerCase()}): ${price}. ${pack.priceNote && pack.price ? `${pack.priceNote}. ` : ""}${pack.meta}`;
+        ? `${pack.price.IDR.launch < pack.price.IDR.regular ? `~~${money(regularOf(pack.price))}~~ ` : ""}**${money(launchOf(pack.price))}** ${periodWord(pack.period, lang)}`
+        : `**${money(NOTHING)}**${pack.priceNote ? `, ${pack.priceNote.toLowerCase()}` : ""}`;
+      const meta = lang === "id" ? pack.meta.replace("working days", "hari kerja").replace("weeks", "minggu") : pack.meta;
+      return `- **${pack.name}** (${pack.label.toLowerCase()}): ${price}. ${pack.priceNote && pack.price ? `${pack.priceNote}. ` : ""}${meta}`;
     })
     .join("\n")
     .replace(/\s+\./g, ".") + (service.billing === "monthly" ? `\n\n${t.firstMonthFree}` : "");
@@ -201,32 +211,32 @@ function askHuman(lang: Lang, onWhatsapp: boolean): string {
   return onWhatsapp ? (lang === "id" ? "tulis saja di chat ini dan founder kami yang membalas" : "write it in this chat and a founder will reply") : briefLink(lang);
 }
 
-function serviceOverview(lang: Lang, service: Service): string {
+function serviceOverview(lang: Lang, service: Service, money: Money): string {
   if (lang === "id") {
-    return `**${service.name}**: ${service.summaryId}\n\n${packLine(lang, service)}\n\n${serviceLink(lang, service)} atau ${briefLink(lang)}.`;
+    return `**${service.name}**: ${service.summaryId}\n\n${packLine(lang, service, money)}\n\n${serviceLink(lang, service)} atau ${briefLink(lang)}.`;
   }
-  return `**${service.name}**: ${service.summary}\n\n${packLine(lang, service)}\n\n${serviceLink(lang, service)}, or ${briefLink(lang)} and we will get back to you with a quote.`;
+  return `**${service.name}**: ${service.summary}\n\n${packLine(lang, service, money)}\n\n${serviceLink(lang, service)}, or ${briefLink(lang)} and we will get back to you with a quote.`;
 }
 
-function servicePricing(lang: Lang, service: Service): string {
+function servicePricing(lang: Lang, service: Service, money: Money): string {
   const t = pricingFor(lang);
   if (service.billing === "monthly") {
     return lang === "id"
-      ? `**${service.name}** tidak wajib, dan website tetap milik Anda. Tiga pilihan:\n\n${packLine(lang, service)}\n\n${t.thirdPartyYearly}`
-      : `**${service.name}** is optional, and the website stays yours. Three options:\n\n${packLine(lang, service)}\n\n${t.thirdPartyYearly}`;
+      ? `**${service.name}** tidak wajib, dan website tetap milik Anda. Tiga pilihan:\n\n${packLine(lang, service, money)}\n\n${t.thirdPartyYearly}`
+      : `**${service.name}** is optional, and the website stays yours. Three options:\n\n${packLine(lang, service, money)}\n\n${t.thirdPartyYearly}`;
   }
   if (service.billing === "unit") {
     return lang === "id"
-      ? `**${service.name}** bisa berdiri sendiri atau ditambahkan ke paket mana pun:\n\n${packLine(lang, service)}\n\n${priceNote(lang)}`
-      : `**${service.name}** can stand alone or be added to any package:\n\n${packLine(lang, service)}\n\n${priceNote(lang)}`;
+      ? `**${service.name}** bisa berdiri sendiri atau ditambahkan ke paket mana pun:\n\n${packLine(lang, service, money)}\n\n${priceNote(lang)}`
+      : `**${service.name}** can stand alone or be added to any package:\n\n${packLine(lang, service, money)}\n\n${priceNote(lang)}`;
   }
   const base = service.packages[0]!;
   const inBundles = BUNDLES.filter((bundle) => (bundle.services as string[]).includes(service.slug))
-    .map((bundle) => `**${t.bundles[bundle.id].name}** (${money(bundle.price.launch, lang)})`)
+    .map((bundle) => `**${t.bundles[bundle.id].name}** (${money(launchOf(bundle.price))})`)
     .join(", ");
   return lang === "id"
-    ? `**${service.name}** mulai dari ~~${money(base.price!.regular, lang)}~~ **${money(base.price!.launch, lang)}** untuk scope dasar (${base.name.toLowerCase()}, ${base.meta}). Termasuk ${REVISIONS.included} putaran revisi dan perbaikan gratis ${FIX_DAYS} hari. Upgrade seperti ${service.upgrades.slice(0, 2).join(" atau ").toLowerCase()} dihitung di blueprint. Juga termasuk dalam paket ${inBundles}.\n\n${priceNote(lang)}`
-    : `**${service.name}** start from ~~${money(base.price!.regular, lang)}~~ **${money(base.price!.launch, lang)}** for the base scope (${base.name.toLowerCase()}, ${base.meta}). That includes ${REVISIONS.included} revision rounds and ${FIX_DAYS} days of free fixes. Upgrades such as ${service.upgrades.slice(0, 2).join(" or ").toLowerCase()} are priced in the blueprint. Also part of the ${inBundles} packages.\n\n${priceNote(lang)}`;
+    ? `**${service.name}** mulai dari ~~${money(regularOf(base.price!))}~~ **${money(launchOf(base.price!))}** untuk scope dasar (${base.name.toLowerCase()}, ${base.meta}). Termasuk ${REVISIONS.included} putaran revisi dan perbaikan gratis ${FIX_DAYS} hari. Upgrade seperti ${service.upgrades.slice(0, 2).join(" atau ").toLowerCase()} dihitung di blueprint. Juga termasuk dalam paket ${inBundles}.\n\n${priceNote(lang)}`
+    : `**${service.name}** start from ~~${money(regularOf(base.price!))}~~ **${money(launchOf(base.price!))}** for the base scope (${base.name.toLowerCase()}, ${base.meta}). That includes ${REVISIONS.included} revision rounds and ${FIX_DAYS} days of free fixes. Upgrades such as ${service.upgrades.slice(0, 2).join(" or ").toLowerCase()} are priced in the blueprint. Also part of the ${inBundles} packages.\n\n${priceNote(lang)}`;
 }
 
 function serviceTimeline(lang: Lang, service: Service): string {
@@ -241,13 +251,13 @@ function serviceTimeline(lang: Lang, service: Service): string {
     : `Delivery times for **${service.name}**, counted from the day you approve the blueprint:\n\n${lines}\n\nUpgrades add time, and the exact date is written into your blueprint.`;
 }
 
-function allPricing(lang: Lang): string {
+function allPricing(lang: Lang, money: Money): string {
   const t = pricingFor(lang);
-  const bundles = BUNDLES.map((bundle) => `- **${t.bundles[bundle.id].name}** (${t.bundles[bundle.id].tagline.replace(/\.$/, "")}): ~~${money(bundle.price.regular, lang)}~~ **${money(bundle.price.launch, lang)}**`).join("\n");
-  const singles = (Object.keys(SINGLE) as SingleId[]).map((id) => `${t.single[id]} ${money(SINGLE[id].launch, lang)}`).join(", ");
+  const bundles = BUNDLES.map((bundle) => `- **${t.bundles[bundle.id].name}** (${t.bundles[bundle.id].tagline.replace(/\.$/, "")}): ~~${money(regularOf(bundle.price))}~~ **${money(launchOf(bundle.price))}**`).join("\n");
+  const singles = (Object.keys(SINGLE) as SingleId[]).map((id) => `${t.single[id]} ${money(launchOf(SINGLE[id]))}`).join(", ");
   return lang === "id"
-    ? `Tiga paket, sekali bayar:\n\n${bundles}\n\nLayanan satuan mulai dari: ${singles}. Video promosi AI mulai ${money(VIDEO.one.launch, lang)} per video. Perawatan tidak wajib: bulan pertama gratis, lalu ${money(CARE.payg.perChange, lang)} per perubahan, ${money(CARE.monthly.price, lang)} per bulan, atau ${money(CARE.yearly.price, lang)} setahun. ${priceNote(lang)} [Semua harga](/pricing).`
-    : `Three packages, paid once:\n\n${bundles}\n\nSingle services start from: ${singles}. AI promo videos from ${money(VIDEO.one.launch, lang)} per video. Care is optional: the first month is free, then ${money(CARE.payg.perChange, lang)} per change, ${money(CARE.monthly.price, lang)} per month or ${money(CARE.yearly.price, lang)} a year. ${priceNote(lang)} [All prices](/pricing).`;
+    ? `Tiga paket, sekali bayar:\n\n${bundles}\n\nLayanan satuan mulai dari: ${singles}. Video promosi AI mulai ${money(launchOf(VIDEO.one.price))} per video. Perawatan tidak wajib: bulan pertama gratis, lalu ${money(CARE.payg.perChange)} per perubahan, ${money(CARE.monthly.price)} per bulan, atau ${money(CARE.yearly.price)} setahun. ${priceNote(lang)} [Semua harga](/pricing).`
+    : `Three packages, paid once:\n\n${bundles}\n\nSingle services start from: ${singles}. AI promo videos from ${money(launchOf(VIDEO.one.price))} per video. Care is optional: the first month is free, then ${money(CARE.payg.perChange)} per change, ${money(CARE.monthly.price)} per month or ${money(CARE.yearly.price)} a year. ${priceNote(lang)} [All prices](/pricing).`;
 }
 
 function allTimelines(lang: Lang): string {
@@ -276,7 +286,7 @@ function processAnswer(lang: Lang): string {
 
 function paymentAnswer(lang: Lang): string {
   return lang === "id"
-    ? `Proyek dibayar 50% di awal dan 50% saat launch, lewat transfer bank (IDR). Perawatan tidak wajib: bulan pertama gratis, lalu bayar per perubahan, per bulan (berhenti kapan saja, tanpa tagihan otomatis), atau sekali setahun. Tidak ada biaya per jam: harganya tetap dan tertulis di blueprint.`
+    ? `Proyek dibayar 50% di awal dan 50% saat launch, lewat ${siteText.id.payment}. Perawatan tidak wajib: bulan pertama gratis, lalu bayar per perubahan, per bulan (berhenti kapan saja, tanpa tagihan otomatis), atau sekali setahun. Tidak ada biaya per jam: harganya tetap dan tertulis di blueprint.`
     : `Projects are ${site.terms.deposit}, by ${site.terms.payment}. Care is optional: the first month is free, then you pay per change, per month (cancel any time, nothing charged automatically) or once a year. There is no hourly meter: the price is fixed in your blueprint.`;
 }
 
@@ -323,7 +333,7 @@ function extrasAnswer(lang: Lang): string {
     : `The only costs outside a package are third-party ones, and you see them before you commit: a domain name, paid hosting if needed, WhatsApp Business Platform charges and AI usage for chatbots. All are billed at cost with no markup. The price of an AI promo video already includes its AI cost.`;
 }
 
-function changesAnswer(lang: Lang, service?: Service): string {
+function changesAnswer(lang: Lang, money: Money, service?: Service): string {
   if (service?.billing === "unit") {
     return lang === "id"
       ? `Setiap **video promosi AI** termasuk **1 putaran revisi**: Anda melihat hasil editnya, mengirim catatan sekali, lalu kami rapikan. Naskahnya disepakati sebelum video dibuat, jadi revisi biasanya soal potongan, teks, atau musik. Proyek website, chatbot, dashboard, dan otomasi mendapat ${REVISIONS.included} putaran. [Lihat detail video promosi](/services/${service.slug}).`
@@ -331,12 +341,12 @@ function changesAnswer(lang: Lang, service?: Service): string {
   }
   if (service?.billing === "project") {
     return lang === "id"
-      ? `Proyek **${service.shortName.toLowerCase()}** termasuk **${REVISIONS.included} putaran revisi**, dijamin; putaran tambahan ${money(REVISIONS.extra, lang)}. Error dari pekerjaan kami diperbaiki gratis **${FIX_DAYS} hari** setelah launch, dan itu tidak memotong jatah revisi. ${serviceLink(lang, service)}.`
-      : `A **${service.shortName.toLowerCase()}** project includes **${REVISIONS.included} revision rounds**, guaranteed; an extra round is ${money(REVISIONS.extra, lang)}. Errors in our work are fixed free for **${FIX_DAYS} days** after launch, and that never counts against your revisions. ${serviceLink(lang, service)}.`;
+      ? `Proyek **${service.shortName.toLowerCase()}** termasuk **${REVISIONS.included} putaran revisi**, dijamin; putaran tambahan ${money(REVISIONS.extra)}. Error dari pekerjaan kami diperbaiki gratis **${FIX_DAYS} hari** setelah launch, dan itu tidak memotong jatah revisi. ${serviceLink(lang, service)}.`
+      : `A **${service.shortName.toLowerCase()}** project includes **${REVISIONS.included} revision rounds**, guaranteed; an extra round is ${money(REVISIONS.extra)}. Errors in our work are fixed free for **${FIX_DAYS} days** after launch, and that never counts against your revisions. ${serviceLink(lang, service)}.`;
   }
   return lang === "id"
-    ? `Setiap proyek website, chatbot, dashboard, dan otomasi termasuk **${REVISIONS.included} putaran revisi**, dijamin; putaran tambahan ${money(REVISIONS.extra, lang)}. Video promosi AI mendapat 1 putaran per video. Error dari pekerjaan kami diperbaiki gratis **${FIX_DAYS} hari** setelah launch, dan itu tidak memotong jatah revisi. Sesudahnya, perubahan ditangani lewat [perawatan](/services/care-plans): per perubahan, bulanan, atau setahun.`
-    : `Every website, chatbot, dashboard and automation project includes **${REVISIONS.included} revision rounds**, guaranteed; an extra round is ${money(REVISIONS.extra, lang)}. An AI promo video has 1 round per video. Errors in our work are fixed free for **${FIX_DAYS} days** after launch, and that never counts against your revisions. After that, changes go through [care](/services/care-plans): per change, monthly or yearly.`;
+    ? `Setiap proyek website, chatbot, dashboard, dan otomasi termasuk **${REVISIONS.included} putaran revisi**, dijamin; putaran tambahan ${money(REVISIONS.extra)}. Video promosi AI mendapat 1 putaran per video. Error dari pekerjaan kami diperbaiki gratis **${FIX_DAYS} hari** setelah launch, dan itu tidak memotong jatah revisi. Sesudahnya, perubahan ditangani lewat [perawatan](/services/care-plans): per perubahan, bulanan, atau setahun.`
+    : `Every website, chatbot, dashboard and automation project includes **${REVISIONS.included} revision rounds**, guaranteed; an extra round is ${money(REVISIONS.extra)}. An AI promo video has 1 round per video. Errors in our work are fixed free for **${FIX_DAYS} days** after launch, and that never counts against your revisions. After that, changes go through [care](/services/care-plans): per change, monthly or yearly.`;
 }
 
 function techAnswer(lang: Lang): string {
@@ -356,10 +366,10 @@ function capital(text: string): string {
   return text.replace(/^(\[?)(\p{L})/u, (_, bracket: string, letter: string) => bracket + letter.toUpperCase());
 }
 
-function discountAnswer(lang: Lang): string {
+function discountAnswer(lang: Lang, money: Money): string {
   return lang === "id"
-    ? `Diskonnya sudah ada di harganya: angka yang dicoret adalah harga normal, dan harga launching berlaku untuk ${LAUNCH_CLIENTS} klien pertama, misalnya Foundation ~~${money(BUNDLES[0]!.price.regular, lang)}~~ **${money(BUNDLES[0]!.price.launch, lang)}**. Di luar itu tidak ada potongan lain, tetapi scope bisa disesuaikan: tulis anggaran Anda di ${briefLink(lang).replace("isi brief singkat", "brief")}.`
-    : `The discount is already in the price: the crossed-out figure is the regular price, and the launch price is held for our first ${LAUNCH_CLIENTS} clients, for example Foundation ~~${money(BUNDLES[0]!.price.regular, lang)}~~ **${money(BUNDLES[0]!.price.launch, lang)}**. There is no further discount, but scope is flexible: put your budget in ${briefLink(lang).replace("send a short brief", "the brief")}.`;
+    ? `Diskonnya sudah ada di harganya: angka yang dicoret adalah harga normal, dan harga launching berlaku untuk ${LAUNCH_CLIENTS} klien pertama, misalnya Foundation ~~${money(regularOf(BUNDLES[0]!.price))}~~ **${money(launchOf(BUNDLES[0]!.price))}**. Di luar itu tidak ada potongan lain, tetapi scope bisa disesuaikan: tulis anggaran Anda di ${briefLink(lang).replace("isi brief singkat", "brief")}.`
+    : `The discount is already in the price: the crossed-out figure is the regular price, and the launch price is held for our first ${LAUNCH_CLIENTS} clients, for example Foundation ~~${money(regularOf(BUNDLES[0]!.price))}~~ **${money(launchOf(BUNDLES[0]!.price))}**. There is no further discount, but scope is flexible: put your budget in ${briefLink(lang).replace("send a short brief", "the brief")}.`;
 }
 
 /** "Website + dashboard + chatbot AI", in the order of the price list. */
@@ -368,9 +378,9 @@ function serviceNames(lang: Lang, ids: readonly SingleId[]): string {
   return ids.map((id) => t.single[id]).join(" + ");
 }
 
-function bundleLine(lang: Lang, bundle: Bundle, join = ": "): string {
+function bundleLine(lang: Lang, money: Money, bundle: Bundle, join = ": "): string {
   const t = pricingFor(lang);
-  return `**${t.bundles[bundle.id].name}** (${serviceNames(lang, bundle.services)})${join}~~${money(bundle.price.regular, lang)}~~ **${money(bundle.price.launch, lang)}**`;
+  return `**${t.bundles[bundle.id].name}** (${serviceNames(lang, bundle.services)})${join}~~${money(regularOf(bundle.price))}~~ **${money(launchOf(bundle.price))}**`;
 }
 
 /** Service names inside a sentence: lower case, with "AI" left alone. */
@@ -379,7 +389,7 @@ function inSentence(names: string): string {
 }
 
 /** Advice for a named kind of business, or the general rule of thumb. It is our suggestion, never a count of what others bought. */
-function recommendAnswer(lang: Lang, onWhatsapp: boolean, industry?: Industry): string {
+function recommendAnswer(lang: Lang, money: Money, onWhatsapp: boolean, industry?: Industry): string {
   if (industry) {
     const bundle = getBundle(industry.bundle)!;
     const t = pricingFor(lang);
@@ -392,12 +402,12 @@ function recommendAnswer(lang: Lang, onWhatsapp: boolean, industry?: Industry): 
     const smaller = BUNDLES[BUNDLES.indexOf(bundle) - 1];
     const lighter = smaller
       ? lang === "id"
-        ? ` Mau mulai lebih ringan? **${t.bundles[smaller.id].name}** ${money(smaller.price.launch, lang)} (${serviceNames(lang, smaller.services)}) juga bisa, dan sisanya ditambah belakangan.`
-        : ` Prefer to start smaller? **${t.bundles[smaller.id].name}** at ${money(smaller.price.launch, lang)} (${serviceNames(lang, smaller.services)}) works too, and the rest can be added later.`
+        ? ` Mau mulai lebih ringan? **${t.bundles[smaller.id].name}** ${money(launchOf(smaller.price))} (${serviceNames(lang, smaller.services)}) juga bisa, dan sisanya ditambah belakangan.`
+        : ` Prefer to start smaller? **${t.bundles[smaller.id].name}** at ${money(launchOf(smaller.price))} (${serviceNames(lang, smaller.services)}) works too, and the rest can be added later.`
       : "";
     return lang === "id"
-      ? `Untuk ${industry.name.id}, titik mulai yang masuk akal adalah ${bundleLine(lang, bundle, ", ")}. Alasannya: ${industry.why.id}.${lighter}\n\nContoh yang paling dekat: ${demos}. Hitung kombinasi Anda di [penyusun paket](/build?bundle=${bundle.id}), atau ${askHuman(lang, onWhatsapp)}.`
-      : `For ${industry.name.en}, a sensible place to start is ${bundleLine(lang, bundle, ", ")}. Here is why: ${industry.why.en}.${lighter}\n\nThe closest examples: ${demos}. Work out your own mix in [the package builder](/build?bundle=${bundle.id}), or ${askHuman(lang, onWhatsapp)}.`;
+      ? `Untuk ${industry.name.id}, titik mulai yang masuk akal adalah ${bundleLine(lang, money, bundle, ", ")}. Alasannya: ${industry.why.id}.${lighter}\n\nContoh yang paling dekat: ${demos}. Hitung kombinasi Anda di [penyusun paket](/build?bundle=${bundle.id}), atau ${askHuman(lang, onWhatsapp)}.`
+      : `For ${industry.name.en}, a sensible place to start is ${bundleLine(lang, money, bundle, ", ")}. Here is why: ${industry.why.en}.${lighter}\n\nThe closest examples: ${demos}. Work out your own mix in [the package builder](/build?bundle=${bundle.id}), or ${askHuman(lang, onWhatsapp)}.`;
   }
   return lang === "id"
     ? `Patokan singkat: **Foundation** (website + dashboard) untuk mulai punya rumah sendiri di internet, **Pillar** menambah chatbot AI yang menjawab pelanggan 24 jam (ini yang kami rekomendasikan untuk kebanyakan bisnis), dan **Keystone** kalau pekerjaan rutin juga ingin berjalan sendiri. Butuh satu hal saja? Layanan satuan bisa. Sebutkan jenis bisnis Anda supaya sarannya lebih pas, atau coba [penyusun paket](/build).`
@@ -415,7 +425,7 @@ function mentioned(tokens: string[]): { bundles: Bundle[]; singles: SingleId[] }
  * "Foundation plus a chatbot or Pillar, which is cheaper?" and "what do a website and a chatbot cost
  * together?": the sums come from the price list, the same way the package builder does them.
  */
-function compareAnswer(lang: Lang, bundles: Bundle[], singles: SingleId[]): string | null {
+function compareAnswer(lang: Lang, money: Money, bundles: Bundle[], singles: SingleId[]): string | null {
   const t = pricingFor(lang);
   const base = bundles[0];
   const extras = base ? singles.filter((id) => !base.services.includes(id)) : singles;
@@ -425,41 +435,47 @@ function compareAnswer(lang: Lang, bundles: Bundle[], singles: SingleId[]): stri
   if (base && bundles.length > 1 && extras.length === 0) {
     const top = bundles[bundles.length - 1]!;
     const adds = top.services.filter((id) => !base.services.includes(id));
-    const gap = top.price.launch - base.price.launch;
-    const alone = adds.reduce((total, id) => total + SINGLE[id].launch, 0);
+    const gap = top.price[money.currency].launch - base.price[money.currency].launch;
+    const alone = adds.reduce((total, id) => total + SINGLE[id][money.currency].launch, 0);
     return lang === "id"
-      ? `${bundles.map((bundle) => `- ${bundleLine(lang, bundle)}`).join("\n")}\n\n**${t.bundles[top.id].name}** berisi semua isi ${t.bundles[base.id].name} ditambah ${inSentence(serviceNames(lang, adds))}. Selisihnya ${money(gap, lang)}, lebih murah daripada membeli tambahannya satuan (${money(alone, lang)}). [Bandingkan di penyusun paket](/build?bundle=${top.id}).`
-      : `${bundles.map((bundle) => `- ${bundleLine(lang, bundle)}`).join("\n")}\n\n**${t.bundles[top.id].name}** holds everything in ${t.bundles[base.id].name} plus ${inSentence(serviceNames(lang, adds))}. The gap is ${money(gap, lang)}, less than buying those on their own (${money(alone, lang)}). [Compare them in the package builder](/build?bundle=${top.id}).`;
+      ? `${bundles.map((bundle) => `- ${bundleLine(lang, money, bundle)}`).join("\n")}\n\n**${t.bundles[top.id].name}** berisi semua isi ${t.bundles[base.id].name} ditambah ${inSentence(serviceNames(lang, adds))}. Selisihnya ${money.sum(gap)}, lebih murah daripada membeli tambahannya satuan (${money.sum(alone)}). [Bandingkan di penyusun paket](/build?bundle=${top.id}).`
+      : `${bundles.map((bundle) => `- ${bundleLine(lang, money, bundle)}`).join("\n")}\n\n**${t.bundles[top.id].name}** holds everything in ${t.bundles[base.id].name} plus ${inSentence(serviceNames(lang, adds))}. The gap is ${money.sum(gap)}, less than buying those on their own (${money.sum(alone)}). [Compare them in the package builder](/build?bundle=${top.id}).`;
   }
 
   // One package and nothing beside it is a question about that package, not a sum.
   if (wanted.length < 2 || (base && extras.length === 0)) return null;
   const picked = normalizeChoice(base, extras);
-  const asAsked = quote(picked).once;
+  const asAsked = onceLaunch(picked, money.currency);
   const best = cheapestFor(picked);
-  const bestPrice = quote(best).once;
-  const offer = betterOffer(best);
+  const bestPrice = onceLaunch(best, money.currency);
+  const offer = betterOffer(best, money.currency);
   const link = `/build?${best.bundle ? `bundle=${best.bundle}` : ""}${best.bundle && best.services.length ? "&" : ""}${best.services.length ? `services=${best.services.join(",")}` : ""}`;
-  const asked = base ? `${t.bundles[base.id].name} (${money(base.price.launch, lang)}) + ${extras.map((id) => `${t.single[id]} (${money(SINGLE[id].launch, lang)})`).join(" + ")}` : extras.map((id) => `${t.single[id]} (${money(SINGLE[id].launch, lang)})`).join(" + ");
+  const asked = base ? `${t.bundles[base.id].name} (${money(launchOf(base.price))}) + ${extras.map((id) => `${t.single[id]} (${money(launchOf(SINGLE[id]))})`).join(" + ")}` : extras.map((id) => `${t.single[id]} (${money(launchOf(SINGLE[id]))})`).join(" + ");
 
-  // A package holds exactly these services for less than the pieces.
-  if (bestPrice < asAsked && best.bundle) {
+  // A package holds exactly these services, for less than the pieces or for the same.
+  if (best.bundle && best.bundle !== base?.id) {
     const pack = getBundle(best.bundle)!;
     const rest = best.services.length ? (lang === "id" ? ` ditambah ${serviceNames(lang, best.services)}` : ` plus ${serviceNames(lang, best.services)}`) : "";
+    if (bestPrice < asAsked) {
+      return lang === "id"
+        ? `**${t.bundles[pack.id].name}**${rest} lebih murah. ${asked} jadinya ${money.sum(asAsked)}, sedangkan ${t.bundles[pack.id].name}${rest} berisi layanan yang sama (${serviceNames(lang, wanted)}) seharga **${money.sum(bestPrice)}**, hemat ${money.sum(asAsked - bestPrice)}. [Penyusun paket](${link}) selalu menghitung kombinasi termurah secara otomatis.`
+        : `**${t.bundles[pack.id].name}**${rest} is cheaper. ${asked} comes to ${money.sum(asAsked)}, while ${t.bundles[pack.id].name}${rest} holds the same services (${serviceNames(lang, wanted)}) for **${money.sum(bestPrice)}**, a saving of ${money.sum(asAsked - bestPrice)}. [The package builder](${link}) always works out the cheapest mix by itself.`;
+    }
+    // The same services at the same price: sold under the one name.
     return lang === "id"
-      ? `**${t.bundles[pack.id].name}**${rest} lebih murah. ${asked} jadinya ${money(asAsked, lang)}, sedangkan ${t.bundles[pack.id].name}${rest} berisi layanan yang sama (${serviceNames(lang, wanted)}) seharga **${money(bestPrice, lang)}**, hemat ${money(asAsked - bestPrice, lang)}. [Penyusun paket](${link}) selalu menghitung kombinasi termurah secara otomatis.`
-      : `**${t.bundles[pack.id].name}**${rest} is cheaper. ${asked} comes to ${money(asAsked, lang)}, while ${t.bundles[pack.id].name}${rest} holds the same services (${serviceNames(lang, wanted)}) for **${money(bestPrice, lang)}**, a saving of ${money(asAsked - bestPrice, lang)}. [The package builder](${link}) always works out the cheapest mix by itself.`;
+      ? `Isinya sama dan harganya sama. ${asked} jadinya ${money.sum(asAsked)}, dan **${t.bundles[pack.id].name}**${rest} berisi layanan yang sama (${serviceNames(lang, wanted)}) seharga **${money.sum(bestPrice)}**. Kami menjualnya sebagai ${t.bundles[pack.id].name}: satu paket, satu blueprint. [Buka di penyusun paket](${link}).`
+      : `They hold the same and cost the same. ${asked} comes to ${money.sum(asAsked)}, and **${t.bundles[pack.id].name}**${rest} holds the same services (${serviceNames(lang, wanted)}) for **${money.sum(bestPrice)}**. We sell it as ${t.bundles[pack.id].name}: one package, one blueprint. [Open it in the package builder](${link}).`;
   }
 
   // The pieces are the cheapest way; a package that adds more for little is worth a line.
   const step = offer
     ? lang === "id"
-      ? ` Untuk pertimbangan: **${t.bundles[offer.bundle].name}** menambah ${inSentence(serviceNames(lang, offer.adds))} ${offer.extra > 0 ? `dengan selisih ${money(offer.extra, lang)}` : `dan justru lebih murah ${money(-offer.extra, lang)}`} (harga satuannya ${money(offer.worth, lang)}).`
-      : ` Worth knowing: **${t.bundles[offer.bundle].name}** adds ${inSentence(serviceNames(lang, offer.adds))} ${offer.extra > 0 ? `for ${money(offer.extra, lang)} more` : `and still costs ${money(-offer.extra, lang)} less`} (${money(offer.worth, lang)} on its own).`
+      ? ` Untuk pertimbangan: **${t.bundles[offer.bundle].name}** menambah ${inSentence(serviceNames(lang, offer.adds))} ${offer.extra > 0 ? `dengan selisih ${money.sum(offer.extra)}` : `dan justru lebih murah ${money.sum(-offer.extra)}`} (harga satuannya ${money.sum(offer.worth)}).`
+      : ` Worth knowing: **${t.bundles[offer.bundle].name}** adds ${inSentence(serviceNames(lang, offer.adds))} ${offer.extra > 0 ? `for ${money.sum(offer.extra)} more` : `and still costs ${money.sum(-offer.extra)} less`} (${money.sum(offer.worth)} on its own).`
     : "";
   return lang === "id"
-    ? `${asked} jadinya **${money(bestPrice, lang)}**, sekali bayar, dengan harga launching.${step} Angka pastinya dikunci di blueprint. [Buka hitungan ini di penyusun paket](${link}).`
-    : `${asked} comes to **${money(bestPrice, lang)}**, paid once, at launch prices.${step} The exact figure is fixed in your blueprint. [Open this sum in the package builder](${link}).`;
+    ? `${asked} jadinya **${money.sum(bestPrice)}**, sekali bayar, dengan harga launching.${step} Angka pastinya dikunci di blueprint. [Buka hitungan ini di penyusun paket](${link}).`
+    : `${asked} comes to **${money.sum(bestPrice)}**, paid once, at launch prices.${step} The exact figure is fixed in your blueprint. [Open this sum in the package builder](${link}).`;
 }
 
 function normalizeChoice(base: Bundle | undefined, extras: SingleId[]) {
@@ -522,6 +538,8 @@ export type QuickOptions = {
   pageLang?: Lang;
   /** The conversation is on WhatsApp already, so nobody is sent there. */
   onWhatsapp?: boolean;
+  /** The currency the visitor is known to want, when there is one (see currencyFor). */
+  currency?: Currency;
 };
 
 /** The language to answer in: that of the question, else of what the visitor wrote before, else of the page. */
@@ -535,11 +553,11 @@ function languageOf(question: string, earlier: string[], pageLang?: Lang): Lang 
   return pageLang ?? "en";
 }
 
-function packageAnswer(lang: Lang, bundle: Bundle): string {
+function packageAnswer(lang: Lang, money: Money, bundle: Bundle): string {
   const t = pricingFor(lang);
   return lang === "id"
-    ? `${bundleLine(lang, bundle)}, sekali bayar. ${t.bundles[bundle.id].tagline} Termasuk ${REVISIONS.included} putaran revisi, perbaikan gratis ${FIX_DAYS} hari setelah launch, dan perawatan bulan pertama gratis. ${priceNote(lang).replace("(/build)", `(/build?bundle=${bundle.id})`)}`
-    : `${bundleLine(lang, bundle)}, paid once. ${t.bundles[bundle.id].tagline} It includes ${REVISIONS.included} revision rounds, ${FIX_DAYS} days of free fixes after launch and the first month of care. ${priceNote(lang).replace("(/build)", `(/build?bundle=${bundle.id})`)}`;
+    ? `${bundleLine(lang, money, bundle)}, sekali bayar. ${t.bundles[bundle.id].tagline} Termasuk ${REVISIONS.included} putaran revisi, perbaikan gratis ${FIX_DAYS} hari setelah launch, dan perawatan bulan pertama gratis. ${priceNote(lang).replace("(/build)", `(/build?bundle=${bundle.id})`)}`
+    : `${bundleLine(lang, money, bundle)}, paid once. ${t.bundles[bundle.id].tagline} It includes ${REVISIONS.included} revision rounds, ${FIX_DAYS} days of free fixes after launch and the first month of care. ${priceNote(lang).replace("(/build)", `(/build?bundle=${bundle.id})`)}`;
 }
 
 /**
@@ -552,7 +570,10 @@ export function quickAnswer(question: string, earlier: string[] = [], person?: P
   const tokens = tokenize(question);
   const topics = detectTopics(tokens);
   const raw = question.toLowerCase();
-  const done = (topic: string, reply: string): QuickAnswer => ({ reply, topic, lang });
+  const currency = currencyFor(question, lang, options.currency);
+  const money: Money = Object.assign((amount: Amount) => formatMoney(amount[currency], currency, lang), { currency, sum: (value: number) => formatMoney(value, currency, lang) });
+  // Sentences from the price list hold {perChange} or {extraRound}; they are filled in the answer's currency.
+  const done = (topic: string, reply: string): QuickAnswer => ({ reply: fillAmounts(reply, currency, lang), topic, lang });
   /** The same service, with its words in the language of the answer. */
   const inLang = (found?: Service) => (found ? (getServiceFor(lang, found.slug) ?? found) : undefined);
 
@@ -590,7 +611,7 @@ export function quickAnswer(question: string, earlier: string[] = [], person?: P
   // "Foundation plus a chatbot or Pillar?", "what do a website and a chatbot cost?": sums from the price list.
   const asksSum = comparing || adding || wanting || topics.has("price");
   if (named.bundles.length >= 2 || ((named.bundles.length === 1 || named.singles.length >= 2) && asksSum && !topics.has("time"))) {
-    const reply = compareAnswer(lang, named.bundles, named.singles);
+    const reply = compareAnswer(lang, money, named.bundles, named.singles);
     if (reply) return done("compare", reply);
   }
 
@@ -603,30 +624,30 @@ export function quickAnswer(question: string, earlier: string[] = [], person?: P
   }
 
   // "How many revisions does a video get?" is about revisions, even though "berapa" also signals price.
-  if (tokens.some((token) => ["revisi", "revision", "revisions", "revise", "revised"].includes(token))) return done("changes", changesAnswer(lang, service));
+  if (tokens.some((token) => ["revisi", "revision", "revisions", "revise", "revised"].includes(token))) return done("changes", changesAnswer(lang, money, service));
 
-  if (topics.has("discount") && !comparing) return done("discount", discountAnswer(lang));
+  if (topics.has("discount") && !comparing) return done("discount", discountAnswer(lang, money));
 
   // "Which package should I pick?" and "I run a laundry" ask for advice, even though "package" also signals price.
   const asksAdvice = topics.has("recommend") || /paket (apa|mana)|ambil (paket|yang mana)|(which|what) (package|plan|bundle)/.test(raw);
   const tellsBusiness = Boolean(industry) && /\b(punya|usaha|bisnis|buka|jualan|owner|pemilik|i (run|own|have)|we (run|own|have|are)|my|our)\b/.test(raw);
-  if (asksAdvice && (industry || !service) && !topics.has("time")) return done("recommend", recommendAnswer(lang, onWhatsapp, industry));
-  if (tellsBusiness && !service && !topics.has("price") && !topics.has("time") && !topics.has("work")) return done("recommend", recommendAnswer(lang, onWhatsapp, industry));
+  if (asksAdvice && (industry || !service) && !topics.has("time")) return done("recommend", recommendAnswer(lang, money, onWhatsapp, industry));
+  if (tellsBusiness && !service && !topics.has("price") && !topics.has("time") && !topics.has("work")) return done("recommend", recommendAnswer(lang, money, onWhatsapp, industry));
 
   if (service) {
-    if (topics.has("price")) return done(`price:${service.slug}`, servicePricing(lang, service));
+    if (topics.has("price")) return done(`price:${service.slug}`, servicePricing(lang, service, money));
     if (topics.has("time")) return done(`time:${service.slug}`, serviceTimeline(lang, service));
     if (topics.has("contact") && !topics.has("services")) return done("contact", contactAnswer(lang));
-    return done(`service:${service.slug}`, serviceOverview(lang, service));
+    return done(`service:${service.slug}`, serviceOverview(lang, service, money));
   }
 
   if (topics.has("payment")) return done("payment", paymentAnswer(lang));
-  if (named.bundles.length === 1 && !topics.has("time")) return done(`package:${named.bundles[0]!.id}`, packageAnswer(lang, named.bundles[0]!));
-  if (topics.has("price")) return done("price", allPricing(lang));
+  if (named.bundles.length === 1 && !topics.has("time")) return done(`package:${named.bundles[0]!.id}`, packageAnswer(lang, money, named.bundles[0]!));
+  if (topics.has("price")) return done("price", allPricing(lang, money));
   if (topics.has("time")) return done("time", allTimelines(lang));
   if (topics.has("ownership")) return done("ownership", ownershipAnswer(lang));
   if (topics.has("extras")) return done("extras", extrasAnswer(lang));
-  if (topics.has("changes")) return done("changes", changesAnswer(lang));
+  if (topics.has("changes")) return done("changes", changesAnswer(lang, money));
   if (topics.has("work")) return done("work", workAnswer(lang, industry));
   if (topics.has("process") || /how (does|do) (it|this|you) work|cara kerja/.test(raw)) return done("process", processAnswer(lang));
   if (topics.has("contact")) return done("contact", contactAnswer(lang));
@@ -634,7 +655,7 @@ export function quickAnswer(question: string, earlier: string[] = [], person?: P
   if (topics.has("location") || /\bdi ?mana\b/.test(raw)) return done("location", locationAnswer(lang, onWhatsapp));
   if (topics.has("team")) return done("team", teamAnswer(lang));
   if (topics.has("language")) return done("location", locationAnswer(lang, onWhatsapp));
-  if (topics.has("recommend") || industry) return done("recommend", recommendAnswer(lang, onWhatsapp, industry));
+  if (topics.has("recommend") || industry) return done("recommend", recommendAnswer(lang, money, onWhatsapp, industry));
   if (topics.has("services") || /what (do|can) you (do|build|make)|bisa (apa|bikin)/.test(raw)) return done("services", servicesOverview(lang));
   if (topics.has("identity")) return done("identity", identityAnswer(lang));
   if (topics.has("thanks")) return done("thanks", thanksAnswer(lang));

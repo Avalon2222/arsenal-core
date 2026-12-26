@@ -51,6 +51,10 @@ test("a package selection travels with the brief, cleaned, and is priced in the 
   assert.match(fields.Package!, /Keystone/);
   assert.match(fields.Estimate!, /Rp 4\.999\.999 sekali bayar · Rp 799\.999 per bulan · Rp 2\.499\.999 per tahun/);
   assert.match(fields.Selection!, /Paket: Keystone/);
+  assert.equal(brief.currency, "IDR", "rupiah unless the browser says otherwise");
+  const abroad = readBrief({ ...good, lang: "en", currency: "USD", selection: { bundle: "pillar", services: ["automation"], video: "monthly", care: "yearly" } })!;
+  assert.match(briefFields(abroad, "ADFA STONES").Estimate!, /^\$349 one-time · \$59 per month · \$209 per year$/);
+  assert.equal(readBrief({ ...good, currency: "EUR" })!.currency, "IDR");
   assert.equal(readBrief({ ...good, selection: "garbage" })!.selection, null);
   assert.equal(readBrief({ ...good, selection: { bundle: null, services: [], video: "none", care: "payg" } })!.selection, null);
   assert.equal(briefFields(readBrief(good)!, "ADFA STONES").Estimate, undefined);

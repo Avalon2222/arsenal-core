@@ -3,6 +3,7 @@ import { Link } from "@/components/Link";
 import { notFound } from "next/navigation";
 import { ChatLauncher } from "@/components/ChatLauncher";
 import { CtaBand } from "@/components/CtaBand";
+import { Price } from "@/components/Currency";
 import { CutTag, Was } from "@/components/Deal";
 import { FaqList, FaqSchema } from "@/components/Faq";
 import { Icon } from "@/components/Icon";
@@ -12,7 +13,7 @@ import { SectionHead } from "@/components/SectionHead";
 import { ServiceCard } from "@/components/ServiceCard";
 import { Steps } from "@/components/Steps";
 import { WorkCard } from "@/components/WorkCard";
-import { BUNDLES, discountOf, formatIdr, pricingFor } from "@/content/pricing";
+import { BUNDLES, currencyOf, discountOf, launchOf, NOTHING, pricingFor, regularOf } from "@/content/pricing";
 import { getServiceFor, services, servicesFor } from "@/content/services";
 import { site } from "@/content/site";
 import { relatedWork } from "@/content/work";
@@ -190,11 +191,18 @@ export default async function ServicePage({ params }: Props) {
   const base = service.packages.find((pack) => pack.price);
   const bundles = project ? BUNDLES.filter((bundle) => (bundle.services as string[]).includes(service.slug)) : [];
   const buildHref = monthly ? "/build?care=monthly" : unit ? "/build?video=one" : `/build?services=${service.slug}`;
-  const priceLine = monthly
-    ? `${formatIdr(0, lang)} · ${t.noSubscription.toLowerCase()}`
-    : base?.price
-      ? `${t.from} ${formatIdr(base.price.launch, lang)}${unit ? ` ${t.perVideo}` : ""}`
-      : "";
+  const priceLine = monthly ? (
+    <>
+      <Price of={NOTHING} /> · {t.noSubscription.toLowerCase()}
+    </>
+  ) : base?.price ? (
+    <>
+      {t.from} <Price of={launchOf(base.price)} />
+      {unit ? ` ${t.perVideo}` : ""}
+    </>
+  ) : null;
+  // Search engines get the currency the page opens with.
+  const currency = currencyOf(lang);
 
   const schema = {
     "@context": "https://schema.org",
@@ -208,14 +216,14 @@ export default async function ServicePage({ params }: Props) {
       "@type": "Offer",
       name: `${pack.label}: ${pack.name}`,
       description: pack.bestFor,
-      ...(pack.price ? { price: pack.price.launch, priceCurrency: "IDR" } : {}),
+      ...(pack.price ? { price: pack.price[currency].launch, priceCurrency: currency } : {}),
     })),
   };
 
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
-      <FaqSchema items={service.faqs} />
+      <FaqSchema items={service.faqs} lang={lang} />
 
       <PageHero
         crumbs={[{ href: "/#services", label: t.services }, { label: service.shortName }]}
@@ -242,9 +250,9 @@ export default async function ServicePage({ params }: Props) {
           <div>
             <dt>{t.pricing}</dt>
             <dd>
-              {base?.price && discountOf(base.price) ? (
+              {base?.price && discountOf(base.price[currency]) ? (
                 <span className="meta-was deal-mini">
-                  <Was amount={base.price.regular} lang={lang} /> <CutTag price={base.price} />
+                  <Was amount={regularOf(base.price)} lang={lang} /> <CutTag price={base.price} />
                 </span>
               ) : null}
               {priceLine}
@@ -343,7 +351,7 @@ export default async function ServicePage({ params }: Props) {
             {monthly ? t.plansSub : unit ? t.videosSub : t.packagesSub}
           </SectionHead>
           <div className={project ? "pack-pair reveal" : "reveal"}>
-            <PackageCards service={service} />
+            <PackageCards service={service} note />
             {service.upgrades.length ? (
               <aside className="upgrades" aria-labelledby="upgrades-title">
                 <p className="label" id="upgrades-title">
@@ -366,8 +374,10 @@ export default async function ServicePage({ params }: Props) {
                         <li key={bundle.id}>
                           <Link href={to(`/pricing#bundle-${bundle.id}`)}>{p.bundles[bundle.id].name}</Link>
                           <span className="deal-mini">
-                            <Was amount={bundle.price.regular} lang={lang} /> <CutTag price={bundle.price} />
-                            <strong>{formatIdr(bundle.price.launch, lang)}</strong>
+                            <Was amount={regularOf(bundle.price)} lang={lang} /> <CutTag price={bundle.price} />
+                            <strong>
+                              <Price of={launchOf(bundle.price)} />
+                            </strong>
                           </span>
                         </li>
                       ))}

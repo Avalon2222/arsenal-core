@@ -1,6 +1,7 @@
-import { CARE, FIX_DAYS, formatIdr, LAUNCH_CLIENTS, REVISIONS } from "./pricing.ts";
-import { site } from "./site.ts";
+import { FIX_DAYS, LAUNCH_CLIENTS, REVISIONS } from "./pricing.ts";
+import { site, siteText } from "./site.ts";
 
+/** An answer may hold a price written as {perChange} or {extraRound}: print it through fillAmounts. */
 export type Faq = { q: string; a: string };
 
 export const generalFaqs: Faq[] = [
@@ -26,7 +27,7 @@ export const generalFaqs: Faq[] = [
   },
   {
     q: "What if I need changes after launch?",
-    a: `Every project includes ${REVISIONS.included} revision rounds, guaranteed; an extra round is ${formatIdr(REVISIONS.extra, "en")}. Errors in our work are fixed free for ${FIX_DAYS} days after launch, and that never counts against your revisions. Later changes go through care: from ${formatIdr(CARE.payg.perChange, "en")} per change, or a monthly or yearly plan.`,
+    a: `Every project includes ${REVISIONS.included} revision rounds, guaranteed; an extra round is {extraRound}. Errors in our work are fixed free for ${FIX_DAYS} days after launch, and that never counts against your revisions. Later changes go through care: from {perChange} per change, or a monthly or yearly plan.`,
   },
   {
     q: "Do I have to take a care plan?",
@@ -49,7 +50,7 @@ export const generalFaqs: Faq[] = [
 export const generalFaqsId: Faq[] = [
   {
     q: "Bagaimana sistem pembayarannya?",
-    a: "Proyek dibayar 50% di awal dan 50% saat launch, lewat transfer bank dalam rupiah. Perawatan setelah launch tidak wajib: bulan pertama gratis, lalu bayar per perubahan, per bulan (berhenti kapan saja), atau sekali setahun. Tidak ada tagihan otomatis.",
+    a: `Proyek dibayar 50% di awal dan 50% saat launch, lewat ${siteText.id.payment}. Perawatan setelah launch tidak wajib: bulan pertama gratis, lalu bayar per perubahan, per bulan (berhenti kapan saja), atau sekali setahun. Tidak ada tagihan otomatis.`,
   },
   {
     q: "Kenapa ada dua harga di setiap paket?",
@@ -69,7 +70,7 @@ export const generalFaqsId: Faq[] = [
   },
   {
     q: "Bagaimana kalau butuh perubahan setelah launch?",
-    a: `Setiap proyek termasuk ${REVISIONS.included} putaran revisi, dijamin; putaran tambahan ${formatIdr(REVISIONS.extra, "id")}. Error dari pekerjaan kami diperbaiki gratis ${FIX_DAYS} hari setelah launch, dan itu tidak pernah memotong jatah revisi. Perubahan sesudahnya lewat perawatan: mulai ${formatIdr(CARE.payg.perChange, "id")} per perubahan, atau paket bulanan atau tahunan.`,
+    a: `Setiap proyek termasuk ${REVISIONS.included} putaran revisi, dijamin; putaran tambahan {extraRound}. Error dari pekerjaan kami diperbaiki gratis ${FIX_DAYS} hari setelah launch, dan itu tidak pernah memotong jatah revisi. Perubahan sesudahnya lewat perawatan: mulai {perChange} per perubahan, atau paket bulanan atau tahunan.`,
   },
   {
     q: "Apakah saya harus ambil paket perawatan?",

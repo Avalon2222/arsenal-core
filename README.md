@@ -4,7 +4,7 @@
 
 The website of ADFA STONES, a two-person digital studio that builds websites, AI chatbots, data dashboards and workflow automations for every type of business and company, and looks after them every month.
 
-Dark navy, gold accents, serif headlines. Fast, private (no third-party trackers, no advertising cookies) and bilingual. Every price is published: three packages, a start-from price per service, AI promo videos and optional care after launch.
+Dark navy, gold accents, serif headlines. Fast, private (no third-party trackers, no advertising cookies) and bilingual. Every price is published: three packages, a start-from price per service, AI promo videos and optional care after launch. English pages open in US dollars and Indonesian ones in rupiah, with a USD | IDR switch next to the prices; both lists are fixed in `src/content/pricing.ts` and neither follows the exchange rate.
 
 ## What is on the site
 

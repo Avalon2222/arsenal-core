@@ -1,14 +1,16 @@
 import { Link } from "./Link";
 import type { Package, Service } from "@/content/services";
 import { projectServicesFor } from "@/content/services";
-import { BUNDLES, bundleSaving, CARE_YEAR_BY_MONTH, discountOf, formatIdr, pricingFor, SINGLE, topPercent } from "@/content/pricing";
-import { site, whatsappLink } from "@/content/site";
-import type { Money } from "@/content/pricing";
+import { BUNDLES, bundleSaving, CARE_YEAR, discountOf, launchOf, NOTHING, pricingFor, SINGLE } from "@/content/pricing";
+import { site } from "@/content/site";
+import type { Price as PriceOf } from "@/content/pricing";
 import type { Lang } from "@/lib/i18n";
 import { localize } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
+import { CurrencySwitch, Price, PriceText } from "./Currency";
 import { Deal, LaunchTicket } from "./Deal";
 import { Icon } from "./Icon";
+import { PackAsk } from "./PackAsk";
 
 const text = {
   en: {
@@ -39,7 +41,7 @@ const text = {
 
 type PriceTagProps = {
   lang: Lang;
-  price: Money;
+  price: PriceOf;
   period: Package["period"];
   label?: string;
   note?: string;
@@ -56,7 +58,7 @@ export function PriceTag({ lang, price, period, label, note, size = "md", wasLab
   const large = size === "lg";
   return (
     <div className="pack-price">
-      {discountOf(price) ? (
+      {discountOf(price.IDR) ? (
         <>
           <Deal lang={lang} price={price} size={size} roll={large} label={large ? `${above} · ${t.period[period]}` : above} period={large ? undefined : t.period[period]} wasLabel={wasLabel} />
           {wasLabel ? null : <p className="pack-launch-line">{p.launch}</p>}
@@ -65,14 +67,14 @@ export function PriceTag({ lang, price, period, label, note, size = "md", wasLab
         <>
           <small>{above}</small>
           <b>
-            {formatIdr(price.launch, lang)} <span>{t.period[period]}</span>
+            <Price of={launchOf(price)} /> <span>{t.period[period]}</span>
           </b>
         </>
       )}
       {note ? (
         <p className="pack-meta">
           <Icon name="check" />
-          {note}
+          <PriceText>{note}</PriceText>
         </p>
       ) : null}
     </div>
@@ -85,11 +87,13 @@ function FreeTag({ lang, note }: { lang: Lang; note?: string }) {
   return (
     <div className="pack-price">
       <small>{p.summary.care}</small>
-      <b className="pack-free">{formatIdr(0, lang)}</b>
+      <b className="pack-free">
+        <Price of={NOTHING} />
+      </b>
       {note ? (
         <p className="pack-meta">
           <Icon name="check" />
-          {note}
+          <PriceText>{note}</PriceText>
         </p>
       ) : null}
     </div>
@@ -104,7 +108,8 @@ export async function Bundles() {
   const services = projectServicesFor(lang);
   return (
     <div className="reveal">
-      <LaunchTicket lang={lang} percent={topPercent(BUNDLES.map((bundle) => bundle.price))} />
+      <CurrencySwitch />
+      <LaunchTicket lang={lang} />
       <div className="packs">
         {BUNDLES.map((bundle) => {
           const words = p.bundles[bundle.id];
@@ -116,7 +121,10 @@ export async function Bundles() {
               <p className="pack-for">{words.bestFor}</p>
               <PriceTag lang={lang} price={bundle.price} period="once" size="lg" />
               <p className="pack-vs">
-                <b>{formatIdr(bundleSaving(bundle), lang)}</b> {p.vsSingles}
+                <b>
+                  <Price of={{ IDR: bundleSaving(bundle, "IDR"), USD: bundleSaving(bundle, "USD") }} />
+                </b>{" "}
+                {p.vsSingles}
               </p>
               <ul className="checks tier-checks">
                 {bundle.services.map((slug) => {
@@ -146,12 +154,7 @@ export async function Bundles() {
                 <Link className="pack-sub" href={localize(lang, `/?package=${bundle.id}#contact`)}>
                   {t.brief}
                 </Link>
-                {site.contact.whatsapp ? (
-                  <a className="pack-sub pack-wa" href={whatsappLink(lang, p.askPack(words.name, formatIdr(bundle.price.launch, lang)))} target="_blank" rel="noopener">
-                    <Icon name="whatsapp" />
-                    {t.ask}
-                  </a>
-                ) : null}
+                {site.contact.whatsapp ? <PackAsk bundle={bundle.id} label={t.ask} /> : null}
               </p>
             </article>
           );
@@ -185,7 +188,7 @@ export async function PackageCard({ service, pack }: { service: Service; pack: P
       <h3>{pack.name}</h3>
       <p className="pack-for">{pack.bestFor}</p>
       {yearly ? (
-        <PriceTag lang={lang} price={{ regular: CARE_YEAR_BY_MONTH, launch: yearly.launch }} period="year" label={p.paidOnce} note={pack.priceNote} wasLabel={p.paidMonthly} />
+        <PriceTag lang={lang} price={CARE_YEAR} period="year" label={p.paidOnce} note={pack.priceNote} wasLabel={p.paidMonthly} />
       ) : pack.price ? (
         <PriceTag lang={lang} price={pack.price} period={pack.period} label={pack.label} note={pack.priceNote ?? pack.meta} />
       ) : (
@@ -207,12 +210,16 @@ export async function PackageCard({ service, pack }: { service: Service; pack: P
   );
 }
 
-export function PackageCards({ service }: { service: Service }) {
+/** @param note who each currency is for; left out where the page has already said it. */
+export function PackageCards({ service, note = false }: { service: Service; note?: boolean }) {
   return (
-    <div className={`packs${service.packages.length === 2 ? " packs-2" : ""}`}>
-      {service.packages.map((pack) => (
-        <PackageCard key={pack.id} service={service} pack={pack} />
-      ))}
+    <div>
+      <CurrencySwitch note={note} />
+      <div className={`packs${service.packages.length === 2 ? " packs-2" : ""}`}>
+        {service.packages.map((pack) => (
+          <PackageCard key={pack.id} service={service} pack={pack} />
+        ))}
+      </div>
     </div>
   );
 }
@@ -223,36 +230,39 @@ export async function SingleServices() {
   const t = text[lang];
   const services = projectServicesFor(lang);
   return (
-    <div className="packs packs-4 reveal">
-      {services.map((service) => {
-        const pack = service.packages[0]!;
-        const price = SINGLE[service.slug as keyof typeof SINGLE] ?? pack.price!;
-        return (
-          <article key={service.slug} className="pack pack-single" id={`single-${service.slug}`}>
-            <p className="pack-tier">
-              <Icon name={service.icon} /> {service.shortName}
-            </p>
-            <h3>{pack.name}</h3>
-            <p className="pack-for">{pack.bestFor}</p>
-            <PriceTag lang={lang} price={price} period="once" note={pack.meta} />
-            <ul className="checks">
-              {pack.features.slice(0, 4).map((feature) => (
-                <li key={feature}>
-                  <Icon name="check" />
-                  <span>{feature}</span>
-                </li>
-              ))}
-            </ul>
-            <Link className="btn btn-block" href={localize(lang, `/build?services=${service.slug}`)} aria-label={`${t.addToPackage}: ${service.shortName}`}>
-              {t.addToPackage}
-              <Icon name="arrow" className="ic-move" />
-            </Link>
-            <Link className="pack-sub" href={localize(lang, `/services/${service.slug}`)}>
-              {t.seeService} {service.name}
-            </Link>
-          </article>
-        );
-      })}
+    <div className="reveal">
+      <CurrencySwitch note={false} />
+      <div className="packs packs-4">
+        {services.map((service) => {
+          const pack = service.packages[0]!;
+          const price = SINGLE[service.slug as keyof typeof SINGLE] ?? pack.price!;
+          return (
+            <article key={service.slug} className="pack pack-single" id={`single-${service.slug}`}>
+              <p className="pack-tier">
+                <Icon name={service.icon} /> {service.shortName}
+              </p>
+              <h3>{pack.name}</h3>
+              <p className="pack-for">{pack.bestFor}</p>
+              <PriceTag lang={lang} price={price} period="once" note={pack.meta} />
+              <ul className="checks">
+                {pack.features.slice(0, 4).map((feature) => (
+                  <li key={feature}>
+                    <Icon name="check" />
+                    <span>{feature}</span>
+                  </li>
+                ))}
+              </ul>
+              <Link className="btn btn-block" href={localize(lang, `/build?services=${service.slug}`)} aria-label={`${t.addToPackage}: ${service.shortName}`}>
+                {t.addToPackage}
+                <Icon name="arrow" className="ic-move" />
+              </Link>
+              <Link className="pack-sub" href={localize(lang, `/services/${service.slug}`)}>
+                {t.seeService} {service.name}
+              </Link>
+            </article>
+          );
+        })}
+      </div>
     </div>
   );
 }

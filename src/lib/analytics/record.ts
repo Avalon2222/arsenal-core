@@ -109,9 +109,9 @@ export async function recordBrief(
   path: string,
   owner: { userId?: number | null; consent?: string | null } = {},
 ): Promise<number> {
-  // Stored the way the price list would sell it: the package that holds these services, when one is cheaper.
+  // Stored the way the price list would sell it: the package that holds these services, when one costs no more.
   const selection = brief.selection ? cheapestFor(brief.selection) : null;
-  const estimate = selection ? quote(selection) : null;
+  const estimate = selection ? quote(selection, brief.currency) : null;
   const rows = await sql(
     `insert into briefs (client_id, visitor, name, business, reach, services, pack, timeline, details, lang, country, source, path, delivered, user_id, consent_version, selection, estimate)
      values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)

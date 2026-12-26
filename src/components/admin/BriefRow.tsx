@@ -5,7 +5,7 @@ import { briefDeleteAction, briefNotesAction, briefStatusAction } from "@/lib/au
 import type { FormState } from "@/lib/auth/actions";
 import { BRIEF_STATUSES } from "@/lib/analytics/queries";
 import type { Brief } from "@/lib/analytics/queries";
-import { formatIdr, lineName, quoteTotalLines, selectionTitle } from "@/content/pricing";
+import { formatMoney, lineName, quoteTotalLines, selectionTitle } from "@/content/pricing";
 import { looksLikeEmail, readReach, whatsappNumber } from "@/lib/brief";
 import { formatDateTime, timeAgo } from "@/lib/format";
 import type { Lang } from "@/lib/i18n";
@@ -27,6 +27,7 @@ export function BriefRow({ brief, lang, open = false }: { brief: Brief; lang: La
   useEffect(() => {
     if (!editing) setText(brief.notes);
   }, [brief.notes, editing]);
+  const estimate = brief.estimate;
   // Older briefs may hold anything in the contact field; newer ones are an email, a number, or both.
   const reach = readReach(brief.reach);
   const email = reach ? reach.email : looksLikeEmail(brief.reach) ? brief.reach : "";
@@ -40,7 +41,7 @@ export function BriefRow({ brief, lang, open = false }: { brief: Brief; lang: La
           <b>{brief.name}</b>
           {brief.business ? <span>{brief.business}</span> : null}
           <span className={`pill pill-${brief.status}`}>{t.status[brief.status]}</span>
-          {brief.estimate?.once ? <span className="brief-estimate">{formatIdr(brief.estimate.once, lang)}</span> : null}
+          {brief.estimate?.once ? <span className="brief-estimate">{formatMoney(brief.estimate.once, brief.estimate.currency, lang)}</span> : null}
         </span>
         <span className="brief-when">
           {brief.source ? <span>{brief.source}</span> : null}
@@ -60,21 +61,21 @@ export function BriefRow({ brief, lang, open = false }: { brief: Brief; lang: La
             <dd>{brief.services.join(", ") || "-"}</dd>
             <dt>{t.pack}</dt>
             <dd>{brief.selection ? selectionTitle(brief.selection, lang) : brief.pack || "-"}</dd>
-            {brief.estimate ? (
+            {estimate ? (
               <>
                 <dt>{t.estimate}</dt>
                 <dd>
                   <ul className="brief-quote">
-                    {brief.estimate.lines.map((line) => (
+                    {estimate.lines.map((line) => (
                       <li key={line.id}>
                         <span>{lineName(line, lang)}</span>
                         <b>
-                          {formatIdr(line.launch, lang)}
+                          {formatMoney(line.launch, estimate.currency, lang)}
                           {line.period === "month" ? <small>/{lang === "id" ? "bln" : "mo"}</small> : line.period === "year" ? <small>/{lang === "id" ? "thn" : "yr"}</small> : null}
                         </b>
                       </li>
                     ))}
-                    {quoteTotalLines(brief.estimate, lang).map((total, index) => (
+                    {quoteTotalLines(estimate, lang).map((total, index) => (
                       <li key={total.label} className={index === 0 ? "brief-quote-total" : "brief-quote-total brief-quote-more"}>
                         <span>{total.label}</span>
                         <b>{total.value}</b>
@@ -82,7 +83,7 @@ export function BriefRow({ brief, lang, open = false }: { brief: Brief; lang: La
                     ))}
                   </ul>
                   <small className="brief-quote-hint">
-                    {brief.estimate.saved ? `${t.saving} ${formatIdr(brief.estimate.saved, lang)} · ` : ""}
+                    {estimate.saved ? `${t.saving} ${formatMoney(estimate.saved, estimate.currency, lang)} · ` : ""}
                     {t.estimateHint}
                   </small>
                 </dd>

@@ -95,7 +95,7 @@ test("page views, events, briefs and chats are stored and summed", async () => {
   await recordEvent(visitor, "demo_click", "/", "kos");
   await recordEvent(other, "demo_click", "/pricing", "kos");
   await recordEvent(other, "search", "/pricing", "kosan");
-  const brief = { name: "Budi", business: "Kopi", reach: "budi@example.com", services: ["Website"], pack: "Pillar", timeline: "Soon", details: "A landing page please", lang: "id" as const, selection: { bundle: "pillar" as const, services: ["automation" as const], video: "one" as const, care: "yearly" as const } };
+  const brief = { name: "Budi", business: "Kopi", reach: "budi@example.com", services: ["Website"], pack: "Pillar", timeline: "Soon", details: "A landing page please", lang: "id" as const, currency: "IDR" as const, selection: { bundle: "pillar" as const, services: ["automation" as const], video: "one" as const, care: "yearly" as const } };
   const id = await recordBrief(visitor, "b-1", brief, null, "/id");
   assert.equal(await recordBrief(visitor, "b-1", brief, true, "/id"), id);
   await recordChat(other, { conversation: "c-1", lang: "en", question: "Price?", reply: "We agree on it first.", mode: "ai", ms: 800 });

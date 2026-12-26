@@ -268,7 +268,7 @@ const en: ProfileText = {
     ],
     termsIntro: "The published terms are the same for every project.",
     terms: [
-      { term: "Payment", text: "50% to start and 50% on launch, by bank transfer in rupiah.[^faq]" },
+      { term: "Payment", text: "50% to start and 50% on launch, in rupiah by bank transfer for clients in Indonesia, in US dollars for clients abroad.[^faq]" },
       { term: "Third-party costs", text: "A domain, paid hosting, WhatsApp Business Platform charges and the AI usage of chatbots are billed at cost, with no markup.[^faq]" },
       { term: "Ownership", text: "Domain, hosting and data are opened in the client's name from the first day. The source code and design pass to the client with the final payment.[^faq][^terms]" },
       { term: "After launch", text: "Two revision rounds are guaranteed in every website, chatbot, dashboard and automation project, and one in every AI promo video. Errors in the studio's work are fixed free for sixty days.[^pricing]" },
@@ -437,7 +437,7 @@ const id: ProfileText = {
     ],
     termsIntro: "Ketentuan yang dipublikasikan berlaku sama untuk semua proyek.",
     terms: [
-      { term: "Pembayaran", text: "50% di awal dan 50% saat launch, lewat transfer bank dalam rupiah.[^faq]" },
+      { term: "Pembayaran", text: "50% di awal dan 50% saat launch, dalam rupiah lewat transfer bank untuk klien di Indonesia, dalam dolar AS untuk klien di luar negeri.[^faq]" },
       { term: "Biaya pihak ketiga", text: "Domain, hosting berbayar, biaya WhatsApp Business Platform, dan pemakaian AI untuk chatbot ditagih sesuai biaya asli, tanpa markup.[^faq]" },
       { term: "Kepemilikan", text: "Domain, hosting, dan data dibuka atas nama klien sejak hari pertama. Source code dan desain beralih ke klien saat pelunasan.[^faq][^terms]" },
       { term: "Setelah launch", text: "Dua putaran revisi dijamin di setiap proyek website, chatbot, dashboard, dan otomasi, dan satu putaran di setiap video promosi AI. Kesalahan dari pekerjaan studio diperbaiki gratis selama enam puluh hari.[^pricing]" },

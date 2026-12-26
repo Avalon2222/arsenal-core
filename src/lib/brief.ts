@@ -11,8 +11,8 @@
  * emailed and the brief is only stored.
  */
 
-import { quote, quoteTotals, readSelection, selectionLines, selectionTitle } from "../content/pricing.ts";
-import type { Selection } from "../content/pricing.ts";
+import { isCurrency, quote, quoteTotals, readSelection, selectionLines, selectionTitle } from "../content/pricing.ts";
+import type { Currency, Selection } from "../content/pricing.ts";
 
 /** How long one inbox may take to answer before the brief counts as not delivered there. */
 export const SEND_TIMEOUT_MS = 30_000;
@@ -55,6 +55,8 @@ export type BriefInput = {
   lang: "en" | "id";
   /** The package put together in the builder, or the bundle ticked on the form. Null when none was chosen. */
   selection: Selection | null;
+  /** The currency the prices were shown in. */
+  currency: Currency;
 };
 
 const LIMITS = { name: 120, business: 160, reach: 160, service: 80, pack: 40, timeline: 80, details: 4000 };
@@ -78,6 +80,7 @@ export function readBrief(payload: unknown): BriefInput | null {
     details: text(raw.details, LIMITS.details),
     lang: raw.lang === "id" ? "id" : "en",
     selection: readSelection(raw.selection),
+    currency: isCurrency(raw.currency) ? raw.currency : "IDR",
   };
   if (!brief.name || !readReach(brief.reach) || brief.details.length < 10) return null;
   return brief;
@@ -136,8 +139,8 @@ export function briefFields(brief: BriefInput, companyName: string): Record<stri
     Language: brief.lang === "id" ? "Bahasa Indonesia" : "English",
   };
   if (brief.selection) {
-    fields.Estimate = quoteTotals(quote(brief.selection), brief.lang);
-    fields.Selection = selectionLines(brief.selection, brief.lang).join(" | ");
+    fields.Estimate = quoteTotals(quote(brief.selection, brief.currency), brief.lang);
+    fields.Selection = selectionLines(brief.selection, brief.lang, brief.currency).join(" | ");
   }
   const reach = readReach(brief.reach);
   if (reach?.email) fields._replyto = reach.email;
