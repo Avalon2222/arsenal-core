@@ -1,102 +1,243 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
 import { localize, stripLang } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n";
+import { GOLD_STOPS, KEYSTONE_A_PATH, KEYSTONE_PATH } from "@/lib/keystone";
 import { markPickerSeen, pickerNeeded, rememberLang } from "@/lib/langPref";
 import { useLang } from "./LangProvider";
+import "./langpicker.css";
 
-/** How long the page settles before the card slides in. */
-const DELAY_MS = 900;
+/** The page shows itself for a moment before the doors close in front of it. */
+const DELAY_MS = 700;
+/** How long the doors wait for a choice before they open in the language of the page. */
+const WAIT_MS = 10_000;
+/** The doors are open wide enough to walk through; the same times are in langpicker.css. */
+const OPEN_MS = 950;
+const SWITCH_MS = 640;
 
-const OPTIONS: { lang: Lang; name: string }[] = [
-  { lang: "en", name: "English" },
-  { lang: "id", name: "Bahasa Indonesia" },
+const DOORS: { lang: Lang; code: string; name: string; hello: string; enter: string }[] = [
+  { lang: "en", code: "EN", name: "English", hello: "Welcome", enter: "Enter in English" },
+  { lang: "id", code: "ID", name: "Indonesia", hello: "Selamat datang", enter: "Masuk dalam Bahasa Indonesia" },
 ];
 
-const text = {
-  en: { title: "Choose your language", hint: "You can switch anytime from the top bar.", close: "Close" },
-  id: { title: "Pilih bahasa", hint: "Bisa diganti kapan saja dari bar atas.", close: "Tutup" },
+const TEXT = {
+  en: { title: "Choose your language", other: "Pilih bahasa", wait: "Opens in English in", unit: "s", spoken: "If you do not choose, the site opens in English after 10 seconds." },
+  id: { title: "Pilih bahasa", other: "Choose your language", wait: "Terbuka dalam Bahasa Indonesia,", unit: " dtk", spoken: "Jika Anda tidak memilih, situs terbuka dalam Bahasa Indonesia setelah 10 detik." },
 };
 
+/** Both halves of the arch line, each from its foot up to the keystone. */
+const LINES = ["M-54 36V0A54 54 0 0 1 0 -54", "M54 36V0A54 54 0 0 0 0 -54"];
+
 /**
- * A small card on the first visit that asks for a language. English is the default:
- * closing the card or letting its timer run out keeps the site in English.
+ * The first visit starts at a small gate: an arch with two doors, one for each language.
+ * A gold line climbs the arch as the time runs; when it reaches the keystone, or on Escape or a
+ * click beside the gate, the doors open in the language of the page, which is English by default.
  */
 export function LangPicker() {
   const lang = useLang();
   const router = useRouter();
   const pathname = stripLang(usePathname() || "/");
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const [mounted, setMounted] = useState(false);
-  const [shown, setShown] = useState(false);
-  const t = text[lang];
+  const [peek, setPeek] = useState<Lang | null>(null);
+  const [chosen, setChosen] = useState<Lang | null>(null);
+  const [left, setLeft] = useState(WAIT_MS / 1000);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const peekRef = useRef<Lang | null>(null);
+  const chosenRef = useRef<Lang | null>(null);
+  const t = TEXT[lang];
+
+  const look = (next: Lang | null) => {
+    peekRef.current = next;
+    setPeek(next);
+  };
+
+  const choose = useCallback(
+    (next: Lang, asked: boolean) => {
+      if (chosenRef.current) return;
+      chosenRef.current = next;
+      setChosen(next);
+      if (asked) rememberLang(next);
+      else markPickerSeen();
+      if (next === lang) {
+        window.setTimeout(() => setMounted(false), OPEN_MS);
+        return;
+      }
+      window.setTimeout(() => router.push(`${localize(next, pathname)}${window.location.search}${window.location.hash}`, { scroll: false }), SWITCH_MS);
+      // The new page brings its own copy of this component; this only matters if it never arrives.
+      window.setTimeout(() => setMounted(false), 6000);
+    },
+    [lang, pathname, router],
+  );
+  const chooseRef = useRef(choose);
+  useEffect(() => {
+    chooseRef.current = choose;
+  }, [choose]);
 
   useEffect(() => {
     if (!pickerNeeded()) return;
     const timer = window.setTimeout(() => {
-      if (!pickerNeeded()) return;
-      setMounted(true);
-      // Two frames so the entry transition runs after the card is in the layout.
-      requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)));
+      if (pickerNeeded()) setMounted(true);
     }, DELAY_MS);
     return () => window.clearTimeout(timer);
   }, []);
 
-  const close = useCallback(() => {
-    markPickerSeen();
-    setShown(false);
-    window.setTimeout(() => setMounted(false), 480);
-  }, []);
+  // The other language is fetched while the visitor is choosing, so its door opens onto a page that is ready.
+  useEffect(() => {
+    if (mounted) router.prefetch(localize(lang === "en" ? "id" : "en", pathname));
+  }, [mounted, lang, pathname, router]);
 
   useEffect(() => {
-    document.documentElement.classList.toggle("picker-open", shown);
-    if (!shown) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") close();
+    const dialog = dialogRef.current;
+    if (!mounted || !dialog) return;
+    const back = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (!dialog.open) dialog.showModal();
+    dialog.focus({ preventScroll: true });
+
+    // The clock only runs while the page is on screen and no door is being looked at.
+    let spent = 0;
+    let last = performance.now();
+    let frame = 0;
+    const tick = (now: number) => {
+      const passed = Math.min(100, now - last);
+      last = now;
+      if (chosenRef.current) return;
+      if (!peekRef.current) spent = Math.min(WAIT_MS, spent + passed);
+      dialog.style.setProperty("--burn", (spent / WAIT_MS).toFixed(4));
+      setLeft(Math.ceil((WAIT_MS - spent) / 1000));
+      if (spent >= WAIT_MS) {
+        chooseRef.current(lang, false);
+        return;
+      }
+      frame = requestAnimationFrame(tick);
     };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [shown, close]);
+    frame = requestAnimationFrame(tick);
+
+    // The page behind keeps still without losing its scrollbar.
+    const hold = (event: Event) => event.preventDefault();
+    dialog.addEventListener("wheel", hold, { passive: false });
+    dialog.addEventListener("touchmove", hold, { passive: false });
+    return () => {
+      cancelAnimationFrame(frame);
+      dialog.removeEventListener("wheel", hold);
+      dialog.removeEventListener("touchmove", hold);
+      if (dialog.open) dialog.close();
+      if (back && back !== document.body) back.focus({ preventScroll: true });
+    };
+  }, [mounted, lang]);
 
   if (!mounted) return null;
 
-  const choose = (next: Lang) => {
-    rememberLang(next);
-    close();
-    if (next !== lang) router.push(`${localize(next, pathname)}${window.location.search}${window.location.hash}`, { scroll: false });
+  const onKeyDown = (event: ReactKeyboardEvent<HTMLDialogElement>) => {
+    const doors = [...event.currentTarget.querySelectorAll<HTMLButtonElement>(".lp-door")];
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      doors[event.key === "ArrowLeft" ? 0 : 1]?.focus();
+    } else if (event.target === event.currentTarget && [" ", "ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"].includes(event.key)) {
+      event.preventDefault();
+    }
+  };
+  const onTilt = (event: ReactPointerEvent<HTMLDialogElement>) => {
+    if (event.pointerType !== "mouse") return;
+    const x = event.clientX / window.innerWidth - 0.5;
+    const y = event.clientY / window.innerHeight - 0.5;
+    event.currentTarget.style.setProperty("--tx", `${(x * 9).toFixed(2)}deg`);
+    event.currentTarget.style.setProperty("--ty", `${(y * -7).toFixed(2)}deg`);
   };
 
+  const shownDoor = DOORS.find((door) => door.lang === (chosen ?? peek));
+
   return (
-    <div className={`picker${shown ? " show" : ""}`} role="group" aria-label="Language / Bahasa">
-      <div className="picker-head">
-        <svg className="ic" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="9" />
-          <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
-        </svg>
-        <p>
-          {t.title} <span className="picker-alt">/ {lang === "id" ? "Language" : "Bahasa"}</span>
-        </p>
-        <button type="button" className="picker-close" onClick={close} aria-label={t.close}>
-          <svg className="ic" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M6 6l12 12M18 6 6 18" />
+    <dialog
+      ref={dialogRef}
+      className="lp"
+      tabIndex={-1}
+      aria-labelledby={`${uid}-title`}
+      aria-describedby={`${uid}-wait`}
+      data-chosen={chosen ?? undefined}
+      data-switch={chosen !== null && chosen !== lang}
+      onCancel={(event) => {
+        event.preventDefault();
+        choose(lang, false);
+      }}
+      onClose={() => {
+        if (!chosenRef.current) markPickerSeen();
+        if (chosenRef.current === null || chosenRef.current === lang) setMounted(false);
+      }}
+      onKeyDown={onKeyDown}
+      onPointerMove={onTilt}
+    >
+      <div className="lp-scrim" onClick={() => choose(lang, false)} />
+      <div className="lp-gate">
+        <div className="lp-arch">
+          <svg className="lp-frame" viewBox="-60 -60 120 96" aria-hidden="true">
+            {LINES.map((d) => (
+              <path key={d} className="lp-track" d={d} />
+            ))}
+            {LINES.map((d) => (
+              <path key={d} className="lp-burn" d={d} pathLength={1} />
+            ))}
           </svg>
-        </button>
+          <div className="lp-light" aria-hidden="true" />
+          {DOORS.map((door) => (
+            <button
+              key={door.lang}
+              type="button"
+              className={`lp-door lp-${door.lang}`}
+              lang={door.lang}
+              data-peek={peek === door.lang}
+              data-default={door.lang === lang}
+              onPointerEnter={(event) => event.pointerType === "mouse" && look(door.lang)}
+              onPointerLeave={(event) => event.pointerType === "mouse" && look(null)}
+              onFocus={() => look(door.lang)}
+              onBlur={() => look(null)}
+              onClick={() => choose(door.lang, true)}
+            >
+              <span className="lp-code" aria-hidden="true">
+                {door.code}
+              </span>
+              <b>{door.name}</b>
+              <small>{door.hello}</small>
+              <i aria-hidden="true" />
+            </button>
+          ))}
+          <svg className="lp-key" viewBox="14 7 36 46" aria-hidden="true">
+            <defs>
+              <linearGradient id={`${uid}-gold`} x1="0" y1="0" x2="0" y2="1">
+                {GOLD_STOPS.map((color, index) => (
+                  <stop key={color} offset={index / 2} stopColor={color} />
+                ))}
+              </linearGradient>
+            </defs>
+            <path fill={`url(#${uid}-gold)`} d={KEYSTONE_PATH} />
+            <path fill="#070a12" d={KEYSTONE_A_PATH} />
+          </svg>
+        </div>
+        <div className="lp-sill">
+          <h2 id={`${uid}-title`}>
+            {t.title} <span lang={lang === "en" ? "id" : "en"}>{t.other}</span>
+          </h2>
+          <p aria-hidden="true">
+            {shownDoor ? (
+              <span className="lp-enter">{shownDoor.enter}</span>
+            ) : (
+              <>
+                {t.wait}{" "}
+                <b>
+                  {left}
+                  {t.unit}
+                </b>
+              </>
+            )}
+          </p>
+          <p id={`${uid}-wait`} className="lp-spoken">
+            {t.spoken}
+          </p>
+        </div>
       </div>
-      <div className="picker-opts">
-        {OPTIONS.map((option) => (
-          <button key={option.lang} type="button" lang={option.lang} aria-pressed={option.lang === lang} onClick={() => choose(option.lang)}>
-            <svg className="ic check" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="m5 12 5 5 9-10" />
-            </svg>
-            {option.name}
-          </button>
-        ))}
-      </div>
-      <p className="picker-hint">{t.hint}</p>
-      <span className="picker-time" aria-hidden="true">
-        <i onAnimationEnd={close} />
-      </span>
-    </div>
+    </dialog>
   );
 }

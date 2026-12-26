@@ -1,0 +1,1001 @@
+/* The numbers of the scroll scene. They do not pass down the tree: each is written on the element that uses it. */
+@property --gz {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+@property --gy {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --ga {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+@property --gc {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+@property --gcy {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --gr {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --gry {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 64px;
+}
+
+/* ---------- the opener of the home page: an arch of demos, and the room behind it ---------- */
+
+.gate {
+  /* The height the scene has to itself, the width of the arch, and how long the walk through it is. */
+  --sh: calc(100vh - var(--header));
+  --sh: calc(100svh - var(--header));
+  --aw: min(97vw, calc(var(--sh) * 1.8), 1720px);
+  /* On a screen much taller than the arch, the arch sits in the middle instead of under the header. */
+  --at: max(14px, calc((var(--sh) - var(--aw) * 0.8) / 2));
+  --track: 90vh;
+  --track: 90svh;
+  position: relative;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+.gate-stage {
+  position: relative;
+  background: radial-gradient(52% 46% at 50% 0%, rgba(242, 198, 109, 0.075), transparent 72%);
+}
+.gate-hero {
+  position: relative;
+  height: var(--sh);
+  min-height: 520px;
+  overflow: hidden;
+}
+
+/* ----- the arch ----- */
+.gate-arch {
+  position: absolute;
+  left: 50%;
+  top: var(--at);
+  width: var(--aw);
+  margin-left: calc(var(--aw) / -2);
+  aspect-ratio: 2120 / 1700;
+  /* The point the walk heads for: a little above the middle of the opening. */
+  transform-origin: 50% calc(var(--aw) * 0.4085);
+}
+.gate-arch::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -6%;
+  width: 34%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgba(242, 198, 109, 0.17), transparent);
+  pointer-events: none;
+}
+.arch-svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.arch-view image {
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+.arch-view-wide image[data-on="true"] {
+  opacity: calc(0.34 + var(--gv, 0) * 0.66);
+}
+.arch-veil {
+  opacity: calc(1 - var(--gv, 0) * 0.9);
+}
+.arch-view-narrow,
+.arch-view-lower,
+.arch-legs.arch-legs-tall,
+.arch-rim.arch-rim-tall,
+.arch-curtain {
+  display: none;
+}
+.arch-curtain rect {
+  transform: translateY(calc(var(--gl, 0) * var(--drop) * 1px));
+}
+/* The screenshot of the phone layout: whole in the half circle at rest, and grown to cover the tall
+   passage once the legs are down (--gl runs from 0 to 1). Scaled around its top edge. */
+.arch-pan {
+  --ps: calc(var(--p0) + (1 - var(--p0)) * var(--gl, 0));
+  transform: translate(calc(var(--px) * (1 - var(--ps)) * 1px), calc(var(--py) * (1 - var(--ps)) * 1px)) scale(var(--ps));
+}
+.arch-ground {
+  opacity: calc(1 - var(--gv, 0) * 0.86);
+}
+.arch-rim {
+  fill: none;
+  stroke: rgba(242, 198, 109, 0.2);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.arch-legs rect {
+  fill: #0b101c;
+  stroke: rgba(255, 255, 255, 0.1);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.stone {
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.stone-body {
+  transition: transform 0.55s var(--ease);
+}
+.stone[data-on="true"] .stone-body {
+  transform: translate(calc(var(--ox) * 18px), calc(var(--oy) * 18px));
+}
+.stone-dim {
+  fill: #070a12;
+  opacity: 0.52;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+.stone[data-on="true"] .stone-dim {
+  opacity: 0;
+}
+/* The pictures travel from stone to stone against the clock; the stones themselves stand still.
+   One arrives from the neighbour on its clockwise side while the other leaves for the next stone. */
+.stone-pic[data-at="next"] {
+  opacity: 0;
+  transform: translate(calc(var(--fx) * 1px), calc(var(--fy) * 1px));
+}
+.stone-pic[data-at="here"],
+.stone-pic[data-at="gone"] {
+  transition: transform 1s cubic-bezier(0.65, 0, 0.25, 1), opacity 0.5s ease;
+  transition-delay: calc(var(--wait) * 45ms);
+}
+.stone-pic[data-at="gone"] {
+  opacity: 0;
+  transform: translate(calc(var(--tx) * 1px), calc(var(--ty) * 1px));
+  transition-delay: calc(var(--wait) * 45ms), calc(var(--wait) * 45ms + 0.5s);
+}
+.stone-edge {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.17);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+  transition: stroke 0.35s ease, stroke-width 0.35s ease;
+}
+.stone[data-on="true"] .stone-edge {
+  stroke: var(--gold);
+  stroke-width: 2px;
+}
+.stone:focus-visible .stone-edge {
+  stroke: #fff;
+  stroke-width: 2.5px;
+}
+
+.arch-tags {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.arch-tag {
+  position: absolute;
+  max-width: calc(var(--aw) * 0.1);
+  padding: 3px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(7, 10, 18, 0.74);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  text-align: center;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: #d3d8e2;
+  transform: translate(-50%, -50%);
+  transition: background 0.35s ease, color 0.35s ease, border-color 0.35s ease;
+}
+.arch-tag[data-on="true"] {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: var(--ink);
+}
+.gate-arch[data-turning] .stone-body,
+.gate-arch[data-turning] .stone-dim,
+.gate-arch[data-turning] .stone-edge,
+.gate-arch[data-turning] .arch-tag {
+  transition-delay: calc(var(--wait) * 45ms + 0.3s);
+}
+.arch-tag b {
+  display: block;
+  font-weight: inherit;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .arch-tag b {
+    animation: tag-in 0.55s ease calc(var(--wait) * 45ms + 0.35s) backwards;
+  }
+}
+@keyframes tag-in {
+  from {
+    opacity: 0;
+  }
+}
+.arch-door {
+  display: none;
+}
+
+/* ----- the words inside the arch ----- */
+.gate-copy {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--at) + var(--aw) * 0.185);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: min(calc(100% - var(--at) - var(--aw) * 0.185 - 18px), calc(var(--aw) * 0.36));
+  padding: 0 20px;
+  text-align: center;
+  pointer-events: none;
+}
+.gate-copy > * {
+  pointer-events: auto;
+}
+.gate-tap {
+  display: none;
+}
+.gate-copy h1 {
+  font-size: clamp(2.3rem, calc(var(--aw) * 0.054), 5.75rem);
+  line-height: 1.02;
+}
+.gate-lead {
+  max-width: min(31em, calc(var(--aw) * 0.36));
+  margin-top: clamp(10px, calc(var(--aw) * 0.012), 22px);
+  font-size: clamp(0.94rem, calc(var(--aw) * 0.0125), 1.14rem);
+  line-height: 1.55;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.gate-cta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 12px;
+  margin-top: clamp(16px, calc(var(--aw) * 0.017), 30px);
+}
+.gate-cta .btn-primary:hover .ic-drop {
+  transform: translateY(3px);
+}
+.gate-now {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  margin-top: clamp(12px, calc(var(--aw) * 0.013), 22px);
+  padding: 7px 14px 7px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: rgba(7, 10, 18, 0.62);
+  font-size: 13px;
+  line-height: 1.3;
+  white-space: nowrap;
+  transition: border-color 0.25s var(--ease);
+}
+.gate-now:hover {
+  border-color: rgba(242, 198, 109, 0.55);
+}
+.gate-now i {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--gold);
+}
+.gate-now b {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.gate-now-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gate-now-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding-left: 10px;
+  border-left: 1px solid var(--border-strong);
+  color: var(--muted);
+  transition: color 0.25s var(--ease);
+}
+.gate-now:hover .gate-now-open {
+  color: var(--gold);
+}
+.gate-now .ic {
+  width: 13px;
+  height: 13px;
+}
+
+.gate-cue {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--dim);
+  pointer-events: none;
+}
+.gate-cue i {
+  width: 1px;
+  height: 26px;
+  background: linear-gradient(var(--gold), transparent);
+  transform-origin: top;
+}
+/* On a low laptop the words reach the bottom of the screen, so the cue gives way. */
+@media (min-width: 1024px) and (max-height: 779px) {
+  .gate-cue {
+    display: none;
+  }
+}
+
+/* ----- the room behind the arch ----- */
+.room {
+  position: relative;
+  padding: clamp(40px, 7vw, 84px) 0;
+}
+.room-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "head" "pick" "view" "meta";
+}
+.room-head {
+  grid-area: head;
+}
+.room-head h2 {
+  margin-top: 12px;
+  font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+}
+.room-head .sub {
+  margin-top: 12px;
+  font-size: 15px;
+}
+.room-pick {
+  grid-area: pick;
+  min-width: 0;
+  margin-top: 22px;
+}
+.room-tabs {
+  display: flex;
+  gap: 22px;
+  border-bottom: 1px solid var(--border);
+}
+.room-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 9px 0 11px;
+  border: 0;
+  background: transparent;
+  font-size: 14px;
+  color: var(--muted);
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+.room-tab small {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--dim);
+}
+.room-tab::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.3s ease;
+}
+.room-tab:hover,
+.room-tab[aria-pressed="true"] {
+  color: var(--text);
+}
+.room-tab[aria-pressed="true"]::after {
+  transform: scaleX(1);
+}
+.room-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.room-chips .chip {
+  min-height: 36px;
+  padding: 0 14px;
+  white-space: nowrap;
+}
+.room-view {
+  grid-area: view;
+  min-width: 0;
+  margin-top: 22px;
+}
+.room-shot {
+  position: relative;
+  touch-action: pan-y;
+}
+.room-shot .room-frame {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--surface);
+}
+.room-shot .room-frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: cover;
+  object-position: top;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.room-shot .room-frame img[data-on="true"] {
+  opacity: 1;
+}
+.room-open {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  transition: opacity 0.3s var(--ease), transform 0.3s var(--ease);
+}
+@media (hover: hover) {
+  .room-shot:hover .room-open {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+.room-shot:focus-visible .room-open {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.room-step {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 14px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  color: var(--dim);
+}
+.room-step b {
+  font-weight: 500;
+  color: var(--text);
+}
+.room-step button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  transition: border-color 0.25s var(--ease), color 0.25s var(--ease);
+}
+.room-step button:hover {
+  border-color: rgba(242, 198, 109, 0.55);
+  color: var(--gold);
+}
+.room-step .ic-back {
+  transform: rotate(180deg);
+}
+.room-meta {
+  grid-area: meta;
+  min-width: 0;
+  margin-top: 20px;
+}
+.room-meta .kicker {
+  font-size: 11px;
+}
+.room-meta h3 {
+  margin-top: 8px;
+}
+.room-hook {
+  max-width: 46ch;
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.room-meta .cta-row {
+  margin-top: 18px;
+}
+
+@media (max-width: 959px) {
+  /* One row of tabs and one row of demos to swipe through, so the screenshot stays on screen. */
+  .room-tabs,
+  .room-chips {
+    flex-wrap: nowrap;
+    margin-inline: -20px;
+    padding-inline: 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .room-tabs::-webkit-scrollbar,
+  .room-chips::-webkit-scrollbar {
+    display: none;
+  }
+  .room-chips {
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 20px;
+  }
+  .room-chips .chip {
+    flex: none;
+    scroll-snap-align: start;
+  }
+  .room-step {
+    justify-content: space-between;
+  }
+}
+@media (min-width: 960px) {
+  .room {
+    display: flex;
+    align-items: center;
+    min-height: var(--sh);
+    padding: clamp(24px, 5vh, 56px) 0;
+  }
+  .room-in {
+    grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+    grid-template-areas: "head view" "pick view" "meta view";
+    column-gap: clamp(32px, 4.6vw, 68px);
+    align-content: center;
+  }
+  .room-view {
+    align-self: center;
+    margin-top: 0;
+  }
+}
+/* Low laptops: the room has to fit under the header in one piece. */
+@media (min-width: 960px) and (max-height: 759px) {
+  .room-head .sub {
+    display: none;
+  }
+  .room-head h2 {
+    font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+  }
+  .room-pick,
+  .room-meta {
+    margin-top: 16px;
+  }
+  .room-hook {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+}
+
+/* ----- phones: the arch stands above the words, and its opening shows the chosen demo ----- */
+@media (max-width: 1023px), (max-height: 559px) {
+  .gate {
+    --aw: min(calc(100vw - 20px), 600px);
+    --track: 88vh;
+    --track: 88svh;
+  }
+  .gate-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: auto;
+    min-height: var(--sh);
+    padding: 10px 0 52px;
+  }
+  .gate-arch {
+    position: relative;
+    left: auto;
+    top: auto;
+    flex: none;
+    margin: 0;
+    aspect-ratio: 2120 / 1096;
+    overflow: hidden;
+    transform-origin: 50% calc(var(--aw) * 0.36);
+  }
+  .gate-arch::before {
+    display: none;
+  }
+  .arch-view-wide,
+  .arch-legs,
+  .arch-rim,
+  .arch-tags {
+    display: none;
+  }
+  .arch-view-narrow {
+    display: inline;
+  }
+  .arch-view-narrow image[data-on="true"],
+  .arch-view-lower image[data-on="true"] {
+    opacity: 1;
+  }
+  .stone[data-on="true"] .stone-body {
+    transform: translate(calc(var(--ox) * 26px), calc(var(--oy) * 26px));
+  }
+  .arch-door {
+    position: absolute;
+    left: 16.04%;
+    top: 33.03%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 67.92%;
+    height: 65.7%;
+    padding-bottom: 9px;
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    background: linear-gradient(transparent 55%, rgba(7, 10, 18, 0.55));
+    -webkit-tap-highlight-color: transparent;
+  }
+  .arch-door-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 92%;
+    padding: 6px 11px;
+    border: 1px solid rgba(242, 198, 109, 0.5);
+    border-radius: 999px;
+    background: rgba(7, 10, 18, 0.84);
+    font-size: 12px;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .arch-door-tag b {
+    overflow: hidden;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .arch-door-tag .ic {
+    width: 12px;
+    height: 12px;
+    color: var(--gold);
+  }
+  .gate-copy {
+    position: static;
+    flex: none;
+    justify-content: flex-start;
+    height: auto;
+    padding: 12px 22px 0;
+  }
+  .gate-tap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+  .gate-tap::before,
+  .gate-tap::after {
+    content: "";
+    width: 18px;
+    height: 1px;
+    background: var(--border-strong);
+  }
+  .gate-copy h1 {
+    font-size: clamp(2.35rem, 11.6vw, 3.9rem);
+  }
+  .gate-lead {
+    max-width: 34ch;
+    margin-top: 12px;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .gate-lead-wide {
+    display: none;
+  }
+  .gate-cta {
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .gate-cta .btn {
+    padding: 0 18px;
+  }
+  .gate-now {
+    display: none;
+  }
+  .gate-cue {
+    bottom: 10px;
+  }
+  .gate-cue i {
+    height: 16px;
+  }
+}
+/* A phone with little height left under the address bar: the cue would sit on the buttons. */
+@media (max-width: 1023px) and (max-height: 619px), (max-height: 559px) {
+  .gate-cue,
+  .gate-tap {
+    display: none;
+  }
+  .gate-hero {
+    padding-bottom: 20px;
+  }
+  /* The assistant button would sit on the buttons of the opener, so it waits for the first scroll. */
+  .gate-top .fab {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+/* Tablets held upright: the arch and the words sit in the middle of the screen. */
+@media (max-width: 1023px) and (min-height: 760px) {
+  .gate-hero {
+    justify-content: center;
+  }
+}
+/* A wide but not so tall screen: the arch gives up some width so the buttons stay on the screen. */
+@media (min-width: 600px) and (max-width: 1023px) and (min-height: 560px) {
+  .gate {
+    --aw: min(calc(100vw - 20px), 600px, max(300px, calc((var(--sh) - 372px) / 0.517)));
+  }
+}
+/* A phone on its side, or a very low window: the arch and the words stand next to each other. */
+@media (max-height: 559px) and (min-width: 640px) {
+  .gate {
+    --aw: min(44vw, calc((var(--sh) - 24px) * 1.93), 600px);
+  }
+  .gate-hero {
+    flex-direction: row;
+    justify-content: center;
+    gap: clamp(16px, 4vw, 48px);
+    padding: 12px 20px;
+  }
+  .gate-copy {
+    flex: 0 1 26rem;
+    min-width: 0;
+    padding: 0;
+  }
+  .gate-copy h1 {
+    font-size: clamp(1.9rem, 5.2vw, 3rem);
+  }
+}
+@media (max-width: 359px) {
+  .gate-cta .btn {
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 13.5px;
+  }
+}
+@media (min-width: 1024px) and (min-height: 560px) {
+  .gate-lead-narrow {
+    display: none;
+  }
+}
+
+/* ----- the walk through the arch, where there is room and motion is welcome ----- */
+@media (prefers-reduced-motion: no-preference) and (min-height: 560px) {
+  /* The distance of the walk. It has to be content of the section, not padding: a sticky element
+     only travels inside the content box of its parent. */
+  .js .gate::after {
+    content: "";
+    display: block;
+    height: var(--track);
+  }
+  .js .gate-stage {
+    position: sticky;
+    top: var(--header);
+    display: grid;
+    overflow: hidden;
+    overflow: clip;
+  }
+  .js .gate-hero,
+  .js .room {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+  /* The room may be taller than the screen on a phone; the arch keeps the height of the screen. */
+  .js .gate-hero {
+    align-self: start;
+  }
+  /* A plain 2D transform on purpose: an arch that gets a layer of its own is drawn once at its
+     resting size and then stretched, which turns the stones and the mark soft as they grow. */
+  .js .gate-arch {
+    opacity: var(--ga, 1);
+    transform: translate(0, var(--gy, 0px)) scale(var(--gz, 1));
+  }
+  .js .gate-copy {
+    opacity: var(--gc, 1);
+    transform: translate3d(0, var(--gcy, 0px), 0);
+  }
+  .js .gate-cue,
+  .js .arch-door,
+  .js .arch-tags {
+    opacity: var(--gc, 1);
+  }
+  .js .room {
+    min-height: var(--sh);
+    opacity: var(--gr, 0);
+    transform: translate3d(0, var(--gry, 64px), 0);
+    pointer-events: none;
+  }
+  .js .gate[data-phase="room"] .room {
+    pointer-events: auto;
+  }
+  .js .gate[data-phase="room"] .gate-hero {
+    pointer-events: none;
+  }
+  /* On a phone the legs of the arch come down as the walk begins, and the picture fills the passage. */
+  @media (max-width: 1023px) {
+    .js .gate-arch {
+      /* Without the floor of 0 the box would grow to hold the whole drawing, legs included. */
+      min-height: 0;
+      overflow: visible;
+      transform-origin: 50% calc(var(--aw) * 0.42);
+    }
+    /* They appear from the springline down, behind a sheet that is lowered to the ground. */
+    .js .arch-view-lower,
+    .js .arch-legs.arch-legs-tall,
+    .js .arch-rim.arch-rim-tall {
+      display: inline;
+      opacity: min(1, calc(var(--gl, 0) * 4));
+    }
+    .js .arch-curtain {
+      display: inline;
+    }
+  }
+  @media (max-width: 959px) {
+    .js .room {
+      display: flex;
+      align-items: center;
+      padding: 28px 0 36px;
+    }
+    .js .room-in {
+      width: min(1160px, 100% - 40px);
+    }
+  }
+}
+
+/* ----- the arch is laid stone by stone when the page opens ----- */
+@media (prefers-reduced-motion: no-preference) {
+  .stone-in {
+    animation: stone-in 0.75s var(--ease) backwards;
+    animation-delay: calc(var(--order) * 95ms + 120ms);
+  }
+  .keystone {
+    animation: key-in 0.7s cubic-bezier(0.3, 1.35, 0.5, 1) 0.62s backwards;
+  }
+  .arch-legs,
+  .arch-rim,
+  .arch-view {
+    animation: gate-fade 1s ease 0.2s backwards;
+  }
+  .arch-tags,
+  .arch-door {
+    animation: gate-fade 0.7s ease 1.2s backwards;
+  }
+  .gate-arch::before {
+    animation: gate-fade 1.2s ease 1.1s backwards;
+  }
+  .gate-copy > * {
+    animation: gate-rise 0.8s var(--ease) backwards;
+  }
+  .gate-copy > h1 {
+    animation-delay: 0.12s;
+  }
+  .gate-copy > .gate-lead {
+    animation-delay: 0.26s;
+  }
+  .gate-copy > .gate-cta {
+    animation-delay: 0.38s;
+  }
+  .gate-copy > .gate-now {
+    animation-delay: 0.5s;
+  }
+  .gate-cue {
+    animation: gate-fade 0.8s ease 1.5s backwards;
+  }
+  .gate-cue i {
+    animation: gate-cue 2.2s ease-in-out 2s infinite;
+  }
+  .gate-now i {
+    animation: gate-blink 2.4s ease-in-out infinite;
+  }
+}
+@keyframes stone-in {
+  from {
+    opacity: 0;
+    transform: translate(calc(var(--ox) * 90px), calc(var(--oy) * 90px + 60px));
+  }
+}
+@keyframes key-in {
+  from {
+    opacity: 0;
+    transform: translateY(-130px);
+  }
+}
+@keyframes gate-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes gate-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes gate-cue {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+@keyframes gate-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media print {
+  .gate-cue,
+  .room-step {
+    display: none;
+  }
+}

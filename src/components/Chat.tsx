@@ -30,9 +30,11 @@ const TEXT = {
     offline: "I could not reach the server just now. Please try again in a moment, or [send a brief](/#contact) instead.",
     fabSub: "Ask about services and packages",
     close: "Close assistant",
+    grow: "Make the assistant larger",
+    shrink: "Make the assistant smaller",
     typing: "The assistant is typing",
     question: "Your question",
-    placeholder: "Ask about a service, a package, a timeline",
+    placeholder: "Ask about our services",
     send: "Send",
     note: "This is a live example of the assistants we build. Please leave out anything private.",
   },
@@ -49,9 +51,11 @@ const TEXT = {
     offline: "Saya belum bisa terhubung ke server. Coba lagi sebentar, atau [kirim brief](/#contact) saja.",
     fabSub: "Tanya soal layanan dan paket",
     close: "Tutup asisten",
+    grow: "Perbesar asisten",
+    shrink: "Perkecil asisten",
     typing: "Asisten sedang mengetik",
     question: "Pertanyaan Anda",
-    placeholder: "Tanya soal layanan, paket, atau waktu",
+    placeholder: "Tanya soal layanan kami",
     send: "Kirim",
     note: "Ini contoh live asisten yang kami bangun. Mohon jangan tulis data pribadi.",
   },
@@ -140,6 +144,8 @@ export function Chat() {
   const lang = useLang();
   const t = TEXT[lang];
   const [open, setOpen] = useState(false);
+  // On a phone the panel opens small, so the page stays in view; the visitor can make it tall.
+  const [tall, setTall] = useState(false);
   const [messages, setMessages] = useState<Message[]>([{ role: "assistant", content: t.greeting }]);
   const { me } = useAccount();
   const suggestions = me ? t.suggestionsFor[me.role] || t.suggestions : t.suggestions;
@@ -152,6 +158,7 @@ export function Chat() {
   const [pending, setPending] = useState(false);
   const [mode, setMode] = useState<Mode>("idle");
   const [draft, setDraft] = useState("");
+  const panelRef = useRef<HTMLElement>(null);
   const logRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const fabRef = useRef<HTMLButtonElement>(null);
@@ -224,6 +231,28 @@ export function Chat() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
+  // On a phone the on-screen keyboard covers the bottom of the screen without resizing the page.
+  // The panel follows the part that is still visible, so the input never ends up under the keyboard.
+  useEffect(() => {
+    const panel = panelRef.current;
+    const view = window.visualViewport;
+    if (!open || !panel || !view) return;
+    const fit = () => {
+      const covered = Math.max(0, window.innerHeight - view.height - view.offsetTop);
+      panel.style.setProperty("--kb", `${Math.round(covered)}px`);
+      panel.style.setProperty("--vvh", `${Math.round(view.height)}px`);
+    };
+    fit();
+    view.addEventListener("resize", fit);
+    view.addEventListener("scroll", fit);
+    return () => {
+      view.removeEventListener("resize", fit);
+      view.removeEventListener("scroll", fit);
+      panel.style.removeProperty("--kb");
+      panel.style.removeProperty("--vvh");
+    };
+  }, [open]);
+
   // Keep the newest message in view: the top of a reply, so long answers are read from the start.
   useEffect(() => {
     const log = logRef.current;
@@ -234,7 +263,7 @@ export function Chat() {
     const lastMessage = messages[messages.length - 1];
     const top = pending || lastMessage?.role === "user" ? log.scrollHeight : lastChild.offsetTop - 12;
     log.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
-  }, [messages, pending, open]);
+  }, [messages, pending, open, tall]);
 
   const closeOnSmallScreens = () => {
     if (window.matchMedia("(max-width: 639px)").matches) setOpen(false);
@@ -254,7 +283,7 @@ export function Chat() {
         </span>
       </button>
 
-      <section className="chat" id="assistant" role="dialog" aria-labelledby="assistant-title" hidden={!open}>
+      <section ref={panelRef} className={tall ? "chat is-tall" : "chat"} id="assistant" role="dialog" aria-labelledby="assistant-title" hidden={!open}>
         <header className="chat-head">
           <span className="chat-logo">
             <Icon name="chat" />
@@ -267,6 +296,9 @@ export function Chat() {
               {t.modes[mode]}
             </p>
           </div>
+          <button type="button" className="chat-close chat-size" aria-label={tall ? t.shrink : t.grow} aria-pressed={tall} onClick={() => setTall((value) => !value)}>
+            <Icon name={tall ? "shrink" : "expand"} />
+          </button>
           <button
             type="button"
             className="chat-close"

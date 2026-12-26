@@ -34,6 +34,7 @@ const workText = {
  * With `hook`, the one-line pitch sits under the title.
  * With `lead`, the card lies across two columns: screenshot on the left, a short text
  * (hook, summary and what it proves) on the right. `flip` swaps the two sides.
+ * With `brief`, the summary and the tool list are left out.
  */
 export async function WorkCard({
   item,
@@ -42,6 +43,7 @@ export async function WorkCard({
   hook = false,
   lead = false,
   flip = false,
+  brief = false,
 }: {
   item: WorkItem;
   sizes?: string;
@@ -49,6 +51,7 @@ export async function WorkCard({
   hook?: boolean;
   lead?: boolean;
   flip?: boolean;
+  brief?: boolean;
 }) {
   const t = workText[await getLang()];
   const study = detailed ? item.caseStudy : undefined;
@@ -64,7 +67,7 @@ export async function WorkCard({
       </p>
       <h3>{item.title}</h3>
       {study || hook || lead ? <p className="hook">{item.hook}</p> : null}
-      <p className="desc">{item.summary}</p>
+      {brief ? null : <p className="desc">{item.summary}</p>}
       {study ? (
         <dl className="case">
           <div>
@@ -86,11 +89,13 @@ export async function WorkCard({
           <span>{item.proves}</span>
         </p>
       )}
-      <ul className="tags" aria-label={t.builtWith}>
-        {item.stack.map((tool) => (
-          <li key={tool}>{tool}</li>
-        ))}
-      </ul>
+      {brief ? null : (
+        <ul className="tags" aria-label={t.builtWith}>
+          {item.stack.map((tool) => (
+            <li key={tool}>{tool}</li>
+          ))}
+        </ul>
+      )}
       <div className="work-links">
         <a href={item.live} target="_blank" rel="noopener">
           {item.concept ? t.tryIt : t.live}

@@ -114,6 +114,8 @@ const paths: Record<string, ReactNode> = {
       <path d="m16 16 4.5 4.5" />
     </>
   ),
+  expand: <path d="M14.5 4.5h5v5M19.5 4.5l-6 6M9.5 19.5h-5v-5M4.5 19.5l6-6" />,
+  shrink: <path d="M19.5 9.5h-5v-5M14.5 9.5l5.5-5.5M4.5 14.5h5v5M9.5 14.5 4 20" />,
   spark: (
     <>
       <path d="M12 3.5 13.9 9.6 20 11.5l-6.1 1.9L12 19.5l-1.9-6.1L4 11.5l6.1-1.9z" />

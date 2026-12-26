@@ -1,6 +1,6 @@
 /** Remembers the visitor's language choice so the first-visit picker only shows once. */
-const CHOICE = "adfa.lang";
-const SEEN = "adfa.langSeen";
+const CHOICE = "adfa.language";
+const SEEN = "adfa.languageAsked";
 
 function read(key: string): string | null {
   try {

@@ -18,9 +18,10 @@ const text = {
 /**
  * The concept projects as short cards, or only the picked slugs; the full case studies are
  * on /work. The first `leads` cards take a full row each, with the screenshot on alternating
- * sides. Renders nothing while there are none.
+ * sides. With `rail`, the cards are brief and sit three to a row, and on a phone they become
+ * one row to swipe through instead of a long column. Renders nothing while there are none.
  */
-export async function ConceptWork({ headingId, picks, leads = 0 }: { headingId: string; picks?: string[]; leads?: number }) {
+export async function ConceptWork({ headingId, picks, leads = 0, rail = false }: { headingId: string; picks?: string[]; leads?: number; rail?: boolean }) {
   const lang = await getLang();
   const all = conceptWorkFor(lang);
   const items = picks ? picks.map((slug) => all.find((item) => item.slug === slug)).filter((item) => item !== undefined) : all;
@@ -35,11 +36,19 @@ export async function ConceptWork({ headingId, picks, leads = 0 }: { headingId: 
         <h3 id={headingId}>{t.title}</h3>
         <p className="sub">{t.note}</p>
       </header>
-      <div className="work-grid two reveal">
-        {items.map((item, index) => (
-          <WorkCard key={item.slug} item={item} hook lead={index < leads} flip={index % 2 === 1} sizes="(min-width: 720px) 50vw, 100vw" />
-        ))}
-      </div>
+      {rail ? (
+        <div className="work-grid rail reveal">
+          {items.map((item) => (
+            <WorkCard key={item.slug} item={item} hook brief sizes="(min-width: 1080px) 360px, (min-width: 720px) 50vw, 82vw" />
+          ))}
+        </div>
+      ) : (
+        <div className="work-grid two reveal">
+          {items.map((item, index) => (
+            <WorkCard key={item.slug} item={item} hook lead={index < leads} flip={index % 2 === 1} sizes="(min-width: 720px) 50vw, 100vw" />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
