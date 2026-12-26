@@ -127,8 +127,8 @@ test("a selection survives the address bar", () => {
 
 test("the selection is described in both languages", () => {
   const selection = normalizeSelection({ bundle: "pillar", services: ["automation"], video: "one", care: "yearly" });
-  assert.equal(selectionTitle(selection, "en"), "Pillar + Automation · One video · Done for a year");
-  assert.equal(selectionTitle(selection, "id"), "Pillar + Otomasi · Satu video · Terima beres setahun");
+  assert.equal(selectionTitle(selection, "en"), "Pillar + Automation · One AI video · Done for a year");
+  assert.equal(selectionTitle(selection, "id"), "Pillar + Otomasi · Satu video AI · Terima beres setahun");
   const lines = selectionLines(selection, "id");
   assert.equal(lines[0], "Paket: Pillar");
   assert.equal(lines[1], "Layanan: Website, Dashboard, Chatbot AI, Otomasi");

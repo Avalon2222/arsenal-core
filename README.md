@@ -4,7 +4,7 @@
 
 The website of ADFA STONES, a two-person digital studio that builds websites, AI chatbots, data dashboards and workflow automations for every type of business and company, and looks after them every month.
 
-Dark navy, gold accents, serif headlines. Fast, private (no third-party trackers, no advertising cookies) and bilingual. Every price is published: three packages, a start-from price per service, promo videos and optional care after launch.
+Dark navy, gold accents, serif headlines. Fast, private (no third-party trackers, no advertising cookies) and bilingual. Every price is published: three packages, a start-from price per service, AI promo videos and optional care after launch.
 
 ## What is on the site
 
@@ -27,7 +27,7 @@ Deeper pages for when a visitor wants more detail:
 | --- | --- |
 | `/services/[slug]` | One page per service: deliverables, who it fits, the base package and its price, upgrades, process, related work, FAQ |
 | `/work` | Full portfolio with filters per service |
-| `/pricing` | Every price: packages, single services, promo videos, care after launch |
+| `/pricing` | Every price: packages, single services, AI promo videos, care after launch |
 | `/build` | Package builder: pick a package or single services, videos and care, see the total, send it as a brief |
 | `/privacy` | Privacy policy: every kind of data the site receives, why, who processes it and how long it is kept |
 | `/terms` | Terms of service: use of the site and the default terms of a project |

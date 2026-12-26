@@ -16,8 +16,8 @@ import { SectionHead } from "../SectionHead";
 
 const TEXT = {
   en: {
-    steps: ["Start with a package", "Single services", "Promo videos", "After launch"],
-    stepSubs: ["Each package holds the base scope of the services it names. Or skip this and pick services one by one.", "Add any service on its own. Services already in your package are ticked for you.", "Short vertical videos for Instagram Reels and TikTok, made from your material.", "The first month of care is free for everyone. After that, pick what suits you. Nothing is charged automatically."],
+    steps: ["Start with a package", "Single services", "AI promo videos", "After launch"],
+    stepSubs: ["Each package holds the base scope of the services it names. Or skip this and pick services one by one.", "Add any service on its own. Services already in your package are ticked for you.", "Short vertical videos for Instagram Reels and TikTok, made with AI from your material.", "The first month of care is free for everyone. After that, pick what suits you. Nothing is charged automatically."],
     noBundle: "No package",
     noBundleSub: "Pick single services below instead.",
     included: "Included",
@@ -52,8 +52,8 @@ const TEXT = {
     takeOffer: (name: string) => `Switch to ${name}`,
   },
   id: {
-    steps: ["Mulai dari paket", "Layanan satuan", "Video promosi", "Setelah launch"],
-    stepSubs: ["Setiap paket berisi scope dasar dari layanan yang disebutnya. Atau lewati, dan pilih layanan satu per satu.", "Tambahkan layanan mana pun secara terpisah. Layanan yang sudah ada di paket Anda otomatis tercentang.", "Video vertikal pendek untuk Instagram Reels dan TikTok, dibuat dari bahan Anda.", "Perawatan bulan pertama gratis untuk semua. Setelah itu pilih yang paling pas. Tidak ada tagihan otomatis."],
+    steps: ["Mulai dari paket", "Layanan satuan", "Video promosi AI", "Setelah launch"],
+    stepSubs: ["Setiap paket berisi scope dasar dari layanan yang disebutnya. Atau lewati, dan pilih layanan satu per satu.", "Tambahkan layanan mana pun secara terpisah. Layanan yang sudah ada di paket Anda otomatis tercentang.", "Video vertikal pendek untuk Instagram Reels dan TikTok, dibuat dengan AI dari bahan Anda.", "Perawatan bulan pertama gratis untuk semua. Setelah itu pilih yang paling pas. Tidak ada tagihan otomatis."],
     noBundle: "Tanpa paket",
     noBundleSub: "Pilih layanan satuan di bawah saja.",
     included: "Termasuk",

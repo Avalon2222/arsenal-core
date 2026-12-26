@@ -246,8 +246,8 @@ function allPricing(lang: Lang): string {
   const bundles = BUNDLES.map((bundle) => `- **${t.bundles[bundle.id].name}** (${t.bundles[bundle.id].tagline.replace(/\.$/, "")}): ~~${money(bundle.price.regular, lang)}~~ **${money(bundle.price.launch, lang)}**`).join("\n");
   const singles = (Object.keys(SINGLE) as SingleId[]).map((id) => `${t.single[id]} ${money(SINGLE[id].launch, lang)}`).join(", ");
   return lang === "id"
-    ? `Tiga paket, sekali bayar:\n\n${bundles}\n\nLayanan satuan mulai dari: ${singles}. Video promosi mulai ${money(VIDEO.one.launch, lang)} per video. Perawatan tidak wajib: bulan pertama gratis, lalu ${money(CARE.payg.perChange, lang)} per perubahan, ${money(CARE.monthly.price, lang)} per bulan, atau ${money(CARE.yearly.price, lang)} setahun. ${priceNote(lang)} [Semua harga](/pricing).`
-    : `Three packages, paid once:\n\n${bundles}\n\nSingle services start from: ${singles}. Promo videos from ${money(VIDEO.one.launch, lang)} per video. Care is optional: the first month is free, then ${money(CARE.payg.perChange, lang)} per change, ${money(CARE.monthly.price, lang)} per month or ${money(CARE.yearly.price, lang)} a year. ${priceNote(lang)} [All prices](/pricing).`;
+    ? `Tiga paket, sekali bayar:\n\n${bundles}\n\nLayanan satuan mulai dari: ${singles}. Video promosi AI mulai ${money(VIDEO.one.launch, lang)} per video. Perawatan tidak wajib: bulan pertama gratis, lalu ${money(CARE.payg.perChange, lang)} per perubahan, ${money(CARE.monthly.price, lang)} per bulan, atau ${money(CARE.yearly.price, lang)} setahun. ${priceNote(lang)} [Semua harga](/pricing).`
+    : `Three packages, paid once:\n\n${bundles}\n\nSingle services start from: ${singles}. AI promo videos from ${money(VIDEO.one.launch, lang)} per video. Care is optional: the first month is free, then ${money(CARE.payg.perChange, lang)} per change, ${money(CARE.monthly.price, lang)} per month or ${money(CARE.yearly.price, lang)} a year. ${priceNote(lang)} [All prices](/pricing).`;
 }
 
 function allTimelines(lang: Lang): string {
@@ -326,8 +326,8 @@ function extrasAnswer(lang: Lang): string {
 function changesAnswer(lang: Lang, service?: Service): string {
   if (service?.billing === "unit") {
     return lang === "id"
-      ? `Setiap **video promosi** termasuk **1 putaran revisi**: Anda melihat hasil editnya, mengirim catatan sekali, lalu kami rapikan. Naskahnya disepakati sebelum video dibuat, jadi revisi biasanya soal potongan, teks, atau musik. Proyek website, chatbot, dashboard, dan otomasi mendapat ${REVISIONS.included} putaran. [Lihat detail video promosi](/services/${service.slug}).`
-      : `Every **promo video** includes **1 revision round**: you see the edit, send your notes once, and we tidy it up. The script is agreed before the video is made, so revisions are usually about cuts, text or music. Website, chatbot, dashboard and automation projects get ${REVISIONS.included} rounds. [See promo videos in detail](/services/${service.slug}).`;
+      ? `Setiap **video promosi AI** termasuk **1 putaran revisi**: Anda melihat hasil editnya, mengirim catatan sekali, lalu kami rapikan. Naskahnya disepakati sebelum video dibuat, jadi revisi biasanya soal potongan, teks, atau musik. Proyek website, chatbot, dashboard, dan otomasi mendapat ${REVISIONS.included} putaran. [Lihat detail video promosi](/services/${service.slug}).`
+      : `Every **AI promo video** includes **1 revision round**: you see the edit, send your notes once, and we tidy it up. The script is agreed before the video is made, so revisions are usually about cuts, text or music. Website, chatbot, dashboard and automation projects get ${REVISIONS.included} rounds. [See promo videos in detail](/services/${service.slug}).`;
   }
   if (service?.billing === "project") {
     return lang === "id"
@@ -335,8 +335,8 @@ function changesAnswer(lang: Lang, service?: Service): string {
       : `A **${service.shortName.toLowerCase()}** project includes **${REVISIONS.included} revision rounds**, guaranteed; an extra round is ${money(REVISIONS.extra, lang)}. Errors in our work are fixed free for **${FIX_DAYS} days** after launch, and that never counts against your revisions. ${serviceLink(lang, service)}.`;
   }
   return lang === "id"
-    ? `Setiap proyek website, chatbot, dashboard, dan otomasi termasuk **${REVISIONS.included} putaran revisi**, dijamin; putaran tambahan ${money(REVISIONS.extra, lang)}. Video promosi mendapat 1 putaran per video. Error dari pekerjaan kami diperbaiki gratis **${FIX_DAYS} hari** setelah launch, dan itu tidak memotong jatah revisi. Sesudahnya, perubahan ditangani lewat [perawatan](/services/care-plans): per perubahan, bulanan, atau setahun.`
-    : `Every website, chatbot, dashboard and automation project includes **${REVISIONS.included} revision rounds**, guaranteed; an extra round is ${money(REVISIONS.extra, lang)}. A promo video has 1 round per video. Errors in our work are fixed free for **${FIX_DAYS} days** after launch, and that never counts against your revisions. After that, changes go through [care](/services/care-plans): per change, monthly or yearly.`;
+    ? `Setiap proyek website, chatbot, dashboard, dan otomasi termasuk **${REVISIONS.included} putaran revisi**, dijamin; putaran tambahan ${money(REVISIONS.extra, lang)}. Video promosi AI mendapat 1 putaran per video. Error dari pekerjaan kami diperbaiki gratis **${FIX_DAYS} hari** setelah launch, dan itu tidak memotong jatah revisi. Sesudahnya, perubahan ditangani lewat [perawatan](/services/care-plans): per perubahan, bulanan, atau setahun.`
+    : `Every website, chatbot, dashboard and automation project includes **${REVISIONS.included} revision rounds**, guaranteed; an extra round is ${money(REVISIONS.extra, lang)}. An AI promo video has 1 round per video. Errors in our work are fixed free for **${FIX_DAYS} days** after launch, and that never counts against your revisions. After that, changes go through [care](/services/care-plans): per change, monthly or yearly.`;
 }
 
 function techAnswer(lang: Lang): string {
