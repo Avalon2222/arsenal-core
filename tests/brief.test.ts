@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { BRIEFS_PER_WINDOW, briefAllowed, briefFields, readBrief } from "../src/lib/brief.ts";
 import { contactChannels, whatsappLink } from "../src/content/site.ts";
 
-const good = { name: "Budi", business: "Kopi Senja", reach: "budi@example.com", services: ["Website"], pack: "Starter", timeline: "Within a month", details: "Need a landing page for my cafe.", lang: "id" };
+const good = { name: "Budi", business: "Kopi Senja", reach: "budi@example.com", services: ["Website"], pack: "Foundation", timeline: "Within a month", details: "Need a landing page for my cafe.", lang: "id" };
 
 test("a complete brief is accepted and trimmed", () => {
   const brief = readBrief({ ...good, name: "  Budi  " });
@@ -25,6 +25,18 @@ test("long fields are capped", () => {
   assert.ok(brief);
   assert.equal(brief.details.length, 4000);
   assert.equal(brief.services.length, 8);
+});
+
+test("a package selection travels with the brief, cleaned, and is priced in the email", () => {
+  const brief = readBrief({ ...good, selection: { bundle: "pillar", services: ["websites", "automation", "nonsense"], video: "monthly", care: "yearly" } })!;
+  assert.deepEqual(brief.selection, { bundle: "pillar", services: ["automation"], video: "monthly", care: "yearly" });
+  const fields = briefFields(brief, "ADFA STONES");
+  assert.match(fields.Package!, /Pillar \+ Otomasi/);
+  assert.match(fields.Estimate!, /Rp 5\.499\.998 sekali bayar · Rp 799\.999 per bulan · Rp 2\.499\.999 per tahun/);
+  assert.match(fields.Selection!, /Paket: Pillar/);
+  assert.equal(readBrief({ ...good, selection: "garbage" })!.selection, null);
+  assert.equal(readBrief({ ...good, selection: { bundle: null, services: [], video: "none", care: "payg" } })!.selection, null);
+  assert.equal(briefFields(readBrief(good)!, "ADFA STONES").Estimate, undefined);
 });
 
 test("reply-to is set only for an email address", () => {

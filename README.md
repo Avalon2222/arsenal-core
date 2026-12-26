@@ -4,7 +4,7 @@
 
 The website of ADFA STONES, a two-person digital studio that builds websites, AI chatbots, data dashboards and workflow automations for every type of business and company, and looks after them every month.
 
-Dark navy, gold accents, serif headlines. Fast, private (no third-party trackers, no advertising cookies) and bilingual. Prices are agreed with each client, so none are published.
+Dark navy, gold accents, serif headlines. Fast, private (no third-party trackers, no advertising cookies) and bilingual. Every price is published: three packages, a start-from price per service, promo videos and optional care after launch.
 
 ## What is on the site
 
@@ -12,10 +12,10 @@ The home page is one long scroll. The menu in the top right scrolls smoothly to 
 
 | Section | What it holds |
 | --- | --- |
-| `/#services` | The five services, each linking to its own detail page |
+| `/#services` | The six services, each linking to its own detail page |
 | `/#work` | The main project as a full-screen scroll scene, then concept demos built for fictional businesses |
 | `/#process` | Four steps from first message to launch |
-| `/#pricing` | The three package sizes |
+| `/#pricing` | The three packages (Foundation, Pillar, Keystone) with their prices |
 | `/#about` | Why the studio exists and the founders |
 | `/#why` | Six working principles, plus client testimonials once there are any |
 | `/#faq` | Common questions |
@@ -25,9 +25,10 @@ Deeper pages for when a visitor wants more detail:
 
 | Page | What it does |
 | --- | --- |
-| `/services/[slug]` | One page per service: deliverables, who it fits, three packages, process, related work, FAQ |
+| `/services/[slug]` | One page per service: deliverables, who it fits, the base package and its price, upgrades, process, related work, FAQ |
 | `/work` | Full portfolio with filters per service |
-| `/pricing` | Package details for every service |
+| `/pricing` | Every price: packages, single services, promo videos, care after launch |
+| `/build` | Package builder: pick a package or single services, videos and care, see the total, send it as a brief |
 | `/privacy` | Privacy policy: every kind of data the site receives, why, who processes it and how long it is kept |
 | `/terms` | Terms of service: use of the site and the default terms of a project |
 | `/intellectual-property` | What belongs to the studio, when something is too close to it, and how copies are handled |

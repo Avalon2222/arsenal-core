@@ -133,6 +133,7 @@ const en: LegalDoc = {
       title: "Price and payment",
       blocks: [
         "Unless the blueprint says otherwise, you pay **50% to start and 50% at launch**, by bank transfer in Indonesian rupiah, to the account stated on our invoice. Work starts once the first payment has arrived.",
+        "The prices on our website are start-from prices for the base scope described on each service page, and the launch prices shown there are held for the number of first clients stated on the site; after that the regular price applies. The package builder gives an estimate at those prices. The binding price is the one in your blueprint.",
         "After you approve a blueprint, the price for that scope does not change. If we underestimated the work, that is our problem. Additional wishes are covered by section 11.",
         "Third-party costs, such as a domain, paid hosting, message fees or AI usage, are charged at cost without a markup. You see and approve them before they are made.",
         "Taxes that the law requires are added or withheld as the law provides, and are shown separately.",
@@ -154,7 +155,7 @@ const en: LegalDoc = {
       id: "changes",
       title: "Feedback and extra wishes",
       blocks: [
-        "The number of feedback rounds is stated in the blueprint. Feedback adjusts what was agreed; it does not add to it.",
+        "Every project includes two feedback rounds, guaranteed, unless the blueprint grants more. Feedback adjusts what was agreed; it does not add to it. A further round is available at the price published on our website.",
         "A new function, a new page, a different direction after approval, or changes caused by third parties is extra work. We tell you what it costs and what it does to the schedule, and we begin only after you agree in writing.",
       ],
     },
@@ -164,7 +165,7 @@ const en: LegalDoc = {
       blocks: [
         "You can follow the work through a private preview link. When it is ready we ask you to check it.",
         "You have 7 days to accept the result or to list, in writing, where it differs from the blueprint. We correct those points and show it again. If you do not respond after a reminder that mentions this clause, or if you put the result into use for your business, it counts as accepted. Your rights concerning defects you could not have noticed remain.",
-        "After launch, errors in what we built are fixed free of charge during the period stated in your package, normally 14 to 60 days. This covers deviations from the blueprint. It does not cover new wishes, changes made by others, wrong use, or faults and changes in third-party services.",
+        "After launch, errors in what we built are fixed free of charge for 60 days. This covers deviations from the blueprint and does not use up your feedback rounds. It does not cover new wishes, changes made by others, wrong use, or faults and changes in third-party services.",
         "Dates are a serious target. If one is at risk, you hear it from us first, with a new date.",
       ],
     },
@@ -195,11 +196,11 @@ const en: LegalDoc = {
     },
     {
       id: "care",
-      title: "Care plans",
+      title: "Care after launch",
       blocks: [
-        "A care plan runs per month and covers what its description says. Unused time does not carry over.",
-        "Either side may stop with 30 days' written notice. You pay up to the end of that period. Everything stays in your accounts.",
-        "We announce a new price at least 30 days before it applies. If you do not agree, you can stop before that date.",
+        "Care is never required. Every project comes with one month of care at no charge; after that you choose between paying per change, a monthly plan or a yearly plan, or nothing at all. Without a plan the deliverables keep running in your accounts, and changes you ask for are charged per change at the published price.",
+        "A monthly plan runs per month and covers what its description says. Unused time does not carry over. Nothing renews or is charged automatically: a month is billed only when you confirm it. Either side may stop at any time, with no notice period; a month that has started is paid in full. Everything stays in your accounts.",
+        "A yearly plan is paid once for twelve months and includes a standard domain and hosting for that period. If you stop early, the unused whole months are refunded in proportion, less third-party costs already paid for you. We announce a new price at least 30 days before a renewal; if you do not agree, you simply do not renew.",
       ],
     },
     {
@@ -454,6 +455,7 @@ const id: LegalDoc = {
       title: "Harga dan pembayaran",
       blocks: [
         "Kecuali blueprint menyebutkan lain, pembayaran dilakukan **50% di awal dan 50% saat launch**, lewat transfer bank dalam rupiah ke rekening yang tercantum di invoice kami. Pekerjaan dimulai setelah pembayaran pertama diterima.",
+        "Harga di situs kami adalah harga mulai dari untuk scope dasar yang dijelaskan di setiap halaman layanan, dan harga launching yang tertera di sana berlaku untuk sejumlah klien pertama seperti disebutkan di situs; setelah itu harga normal yang berlaku. Penyusun paket memberi perkiraan menurut harga itu. Harga yang mengikat adalah yang tercantum di blueprint Anda.",
         "Setelah Anda menyetujui blueprint, harga untuk scope itu tidak berubah. Kalau kami salah memperkirakan pekerjaannya, itu urusan kami. Permintaan tambahan diatur di pasal 11.",
         "Biaya pihak ketiga, misalnya domain, hosting berbayar, biaya pesan, atau pemakaian AI, ditagih sesuai biaya aslinya tanpa markup. Anda melihat dan menyetujuinya sebelum dikeluarkan.",
         "Pajak yang diwajibkan hukum ditambahkan atau dipotong sesuai peraturan, dan ditampilkan terpisah.",
@@ -475,7 +477,7 @@ const id: LegalDoc = {
       id: "changes",
       title: "Masukan dan permintaan tambahan",
       blocks: [
-        "Jumlah putaran feedback tercantum di blueprint. Feedback menyesuaikan yang sudah disepakati, bukan menambahnya.",
+        "Setiap proyek mencakup dua putaran feedback, dijamin, kecuali blueprint memberi lebih. Feedback menyesuaikan yang sudah disepakati, bukan menambahnya. Putaran tambahan tersedia dengan harga yang tertera di situs kami.",
         "Fungsi baru, halaman baru, arah yang berbeda setelah persetujuan, atau perubahan akibat pihak ketiga adalah pekerjaan tambahan. Kami sampaikan biayanya dan pengaruhnya ke jadwal, dan baru mulai setelah Anda setuju secara tertulis.",
       ],
     },
@@ -485,7 +487,7 @@ const id: LegalDoc = {
       blocks: [
         "Anda bisa mengikuti pekerjaan lewat link preview pribadi. Setelah siap, kami meminta Anda memeriksanya.",
         "Anda punya waktu 7 hari untuk menerima hasilnya atau menuliskan bagian mana yang berbeda dari blueprint. Bagian itu kami perbaiki lalu kami tunjukkan lagi. Kalau tidak ada tanggapan setelah kami kirim pengingat yang menyebut ketentuan ini, atau kalau hasilnya sudah Anda pakai untuk usaha Anda, hasilnya dianggap diterima. Hak Anda atas cacat yang tidak mungkin Anda ketahui saat itu tetap ada.",
-        "Setelah launch, kesalahan pada yang kami bangun diperbaiki gratis selama masa yang tercantum di paket Anda, umumnya 14 sampai 60 hari. Ini mencakup ketidaksesuaian dengan blueprint, dan tidak mencakup permintaan baru, perubahan oleh pihak lain, pemakaian yang keliru, atau gangguan dan perubahan di layanan pihak ketiga.",
+        "Setelah launch, kesalahan pada yang kami bangun diperbaiki gratis selama 60 hari. Ini mencakup ketidaksesuaian dengan blueprint dan tidak mengurangi jatah putaran feedback Anda. Ini tidak mencakup permintaan baru, perubahan oleh pihak lain, pemakaian yang keliru, atau gangguan dan perubahan di layanan pihak ketiga.",
         "Tanggal selesai adalah target yang kami pegang serius. Kalau terancam meleset, Anda mendengarnya dari kami lebih dulu, lengkap dengan tanggal barunya.",
       ],
     },
@@ -516,11 +518,11 @@ const id: LegalDoc = {
     },
     {
       id: "care",
-      title: "Paket perawatan",
+      title: "Perawatan setelah launch",
       blocks: [
-        "Paket perawatan berjalan per bulan dan mencakup yang tertulis di deskripsinya. Jatah yang tidak terpakai tidak dibawa ke bulan berikutnya.",
-        "Kedua pihak boleh menghentikannya dengan pemberitahuan tertulis 30 hari. Anda membayar sampai akhir masa itu. Semuanya tetap ada di akun Anda.",
-        "Harga baru kami umumkan paling lambat 30 hari sebelum berlaku. Kalau tidak setuju, Anda bisa berhenti sebelum tanggal itu.",
+        "Perawatan tidak pernah wajib. Setiap proyek disertai satu bulan perawatan tanpa biaya; setelah itu Anda memilih antara bayar per perubahan, paket bulanan, paket tahunan, atau tidak sama sekali. Tanpa paket, hasil kerja tetap berjalan di akun Anda, dan perubahan yang Anda minta ditagih per perubahan sesuai harga yang tertera.",
+        "Paket bulanan berjalan per bulan dan mencakup yang tertulis di deskripsinya. Jatah yang tidak terpakai tidak dibawa ke bulan berikutnya. Tidak ada perpanjangan atau tagihan otomatis: satu bulan hanya ditagih setelah Anda mengonfirmasinya. Kedua pihak boleh berhenti kapan saja tanpa masa pemberitahuan; bulan yang sudah berjalan dibayar penuh. Semuanya tetap ada di akun Anda.",
+        "Paket tahunan dibayar sekali untuk dua belas bulan dan sudah termasuk domain dan hosting standar selama masa itu. Kalau Anda berhenti lebih awal, bulan penuh yang belum terpakai dikembalikan secara proporsional, dikurangi biaya pihak ketiga yang sudah kami bayarkan untuk Anda. Harga baru kami umumkan paling lambat 30 hari sebelum perpanjangan; kalau tidak setuju, Anda cukup tidak memperpanjang.",
       ],
     },
     {

@@ -1,4 +1,6 @@
 import { sql } from "../db/index.ts";
+import { readQuote, readSelection } from "../../content/pricing.ts";
+import type { Quote, Selection } from "../../content/pricing.ts";
 import type { Row } from "../db/index.ts";
 import type { Range } from "./range.ts";
 
@@ -178,7 +180,21 @@ export type Brief = {
   status: BriefStatus;
   notes: string;
   updatedAt: string;
+  /** The package chosen in the builder or on the form, and what it came to at the published prices. */
+  selection: Selection | null;
+  estimate: Quote | null;
 };
+
+function jsonOf(value: unknown): unknown {
+  if (typeof value === "string") {
+    try {
+      return JSON.parse(value);
+    } catch {
+      return null;
+    }
+  }
+  return value;
+}
 
 function toBrief(row: Row): Brief {
   return {
@@ -198,6 +214,8 @@ function toBrief(row: Row): Brief {
     status: isBriefStatus(row.status) ? row.status : "new",
     notes: s(row.notes),
     updatedAt: new Date(row.updated_at as string).toISOString(),
+    selection: readSelection(jsonOf(row.selection)),
+    estimate: readQuote(jsonOf(row.estimate)),
   };
 }
 

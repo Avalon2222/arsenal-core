@@ -6,7 +6,7 @@ import { FaqList } from "@/components/Faq";
 import { Gate } from "@/components/Gate";
 import { Testimonials } from "@/components/Testimonials";
 import { Icon } from "@/components/Icon";
-import { PricingTiers } from "@/components/Pricing";
+import { Bundles } from "@/components/Pricing";
 import { SectionHead } from "@/components/SectionHead";
 import { ServiceCard } from "@/components/ServiceCard";
 import { Steps } from "@/components/Steps";
@@ -43,8 +43,8 @@ const text = {
     toolsLabel: "Tools we build with",
     builtWith: "Built with",
     servicesLabel: "Services",
-    servicesTitle: "Five things we do, and do properly.",
-    servicesSub: "Each one comes in ready-made packages. We tailor the price to your needs and agree on it, with the delivery date, before work starts.",
+    servicesTitle: "Six things we do, and do properly.",
+    servicesSub: "Each one has a published start-from price. Buy it alone, or pick a package that combines several, and the price is fixed in writing, with the delivery date, before work starts.",
     workLabel: "Selected work",
     workTitle: "Proof, not promises.",
     workSub: "We are a new studio, so instead of client logos you get the real thing: working demos you can open and try right now.",
@@ -53,9 +53,10 @@ const text = {
     processTitle: "From first message to launch in four steps.",
     processSub: "No discovery phases that last a quarter. You know the price and the date before we write a line of code.",
     pricingLabel: "Packages",
-    pricingTitle: "Pick a size. We'll price it around you.",
-    compare: "Compare every package",
-    pricingSub: "Every service comes in three sizes. Choose the one that sounds right and contact us: after a short, free chat you get a price that fits your business, agreed in writing before we start.",
+    pricingTitle: "Three packages. Every price in the open.",
+    compare: "All prices and single services",
+    pricingSub: "Website and dashboard to start, an AI chatbot on top, or the full setup with automation. Each package has one published price, and the launch price is held for our first ten clients. Want a different mix? Build your own package and see the total as you go.",
+    build: "Build your own package",
     whyLabel: "How we work",
     whyTitle: "Small on purpose.",
     whySub: "Two founders and no layers in between. That is how the price stays low and the answers stay fast.",
@@ -81,8 +82,8 @@ const text = {
     toolsLabel: "Tools yang kami pakai",
     builtWith: "Dibuat dengan",
     servicesLabel: "Layanan",
-    servicesTitle: "Lima hal yang kami kerjakan, dan kerjakan dengan benar.",
-    servicesSub: "Masing-masing tersedia dalam paket siap pilih. Harganya menyesuaikan kebutuhan Anda, dan disepakati bersama tanggal selesainya sebelum pekerjaan dimulai.",
+    servicesTitle: "Enam hal yang kami kerjakan, dan kerjakan dengan benar.",
+    servicesSub: "Masing-masing punya harga mulai dari yang tertera. Beli satuan, atau pilih paket yang menggabungkan beberapa, dan harganya dikunci tertulis bersama tanggal selesai sebelum pekerjaan dimulai.",
     workLabel: "Karya pilihan",
     workTitle: "Bukti, bukan janji.",
     workSub: "Kami studio baru, jadi alih-alih logo klien, Anda bisa langsung mencoba hasil nyatanya: demo yang benar-benar jalan dan bisa dibuka sekarang juga.",
@@ -91,9 +92,10 @@ const text = {
     processTitle: "Dari pesan pertama sampai launch dalam empat langkah.",
     processSub: "Tidak ada fase discovery yang makan waktu tiga bulan. Anda tahu harga dan tanggalnya sebelum kami menulis satu baris kode.",
     pricingLabel: "Paket",
-    pricingTitle: "Pilih ukurannya. Harganya kami sesuaikan dengan Anda.",
-    compare: "Bandingkan semua paket",
-    pricingSub: "Setiap layanan tersedia dalam tiga ukuran. Pilih yang paling pas lalu hubungi kami: setelah ngobrol singkat (gratis), Anda menerima harga yang sesuai dengan bisnis Anda, tertulis sebelum kami mulai.",
+    pricingTitle: "Tiga paket. Semua harga terbuka.",
+    compare: "Semua harga dan layanan satuan",
+    pricingSub: "Website dan dashboard untuk memulai, chatbot AI di atasnya, atau paket lengkap dengan otomasi. Setiap paket punya satu harga yang tertera, dan harga launching berlaku untuk sepuluh klien pertama. Mau kombinasi lain? Susun paket sendiri dan lihat totalnya sambil memilih.",
+    build: "Susun paket sendiri",
     whyLabel: "Cara kami bekerja",
     whyTitle: "Sengaja tetap kecil.",
     whySub: "Dua founder, tanpa lapisan di antaranya. Itu sebabnya harga tetap rendah dan jawaban tetap cepat.",
@@ -200,7 +202,13 @@ export default async function HomePage() {
           >
             {t.pricingSub}
           </SectionHead>
-          <PricingTiers />
+          <Bundles />
+          <p className="section-foot reveal">
+            <Link className="btn" href={to("/build")}>
+              <Icon name="sliders" />
+              {t.build}
+            </Link>
+          </p>
         </div>
       </section>
 
@@ -253,7 +261,7 @@ export default async function HomePage() {
           <SectionHead number="08" label={t.faqLabel} id="faq-title" title={t.faqTitle}>
             {t.faqSub}
           </SectionHead>
-          <FaqList items={generalFaqsFor(lang).slice(0, 6)} />
+          <FaqList items={generalFaqsFor(lang).slice(0, 7)} />
         </div>
       </section>
 

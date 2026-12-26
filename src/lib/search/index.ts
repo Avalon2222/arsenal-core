@@ -8,6 +8,7 @@
 import { generalFaqsFor } from "../../content/faq.ts";
 import { PROFILE_SECTIONS, profileFor } from "../../content/profile.ts";
 import { servicesFor } from "../../content/services.ts";
+import { BUNDLES, formatIdr, pricingFor } from "../../content/pricing.ts";
 import { site, whatsappDisplay, whatsappLink } from "../../content/site.ts";
 import { foundersFor } from "../../content/team.ts";
 import { conceptWorkFor } from "../../content/work.ts";
@@ -39,7 +40,7 @@ export type SearchEntry = {
 };
 
 /** The number of home questions shown on the home page (the rest are only in the assistant's knowledge). */
-export const HOME_FAQ_COUNT = 6;
+export const HOME_FAQ_COUNT = 7;
 
 /** Words that should find each service, beyond its own name. */
 const serviceWords: Record<string, string[]> = {
@@ -47,7 +48,8 @@ const serviceWords: Record<string, string[]> = {
   "ai-chatbots": ["chatbot", "bot", "whatsapp", "wa", "asisten", "assistant", "ai", "customer service", "cs", "autoreply", "balas otomatis", "telegram", "llm"],
   "data-dashboards": ["dashboard", "dasbor", "grafik", "chart", "excel", "spreadsheet", "google sheets", "laporan penjualan", "sales report", "kpi", "analytics", "visualisasi", "stok", "stock", "cash flow", "arus kas"],
   automation: ["automation", "otomasi", "otomatis", "workflow", "rekap", "recap", "invoice", "faktur", "laporan otomatis", "integrasi", "integration", "script", "zapier", "n8n"],
-  "care-plans": ["maintenance", "perawatan", "hosting", "backup", "update", "bulanan", "monthly", "retainer", "support", "uptime", "langganan", "subscription"],
+  "promo-videos": ["video", "videos", "reels", "reel", "tiktok", "ig", "instagram", "konten", "content", "promo", "iklan", "ads", "short video", "video pendek", "editing", "edit video"],
+  "care-plans": ["maintenance", "perawatan", "hosting", "backup", "update", "bulanan", "monthly", "retainer", "support", "uptime", "langganan", "subscription", "tahunan", "yearly", "after launch", "setelah launch"],
 };
 
 /** Words that should find each concept project, beyond its title and summary. */
@@ -80,10 +82,12 @@ const projectWords: Record<string, string[]> = {
 /** Words that should find each of the general questions, in the order of content/faq.ts. */
 const generalFaqWords: string[][] = [
   ["bayar", "payment", "pembayaran", "dp", "uang muka", "deposit", "transfer", "cicil", "termin", "invoice"],
+  ["dua harga", "two prices", "coret", "crossed out", "harga normal", "regular price", "launching", "launch price", "promo", "diskon", "discount", "klien pertama", "first clients"],
   ["biaya tambahan", "extra cost", "hidden", "tersembunyi", "domain", "hosting", "whatsapp api", "third party", "pihak ketiga"],
   ["own", "ownership", "milik", "kepemilikan", "source code", "kode sumber", "hak", "rights", "akun", "account"],
   ["mulai", "start", "butuh apa", "what do you need", "logo", "konten", "content", "bahan", "materials", "persiapan"],
   ["revisi", "revision", "changes", "perubahan", "after launch", "setelah launch", "garansi", "warranty", "fix", "perbaikan", "bug"],
+  ["wajib", "required", "harus", "must", "perawatan", "care plan", "langganan", "subscription", "bulan pertama", "first month", "gratis", "free"],
   ["sistem lama", "existing system", "integrasi", "integration", "migrasi", "migration", "ganti sistem", "legacy"],
   ["klien", "client", "referensi", "references", "testimoni", "testimonial", "portfolio", "bukti"],
   ["lokasi", "location", "dimana", "where", "kota", "city", "remote", "luar kota", "berbasis", "based"],
@@ -93,12 +97,13 @@ const text = {
   en: {
     pages: {
       home: ["Home", "Start of the page", ["beranda", "top", "atas", "mulai", "start", "awal"]],
-      services: ["Services", "The five things we build", ["layanan", "jasa", "what do you do", "offer", "menu layanan"]],
+      services: ["Services", "The six things we build", ["layanan", "jasa", "what do you do", "offer", "menu layanan"]],
       work: ["Work", "Concept projects you can try", ["karya", "portfolio", "portofolio", "projects", "proyek", "demo", "contoh", "examples", "hasil kerja", "case study", "studi kasus"]],
       allWork: ["All projects", "The full portfolio, with filters per service", ["semua proyek", "all work", "daftar proyek", "list", "filter"]],
       process: ["How a project runs", "Four steps, from first message to launch", ["process", "proses", "langkah", "steps", "cara kerja", "how it works", "alur", "timeline", "berapa lama", "how long"]],
-      packages: ["Packages", "Three sizes for every service. Price agreed after a short chat.", ["harga", "price", "pricing", "biaya", "cost", "tarif", "quote", "penawaran", "paket", "package", "starter", "growth", "pro", "budget", "murah", "mahal", "how much", "berapa"]],
-      comparePackages: ["Compare every package", "Package details for every service, side by side", ["bandingkan", "compare", "pricing page", "detail paket", "tabel"]],
+      packages: ["Packages", "Foundation, Pillar and Keystone, every price published", ["harga", "price", "pricing", "biaya", "cost", "tarif", "quote", "penawaran", "paket", "package", "foundation", "pillar", "keystone", "budget", "murah", "mahal", "how much", "berapa", "promo", "launching", "diskon", "discount"]],
+      comparePackages: ["All prices", "Packages, single services, videos and care after launch, side by side", ["bandingkan", "compare", "pricing page", "detail paket", "tabel", "price list", "daftar harga", "satuan", "single service"]],
+      build: ["Build your package", "Pick services, videos and care, and see the total as you go", ["build", "builder", "custom", "susun", "susun paket", "pilih sendiri", "kalkulator", "calculator", "estimate", "estimasi", "simulasi", "total", "konfigurasi", "configure", "mix", "gabung"]],
       about: ["About the studio", "Why the studio exists, and who runs it", ["tentang", "about us", "siapa", "who are you", "company", "perusahaan", "studio", "visi", "misi", "story", "cerita"]],
       why: ["How we work", "Six principles we keep on every project", ["prinsip", "principles", "values", "nilai", "why us", "kenapa", "mengapa", "cara kami bekerja", "janji"]],
       faq: ["Questions", "Answers to what people ask before the first call", ["faq", "pertanyaan", "tanya", "questions", "answers", "jawaban", "help", "bantuan"]],
@@ -127,12 +132,13 @@ const text = {
   id: {
     pages: {
       home: ["Beranda", "Bagian paling atas", ["home", "top", "atas", "mulai", "start", "awal"]],
-      services: ["Layanan", "Lima hal yang kami kerjakan", ["services", "jasa", "apa saja", "tawaran", "offer", "menu layanan"]],
+      services: ["Layanan", "Enam hal yang kami kerjakan", ["services", "jasa", "apa saja", "tawaran", "offer", "menu layanan"]],
       work: ["Karya", "Proyek konsep yang bisa langsung dicoba", ["work", "portfolio", "portofolio", "projects", "proyek", "demo", "contoh", "examples", "hasil kerja", "case study", "studi kasus"]],
       allWork: ["Semua proyek", "Portofolio lengkap, dengan filter per layanan", ["all projects", "all work", "daftar proyek", "list", "filter"]],
       process: ["Cara proyek berjalan", "Empat langkah, dari pesan pertama sampai launch", ["process", "proses", "langkah", "steps", "cara kerja", "how it works", "alur", "timeline", "berapa lama", "how long"]],
-      packages: ["Paket", "Tiga ukuran untuk setiap layanan. Harga disepakati setelah ngobrol singkat.", ["harga", "price", "pricing", "biaya", "cost", "tarif", "quote", "penawaran", "paket", "package", "starter", "growth", "pro", "budget", "murah", "mahal", "how much", "berapa"]],
-      comparePackages: ["Bandingkan semua paket", "Detail paket setiap layanan, berdampingan", ["compare", "pricing page", "detail paket", "tabel", "perbandingan"]],
+      packages: ["Paket", "Foundation, Pillar, dan Keystone, semua harganya tertera", ["harga", "price", "pricing", "biaya", "cost", "tarif", "quote", "penawaran", "paket", "package", "foundation", "pillar", "keystone", "budget", "murah", "mahal", "how much", "berapa", "promo", "launching", "diskon", "discount"]],
+      comparePackages: ["Semua harga", "Paket, layanan satuan, video, dan perawatan setelah launch, berdampingan", ["compare", "pricing page", "detail paket", "tabel", "perbandingan", "price list", "daftar harga", "satuan", "single service"]],
+      build: ["Susun paket Anda", "Pilih layanan, video, dan perawatan, lalu lihat totalnya langsung", ["build", "builder", "custom", "susun", "susun paket", "pilih sendiri", "kalkulator", "calculator", "estimate", "estimasi", "simulasi", "total", "konfigurasi", "configure", "mix", "gabung"]],
       about: ["Tentang studio", "Mengapa studio ini ada, dan siapa yang menjalankannya", ["about", "about us", "siapa", "who are you", "company", "perusahaan", "studio", "visi", "misi", "story", "cerita"]],
       why: ["Cara kami bekerja", "Enam prinsip yang kami pegang di setiap proyek", ["prinsip", "principles", "values", "nilai", "why us", "kenapa", "mengapa", "how we work", "janji"]],
       faq: ["Pertanyaan", "Jawaban untuk yang sering ditanya sebelum telepon pertama", ["faq", "pertanyaan", "tanya", "questions", "answers", "jawaban", "help", "bantuan"]],
@@ -173,6 +179,7 @@ const pageHrefs: Record<keyof (typeof text)["en"]["pages"], string> = {
   process: "/#process",
   packages: "/#pricing",
   comparePackages: "/pricing",
+  build: "/build",
   about: "/#about",
   why: "/#why",
   faq: "/#faq",
@@ -190,6 +197,7 @@ const pageIcons: Partial<Record<keyof typeof pageHrefs, IconName>> = {
   process: "clock",
   packages: "flow",
   comparePackages: "flow",
+  build: "sliders",
   about: "user",
   why: "check",
   faq: "chat",
@@ -200,7 +208,7 @@ const pageIcons: Partial<Record<keyof typeof pageHrefs, IconName>> = {
   ip: "shield",
 };
 
-const serviceIcons: Record<string, IconName> = { websites: "browser", "ai-chatbots": "chat", "data-dashboards": "chart", automation: "flow", "care-plans": "shield" };
+const serviceIcons: Record<string, IconName> = { websites: "browser", "ai-chatbots": "chat", "data-dashboards": "chart", automation: "flow", "promo-videos": "play", "care-plans": "shield" };
 
 /** `clean("Website · Boarding house")` → "Website Boarding house": the words a keyword list can use. */
 function words(value: string): string[] {
@@ -251,13 +259,14 @@ export function searchIndex(lang: Lang): SearchEntry[] {
       icon: serviceIcons[service.slug] || "spark",
     });
     for (const pack of service.packages) {
+      const price = pack.price ? formatIdr(pack.price.launch, lang) : formatIdr(0, lang);
       entries.push({
-        id: `package:${service.slug}:${pack.tier}`,
+        id: `package:${service.slug}:${pack.id}`,
         group: "package",
         title: pack.name,
-        subtitle: t.packageSub(pack.label, service.shortName),
-        keywords: [pack.label, pack.tier, service.shortName, ...words(service.name), ...(serviceWords[service.slug] || []).slice(0, 4), "paket", "package", "harga", "price"],
-        brief: `${pack.label} ${service.shortName.toLowerCase()} package: ${pack.meta}. ${pack.bestFor}`,
+        subtitle: `${price} · ${t.packageSub(pack.label, service.shortName)}`,
+        keywords: [pack.label, pack.id, service.shortName, ...words(service.name), ...(serviceWords[service.slug] || []).slice(0, 4), "paket", "package", "harga", "price"],
+        brief: `${service.shortName} ${pack.label.toLowerCase()} ${price}: ${pack.meta}. ${pack.bestFor}`,
         href: `/services/${service.slug}#packages`,
         icon: "flow",
       });
@@ -273,6 +282,21 @@ export function searchIndex(lang: Lang): SearchEntry[] {
         href: `/services/${service.slug}#faq-${index + 1}`,
         icon: "chat",
       });
+    });
+  }
+
+  const pricing = pricingFor(lang);
+  for (const bundle of BUNDLES) {
+    const words_ = pricing.bundles[bundle.id];
+    entries.push({
+      id: `bundle:${bundle.id}`,
+      group: "package",
+      title: words_.name,
+      subtitle: `${formatIdr(bundle.price.launch, lang)} · ${words_.tagline}`,
+      keywords: [bundle.id, "paket", "package", "bundle", "harga", "price", ...bundle.services.map((id) => pricing.single[id]), ...bundle.services.flatMap((id) => (serviceWords[id] || []).slice(0, 3))],
+      brief: `${words_.name} package, ${formatIdr(bundle.price.launch, lang)} (regular ${formatIdr(bundle.price.regular, lang)}): ${words_.tagline} ${words_.bestFor}`,
+      href: `/pricing#bundle-${bundle.id}`,
+      icon: "flow",
     });
   }
 

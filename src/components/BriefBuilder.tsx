@@ -1,8 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { BUNDLE_IDS, formatIdr, normalizeSelection, pricingFor, quote, quoteTotals, selectedServices, selectionLines, selectionTitle } from "@/content/pricing";
+import type { BundleId, Selection } from "@/content/pricing";
 import { whatsappLink } from "@/content/site";
 import type { ContactChannel } from "@/content/site";
+import { Link } from "./Link";
 import { useAccount } from "@/lib/auth/me-client";
 import { briefAllowed, briefRequests, readBrief, SEND_TIMEOUT_MS } from "@/lib/brief";
 import { newId, track } from "@/lib/track";
@@ -16,6 +19,11 @@ type ServiceOption = { slug: string; name: string };
 const TEXT = {
   en: {
     unsure: "Not sure yet",
+    custom: "Build my own",
+    yourPackage: "Your package",
+    change: "Change",
+    estimate: "Estimate",
+    saving: "launch saving",
     timelines: ["As soon as possible", "Within a month", "No fixed date"],
     errName: "Please tell us your name.",
     errReach: "Please add an email address or WhatsApp number so we can reply.",
@@ -62,6 +70,11 @@ const TEXT = {
   },
   id: {
     unsure: "Belum yakin",
+    custom: "Susun sendiri",
+    yourPackage: "Paket Anda",
+    change: "Ubah",
+    estimate: "Perkiraan",
+    saving: "hemat harga launching",
     timelines: ["Secepatnya", "Dalam sebulan", "Belum ada tanggal"],
     errName: "Mohon isi nama Anda.",
     errReach: "Mohon isi email atau nomor WhatsApp supaya kami bisa membalas.",
@@ -112,15 +125,29 @@ const TEXT = {
  * A short form that turns into a tidy written brief. The visitor reviews the text, then
  * sends it straight to the studio inbox (Web3Forms or FormSubmit, from the browser) or through their own email or WhatsApp.
  */
-export function BriefBuilder({ companyName, services, channels }: { companyName: string; services: ServiceOption[]; channels: ContactChannel[] }) {
+export function BriefBuilder({
+  companyName,
+  services,
+  channels,
+  selection = null,
+  changeHref = "/build",
+}: {
+  companyName: string;
+  services: ServiceOption[];
+  channels: ContactChannel[];
+  /** A package put together in the builder; shown instead of the package choice and sent with the brief. */
+  selection?: Selection | null;
+  changeHref?: string;
+}) {
   const lang = useLang();
   const t = TEXT[lang];
+  const p = pricingFor(lang);
   const PACKAGES = [
-    { value: "starter", label: "Starter" },
-    { value: "growth", label: "Growth" },
-    { value: "pro", label: "Pro" },
+    ...BUNDLE_IDS.map((id) => ({ value: id as string, label: p.bundles[id].name })),
+    { value: "custom", label: t.custom },
     { value: "unsure", label: t.unsure },
   ];
+  const PACKAGE_VALUES = PACKAGES.map((option) => option.value);
   const TIMELINES = t.timelines;
   const [name, setName] = useState("");
   const [business, setBusiness] = useState("");
@@ -153,8 +180,25 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
     const service = params.get("service");
     const chosen = params.get("package");
     if (service && services.some((option) => option.slug === service)) setPicked([service]);
-    if (chosen && ["starter", "growth", "pro", "unsure"].includes(chosen)) setPack(chosen);
+    if (chosen && PACKAGE_VALUES.includes(chosen)) setPack(chosen);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [services]);
+
+  // The builder's choices arrive ticked as services too, so the brief lists them even if nothing else is touched.
+  const selectionKey = selection ? JSON.stringify(selection) : "";
+  useEffect(() => {
+    if (!selection) return;
+    const fromBuilder: string[] = [...selectedServices(selection)];
+    if (selection.video !== "none") fromBuilder.push("promo-videos");
+    if (selection.care !== "payg") fromBuilder.push("care-plans");
+    setPicked(fromBuilder.filter((slug) => services.some((option) => option.slug === slug)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectionKey, services]);
+
+  // What travels with the brief: the builder's selection, or the package ticked here.
+  const chosenSelection: Selection | null = selection ?? ((BUNDLE_IDS as readonly string[]).includes(pack) ? normalizeSelection({ bundle: pack as BundleId }) : null);
+  const packLabel = selection ? selectionTitle(selection, lang) : PACKAGES.find((option) => option.value === pack)?.label || t.unsure;
+  const estimate = selection ? quote(selection) : null;
 
   const toggle = (slug: string) => setPicked((current) => (current.includes(slug) ? current.filter((item) => item !== slug) : [...current, slug]));
 
@@ -175,22 +219,17 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
       return;
     }
     const chosenServices = services.filter((option) => picked.includes(option.slug)).map((option) => option.name);
-    const lines = [
-      `${t.briefFor} ${companyName}`,
-      "",
+    const facts = [
       `${t.name}: ${name.trim()}`,
       business.trim() ? `${t.business}: ${business.trim()}` : "",
       `${t.reachAt}: ${reach.trim()}`,
-      `${t.services}: ${chosenServices.length ? chosenServices.join(", ") : t.unsure}`,
-      `${t.pack}: ${PACKAGES.find((option) => option.value === pack)?.label}`,
+      ...(selection ? selectionLines(selection, lang) : [`${t.services}: ${chosenServices.length ? chosenServices.join(", ") : t.unsure}`, `${t.pack}: ${packLabel}`]),
       `${t.timeline}: ${timeline}`,
-      "",
-      t.need,
-      details.trim(),
-    ].filter((line, index) => line !== "" || index === 1 || index === 8);
+    ].filter(Boolean);
+    const lines = [`${t.briefFor} ${companyName}`, "", ...facts, "", t.need, details.trim()];
     setBrief(lines.join("\n"));
     briefIdRef.current = newId();
-    track("brief_built", pack);
+    track("brief_built", selection ? "builder" : pack);
     requestAnimationFrame(() => outRef.current?.focus());
   };
 
@@ -210,7 +249,7 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
     setDelivery("sending");
     setStatus("");
     const chosen = services.filter((option) => picked.includes(option.slug)).map((option) => option.name);
-    const clean = readBrief({ name, business, reach, services: chosen, pack: PACKAGES.find((option) => option.value === pack)?.label, timeline, details, lang, website: trap });
+    const clean = readBrief({ name, business, reach, services: chosen, pack: packLabel, timeline, details, lang, website: trap, selection: chosenSelection });
     // A filled hidden field means a bot: act as if it worked and send nothing.
     if (!clean) {
       setDelivery("sent");
@@ -252,7 +291,7 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
       await Promise.any([emails, store(null)]);
       setDelivery("sent");
       setStatus(t.sent);
-      track("brief_sent", pack, { services: chosen.length });
+      track("brief_sent", selection ? "builder" : pack, { services: chosen.length, estimate: estimate?.once ?? 0 });
     } catch {
       setDelivery("failed");
       setStatus(t.sendFailed);
@@ -306,17 +345,40 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
             ))}
           </div>
         </fieldset>
-        <fieldset className="field">
-          <legend>{t.pack}</legend>
-          <div className="choices">
-            {PACKAGES.map((option) => (
-              <label key={option.value} className="choice">
-                <input type="radio" name="package" value={option.value} checked={pack === option.value} onChange={() => setPack(option.value)} />
-                <span>{option.label}</span>
-              </label>
-            ))}
+        {selection && estimate ? (
+          <div className="field brief-selection">
+            <span className="field-label">{t.yourPackage}</span>
+            <div className="brief-selection-box">
+              <div>
+                <b>{selectionTitle(selection, lang)}</b>
+                <span>
+                  {t.estimate}: {quoteTotals(estimate, lang)}
+                  {estimate.saved ? ` (${t.saving} ${formatIdr(estimate.saved, lang)})` : ""}
+                </span>
+              </div>
+              <a className="btn btn-sm" href={changeHref}>
+                {t.change}
+              </a>
+            </div>
           </div>
-        </fieldset>
+        ) : (
+          <fieldset className="field">
+            <legend>{t.pack}</legend>
+            <div className="choices">
+              {PACKAGES.map((option) => (
+                <label key={option.value} className="choice">
+                  <input type="radio" name="package" value={option.value} checked={pack === option.value} onChange={() => setPack(option.value)} />
+                  <span>{option.label}</span>
+                </label>
+              ))}
+            </div>
+            {pack === "custom" ? (
+              <p className="brief-hint">
+                <Link href={changeHref}>{lang === "id" ? "Buka penyusun paket untuk memilih layanan dan melihat totalnya." : "Open the package builder to pick services and see the total."}</Link>
+              </p>
+            ) : null}
+          </fieldset>
+        )}
         <fieldset className="field">
           <legend>{t.when}</legend>
           <div className="choices">

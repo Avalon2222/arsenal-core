@@ -6,6 +6,7 @@ import { knowledgeText, systemPrompt } from "../src/lib/chat/knowledge.ts";
 import { services } from "../src/content/services.ts";
 import { site, siteFor } from "../src/content/site.ts";
 import { conceptCases } from "../src/content/cases/index.ts";
+import { BUNDLES, CARE, formatIdr, SINGLE, VIDEO } from "../src/content/pricing.ts";
 import { conceptWorkFor, mainWorkFor, work } from "../src/content/work.ts";
 
 const cases: [string, string][] = [
@@ -38,6 +39,9 @@ const cases: [string, string][] = [
   ["What are your prices?", "price"],
   ["how does it work?", "process"],
   ["Do you use WordPress?", "tech"],
+  ["bisa bikin video reels buat tiktok?", "service:promo-videos"],
+  ["berapa harga paket pillar?", "price"],
+  ["Which package should I pick?", "recommend"],
 ];
 
 for (const [question, topic] of cases) {
@@ -54,8 +58,8 @@ test("a bare follow-up uses the service from earlier messages", () => {
 test("answers follow the visitor's language", () => {
   assert.equal(detectLang("berapa harga website?"), "id");
   assert.equal(detectLang("how much is a website?"), "en");
-  assert.match(quickAnswer("berapa harga website?").reply, /formulir kontak/);
-  assert.match(quickAnswer("how much is a website?").reply, /contact form/);
+  assert.match(quickAnswer("berapa harga website?").reply, /penyusun paket/);
+  assert.match(quickAnswer("how much is a website?").reply, /package builder/);
 });
 
 test("replies never contain placeholders or empty links", () => {
@@ -67,20 +71,48 @@ test("replies never contain placeholders or empty links", () => {
   }
 });
 
-test("prices are never published, by the quick answers or the AI's knowledge", () => {
-  const questions = ["How much is a landing page?", "berapa harga chatbot whatsapp?", "What are your prices?", "berapa harganya?", "how much is a care plan?", "Any discount?", "What services do you offer?"];
-  for (const question of questions) assert.doesNotMatch(quickAnswer(question).reply, /Rp\s?\d|IDR\s?\d|\d{3}[.,]000|\d+\s?(rb|jt|ribu|juta)\b/i, question);
-  assert.doesNotMatch(systemPrompt(), /Rp\s?\d|\d{3}[.,]000/);
+test("the quick answers state the published prices, exactly, with the launch note", () => {
+  assert.match(quickAnswer("How much is a landing page?").reply, /IDR 699,999/);
+  assert.match(quickAnswer("How much is a landing page?").reply, /~~IDR 3,500,000~~/);
+  assert.match(quickAnswer("berapa harga chatbot whatsapp?").reply, /Rp 1\.999\.999/);
+  assert.match(quickAnswer("berapa harga chatbot whatsapp?").reply, /10 klien pertama/);
+  const all = quickAnswer("What are your prices?").reply;
+  for (const bundle of BUNDLES) assert.match(all, new RegExp(formatIdr(bundle.price.launch, "en").replace(/[.,]/g, "\\$&")));
+  assert.match(all, /\/build/);
+  assert.match(quickAnswer("how much is a care plan?").reply, /IDR 299,999/);
+  assert.match(quickAnswer("how much is a care plan?").reply, /IDR 2,499,999/);
+  assert.match(quickAnswer("berapa harga video reels?").reply, /Rp 299\.999/);
+  assert.match(quickAnswer("Any discount?").reply, /first 10 clients/);
+  // Only figures from the price list ever appear in an answer.
+  const allowed = new Set([...BUNDLES.flatMap((b) => [b.price.regular, b.price.launch]), ...Object.values(SINGLE).flatMap((m) => [m.regular, m.launch]), VIDEO.one.regular, VIDEO.one.launch, VIDEO.monthly.regular, VIDEO.monthly.launch, CARE.payg.perChange, CARE.monthly.price, CARE.yearly.price, 149_999, 0]);
+  for (const question of ["How much is a landing page?", "berapa harga chatbot whatsapp?", "What are your prices?", "berapa harganya?", "how much is a care plan?", "Any discount?", "revisi berapa kali?", "harga video"]) {
+    const amounts = quickAnswer(question).reply.match(/(?:IDR|Rp) ([\d.,]+)/g) || [];
+    for (const amount of amounts) assert.ok(allowed.has(Number(amount.replace(/^(IDR|Rp) /, "").replace(/[.,]/g, ""))), `${question}: ${amount}`);
+  }
+  // The AI knows the same figures.
+  for (const bundle of BUNDLES) assert.ok(systemPrompt().includes(formatIdr(bundle.price.launch, "en")), bundle.id);
+  assert.doesNotMatch(systemPrompt(), /not published/);
 });
 
-test("every service has three packages and real work", () => {
+test("every service has priced packages and real work", () => {
   const slugs = new Set(work.map((item) => item.slug));
   for (const service of services) {
-    assert.equal(service.packages.length, 3, service.slug);
-    assert.deepEqual(service.packages.map((pack) => pack.tier), ["starter", "growth", "pro"], service.slug);
-    assert.equal(service.packages.filter((pack) => pack.featured).length, 1, service.slug);
+    if (service.billing === "project") {
+      assert.equal(service.packages.length, 1, service.slug);
+      assert.equal(service.packages[0]!.id, "base", service.slug);
+      assert.deepEqual(service.packages[0]!.price, SINGLE[service.slug as keyof typeof SINGLE], service.slug);
+      assert.ok(service.upgrades.length >= 3, `${service.slug} lists upgrades`);
+    } else if (service.billing === "unit") {
+      assert.deepEqual(service.packages.map((pack) => pack.id), ["one", "monthly"]);
+      assert.deepEqual(service.packages.map((pack) => pack.period), ["once", "month"]);
+    } else {
+      assert.deepEqual(service.packages.map((pack) => pack.id), ["payg", "monthly", "yearly"]);
+      assert.equal(service.packages[0]!.price, undefined, "pay as you go has no price of its own");
+      assert.equal(service.packages.filter((pack) => pack.featured).length, 1, service.slug);
+    }
     for (const slug of service.work) assert.ok(slugs.has(slug), `${service.slug} → ${slug}`);
   }
+  assert.equal(services.length, 6);
   const serviceSlugs = new Set(services.map((service) => service.slug));
   for (const item of work) {
     for (const slug of item.services) assert.ok(serviceSlugs.has(slug), `${item.slug} → ${slug}`);
@@ -106,8 +138,8 @@ test("the portfolio links to demos only, never to source code", () => {
   assert.doesNotMatch(systemPrompt(), /github\.com/);
 });
 
-test("the site never promises a fixed or listed price next to \"tailored to you\"", () => {
-  for (const lang of ["en", "id"] as const) assert.doesNotMatch(siteFor(lang).description, /fixed price|harga tetap/i);
+test("the site description does not contradict the published prices", () => {
+  for (const lang of ["en", "id"] as const) assert.doesNotMatch(siteFor(lang).description, /tailored to you|sesuai kebutuhan|on request/i);
 });
 
 test("only the site's own origin may call the chat API", () => {

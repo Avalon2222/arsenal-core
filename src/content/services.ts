@@ -1,10 +1,11 @@
+import { CARE, FIX_DAYS, REVISIONS, SINGLE, VIDEO } from "./pricing.ts";
+import type { Money } from "./pricing.ts";
 import { alwaysIncludedId, servicesId } from "./services.id.ts";
 
-export type Tier = "starter" | "growth" | "pro";
-
 export type Package = {
-  tier: Tier;
-  /** Tier label shown above the name: Starter / Growth / Pro, or the care plan names. */
+  /** Stable id, the same in both languages: "base" for a project service, "one"/"monthly" for videos, "payg"/"monthly"/"yearly" for care. */
+  id: string;
+  /** Small label above the name: "Start from", "Per video", "No subscription"... */
   label: string;
   name: string;
   /** Delivery time for projects, response time for care plans. */
@@ -12,6 +13,12 @@ export type Package = {
   bestFor: string;
   features: string[];
   featured?: boolean;
+  /** The published price. Left out when the package is free (pay as you go). */
+  price?: Money;
+  /** How often the price is paid. */
+  period: "once" | "month" | "year";
+  /** A short line under the price: "first month free", "from … per change". */
+  priceNote?: string;
 };
 
 export type Service = {
@@ -19,17 +26,21 @@ export type Service = {
   number: string;
   name: string;
   shortName: string;
-  icon: "browser" | "chat" | "chart" | "flow" | "shield";
+  icon: "browser" | "chat" | "chart" | "flow" | "shield" | "play";
   headline: { lead: string; em: string };
   tagline: string;
   summary: string;
   /** One-line Indonesian summary used by the assistant when a visitor writes in Indonesian. */
   summaryId: string;
-  billing: "project" | "monthly";
+  /** project: paid once per project; unit: paid per video; monthly: care after launch. */
+  billing: "project" | "unit" | "monthly";
   timeline: string;
   deliverables: { title: string; text: string }[];
   fit: string[];
+  /** One base package for a project service; the options for videos and care. */
   packages: Package[];
+  /** Things often added on top of the base package, each priced in the blueprint. */
+  upgrades: string[];
   faqs: { q: string; a: string }[];
   /** Slugs from content/work.ts that show this service in practice. */
   work: string[];
@@ -82,59 +93,29 @@ export const services: Service[] = [
     ],
     packages: [
       {
-        tier: "starter",
-        label: "Starter",
+        id: "base",
+        label: "Start from",
         name: "Landing page",
         meta: "3–5 working days",
-        bestFor: "One offer, one page, live this week.",
+        bestFor: "One page that sells one thing well, live this week.",
+        price: SINGLE.websites,
+        period: "once",
         features: [
           "One page with up to 6 sections",
           "Custom design and copy polish",
           "WhatsApp button and contact form",
           "SEO basics and social preview image",
-          "Domain and hosting setup",
-          "1 revision round",
-          "14 days of post-launch fixes",
-        ],
-      },
-      {
-        tier: "growth",
-        label: "Growth",
-        name: "Company profile",
-        meta: "7–10 working days",
-        bestFor: "A complete home for an established business.",
-        featured: true,
-        features: [
-          "Up to 6 pages",
-          "Custom design system",
-          "Blog or catalogue with up to 20 items",
-          "Search Console and Business Profile setup",
-          "Privacy-friendly analytics",
-          "2 revision rounds",
-          "30 days of post-launch fixes",
-        ],
-      },
-      {
-        tier: "pro",
-        label: "Pro",
-        name: "Custom build",
-        meta: "2–3 weeks",
-        bestFor: "Bilingual, integrated and ready to grow.",
-        features: [
-          "Up to 12 pages",
-          "English and Bahasa Indonesia",
-          "Content you can edit yourself",
-          "Integrations: booking, payment links, maps",
-          "Built-in FAQ assistant",
-          "3 revision rounds",
-          "30 days of post-launch fixes",
+          "Domain and hosting set up in your name",
+          `${REVISIONS.included} revision rounds, guaranteed`,
+          `${FIX_DAYS} days of free fixes after launch`,
         ],
       },
     ],
+    upgrades: ["More pages: a full company profile of up to 6 pages", "Blog or catalogue with up to 20 items", "English and Bahasa Indonesia", "Content you can edit yourself", "Booking, payment links or maps", "Search Console and Business Profile set up"],
     faqs: [
       {
         q: "Do you use WordPress or a page builder?",
-        a: "No. We write the site with a modern web framework, so it stays fast and has no plugins to patch every month. If you want to edit content yourself, the Pro package includes a simple editor.",
+        a: "No. We write the site with a modern web framework, so it stays fast and has no plugins to patch every month. If you want to edit content yourself, a simple editor is one of the upgrades.",
       },
       {
         q: "Can you write the text for us?",
@@ -198,52 +179,25 @@ export const services: Service[] = [
     ],
     packages: [
       {
-        tier: "starter",
-        label: "Starter",
+        id: "base",
+        label: "Start from",
         name: "Website assistant",
         meta: "4–6 working days",
         bestFor: "Your FAQ answered on your site, day and night.",
+        price: SINGLE["ai-chatbots"],
+        period: "once",
         features: [
           "Chat widget for your website",
           "Trained on up to 50 questions or pages",
           "Your tone of voice and brand colours",
           "Fallback to your contact channel",
           "Bahasa Indonesia and English",
-          "14 days of tuning",
-        ],
-      },
-      {
-        tier: "growth",
-        label: "Growth",
-        name: "WhatsApp + web",
-        meta: "10–14 working days",
-        bestFor: "Sell and support where your customers already are.",
-        featured: true,
-        features: [
-          "WhatsApp Business and website widget",
-          "Trained on up to 200 questions or pages",
-          "Lead and order capture to Google Sheets",
-          "Human handoff with notifications",
-          "Monthly conversation summary",
-          "30 days of tuning",
-        ],
-      },
-      {
-        tier: "pro",
-        label: "Pro",
-        name: "Connected assistant",
-        meta: "3–4 weeks",
-        bestFor: "Answers from live stock, orders and bookings.",
-        features: [
-          "Everything in Growth",
-          "Live data: stock, order status, bookings",
-          "Multi-step flows: quotes, bookings, reorders",
-          "Admin page to update its knowledge",
-          "Extra channel: Telegram or Discord",
-          "60 days of tuning",
+          `${REVISIONS.included} revision rounds, guaranteed`,
+          `${FIX_DAYS} days of tuning and free fixes`,
         ],
       },
     ],
+    upgrades: ["WhatsApp Business number sharing the same brain", "Lead and order capture to Google Sheets", "Human handoff with notifications", "Live data: stock, order status, bookings", "Multi-step flows: quotes, bookings, reorders", "Extra channel: Telegram or Discord"],
     faqs: [
       {
         q: "Will it make things up?",
@@ -259,7 +213,7 @@ export const services: Service[] = [
       },
       {
         q: "What happens when it cannot answer?",
-        a: "It tells the customer plainly and offers your contact channel. From the Growth package up, it also notifies you with the transcript so you can step in.",
+        a: "It tells the customer plainly and offers your contact channel. With the WhatsApp upgrade it also notifies you with the transcript so you can step in.",
       },
     ],
     work: ["tepi-kala", "sigap-wa", "telusur"],
@@ -310,52 +264,25 @@ export const services: Service[] = [
     ],
     packages: [
       {
-        tier: "starter",
-        label: "Starter",
+        id: "base",
+        label: "Start from",
         name: "Single view",
         meta: "4–6 working days",
         bestFor: "One source, one page, the essentials.",
+        price: SINGLE["data-dashboards"],
+        period: "once",
         features: [
           "1 data source",
           "1 page with up to 6 charts and KPIs",
           "Date and category filters",
           "Daily refresh",
           "Phone-friendly layout",
-          "14 days of post-launch fixes",
-        ],
-      },
-      {
-        tier: "growth",
-        label: "Growth",
-        name: "Operations dashboard",
-        meta: "8–12 working days",
-        bestFor: "Sales, stock and finance in one place.",
-        featured: true,
-        features: [
-          "Up to 3 data sources",
-          "Up to 4 pages",
-          "Automatic clean-up and refresh",
-          "Login for your team",
-          "Weekly summary by email",
-          "30 days of post-launch fixes",
-        ],
-      },
-      {
-        tier: "pro",
-        label: "Pro",
-        name: "Data platform",
-        meta: "3–4 weeks",
-        bestFor: "A proper pipeline behind the charts.",
-        features: [
-          "Central database and scheduled pipeline",
-          "Role-based access",
-          "Alerts when a number crosses a line",
-          "Sales or stock forecasts",
-          "Ask-your-data assistant",
-          "60 days of post-launch fixes",
+          `${REVISIONS.included} revision rounds, guaranteed`,
+          `${FIX_DAYS} days of free fixes after launch`,
         ],
       },
     ],
+    upgrades: ["More sources: POS, marketplace exports, a database", "Extra pages and a login for your team", "Weekly summary by email", "Alerts when a number crosses a line", "Sales or stock forecasts", "Ask-your-data assistant"],
     faqs: [
       {
         q: "Our data is a mess. Is that a problem?",
@@ -367,7 +294,7 @@ export const services: Service[] = [
       },
       {
         q: "Can we ask questions in plain language?",
-        a: "Yes, in the Pro package. You type a question in plain language and get the answer as a number or a chart, with the rows behind it so you can check.",
+        a: "Yes, as an upgrade. You type a question in plain language and get the answer as a number or a chart, with the rows behind it so you can check.",
       },
       {
         q: "Do we need Power BI or Tableau licences?",
@@ -422,52 +349,25 @@ export const services: Service[] = [
     ],
     packages: [
       {
-        tier: "starter",
-        label: "Starter",
+        id: "base",
+        label: "Start from",
         name: "One workflow",
         meta: "3–5 working days",
         bestFor: "Fix the single most annoying task.",
+        price: SINGLE.automation,
+        period: "once",
         features: [
           "1 automated workflow",
           "Up to 2 connected apps",
           "Runs on a schedule or a trigger",
           "Failure notifications",
           "Plain-language documentation",
-          "14 days of post-launch fixes",
-        ],
-      },
-      {
-        tier: "growth",
-        label: "Growth",
-        name: "Workflow pack",
-        meta: "8–12 working days",
-        bestFor: "Give an admin their mornings back.",
-        featured: true,
-        features: [
-          "Up to 4 workflows",
-          "Up to 5 connected apps",
-          "PDF invoices, receipts and quotes",
-          "Run log in Google Sheets",
-          "Staff walkthrough",
-          "30 days of post-launch fixes",
-        ],
-      },
-      {
-        tier: "pro",
-        label: "Pro",
-        name: "Operations suite",
-        meta: "3–4 weeks",
-        bestFor: "Back-office routines, end to end.",
-        features: [
-          "Up to 10 workflows",
-          "Custom integrations through APIs",
-          "Central status dashboard",
-          "Alerts by email or chat",
-          "Process mapping workshop",
-          "60 days of post-launch fixes",
+          `${REVISIONS.included} revision rounds, guaranteed`,
+          `${FIX_DAYS} days of free fixes after launch`,
         ],
       },
     ],
+    upgrades: ["More workflows and connected apps", "PDF invoices, receipts and quotes", "Run log in Google Sheets", "Custom integrations through APIs", "Central status dashboard", "Staff walkthrough"],
     faqs: [
       {
         q: "What can be automated?",
@@ -479,7 +379,7 @@ export const services: Service[] = [
       },
       {
         q: "What if an app changes and the automation breaks?",
-        a: "Failures trigger a notification instead of passing silently. Fixes are free during the post-launch window and covered afterwards by a care plan.",
+        a: `Failures trigger a notification instead of passing silently. Fixes are free for ${FIX_DAYS} days after launch and covered afterwards by a care plan, or paid per change.`,
       },
       {
         q: "Where do the automations run?",
@@ -489,18 +389,89 @@ export const services: Service[] = [
     work: ["ops-autopilot", "tilik-transfer", "tutur"],
   },
   {
-    slug: "care-plans",
+    slug: "promo-videos",
     number: "05",
-    name: "Monthly care",
+    name: "Promo videos",
+    shortName: "Videos",
+    icon: "play",
+    headline: { lead: "Short videos that stop", em: "the scroll." },
+    tagline: "Reels and TikToks for your business, made from your product, your place and your website.",
+    summary:
+      "Vertical videos for Instagram Reels and TikTok: a hook in the first second, a clear message, captions people can read without sound, and your website or WhatsApp at the end. One video when you need it, or three a month to keep your feed alive.",
+    summaryId: "Video pendek untuk Reels dan TikTok: hook di detik pertama, caption yang terbaca tanpa suara, dan ajakan ke website atau WhatsApp Anda.",
+    billing: "unit",
+    timeline: "3–5 working days per video",
+    deliverables: [
+      { title: "A hook that lands", text: "The first second decides whether anyone keeps watching. Each video opens with a question, a number or a moment that makes people stay." },
+      { title: "Your material, our edit", text: "Your photos, clips, screen recordings and products, cut to the beat with motion graphics in your brand colours." },
+      { title: "Readable without sound", text: "Most people watch on mute. Every line of narration is on screen, large enough for a phone." },
+      { title: "Made for both apps", text: "Vertical 9:16, under a minute, exported for Instagram Reels and TikTok, with a cover image and a caption." },
+      { title: "A clear next step", text: "Every video ends on your website, your WhatsApp or your offer, so attention turns into enquiries." },
+      { title: "Yours to reuse", text: "You receive the finished file and its cover. Post it, boost it or cut it for Stories." },
+    ],
+    fit: [
+      "Your feed has gone quiet, or every post is a static photo.",
+      "You have a new website, product or promo and want people to actually see it.",
+      "You want videos that look professional without hiring a crew or learning an editor.",
+    ],
+    packages: [
+      {
+        id: "one",
+        label: "Per video",
+        name: "One video",
+        meta: "3–5 working days",
+        bestFor: "A launch, a promo or a product that deserves its own video.",
+        price: VIDEO.one,
+        period: "once",
+        features: ["One vertical video, 15 to 60 seconds", "Script, edit, captions and music", "Cover image and caption text", "1 revision round", "Exported for Reels and TikTok"],
+      },
+      {
+        id: "monthly",
+        label: "Monthly",
+        name: `${VIDEO.monthly.videos} videos a month`,
+        meta: "One video every ten days or so",
+        bestFor: "Keep the feed alive without thinking about it.",
+        featured: true,
+        price: { regular: VIDEO.monthly.regular, launch: VIDEO.monthly.launch },
+        period: "month",
+        priceNote: "Cancel any time",
+        features: [`${VIDEO.monthly.videos} vertical videos every month`, "A monthly content plan agreed with you", "Script, edit, captions and music for each", "Cover images and caption text", "1 revision round per video"],
+      },
+    ],
+    upgrades: ["Filming on location in your city", "Voice-over in Bahasa Indonesia or English", "A landing page to send viewers to"],
+    faqs: [
+      {
+        q: "Do you film at our place?",
+        a: "The base price works from material you already have: photos, clips from your phone, screen recordings of your website. Filming on location is an upgrade we price in the blueprint, depending on where you are.",
+      },
+      {
+        q: "Who posts the video?",
+        a: "You do, from your own account, so the reach and the followers stay yours. You receive the file, a cover image and a caption ready to paste. If you are on a care plan, we can schedule it for you.",
+      },
+      {
+        q: "Can you add videos to a website package?",
+        a: "Yes. Videos can be added to Foundation, Pillar or Keystone, as a single video or as three a month, and the package builder shows the total straight away.",
+      },
+      {
+        q: "What about music rights?",
+        a: "We use music that is licensed for business use, or the libraries inside Instagram and TikTok at upload. We never use a track your account could be muted for.",
+      },
+    ],
+    work: [],
+  },
+  {
+    slug: "care-plans",
+    number: "06",
+    name: "Care after launch",
     shortName: "Care",
     icon: "shield",
     headline: { lead: "Launch day is not", em: "the last day." },
-    tagline: "Hosting, updates, backups and small changes, handled every month.",
+    tagline: "No subscription required. Pay per change, monthly, or once a year.",
     summary:
-      "Websites, chatbots and automations need looking after: updates, backups, a price that changed, a new product. A care plan makes all of that someone's job, and that someone built the thing.",
-    summaryId: "Perawatan bulanan: hosting, update, backup, dan perubahan kecil ditangani setiap bulan.",
+      "Websites, chatbots and automations need looking after: updates, backups, a price that changed, a new product. Every project comes with its first month of care free. After that you choose: pay only when you need something, a monthly plan, or one payment for the whole year. Nothing is charged automatically, and the work stays yours whatever you pick.",
+    summaryId: "Perawatan setelah launch tanpa langganan wajib: bayar per perubahan, bulanan, atau sekali setahun. Bulan pertama gratis.",
     billing: "monthly",
-    timeline: "Month to month",
+    timeline: "First month free",
     deliverables: [
       {
         title: "Kept online",
@@ -516,7 +487,7 @@ export const services: Service[] = [
       },
       {
         title: "Kept honest",
-        text: "From the Growth plan up, a short monthly report: what we did, how things performed, what we would do next.",
+        text: "A short note with every change and, on the yearly plan, a quarterly check-in: what we did, how things performed, what we would do next.",
       },
       {
         title: "A known response time",
@@ -524,7 +495,7 @@ export const services: Service[] = [
       },
       {
         title: "No lock-in",
-        text: "Cancel with 30 days' notice. Everything stays in your accounts either way.",
+        text: "No subscription is required. Stop a monthly plan any time, and everything stays in your accounts either way.",
       },
     ],
     fit: [
@@ -534,72 +505,80 @@ export const services: Service[] = [
     ],
     packages: [
       {
-        tier: "starter",
-        label: "Essential",
-        name: "Essential care",
+        id: "payg",
+        label: "No subscription",
+        name: "Pay as you go",
         meta: "Reply within 2 working days",
-        bestFor: "Keeps a small site safe and online.",
+        bestFor: "For owners who would rather pay only when something changes.",
+        period: "once",
+        priceNote: `From IDR ${CARE.payg.perChange.toLocaleString("en-GB")} per change`,
         features: [
-          "Hosting and SSL management",
-          "Uptime monitoring",
+          "Your site stays online and stays yours",
+          `Errors in our work fixed free for ${FIX_DAYS} days`,
+          "Changes on request, priced per change",
+          "Security updates when you ask",
+          "No monthly bill, ever",
+        ],
+      },
+      {
+        id: "monthly",
+        label: "Monthly",
+        name: "Monthly care",
+        meta: "Reply within 1 working day",
+        bestFor: "For sites, chatbots and dashboards that change often.",
+        price: { regular: CARE.monthly.price, launch: CARE.monthly.price },
+        period: "month",
+        priceNote: "First month free, cancel any time",
+        features: [
+          "Hosting, SSL and uptime looked after",
           "Security and dependency updates",
           "Monthly backup",
-          "1 hour of changes per month",
-          "Reply within 2 working days",
-        ],
-      },
-      {
-        tier: "growth",
-        label: "Growth",
-        name: "Growth care",
-        meta: "Reply within 1 working day",
-        bestFor: "For sites and chatbots that change often.",
-        featured: true,
-        features: [
-          "Everything in Essential",
-          "Weekly backups",
-          "3 hours of changes per month",
+          "Small changes every month: prices, photos, a new answer",
           "Chatbot knowledge updates",
-          "Monthly performance report",
-          "Reply within 1 working day",
+          "Cancel any time, nothing charged automatically",
         ],
       },
       {
-        tier: "pro",
-        label: "Priority",
-        name: "Priority care",
+        id: "yearly",
+        label: "Yearly",
+        name: "Done for a year",
         meta: "Same-day reply on working days",
-        bestFor: "When it is part of how you sell.",
+        bestFor: "Think about it once a year and let us handle the rest.",
+        featured: true,
+        price: { regular: CARE.yearly.price, launch: CARE.yearly.price },
+        period: "year",
+        priceNote: "Domain and hosting included",
         features: [
-          "Everything in Growth",
-          "Daily backups",
-          "8 hours of changes or new features",
-          "Quarterly planning call",
+          "Everything in Monthly care",
+          "A standard domain and hosting, paid by us",
+          "Weekly backups",
           "Priority bug fixes",
-          "Same-day reply on working days",
+          "Quarterly check-in call",
+          "About 30% cheaper than paying monthly",
         ],
       },
     ],
+    upgrades: [],
     faqs: [
       {
         q: "Is a care plan mandatory?",
-        a: "No. Every project is handed over complete, with the accounts in your name. A care plan is for owners who would rather not think about it.",
+        a: "No. Every project is handed over complete, with the accounts in your name, and the first month of care is free for everyone. After that you only pay if you choose a plan or ask for a change. Your website keeps running either way.",
       },
       {
-        q: "What counts as a change?",
-        a: "Anything that fits the monthly hours: text, images, prices, a new section, an extra chatbot answer, a tweak to a report. Bigger work gets its own fixed quote.",
+        q: "What does pay as you go mean?",
+        a: `No monthly bill. When you need something changed, you ask, we quote it per change, from IDR ${CARE.payg.perChange.toLocaleString("en-GB")}, and do it. Errors in our own work are fixed free for ${FIX_DAYS} days after launch regardless, and that never counts against your revision rounds.`,
       },
       {
-        q: "Do unused hours roll over?",
-        a: "Hours reset each month, which is what keeps the plans affordable. If you have a busy month coming, tell us and we will plan around it.",
+        q: "What is in the yearly plan?",
+        a: "One payment covers twelve months of care, a standard domain and hosting, weekly backups and priority fixes. It works out about 30% cheaper than paying monthly, and you think about it once a year.",
+      },
+      {
+        q: "Can I stop the monthly plan?",
+        a: "Yes, any time, and nothing is charged automatically: a plan only continues because you chose to continue. Everything stays in your accounts.",
       },
       {
         q: "Can you look after something you did not build?",
         a: "Usually, after a short review of how it was made. If it is too fragile to maintain responsibly, we will say so.",
-      },
-      {
-        q: "Is hosting included?",
-        a: "Managing it is. Most small sites sit comfortably in a free hosting tier. When a paid tier is needed, it is billed at cost with no markup.",
       },
     ],
     work: ["sela-coffee", "sigap-wa", "laris-board"],
@@ -607,6 +586,7 @@ export const services: Service[] = [
 ];
 
 export const projectServices = services.filter((service) => service.billing === "project");
+export const videoService = services.find((service) => service.billing === "unit")!;
 export const carePlans = services.find((service) => service.billing === "monthly")!;
 
 export function getService(slug: string): Service | undefined {
@@ -615,11 +595,12 @@ export function getService(slug: string): Service | undefined {
 
 /** Things every project package includes, whatever the tier. */
 export const alwaysIncluded = [
-  { title: "An agreed price, in writing", text: "The blueprint lists scope, price and date. No hourly meter running in the background." },
+  { title: "A published price, fixed in writing", text: "You see the price before you write to us. The blueprint repeats it with the scope and the date, and it does not move after that." },
   { title: "A private preview link", text: "You watch the work take shape from the first days instead of waiting for a big reveal." },
   { title: "Accounts in your name", text: "Domain, hosting, data and code belong to you from day one. Nothing is held hostage." },
   { title: "Handover you can follow", text: "A short written guide and a walkthrough call, in plain language." },
-  { title: "A fix window after launch", text: "Between 14 and 60 days, depending on the package, when anything we got wrong is fixed for free." },
+  { title: `${REVISIONS.included} revision rounds, guaranteed`, text: "Two rounds of changes are part of every project. Need more? Each extra round has a published price, so there is no surprise." },
+  { title: `${FIX_DAYS} days of free fixes`, text: "Anything we got wrong is fixed for free for two months after launch, and it never counts against your revisions." },
   { title: "Direct line to the builders", text: "You talk to the two people doing the work. Nobody relays messages." },
 ];
 
@@ -635,6 +616,7 @@ function translate(service: Service): Service {
     ...service,
     ...text,
     packages: service.packages.map((pack, index) => ({ ...pack, ...text.packages[index]! })),
+    upgrades: text.upgrades,
   };
 }
 
@@ -654,6 +636,10 @@ export function projectServicesFor(lang: Lang): Service[] {
 
 export function carePlansFor(lang: Lang): Service {
   return servicesFor(lang).find((service) => service.billing === "monthly")!;
+}
+
+export function videoServiceFor(lang: Lang): Service {
+  return servicesFor(lang).find((service) => service.billing === "unit")!;
 }
 
 export function alwaysIncludedFor(lang: Lang) {

@@ -11,7 +11,7 @@ import { COMPANY_EXPANSION, COMPANY_NAME, site } from "./site.ts";
 type Lang = "en" | "id";
 
 /** ISO date of the last check of the facts below. Shown on the page and used as the access date. */
-export const PROFILE_UPDATED = "2026-12-24";
+export const PROFILE_UPDATED = "2026-12-26";
 
 export type ProfileRef = {
   key: string;
@@ -30,10 +30,10 @@ const refText = {
     about: "About and founders",
     faq: "Frequently asked questions",
     work: "Work",
-    records: "Founding date and change history of the studio website, 18 to 24 December 2026",
+    records: "Founding date and change history of the studio website, 18 to 26 December 2026",
     recordsNote: "Studio records, not published separately.",
     servicePage: "Service page",
-    pricing: "Packages",
+    pricing: "Packages and prices",
     process: "How we work",
     privacy: "Privacy policy",
     pdpBy: "Republic of Indonesia",
@@ -47,10 +47,10 @@ const refText = {
     about: "Tentang dan pendiri",
     faq: "Pertanyaan yang sering diajukan",
     work: "Karya",
-    records: "Tanggal pendirian dan riwayat perubahan situs studio, 18 sampai 24 Desember 2026",
+    records: "Tanggal pendirian dan riwayat perubahan situs studio, 18 sampai 26 Desember 2026",
     recordsNote: "Catatan studio, tidak dipublikasikan terpisah.",
     servicePage: "Halaman layanan",
-    pricing: "Paket",
+    pricing: "Paket dan harga",
     process: "Cara kerja",
     privacy: "Kebijakan privasi",
     pdpBy: "Republik Indonesia",
@@ -236,20 +236,26 @@ const en: ProfileText = {
         iso: "2026-12-24",
         text: "Sekar Janji, a wedding organizer's website, is added. The website moves to its own domain, adfastones.com, and the earlier addresses redirect to it.",
       },
+      {
+        date: "26 December 2026",
+        iso: "2026-12-26",
+        text: "Prices return to the website: three packages named Foundation, Pillar and Keystone, a start-from price for every single service, and promo videos for Reels and TikTok as a fifth service. A package builder shows the total of any combination, and care after launch becomes optional with a free first month.",
+      },
     ],
   },
   services: {
-    intro: "The studio offers four project services and one monthly service. Each project service comes in three packages named Starter, Growth and Pro. The monthly care plans are named Essential, Growth and Priority.[^pricing]",
+    intro: "The studio offers five project services and care after launch. The four digital services and promo videos each have a published start-from price for a base scope, with upgrades priced per project. Three packages combine them: Foundation (website and dashboard), Pillar (adds an AI chatbot) and Keystone (adds automation). Care after launch comes as pay as you go, a monthly plan or a yearly plan.[^pricing]",
     columns: { service: "Service", covers: "What it covers", packages: "Packages", delivery: "Delivery time", projects: "Concept projects" },
     covers: {
       websites: "Company profiles, landing pages and catalogues, designed from scratch and tested on phones.",
       "ai-chatbots": "Assistants for WhatsApp or a website that answer from the client's own price list, catalogue and policies, and hand over to a person when needed.",
       "data-dashboards": "Dashboards for sales, stock and cash flow, fed by the spreadsheets and exports a business already has.",
       automation: "Scripts that run routine jobs on a schedule, such as reports, invoices, order recaps and stock alerts.",
-      "care-plans": "Hosting, updates, backups and small changes, handled every month.",
+      "promo-videos": "Short vertical videos for Instagram Reels and TikTok, made from the client's own material, one at a time or three a month.",
+      "care-plans": "Hosting, updates, backups and small changes after launch, paid per change, monthly or yearly.",
     },
     none: "Not applicable",
-    outro: "The website does not list prices. A client picks the closest package, and the price is agreed in writing before work begins.[^pricing]",
+    outro: "The website lists every price. The published figures are launch prices for the studio's first ten clients, shown next to the regular price, and the price a client approves in the blueprint is the one that applies.[^pricing]",
   },
   process: {
     intro: "The studio describes its process in four steps.[^process]",
@@ -257,15 +263,15 @@ const en: ProfileText = {
       { title: "Brief", when: "Day 0", text: "The client describes what is needed in a short call or a written brief." },
       { title: "Blueprint", when: "Day 1–2", text: "The studio sends one page stating what will be built, what it costs and when it ships. Work starts once the client approves it, and the price does not change after that." },
       { title: "Build", when: "From day 3", text: "A private preview link goes up early and is updated as the work lands. Feedback rounds are part of the schedule." },
-      { title: "Launch and care", when: "Launch", text: "The studio deploys, connects the client's domain and hands over every account with a short guide. Fixes are free during a post-launch window." },
+      { title: "Launch and care", when: "Launch", text: "The studio deploys, connects the client's domain and hands over every account with a short guide. Errors are fixed free for sixty days after launch." },
     ],
     termsIntro: "The published terms are the same for every project.",
     terms: [
       { term: "Payment", text: "50% to start and 50% on launch, by bank transfer in rupiah.[^faq]" },
       { term: "Third-party costs", text: "A domain, paid hosting, WhatsApp Business Platform charges and AI usage are billed at cost, with no markup.[^faq]" },
       { term: "Ownership", text: "Domain, hosting, data and source code are registered to the client.[^faq]" },
-      { term: "After launch", text: "A free fix window of 14 to 60 days, depending on the package.[^pricing]" },
-      { term: "Care plans", text: "Optional, billed monthly and cancellable with 30 days' notice.[^faq]" },
+      { term: "After launch", text: "Two revision rounds are guaranteed in every project, and errors in the studio's work are fixed free for sixty days.[^pricing]" },
+      { term: "Care plans", text: "Never required. The first month is free; after that a client pays per change, per month with no notice period, or once a year.[^faq]" },
     ],
   },
   principles: {
@@ -401,20 +407,26 @@ const id: ProfileText = {
         iso: "2026-12-24",
         text: "Sekar Janji, website wedding organizer, ditambahkan. Situs pindah ke domain sendiri, adfastones.com, dan alamat-alamat sebelumnya dialihkan ke sana.",
       },
+      {
+        date: "26 Desember 2026",
+        iso: "2026-12-26",
+        text: "Harga kembali ke situs: tiga paket bernama Foundation, Pillar, dan Keystone, harga mulai dari untuk setiap layanan satuan, dan video promosi untuk Reels dan TikTok sebagai layanan kelima. Penyusun paket menampilkan total dari kombinasi apa pun, dan perawatan setelah launch menjadi opsional dengan bulan pertama gratis.",
+      },
     ],
   },
   services: {
-    intro: "Studio ini menawarkan empat layanan proyek dan satu layanan bulanan. Setiap layanan proyek punya tiga paket bernama Starter, Growth, dan Pro. Paket perawatan bulanan bernama Essential, Growth, dan Priority.[^pricing]",
+    intro: "Studio ini menawarkan lima layanan proyek dan perawatan setelah launch. Empat layanan digital dan video promosi masing-masing punya harga mulai dari yang tertera untuk scope dasar, dengan upgrade yang dihitung per proyek. Tiga paket menggabungkannya: Foundation (website dan dashboard), Pillar (ditambah chatbot AI), dan Keystone (ditambah otomasi). Perawatan setelah launch tersedia tanpa langganan, bulanan, atau tahunan.[^pricing]",
     columns: { service: "Layanan", covers: "Cakupan", packages: "Paket", delivery: "Waktu pengerjaan", projects: "Proyek konsep" },
     covers: {
       websites: "Company profile, landing page, dan katalog yang didesain dari nol dan diuji di HP.",
       "ai-chatbots": "Asisten untuk WhatsApp atau website yang menjawab dari daftar harga, katalog, dan kebijakan milik klien, lalu mengalihkan ke manusia saat diperlukan.",
       "data-dashboards": "Dashboard penjualan, stok, dan arus kas yang diisi dari spreadsheet dan ekspor data yang sudah dimiliki bisnis.",
       automation: "Skrip yang menjalankan pekerjaan rutin sesuai jadwal, seperti laporan, invoice, rekap order, dan peringatan stok.",
-      "care-plans": "Hosting, update, backup, dan perubahan kecil yang diurus setiap bulan.",
+      "promo-videos": "Video vertikal pendek untuk Instagram Reels dan TikTok, dibuat dari bahan milik klien, satu per satu atau tiga per bulan.",
+      "care-plans": "Hosting, update, backup, dan perubahan kecil setelah launch, dibayar per perubahan, bulanan, atau tahunan.",
     },
     none: "Tidak berlaku",
-    outro: "Situs tidak mencantumkan harga. Klien memilih paket yang paling mendekati kebutuhannya, lalu harga disepakati secara tertulis sebelum pekerjaan dimulai.[^pricing]",
+    outro: "Situs mencantumkan semua harganya. Angka yang dipublikasikan adalah harga launching untuk sepuluh klien pertama studio, ditampilkan di samping harga normalnya, dan harga yang disetujui klien di blueprint adalah yang berlaku.[^pricing]",
   },
   process: {
     intro: "Studio menjelaskan prosesnya dalam empat langkah.[^process]",
@@ -422,15 +434,15 @@ const id: ProfileText = {
       { title: "Brief", when: "Hari 0", text: "Klien menceritakan kebutuhannya lewat telepon singkat atau brief tertulis." },
       { title: "Blueprint", when: "Hari 1–2", text: "Studio mengirim satu halaman berisi apa yang dibangun, berapa biayanya, dan kapan selesai. Pekerjaan dimulai setelah klien setuju, dan sejak itu harganya tidak berubah." },
       { title: "Build", when: "Mulai hari 3", text: "Link preview pribadi tersedia sejak awal dan terus diperbarui seiring pekerjaan. Putaran feedback sudah masuk jadwal." },
-      { title: "Launch dan perawatan", when: "Launch", text: "Studio melakukan deploy, menyambungkan domain klien, dan menyerahkan semua akun beserta panduan singkat. Perbaikan gratis selama masa setelah launch." },
+      { title: "Launch dan perawatan", when: "Launch", text: "Studio melakukan deploy, menyambungkan domain klien, dan menyerahkan semua akun beserta panduan singkat. Kesalahan diperbaiki gratis selama enam puluh hari setelah launch." },
     ],
     termsIntro: "Ketentuan yang dipublikasikan berlaku sama untuk semua proyek.",
     terms: [
       { term: "Pembayaran", text: "50% di awal dan 50% saat launch, lewat transfer bank dalam rupiah.[^faq]" },
       { term: "Biaya pihak ketiga", text: "Domain, hosting berbayar, biaya WhatsApp Business Platform, dan pemakaian AI ditagih sesuai biaya asli, tanpa markup.[^faq]" },
       { term: "Kepemilikan", text: "Domain, hosting, data, dan source code terdaftar atas nama klien.[^faq]" },
-      { term: "Setelah launch", text: "Masa perbaikan gratis 14 sampai 60 hari, tergantung paket.[^pricing]" },
-      { term: "Paket perawatan", text: "Opsional, ditagih bulanan, dan bisa dihentikan dengan pemberitahuan 30 hari.[^faq]" },
+      { term: "Setelah launch", text: "Dua putaran revisi dijamin di setiap proyek, dan kesalahan dari pekerjaan studio diperbaiki gratis selama enam puluh hari.[^pricing]" },
+      { term: "Paket perawatan", text: "Tidak pernah wajib. Bulan pertama gratis; setelah itu klien membayar per perubahan, per bulan tanpa masa pemberitahuan, atau sekali setahun.[^faq]" },
     ],
   },
   principles: {

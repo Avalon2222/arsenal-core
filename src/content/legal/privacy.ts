@@ -49,7 +49,7 @@ const en: LegalDoc = {
             {
               title: "A project brief",
               rows: [
-                { term: "Data", text: "Your name, your email address or WhatsApp number, the services, package and timeline you pick, what you write about the project and, if you add it, your business name. We also store the language, the country, the page you sent it from the site that led you here, and, if you were signed in, a link to your account. Nothing leaves your browser until you press Send." },
+                { term: "Data", text: "Your name, your email address or WhatsApp number, the services, package, options and timeline you pick, the estimate the package builder shows for them, what you write about the project and, if you add it, your business name. We also store the language, the country, the page you sent it from the site that led you here, and, if you were signed in, a link to your account. Nothing leaves your browser until you press Send." },
                 { term: "Purpose", text: "To reply, to understand what you need, and to prepare a proposal." },
                 { term: "Legal basis", text: "Steps taken at your request before a contract, and your consent on the form." },
                 { term: "Kept", text: "Until 24 months after the last change, if it does not become a project. If it does, it becomes part of the project records below." },
@@ -371,7 +371,7 @@ const id: LegalDoc = {
             {
               title: "Brief proyek",
               rows: [
-                { term: "Data", text: "Nama, alamat email atau nomor WhatsApp, layanan, paket, dan waktu yang Anda pilih, cerita tentang proyeknya, dan nama bisnis kalau Anda isi. Kami juga menyimpan bahasa, negara, halaman tempat brief dikirim, situs yang membawa Anda ke sini, dan kaitan ke akun Anda kalau Anda sedang masuk. Tidak ada yang keluar dari browser sebelum Anda menekan Kirim." },
+                { term: "Data", text: "Nama, alamat email atau nomor WhatsApp, layanan, paket, pilihan, dan waktu yang Anda pilih, perkiraan harga yang ditampilkan penyusun paket untuk pilihan itu, cerita tentang proyeknya, dan nama bisnis kalau Anda isi. Kami juga menyimpan bahasa, negara, halaman tempat brief dikirim, situs yang membawa Anda ke sini, dan kaitan ke akun Anda kalau Anda sedang masuk. Tidak ada yang keluar dari browser sebelum Anda menekan Kirim." },
                 { term: "Tujuan", text: "Membalas Anda, memahami kebutuhannya, dan menyiapkan penawaran." },
                 { term: "Dasar hukum", text: "Langkah sebelum perjanjian atas permintaan Anda, dan persetujuan Anda di formulir." },
                 { term: "Disimpan", text: "Sampai 24 bulan setelah perubahan terakhir, kalau tidak menjadi proyek. Kalau menjadi proyek, brief masuk ke catatan proyek di bawah." },

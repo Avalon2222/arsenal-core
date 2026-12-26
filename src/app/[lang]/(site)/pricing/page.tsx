@@ -4,11 +4,11 @@ import { CtaBand } from "@/components/CtaBand";
 import { FaqList, FaqSchema } from "@/components/Faq";
 import { Icon } from "@/components/Icon";
 import { PageHero } from "@/components/PageHero";
-import { PackageCards, PricingTiers } from "@/components/Pricing";
-import { PricingTabs } from "@/components/PricingTabs";
+import { Bundles, PackageCards, SingleServices } from "@/components/Pricing";
 import { SectionHead } from "@/components/SectionHead";
 import { generalFaqsFor } from "@/content/faq";
-import { alwaysIncludedFor, carePlansFor, projectServicesFor } from "@/content/services";
+import { formatIdr, LAUNCH_CLIENTS, pricingFor, REVISIONS } from "@/content/pricing";
+import { alwaysIncludedFor, carePlansFor, videoServiceFor } from "@/content/services";
 import { site } from "@/content/site";
 import { localize } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
@@ -16,59 +16,68 @@ import { pageMeta } from "@/lib/meta";
 
 const text = {
   en: {
-    title: "Packages",
-    description: "Three package sizes for websites, AI chatbots, dashboards and automation, plus monthly care plans. Tell us what you need and we price it to fit.",
-    h1: "Three sizes.",
-    h1em: "One price that fits you.",
-    lead: "No hourly rates and no one-size price tag. Pick the package closest to what you need, contact us, and after a short, free conversation you get your price in writing before work begins.",
+    title: "Packages & prices",
+    description: `Three packages, four single services, promo videos and care after launch, every price published. Launch prices for the first ${LAUNCH_CLIENTS} clients.`,
+    h1: "Every price, in the open.",
+    h1em: "Pick a package or build your own.",
+    lead: `No hourly rates and no "contact us for a quote". Three packages and four single services, each with a published price, plus videos and care after launch. Mix them in the package builder and the total updates as you go.`,
     seePackages: "See the packages",
-    quote: "Contact us",
-    glanceLabel: "At a glance",
-    glanceTitle: "Four services, three sizes each.",
-    glanceSub: "Starter solves one clear problem. Growth suits most established businesses. Pro connects to the rest of your operation.",
-    packagesLabel: "Packages",
-    packagesTitle: "What each package includes.",
-    packagesSub: "Choose a service to see its three packages side by side.",
-    packagesNote: `Every price is agreed with you first and written into your blueprint. Payment is ${site.terms.deposit}. Third-party costs such as a domain, paid hosting, WhatsApp Business Platform charges or AI usage are billed at cost.`,
-    careLabel: "Monthly care",
-    careTitle: "Then keep it running.",
-    careLink: "How care plans work",
-    careSub: `Optional, month to month, and cancellable with ${site.terms.carePlanNotice}' notice. Hosting, updates, backups and small changes become our job.`,
+    build: "Build my own package",
+    bundlesLabel: "Packages",
+    bundlesTitle: "Three packages. One price each.",
+    bundlesSub: `Each package holds the base scope of the services it names, two guaranteed revision rounds and sixty days of free fixes. The crossed-out figure is the regular price; the launch price is for our first ${LAUNCH_CLIENTS} clients.`,
+    singleLabel: "Single services",
+    singleTitle: "Or just the one thing you need.",
+    singleSub: "Every service can be bought on its own at a start-from price for its base scope. Anything beyond that is priced in your blueprint before work begins.",
+    videoLabel: "Promo videos",
+    videoTitle: "Videos for Reels and TikTok.",
+    videoLink: "How the video service works",
+    videoSub: "Add them to any package, or order them alone: one video when you need it, or three a month to keep your feed alive.",
+    careLabel: "After launch",
+    careTitle: "Care, only if you want it.",
+    careLink: "How care works",
+    careSub: "No subscription is required and the website stays yours. The first month is free for everyone; after that you pay per change, per month, or once a year.",
     includedLabel: "Always included",
     includedTitle: "In every package, whatever the size.",
     faqLabel: "Questions",
     faqTitle: "Questions, answered plainly.",
-    bandTitle: "Something that does not fit a box?",
-    bandEm: "Even better, let's talk.",
-    bandSub: "Combine services, trim a package or describe something else entirely. We work out the price together, then fix it in writing.",
+    bandTitle: "Want it exactly your way?",
+    bandEm: "Build the package yourself.",
+    bandSub: `Pick a package or single services, add videos and care, and see the total before you write a word. The brief you send arrives with your choices attached. Extra revision rounds are ${formatIdr(REVISIONS.extra, "en")} each.`,
+    bandCta: "Open the package builder",
+    payment: `Payment is ${site.terms.deposit}.`,
   },
   id: {
-    title: "Paket",
-    description: "Tiga ukuran paket untuk website, chatbot AI, dashboard, dan otomasi, plus paket perawatan bulanan. Ceritakan kebutuhan Anda, harganya kami sesuaikan.",
-    h1: "Tiga ukuran.",
-    h1em: "Satu harga yang pas untuk Anda.",
-    lead: "Tanpa tarif per jam dan tanpa label harga yang dipukul rata. Pilih paket yang paling mendekati kebutuhan Anda, hubungi kami, dan setelah ngobrol singkat (gratis) Anda menerima harganya secara tertulis sebelum pekerjaan dimulai.",
+    title: "Paket & harga",
+    description: `Tiga paket, empat layanan satuan, video promosi, dan perawatan setelah launch, semua harganya terbuka. Harga launching untuk ${LAUNCH_CLIENTS} klien pertama.`,
+    h1: "Semua harga, terbuka.",
+    h1em: "Pilih paket atau susun sendiri.",
+    lead: `Tanpa tarif per jam dan tanpa "hubungi kami untuk penawaran". Tiga paket dan empat layanan satuan dengan harga yang tertera, plus video dan perawatan setelah launch. Padukan di penyusun paket, totalnya langsung terlihat.`,
     seePackages: "Lihat paketnya",
-    quote: "Hubungi kami",
-    glanceLabel: "Sekilas",
-    glanceTitle: "Empat layanan, masing-masing tiga ukuran.",
-    glanceSub: "Starter menyelesaikan satu masalah yang jelas. Growth cocok untuk kebanyakan bisnis yang sudah berjalan. Pro tersambung ke seluruh operasional Anda.",
-    packagesLabel: "Paket",
-    packagesTitle: "Isi setiap paket.",
-    packagesSub: "Pilih layanan untuk melihat tiga paketnya berdampingan.",
-    packagesNote:
-      "Setiap harga disepakati bersama Anda dulu dan ditulis di blueprint. Pembayaran 50% di awal dan 50% saat launch. Biaya pihak ketiga seperti domain, hosting berbayar, biaya WhatsApp Business Platform, atau pemakaian AI ditagih sesuai biaya asli.",
-    careLabel: "Perawatan bulanan",
-    careTitle: "Lalu biarkan tetap berjalan.",
-    careLink: "Cara kerja paket perawatan",
-    careSub: "Opsional, bulanan, dan bisa dihentikan dengan pemberitahuan 30 hari. Hosting, update, backup, dan perubahan kecil jadi urusan kami.",
+    build: "Susun paket sendiri",
+    bundlesLabel: "Paket",
+    bundlesTitle: "Tiga paket. Satu harga tiap paket.",
+    bundlesSub: `Setiap paket berisi scope dasar dari layanan yang disebutnya, dua putaran revisi yang dijamin, dan enam puluh hari perbaikan gratis. Angka yang dicoret adalah harga normal; harga launching berlaku untuk ${LAUNCH_CLIENTS} klien pertama.`,
+    singleLabel: "Layanan satuan",
+    singleTitle: "Atau cukup satu yang Anda butuhkan.",
+    singleSub: "Setiap layanan bisa dibeli sendiri dengan harga mulai dari untuk scope dasarnya. Yang di luar itu dihitung di blueprint sebelum pekerjaan dimulai.",
+    videoLabel: "Video promosi",
+    videoTitle: "Video untuk Reels dan TikTok.",
+    videoLink: "Cara kerja layanan video",
+    videoSub: "Tambahkan ke paket mana pun, atau pesan sendiri: satu video saat butuh, atau tiga per bulan supaya feed tetap hidup.",
+    careLabel: "Setelah launch",
+    careTitle: "Perawatan, hanya kalau Anda mau.",
+    careLink: "Cara kerja perawatan",
+    careSub: "Tanpa langganan wajib, dan website tetap milik Anda. Bulan pertama gratis untuk semua; setelah itu bayar per perubahan, per bulan, atau sekali setahun.",
     includedLabel: "Selalu termasuk",
     includedTitle: "Di setiap paket, apa pun ukurannya.",
     faqLabel: "Pertanyaan",
     faqTitle: "Pertanyaan, dijawab apa adanya.",
-    bandTitle: "Kebutuhan Anda tidak masuk paket mana pun?",
-    bandEm: "Justru mari ngobrol.",
-    bandSub: "Gabungkan layanan, kurangi isi paket, atau ceritakan kebutuhan yang sama sekali berbeda. Harganya kita tentukan bersama, lalu dikunci secara tertulis.",
+    bandTitle: "Mau persis sesuai kebutuhan?",
+    bandEm: "Susun paketnya sendiri.",
+    bandSub: `Pilih paket atau layanan satuan, tambahkan video dan perawatan, lalu lihat totalnya sebelum menulis sepatah kata pun. Brief yang Anda kirim datang bersama pilihan Anda. Putaran revisi tambahan ${formatIdr(REVISIONS.extra, "id")} per putaran.`,
+    bandCta: "Buka penyusun paket",
+    payment: "Pembayaran 50% di awal dan 50% saat launch.",
   },
 };
 
@@ -80,8 +89,10 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function PricingPage() {
   const lang = await getLang();
   const t = text[lang];
-  const faqs = generalFaqsFor(lang).slice(0, 5);
+  const p = pricingFor(lang);
+  const faqs = generalFaqsFor(lang).slice(0, 7);
   const carePlans = carePlansFor(lang);
+  const video = videoServiceFor(lang);
   return (
     <>
       <FaqSchema items={faqs} />
@@ -100,37 +111,60 @@ export default async function PricingPage() {
             {t.seePackages}
             <Icon name="arrow-down" />
           </a>
-          <Link className="btn" href={localize(lang, "/#contact")}>
-            {t.quote}
+          <Link className="btn" href={localize(lang, "/build")}>
+            <Icon name="sliders" />
+            {t.build}
           </Link>
         </div>
       </PageHero>
 
-      <section className="section" aria-labelledby="overview-title">
+      <section className="section" id="packages" aria-labelledby="bundles-title">
         <div className="wrap">
-          <SectionHead number="01" label={t.glanceLabel} id="overview-title" title={t.glanceTitle}>
-            {t.glanceSub}
+          <SectionHead number="01" label={t.bundlesLabel} id="bundles-title" title={t.bundlesTitle}>
+            {t.bundlesSub}
           </SectionHead>
-          <PricingTiers />
+          <Bundles />
         </div>
       </section>
 
-      <section className="section section-alt" id="packages" aria-labelledby="packages-title">
+      <section className="section section-alt" id="single" aria-labelledby="single-title">
         <div className="wrap">
-          <SectionHead number="02" label={t.packagesLabel} id="packages-title" title={t.packagesTitle}>
-            {t.packagesSub}
+          <SectionHead number="02" label={t.singleLabel} id="single-title" title={t.singleTitle}>
+            {t.singleSub}
           </SectionHead>
-          <div className="reveal">
-            <PricingTabs tabs={projectServicesFor(lang).map((service) => ({ slug: service.slug, label: service.shortName, panel: <PackageCards service={service} /> }))} />
-          </div>
-          <p className="pack-note reveal">{t.packagesNote}</p>
+          <SingleServices />
+          <p className="pack-note reveal">
+            {p.revisions}. {p.extraRevision}. {p.fixes}.
+          </p>
         </div>
       </section>
 
-      <section className="section" id="care" aria-labelledby="care-title">
+      <section className="section" id="video" aria-labelledby="video-title">
         <div className="wrap">
           <SectionHead
             number="03"
+            label={t.videoLabel}
+            id="video-title"
+            title={t.videoTitle}
+            aside={
+              <Link className="text-link reveal" href={localize(lang, `/services/${video.slug}`)}>
+                {t.videoLink}
+                <Icon name="arrow" />
+              </Link>
+            }
+          >
+            {t.videoSub}
+          </SectionHead>
+          <div className="reveal">
+            <PackageCards service={video} />
+          </div>
+        </div>
+      </section>
+
+      <section className="section section-alt" id="care" aria-labelledby="care-title">
+        <div className="wrap">
+          <SectionHead
+            number="04"
             label={t.careLabel}
             id="care-title"
             title={t.careTitle}
@@ -146,12 +180,15 @@ export default async function PricingPage() {
           <div className="reveal">
             <PackageCards service={carePlans} />
           </div>
+          <p className="pack-note reveal">
+            {p.firstMonthFree} {p.thirdPartyYearly}
+          </p>
         </div>
       </section>
 
-      <section className="section section-alt" aria-labelledby="included-title">
+      <section className="section" aria-labelledby="included-title">
         <div className="wrap">
-          <SectionHead number="04" label={t.includedLabel} id="included-title" title={t.includedTitle} />
+          <SectionHead number="05" label={t.includedLabel} id="included-title" title={t.includedTitle} />
           <div className="features reveal">
             {alwaysIncludedFor(lang).map((item, index) => (
               <div key={item.title} className="feature">
@@ -161,18 +198,22 @@ export default async function PricingPage() {
               </div>
             ))}
           </div>
+          <p className="pack-note reveal">
+            {t.payment} {p.thirdParty}
+          </p>
         </div>
       </section>
 
-      <section className="section" aria-labelledby="faq-title">
+      <section className="section section-alt" aria-labelledby="faq-title">
         <div className="wrap split">
-          <SectionHead number="05" label={t.faqLabel} id="faq-title" title={t.faqTitle} />
+          <SectionHead number="06" label={t.faqLabel} id="faq-title" title={t.faqTitle} />
           <FaqList items={faqs} />
         </div>
       </section>
 
       <CtaBand
-        cta={t.quote}
+        href="/build"
+        cta={t.bandCta}
         title={
           <>
             {t.bandTitle} <em>{t.bandEm}</em>

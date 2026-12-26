@@ -1835,11 +1835,177 @@ a.shot:hover,
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.pack-quote b {
-  font-size: clamp(1.7rem, 2.6vw, 2rem);
-  font-style: italic;
+.pack-was {
+  display: block;
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--dim);
+  text-decoration-color: rgba(255, 255, 255, 0.45);
+}
+.pack-was + b {
+  margin-top: 2px;
+}
+.pack-launch {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-style: normal;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   color: var(--gold);
-  white-space: normal;
+}
+.pack-free {
+  color: var(--gold);
+}
+.pack-sub {
+  display: block;
+  margin-top: 12px;
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--muted);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 3px;
+  transition: color 0.2s;
+}
+.pack-sub:hover {
+  color: var(--gold);
+}
+@media (min-width: 640px) and (max-width: 899px) {
+  .packs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 900px) {
+  .packs-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 780px;
+  }
+}
+@media (min-width: 1100px) {
+  .packs-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.packs-4 .pack {
+  padding: 24px 20px 20px;
+}
+.packs-4 .pack h3 {
+  font-size: 1.35rem;
+}
+.packs-4 .pack-price b {
+  font-size: clamp(1.6rem, 2vw, 1.85rem);
+}
+.pack-single .pack-tier {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pack-single .pack-tier .ic {
+  width: 15px;
+  height: 15px;
+}
+.tier-plain span {
+  color: var(--muted);
+}
+.pack-pair {
+  display: grid;
+  gap: 24px;
+}
+@media (min-width: 980px) {
+  .pack-pair {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+  }
+  .pack-pair .packs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.upgrades {
+  padding: 26px 24px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 16px;
+}
+.upgrades .checks {
+  margin: 16px 0 12px;
+}
+.upgrades .checks .ic {
+  color: var(--muted);
+}
+.upgrades-note {
+  font-size: 13px;
+  color: var(--dim);
+}
+.in-bundles {
+  margin: 20px 0 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+.in-bundles ul {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.in-bundles li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14.5px;
+}
+.in-bundles li a {
+  font-weight: 500;
+  color: var(--text);
+}
+.in-bundles li a:hover {
+  color: var(--gold);
+}
+.in-bundles li span {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.in-bundles li s {
+  margin-right: 6px;
+  font-size: 13px;
+  color: var(--dim);
+}
+.in-bundles + .upgrades-note {
+  margin-bottom: 18px;
+}
+.brief-selection-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--gold-line);
+  border-radius: 12px;
+  background: var(--gold-soft);
+}
+.brief-selection-box > div {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.brief-selection-box b {
+  font-weight: 500;
+}
+.brief-selection-box span {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.brief-hint {
+  margin-top: 10px;
+  font-size: 13.5px;
+}
+.brief-hint a {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .pack-price b span {
   font-family: var(--sans);

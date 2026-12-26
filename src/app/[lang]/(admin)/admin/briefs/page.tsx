@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BriefRow } from "@/components/admin/BriefRow";
 import { PageHead } from "@/components/admin/PageHead";
 import { adminText } from "@/components/admin/text";
+import { formatIdr } from "@/content/pricing";
 import { briefCounts, isBriefStatus, listBriefs } from "@/lib/analytics/queries";
 import { localize } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
@@ -16,6 +17,10 @@ export default async function BriefsPage({ searchParams }: PageProps<"/[lang]/ad
   const status = isBriefStatus(params.status) ? params.status : "all";
   const [briefs, counts] = await Promise.all([listBriefs({ status }), briefCounts()]);
   const path = localize(lang, "/admin/briefs");
+  // What the listed briefs add up to at the published one-off prices, open ones and won ones apart.
+  const sum = (keep: (status: string) => boolean) => briefs.filter((brief) => brief.estimate && keep(brief.status)).reduce((total, brief) => total + (brief.estimate?.once ?? 0), 0);
+  const openTotal = sum((status) => status === "new" || status === "contacted" || status === "quoted");
+  const wonTotal = sum((status) => status === "won");
   return (
     <>
       <PageHead title={t.title} lead={t.lead} />
@@ -26,6 +31,21 @@ export default async function BriefsPage({ searchParams }: PageProps<"/[lang]/ad
           </Link>
         ))}
       </nav>
+      {openTotal || wonTotal ? (
+        <p className="briefs-pipeline">
+          {openTotal ? (
+            <span>
+              {t.open}: <b>{formatIdr(openTotal, lang)}</b>
+            </span>
+          ) : null}
+          {wonTotal ? (
+            <span>
+              {t.wonTotal}: <b>{formatIdr(wonTotal, lang)}</b>
+            </span>
+          ) : null}
+          <small>{t.estimateHint}</small>
+        </p>
+      ) : null}
       {briefs.length ? (
         <div className="briefs-list">
           {briefs.map((brief, index) => (

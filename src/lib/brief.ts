@@ -10,6 +10,9 @@
  * 2. FormSubmit otherwise (no key needed, already activated for the studio inbox, but slow).
  */
 
+import { quote, quoteTotals, readSelection, selectionLines, selectionTitle } from "../content/pricing.ts";
+import type { Selection } from "../content/pricing.ts";
+
 /** FormSubmit can take close to a minute to answer. */
 export const SEND_TIMEOUT_MS = 60_000;
 
@@ -55,6 +58,8 @@ export type BriefInput = {
   timeline: string;
   details: string;
   lang: "en" | "id";
+  /** The package put together in the builder, or the bundle ticked on the form. Null when none was chosen. */
+  selection: Selection | null;
 };
 
 const LIMITS = { name: 120, business: 160, reach: 160, service: 80, pack: 40, timeline: 80, details: 4000 };
@@ -77,6 +82,7 @@ export function readBrief(payload: unknown): BriefInput | null {
     timeline: text(raw.timeline, LIMITS.timeline),
     details: text(raw.details, LIMITS.details),
     lang: raw.lang === "id" ? "id" : "en",
+    selection: readSelection(raw.selection),
   };
   if (!brief.name || !brief.reach || brief.details.length < 10) return null;
   return brief;
@@ -96,11 +102,15 @@ export function briefFields(brief: BriefInput, companyName: string): Record<stri
     Business: brief.business || "-",
     Contact: brief.reach,
     Services: brief.services.join(", ") || "Not sure yet",
-    Package: brief.pack || "-",
+    Package: brief.selection ? selectionTitle(brief.selection, brief.lang) : brief.pack || "-",
     Timeline: brief.timeline || "-",
     Brief: brief.details,
     Language: brief.lang === "id" ? "Bahasa Indonesia" : "English",
   };
+  if (brief.selection) {
+    fields.Estimate = quoteTotals(quote(brief.selection), brief.lang);
+    fields.Selection = selectionLines(brief.selection, brief.lang).join(" | ");
+  }
   if (looksLikeEmail(brief.reach)) fields._replyto = brief.reach;
   return fields;
 }

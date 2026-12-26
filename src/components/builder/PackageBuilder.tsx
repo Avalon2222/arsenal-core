@@ -1,0 +1,483 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { BUNDLES, CARE, EMPTY_SELECTION, LAUNCH_CLIENTS, formatIdr, formatIdrShort, getBundle, isEmptySelection, lineName, normalizeSelection, pricingFor, quote, SINGLE, selectedServices, selectionLines, selectionTitle, selectionToParams, VIDEO } from "@/content/pricing";
+import type { BundleId, CareId, Selection, SingleId, VideoId } from "@/content/pricing";
+import type { ContactChannel } from "@/content/site";
+import { whatsappLink } from "@/content/site";
+import type { BuilderData } from "@/lib/builder";
+import { track } from "@/lib/track";
+import { BriefBuilder } from "../BriefBuilder";
+import { Icon } from "../Icon";
+import { useLang } from "../LangProvider";
+import { SectionHead } from "../SectionHead";
+
+const TEXT = {
+  en: {
+    steps: ["Start with a package", "Single services", "Promo videos", "After launch"],
+    stepSubs: ["Each package holds the base scope of the services it names. Or skip this and pick services one by one.", "Add any service on its own. Services already in your package are ticked for you.", "Short vertical videos for Instagram Reels and TikTok, made from your material.", "The first month of care is free for everyone. After that, pick what suits you. Nothing is charged automatically."],
+    noBundle: "No package",
+    noBundleSub: "Pick single services below instead.",
+    included: "Included",
+    inBundle: "In your package",
+    noVideo: "No videos for now",
+    noVideoSub: "You can always add them later.",
+    perVideo: "per video",
+    summary: "Your package",
+    empty: "Pick a package or a service to see the total.",
+    onceTotal: "One-time total",
+    regular: "Regular price",
+    saving: "You save",
+    launch: `Launch price, first ${LAUNCH_CLIENTS} clients`,
+    perMonth: "per month",
+    perYear: "per year",
+    firstMonth: "First month free",
+    notes: ["2 revision rounds guaranteed, extra rounds priced", "Errors in our work fixed free for 60 days", "Domain, hosting, WhatsApp and AI usage at cost"],
+    continueBrief: "Continue to the brief",
+    whatsapp: "Ask on WhatsApp",
+    copy: "Copy link to this package",
+    copied: "Link copied.",
+    reset: "Start over",
+    details: "Details",
+    hide: "Hide",
+    briefLabel: "The brief",
+    briefTitle: "Send it as a brief.",
+    briefSub: "Your choices travel with the brief, so the founder who replies already knows what you have in mind.",
+    waIntro: "Hello, I put together a package on your website:",
+  },
+  id: {
+    steps: ["Mulai dari paket", "Layanan satuan", "Video promosi", "Setelah launch"],
+    stepSubs: ["Setiap paket berisi scope dasar dari layanan yang disebutnya. Atau lewati, dan pilih layanan satu per satu.", "Tambahkan layanan mana pun secara terpisah. Layanan yang sudah ada di paket Anda otomatis tercentang.", "Video vertikal pendek untuk Instagram Reels dan TikTok, dibuat dari bahan Anda.", "Perawatan bulan pertama gratis untuk semua. Setelah itu pilih yang paling pas. Tidak ada tagihan otomatis."],
+    noBundle: "Tanpa paket",
+    noBundleSub: "Pilih layanan satuan di bawah saja.",
+    included: "Termasuk",
+    inBundle: "Ada di paket Anda",
+    noVideo: "Belum perlu video",
+    noVideoSub: "Bisa ditambahkan kapan saja nanti.",
+    perVideo: "per video",
+    summary: "Paket Anda",
+    empty: "Pilih paket atau layanan untuk melihat totalnya.",
+    onceTotal: "Total sekali bayar",
+    regular: "Harga normal",
+    saving: "Anda hemat",
+    launch: `Harga launching, ${LAUNCH_CLIENTS} klien pertama`,
+    perMonth: "per bulan",
+    perYear: "per tahun",
+    firstMonth: "Bulan pertama gratis",
+    notes: ["2 putaran revisi dijamin, putaran tambahan ada harganya", "Error dari kami diperbaiki gratis 60 hari", "Domain, hosting, WhatsApp, dan pemakaian AI sesuai biaya asli"],
+    continueBrief: "Lanjut ke brief",
+    whatsapp: "Tanya lewat WhatsApp",
+    copy: "Salin link paket ini",
+    copied: "Link tersalin.",
+    reset: "Ulang dari awal",
+    details: "Rincian",
+    hide: "Tutup",
+    briefLabel: "Brief",
+    briefTitle: "Kirim sebagai brief.",
+    briefSub: "Pilihan Anda ikut terkirim bersama brief, jadi founder yang membalas sudah tahu yang Anda bayangkan.",
+    waIntro: "Halo, saya menyusun paket di website Anda:",
+  },
+};
+
+type Props = {
+  initial: Selection;
+  data: BuilderData;
+  companyName: string;
+  services: { slug: string; name: string }[];
+  channels: ContactChannel[];
+};
+
+function Price({ regular, launch, lang, period }: { regular: number; launch: number; lang: "en" | "id"; period?: string }) {
+  return (
+    <p className="bo-price">
+      {launch < regular ? <s>{formatIdr(regular, lang)}</s> : null}
+      <b>{formatIdr(launch, lang)}</b>
+      {period ? <span>{period}</span> : null}
+    </p>
+  );
+}
+
+/**
+ * The package builder: four steps on the left, a running total on the right (a compact bar at the
+ * bottom on phones), then the brief form with the selection attached. The selection also lives in
+ * the address bar, so a package can be shared or linked from a card.
+ */
+export function PackageBuilder({ initial, data, companyName, services, channels }: Props) {
+  const lang = useLang();
+  const t = TEXT[lang];
+  const p = pricingFor(lang);
+  const [selection, setSelection] = useState<Selection>(() => normalizeSelection(initial));
+  const [open, setOpen] = useState(false);
+  // Once the brief section is on screen the bar steps aside: the brief shows the same selection.
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    const brief = document.getElementById("brief");
+    if (!brief || typeof IntersectionObserver === "undefined") return;
+    const watcher = new IntersectionObserver(
+      ([entry]) => {
+        const hidden = Boolean(entry?.isIntersecting);
+        setAway(hidden);
+        if (hidden) setOpen(false);
+      },
+      { rootMargin: "0px 0px -35% 0px" },
+    );
+    watcher.observe(brief);
+    return () => watcher.disconnect();
+  }, []);
+  const [copied, setCopied] = useState(false);
+  const q = useMemo(() => quote(selection), [selection]);
+  const empty = isEmptySelection(selection);
+  const bundle = selection.bundle ? getBundle(selection.bundle) : undefined;
+  const covered = useMemo(() => new Set(selectedServices(selection)), [selection]);
+  const first = useRef(true);
+
+  // The address bar follows the selection, without adding history entries.
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    const params = selectionToParams(selection).toString();
+    const url = `${window.location.pathname}${params ? `?${params}` : ""}${window.location.hash}`;
+    window.history.replaceState(window.history.state, "", url);
+  }, [selection]);
+
+  const update = useCallback((patch: Partial<Selection>, label: string) => {
+    setSelection((current) => normalizeSelection({ ...current, ...patch }));
+    track("package_click", label);
+  }, []);
+
+  const pickBundle = (id: BundleId | null) => update({ bundle: id }, id ? `bundle:${id}` : "bundle:none");
+  const toggleService = (id: SingleId) => {
+    const has = selection.services.includes(id);
+    update({ services: has ? selection.services.filter((item) => item !== id) : [...selection.services, id] }, `${has ? "remove" : "add"}:${id}`);
+  };
+  const pickVideo = (id: VideoId) => update({ video: id }, `video:${id}`);
+  const pickCare = (id: CareId) => update({ care: id }, `care:${id}`);
+  const reset = () => update(EMPTY_SELECTION, "reset");
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2400);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  const whatsappText = `${t.waIntro}\n${selectionLines(selection, lang).join("\n")}`;
+  const whatsapp = channels.some((channel) => channel.kind === "whatsapp") ? whatsappLink(lang, whatsappText) : "";
+
+  const summaryBody = (
+    <>
+      <p className="bo-sum-title">{empty ? t.summary : selectionTitle(selection, lang)}</p>
+      {empty ? (
+        <p className="bo-sum-empty">{t.empty}</p>
+      ) : (
+        <ul className="bo-lines">
+          {q.lines.map((line) => (
+            <li key={line.id}>
+              <span>{lineName(line, lang)}</span>
+              <b>
+                {formatIdr(line.launch, lang)}
+                {line.period !== "once" ? <small> {line.period === "month" ? `/${lang === "id" ? "bln" : "mo"}` : `/${lang === "id" ? "thn" : "yr"}`}</small> : null}
+              </b>
+            </li>
+          ))}
+          {selection.care === "payg" ? (
+            <li className="bo-line-note">
+              <span>{p.care.payg.name}</span>
+              <b>
+                {formatIdr(0, lang)}
+                <small> · {lang === "id" ? "mulai" : "from"} {formatIdr(CARE.payg.perChange, lang)} {p.perChange}</small>
+              </b>
+            </li>
+          ) : null}
+        </ul>
+      )}
+      {!empty ? (
+        <div className="bo-totals">
+          {q.once ? (
+            <div className="bo-total">
+              <span>{t.onceTotal}</span>
+              <div>
+                {q.saved ? <s>{formatIdr(q.onceRegular, lang)}</s> : null}
+                <b key={q.once} className="bo-total-figure">
+                  {formatIdr(q.once, lang)}
+                </b>
+              </div>
+            </div>
+          ) : null}
+          {q.monthly ? (
+            <div className="bo-total bo-total-sub">
+              <span>{t.perMonth}</span>
+              <div>
+                <b>{formatIdr(q.monthly, lang)}</b>
+                {selection.care === "monthly" ? <small>{t.firstMonth}</small> : null}
+              </div>
+            </div>
+          ) : null}
+          {q.yearly ? (
+            <div className="bo-total bo-total-sub">
+              <span>{t.perYear}</span>
+              <div>
+                <b>{formatIdr(q.yearly, lang)}</b>
+              </div>
+            </div>
+          ) : null}
+          {q.saved ? (
+            <p className="bo-saving">
+              <Icon name="spark" />
+              {t.saving} {formatIdr(q.saved, lang)} · {t.launch}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+      <ul className="bo-notes">
+        {t.notes.map((note) => (
+          <li key={note}>
+            <Icon name="check" />
+            {note}
+          </li>
+        ))}
+      </ul>
+      <div className="bo-actions">
+        <a className="btn btn-primary btn-block" href="#brief" onClick={() => setOpen(false)}>
+          {t.continueBrief}
+          <Icon name="arrow-down" />
+        </a>
+        {whatsapp ? (
+          <a className="btn btn-block" href={whatsapp} target="_blank" rel="noopener" onClick={() => track("cta", "whatsapp")}>
+            <Icon name="whatsapp" />
+            {t.whatsapp}
+          </a>
+        ) : null}
+        <div className="bo-minor">
+          <button type="button" className="text-link" onClick={() => void copyLink()}>
+            <Icon name="copy" />
+            {copied ? t.copied : t.copy}
+          </button>
+          {!empty ? (
+            <button type="button" className="text-link" onClick={reset}>
+              <Icon name="close" />
+              {t.reset}
+            </button>
+          ) : null}
+        </div>
+      </div>
+    </>
+  );
+
+  return (
+    <>
+      <section className="section section-tight builder" id="builder" aria-label={t.summary}>
+        <div className="wrap bo-grid">
+          <div className="bo-steps">
+            {/* Step 1: a package, or none */}
+            <fieldset className="bo-step">
+              <legend>
+                <span className="bo-num">01</span>
+                <span>
+                  <b>{t.steps[0]}</b>
+                  <small>{t.stepSubs[0]}</small>
+                </span>
+              </legend>
+              <div className="bo-options bo-options-bundles" role="radiogroup">
+                {BUNDLES.map((item) => {
+                  const words = p.bundles[item.id];
+                  const active = selection.bundle === item.id;
+                  return (
+                    <label key={item.id} className={`bo-opt${active ? " is-on" : ""}${item.featured ? " is-featured" : ""}`}>
+                      <input type="radio" name="bundle" value={item.id} checked={active} onChange={() => pickBundle(item.id)} />
+                      {item.featured ? <span className="bo-flag">{lang === "id" ? "Paling dipilih" : "Most chosen"}</span> : null}
+                      <span className="bo-opt-head">
+                        <span className="bo-opt-name">{words.name}</span>
+                        <span className="bo-tick" aria-hidden="true">
+                          <Icon name="check" />
+                        </span>
+                      </span>
+                      <span className="bo-opt-sub">{words.tagline}</span>
+                      <Price regular={item.price.regular} launch={item.price.launch} lang={lang} />
+                      <span className="bo-opt-list">
+                        {item.services.map((id) => (
+                          <span key={id}>{p.single[id]}</span>
+                        ))}
+                      </span>
+                    </label>
+                  );
+                })}
+                <label className={`bo-opt bo-opt-none${selection.bundle === null ? " is-on" : ""}`}>
+                  <input type="radio" name="bundle" value="" checked={selection.bundle === null} onChange={() => pickBundle(null)} />
+                  <span className="bo-opt-head">
+                    <span className="bo-opt-name">{t.noBundle}</span>
+                    <span className="bo-tick" aria-hidden="true">
+                      <Icon name="check" />
+                    </span>
+                  </span>
+                  <span className="bo-opt-sub">{t.noBundleSub}</span>
+                </label>
+              </div>
+            </fieldset>
+
+            {/* Step 2: single services */}
+            <fieldset className="bo-step">
+              <legend>
+                <span className="bo-num">02</span>
+                <span>
+                  <b>{t.steps[1]}</b>
+                  <small>{t.stepSubs[1]}</small>
+                </span>
+              </legend>
+              <div className="bo-options">
+                {data.services.map((item) => {
+                  const inBundle = Boolean(bundle && (bundle.services as string[]).includes(item.id));
+                  const active = covered.has(item.id);
+                  return (
+                    <label key={item.id} className={`bo-opt${active ? " is-on" : ""}${inBundle ? " is-locked" : ""}`}>
+                      <input type="checkbox" name="services" value={item.id} checked={active} disabled={inBundle} onChange={() => toggleService(item.id)} />
+                      <span className="bo-opt-head">
+                        <span className="bo-opt-name">{item.name}</span>
+                        <span className="bo-tick" aria-hidden="true">
+                          <Icon name="check" />
+                        </span>
+                      </span>
+                      <span className="bo-opt-sub">{item.bestFor}</span>
+                      {inBundle ? <span className="bo-locked">{t.inBundle}</span> : <Price regular={SINGLE[item.id].regular} launch={SINGLE[item.id].launch} lang={lang} />}
+                      <span className="bo-opt-meta">
+                        <Icon name="clock" />
+                        {item.meta}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+
+            {/* Step 3: videos */}
+            <fieldset className="bo-step">
+              <legend>
+                <span className="bo-num">03</span>
+                <span>
+                  <b>{t.steps[2]}</b>
+                  <small>{t.stepSubs[2]}</small>
+                </span>
+              </legend>
+              <div className="bo-options" role="radiogroup">
+                <label className={`bo-opt bo-opt-none${selection.video === "none" ? " is-on" : ""}`}>
+                  <input type="radio" name="video" value="none" checked={selection.video === "none"} onChange={() => pickVideo("none")} />
+                  <span className="bo-opt-head">
+                    <span className="bo-opt-name">{t.noVideo}</span>
+                    <span className="bo-tick" aria-hidden="true">
+                      <Icon name="check" />
+                    </span>
+                  </span>
+                  <span className="bo-opt-sub">{t.noVideoSub}</span>
+                </label>
+                {data.video.map((item) => {
+                  const money = VIDEO[item.id];
+                  const active = selection.video === item.id;
+                  return (
+                    <label key={item.id} className={`bo-opt${active ? " is-on" : ""}`}>
+                      <input type="radio" name="video" value={item.id} checked={active} onChange={() => pickVideo(item.id)} />
+                      <span className="bo-opt-head">
+                        <span className="bo-opt-name">{item.name}</span>
+                        <span className="bo-tick" aria-hidden="true">
+                          <Icon name="check" />
+                        </span>
+                      </span>
+                      <span className="bo-opt-sub">{item.bestFor}</span>
+                      <Price regular={money.regular} launch={money.launch} lang={lang} period={item.id === "monthly" ? t.perMonth : undefined} />
+                      <span className="bo-opt-meta">
+                        <Icon name="clock" />
+                        {item.meta}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+
+            {/* Step 4: care */}
+            <fieldset className="bo-step">
+              <legend>
+                <span className="bo-num">04</span>
+                <span>
+                  <b>{t.steps[3]}</b>
+                  <small>{t.stepSubs[3]}</small>
+                </span>
+              </legend>
+              <div className="bo-options" role="radiogroup">
+                {data.care.map((item) => {
+                  const active = selection.care === item.id;
+                  return (
+                    <label key={item.id} className={`bo-opt${active ? " is-on" : ""}${item.id === "yearly" ? " is-featured" : ""}`}>
+                      <input type="radio" name="care" value={item.id} checked={active} onChange={() => pickCare(item.id)} />
+                      {item.id === "yearly" ? <span className="bo-flag">{lang === "id" ? "Paling hemat" : "Best value"}</span> : null}
+                      <span className="bo-opt-head">
+                        <span className="bo-opt-name">{item.name}</span>
+                        <span className="bo-tick" aria-hidden="true">
+                          <Icon name="check" />
+                        </span>
+                      </span>
+                      <span className="bo-opt-sub">{item.bestFor}</span>
+                      {item.id === "payg" ? (
+                        <p className="bo-price">
+                          <b>{formatIdr(0, lang)}</b>
+                          <span>
+                            {lang === "id" ? "mulai" : "from"} {formatIdr(CARE.payg.perChange, lang)} {p.perChange}
+                          </span>
+                        </p>
+                      ) : item.id === "monthly" ? (
+                        <Price regular={CARE.monthly.price} launch={CARE.monthly.price} lang={lang} period={t.perMonth} />
+                      ) : (
+                        <Price regular={CARE.monthly.price * 12} launch={CARE.yearly.price} lang={lang} period={t.perYear} />
+                      )}
+                      <span className="bo-opt-meta">
+                        <Icon name={item.id === "payg" ? "check" : item.id === "monthly" ? "clock" : "shield"} />
+                        {item.meta}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+          </div>
+
+          <aside className="bo-summary" aria-live="polite">
+            <div className="bo-card">{summaryBody}</div>
+          </aside>
+        </div>
+
+        {/* Phones: a small bar with the total, which opens the summary as a short sheet. */}
+        {open ? <button type="button" className="bo-backdrop" aria-label={t.hide} onClick={() => setOpen(false)} /> : null}
+        <div className={`bo-bar${open ? " is-open" : ""}${away ? " is-away" : ""}`} aria-hidden={away}>
+          <button type="button" className="bo-bar-toggle" aria-expanded={open} aria-controls="bo-sheet" onClick={() => setOpen((value) => !value)}>
+            <span className="bo-bar-text">
+              <small>{empty ? t.summary : selectionTitle(selection, lang)}</small>
+              <b>{empty ? t.empty : [q.once ? formatIdrShort(q.once, lang) : "", q.monthly ? `${formatIdrShort(q.monthly, lang)}/${lang === "id" ? "bln" : "mo"}` : "", q.yearly ? `${formatIdrShort(q.yearly, lang)}/${lang === "id" ? "thn" : "yr"}` : ""].filter(Boolean).join(" + ")}</b>
+            </span>
+            <span className="bo-bar-btn">
+              {open ? t.hide : t.details}
+              <Icon name="chevron" />
+            </span>
+          </button>
+          <div id="bo-sheet" className="bo-sheet" hidden={!open}>
+            <div className="bo-card">{summaryBody}</div>
+          </div>
+        </div>
+      </section>
+
+      <section className="section section-alt" id="brief" aria-labelledby="brief-title">
+        <div className="wrap">
+          <SectionHead number="05" label={t.briefLabel} id="brief-title" title={t.briefTitle}>
+            {t.briefSub}
+          </SectionHead>
+          <div className="bo-brief">
+            <BriefBuilder companyName={companyName} services={services} channels={channels} selection={empty ? null : selection} changeHref="#builder" />
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}

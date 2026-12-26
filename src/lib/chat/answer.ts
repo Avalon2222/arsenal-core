@@ -5,6 +5,8 @@
  */
 import { getService, projectServices, services } from "../../content/services.ts";
 import type { Service } from "../../content/services.ts";
+import { BUNDLES, CARE, FIX_DAYS, formatIdr, LAUNCH_CLIENTS, pricingFor, REVISIONS, SINGLE, VIDEO } from "../../content/pricing.ts";
+import type { SingleId } from "../../content/pricing.ts";
 import { processSteps } from "../../content/process.ts";
 import { contactChannels, site } from "../../content/site.ts";
 import { firstNameOf, statusWord } from "./person.ts";
@@ -33,13 +35,16 @@ const SERVICE_WORDS: Record<string, string[]> = {
   automation: [
     "automation", "automations", "automate", "automated", "automating", "workflow", "workflows", "otomasi", "otomatis", "otomatisasi", "invoice", "invoices", "recap", "rekap", "report", "reports", "laporan", "script", "scripts", "integration", "integrations", "integrasi",
   ],
+  "promo-videos": [
+    "video", "videos", "reels", "reel", "tiktok", "instagram", "ig", "konten", "content", "promo", "iklan", "short", "shorts", "editing", "editor",
+  ],
   "care-plans": [
-    "maintenance", "maintain", "care", "hosting", "backup", "backups", "monthly", "retainer", "support", "perawatan", "bulanan", "update", "updates", "uptime",
+    "maintenance", "maintain", "care", "hosting", "backup", "backups", "monthly", "retainer", "support", "perawatan", "bulanan", "update", "updates", "uptime", "tahunan", "yearly", "langganan", "subscription",
   ],
 };
 
 const TOPIC_WORDS: Record<string, string[]> = {
-  price: ["price", "prices", "pricing", "priced", "cost", "costs", "much", "fee", "fees", "rate", "rates", "budget", "cheap", "cheapest", "expensive", "quote", "harga", "biaya", "tarif", "murah", "mahal", "paket", "package", "packages", "tier", "tiers", "berapa", "starter", "growth", "pro"],
+  price: ["price", "prices", "pricing", "priced", "cost", "costs", "much", "fee", "fees", "rate", "rates", "budget", "cheap", "cheapest", "expensive", "quote", "harga", "biaya", "tarif", "murah", "mahal", "paket", "package", "packages", "tier", "tiers", "berapa", "foundation", "pillar", "keystone", "bundle", "bundles", "launching", "launch"],
   time: ["long", "timeline", "timelines", "fast", "quick", "quickly", "days", "weeks", "deadline", "soon", "lama", "cepat", "kapan", "hari", "minggu", "selesai", "durasi", "turnaround", "deliver", "delivery"],
   payment: ["payment", "payments", "pay", "paying", "deposit", "upfront", "installment", "installments", "transfer", "dp", "bayar", "pembayaran", "cicil", "cicilan", "termin", "refund"],
   process: ["process", "steps", "step", "proses", "langkah", "alur", "mulai", "begin", "start", "started", "onboarding", "blueprint", "brief"],
@@ -48,11 +53,11 @@ const TOPIC_WORDS: Record<string, string[]> = {
   team: ["who", "team", "founder", "founders", "people", "company", "studio", "siapa", "tim", "pendiri", "kalian", "adam", "alfarez", "owner", "behind"],
   ownership: ["own", "owns", "ownership", "source", "lock", "milik", "kepemilikan", "rights", "copyright"],
   extras: ["hidden", "additional", "extra", "tambahan", "included", "include", "includes", "termasuk"],
-  changes: ["revision", "revisions", "revisi", "changes", "change", "ubah", "perubahan", "guarantee", "warranty", "garansi", "bug", "bugs", "fix", "fixes"],
+  changes: ["revision", "revisions", "revisi", "changes", "change", "ubah", "perubahan", "guarantee", "warranty", "garansi", "bug", "bugs", "fix", "fixes", "jaminan"],
   tech: ["stack", "tech", "technology", "technologies", "framework", "wordpress", "nextjs", "python", "react", "teknologi", "wix", "shopify", "webflow"],
   location: ["where", "based", "located", "location", "office", "remote", "country", "city", "lokasi", "dimana", "kantor", "alamat", "address"],
   language: ["language", "languages", "english", "indonesian", "inggris", "bilingual"],
-  discount: ["discount", "discounts", "diskon", "nego", "negotiate", "promo", "cheaper", "kurang"],
+  discount: ["discount", "discounts", "diskon", "nego", "negotiate", "cheaper", "kurang", "potongan"],
   recommend: ["recommend", "recommendation", "suggest", "which", "best", "cocok", "rekomendasi", "saran", "pilih", "choose", "right"],
   identity: ["human", "robot", "real", "manusia", "orang"],
   services: ["services", "service", "offer", "offers", "offering", "layanan", "jasa", "provide", "sell"],
@@ -104,22 +109,35 @@ function detectTopics(tokens: string[]): Set<string> {
 
 /* ---------- answer builders ---------- */
 
-function packLine(lang: Lang, service: Service): string {
-  return service.packages
-    .map((pack) => {
-      if (service.billing === "monthly") return `- **${pack.label}**: ${pack.bestFor}`;
-      return lang === "id"
-        ? `- **${pack.label}** (${pack.name}): ${pack.meta.replace("working days", "hari kerja").replace("weeks", "minggu")}`
-        : `- **${pack.label}** (${pack.name}): ${pack.meta}`;
-    })
-    .join("\n");
+function money(value: number, lang: Lang): string {
+  return formatIdr(value, lang);
 }
 
-/** Prices are never published: every quote comes out of a short conversation with the founders. */
-function quoteNote(lang: Lang): string {
+function periodWord(period: "once" | "month" | "year", lang: Lang): string {
+  const t = pricingFor(lang);
+  return period === "month" ? t.perMonth : period === "year" ? t.perYear : t.once;
+}
+
+/** One line per package: label, price (regular crossed out), name and delivery time. */
+function packLine(lang: Lang, service: Service): string {
+  const t = pricingFor(lang);
+  return service.packages
+    .map((pack) => {
+      const price = pack.price
+        ? `${pack.price.launch < pack.price.regular ? `~~${money(pack.price.regular, lang)}~~ ` : ""}**${money(pack.price.launch, lang)}** ${periodWord(pack.period, lang)}`
+        : `**${money(0, lang)}**${pack.priceNote ? `, ${pack.priceNote.toLowerCase()}` : ""}`;
+      const meta = lang === "id" ? pack.meta.replace("working days", "hari kerja").replace("weeks", "minggu") : pack.meta;
+      return `- **${pack.name}** (${pack.label.toLowerCase()}): ${price}. ${pack.priceNote && pack.price ? `${pack.priceNote}. ` : ""}${meta}`;
+    })
+    .join("\n")
+    .replace(/\s+\./g, ".") + (service.billing === "monthly" ? `\n\n${t.firstMonthFree}` : "");
+}
+
+/** The published prices are launch prices for the first clients; the blueprint fixes the final figure. */
+function priceNote(lang: Lang): string {
   return lang === "id"
-    ? `Harganya tidak kami pasang di situs, karena setiap bisnis kebutuhannya beda. Ceritakan kebutuhan Anda lewat ${contactLink(lang)}, lalu founder akan menghubungi Anda dan menyusun harga yang pas. Gratis dan tanpa kewajiban.`
-    : `We do not publish prices, because no two businesses need exactly the same thing. Tell us what you need through ${contactLink(lang)}, a founder gets back to you, and the price is worked out together. Free, with no obligation.`;
+    ? `Angka yang dicoret adalah harga normal; harga launching berlaku untuk ${LAUNCH_CLIENTS} klien pertama. Harga finalnya dikunci tertulis di blueprint sebelum pekerjaan dimulai. Susun kombinasi Anda sendiri di [penyusun paket](/build).`
+    : `The crossed-out figure is the regular price; the launch price is held for our first ${LAUNCH_CLIENTS} clients. The final price is fixed in writing in your blueprint before work starts. Put your own mix together in [the package builder](/build).`;
 }
 
 function contactLink(lang: Lang): string {
@@ -142,14 +160,24 @@ function serviceOverview(lang: Lang, service: Service): string {
 }
 
 function servicePricing(lang: Lang, service: Service): string {
+  const t = pricingFor(lang);
   if (service.billing === "monthly") {
     return lang === "id"
-      ? `**${service.name}** punya tiga paket, ditagih per bulan dan bisa berhenti dengan pemberitahuan ${site.terms.carePlanNotice.replace("days", "hari")}:\n\n${packLine(lang, service)}\n\n${quoteNote(lang)}`
-      : `**${service.name}** comes in three plans, billed monthly and cancellable with ${site.terms.carePlanNotice}' notice:\n\n${packLine(lang, service)}\n\n${quoteNote(lang)}`;
+      ? `**${service.name}** tidak wajib, dan website tetap milik Anda. Tiga pilihan:\n\n${packLine(lang, service)}\n\n${t.thirdPartyYearly}`
+      : `**${service.name}** is optional, and the website stays yours. Three options:\n\n${packLine(lang, service)}\n\n${t.thirdPartyYearly}`;
   }
+  if (service.billing === "unit") {
+    return lang === "id"
+      ? `**${service.name}** bisa berdiri sendiri atau ditambahkan ke paket mana pun:\n\n${packLine(lang, service)}\n\n${priceNote(lang)}`
+      : `**${service.name}** can stand alone or be added to any package:\n\n${packLine(lang, service)}\n\n${priceNote(lang)}`;
+  }
+  const base = service.packages[0]!;
+  const inBundles = BUNDLES.filter((bundle) => (bundle.services as string[]).includes(service.slug))
+    .map((bundle) => `**${t.bundles[bundle.id].name}** (${money(bundle.price.launch, lang)})`)
+    .join(", ");
   return lang === "id"
-    ? `**${service.name}** punya tiga paket:\n\n${packLine(lang, service)}\n\n${quoteNote(lang)} Begitu disepakati, harganya tetap dan tertulis di blueprint.`
-    : `**${service.name}** comes in three packages:\n\n${packLine(lang, service)}\n\n${quoteNote(lang)} Once agreed, the price is fixed in writing in your blueprint.`;
+    ? `**${service.name}** mulai dari ~~${money(base.price!.regular, lang)}~~ **${money(base.price!.launch, lang)}** untuk scope dasar (${base.name.toLowerCase()}, ${base.meta.replace("working days", "hari kerja").replace("weeks", "minggu")}). Termasuk ${REVISIONS.included} putaran revisi dan perbaikan gratis ${FIX_DAYS} hari. Upgrade seperti ${service.upgrades.slice(0, 2).join(" atau ").toLowerCase()} dihitung di blueprint. Juga termasuk dalam paket ${inBundles}.\n\n${priceNote(lang)}`
+    : `**${service.name}** start from ~~${money(base.price!.regular, lang)}~~ **${money(base.price!.launch, lang)}** for the base scope (${base.name.toLowerCase()}, ${base.meta}). That includes ${REVISIONS.included} revision rounds and ${FIX_DAYS} days of free fixes. Upgrades such as ${service.upgrades.slice(0, 2).join(" or ").toLowerCase()} are priced in the blueprint. Also part of the ${inBundles} packages.\n\n${priceNote(lang)}`;
 }
 
 function serviceTimeline(lang: Lang, service: Service): string {
@@ -159,24 +187,27 @@ function serviceTimeline(lang: Lang, service: Service): string {
       : `**${service.name}** runs month to month. Response time depends on the plan:\n\n${service.packages.map((pack) => `- **${pack.label}**: ${pack.meta}`).join("\n")}`;
   }
   const lines = service.packages
-    .map((pack) => `- **${pack.label}** (${pack.name}): ${lang === "id" ? pack.meta.replace("working days", "hari kerja").replace("weeks", "minggu") : pack.meta}`)
+    .map((pack) => `- **${pack.name}**: ${lang === "id" ? pack.meta.replace("working days", "hari kerja").replace("weeks", "minggu") : pack.meta}`)
     .join("\n");
   return lang === "id"
-    ? `Waktu pengerjaan **${service.name}**, dihitung sejak blueprint disetujui:\n\n${lines}\n\nTanggal pastinya tertulis di blueprint.`
-    : `Delivery times for **${service.name}**, counted from the day you approve the blueprint:\n\n${lines}\n\nThe exact date is written into your blueprint.`;
+    ? `Waktu pengerjaan **${service.name}**, dihitung sejak blueprint disetujui:\n\n${lines}\n\nUpgrade menambah waktu, dan tanggal pastinya tertulis di blueprint.`
+    : `Delivery times for **${service.name}**, counted from the day you approve the blueprint:\n\n${lines}\n\nUpgrades add time, and the exact date is written into your blueprint.`;
 }
 
 function allPricing(lang: Lang): string {
+  const t = pricingFor(lang);
+  const bundles = BUNDLES.map((bundle) => `- **${t.bundles[bundle.id].name}** (${t.bundles[bundle.id].tagline.replace(/\.$/, "")}): ~~${money(bundle.price.regular, lang)}~~ **${money(bundle.price.launch, lang)}**`).join("\n");
+  const singles = (Object.keys(SINGLE) as SingleId[]).map((id) => `${t.single[id]} ${money(SINGLE[id].launch, lang)}`).join(", ");
   return lang === "id"
-    ? `Setiap layanan punya tiga paket: Starter, Growth, dan Pro, plus paket perawatan bulanan. ${quoteNote(lang)} [Lihat semua paket](/pricing).`
-    : `Every service comes in three packages, Starter, Growth and Pro, plus monthly care plans. ${quoteNote(lang)} [Compare every package](/pricing).`;
+    ? `Tiga paket, sekali bayar:\n\n${bundles}\n\nLayanan satuan mulai dari: ${singles}. Video promosi mulai ${money(VIDEO.one.launch, lang)} per video. Perawatan tidak wajib: bulan pertama gratis, lalu ${money(CARE.payg.perChange, lang)} per perubahan, ${money(CARE.monthly.price, lang)} per bulan, atau ${money(CARE.yearly.price, lang)} setahun. ${priceNote(lang)} [Semua harga](/pricing).`
+    : `Three packages, paid once:\n\n${bundles}\n\nSingle services start from: ${singles}. Promo videos from ${money(VIDEO.one.launch, lang)} per video. Care is optional: the first month is free, then ${money(CARE.payg.perChange, lang)} per change, ${money(CARE.monthly.price, lang)} per month or ${money(CARE.yearly.price, lang)} a year. ${priceNote(lang)} [All prices](/pricing).`;
 }
 
 function allTimelines(lang: Lang): string {
-  const lines = projectServices.map((service) => `- **${service.shortName}**: ${service.packages[0]!.meta} (Starter) ${lang === "id" ? "sampai" : "to"} ${service.packages[2]!.meta} (Pro)`).join("\n");
+  const lines = projectServices.map((service) => `- **${service.shortName}**: ${service.packages[0]!.meta}`).join("\n");
   return lang === "id"
-    ? `Tergantung layanan dan paketnya:\n\n${lines.replace(/working days/g, "hari kerja").replace(/weeks/g, "minggu")}\n\nWaktu dihitung sejak blueprint disetujui.`
-    : `It depends on the service and package:\n\n${lines}\n\nThe clock starts when you approve the blueprint.`;
+    ? `Untuk scope dasar tiap layanan:\n\n${lines.replace(/working days/g, "hari kerja").replace(/weeks/g, "minggu")}\n\nUpgrade menambah waktu. Dalam satu paket, layanan dikerjakan berdampingan, dan waktunya dihitung sejak blueprint disetujui.`
+    : `For the base scope of each service:\n\n${lines}\n\nUpgrades add time. In a package the services are built side by side, and the clock starts when you approve the blueprint.`;
 }
 
 function servicesOverview(lang: Lang): string {
@@ -186,8 +217,8 @@ function servicesOverview(lang: Lang): string {
     })
     .join("\n");
   return lang === "id"
-    ? `${site.name} mengerjakan lima hal untuk semua jenis bisnis dan perusahaan:\n\n${lines}\n\nCeritakan kebutuhan Anda, nanti saya tunjukkan paket yang paling pas.`
-    : `${site.name} does five things for every type of business and company:\n\n${lines}\n\nTell me what you need and I will point you to the package that fits.`;
+    ? `${site.name} mengerjakan enam hal untuk semua jenis bisnis dan perusahaan:\n\n${lines}\n\nCeritakan kebutuhan Anda, nanti saya tunjukkan paket yang paling pas, atau susun sendiri di [penyusun paket](/build).`
+    : `${site.name} does six things for every type of business and company:\n\n${lines}\n\nTell me what you need and I will point you to the package that fits, or put your own together in [the package builder](/build).`;
 }
 
 function processAnswer(lang: Lang): string {
@@ -200,8 +231,8 @@ function processAnswer(lang: Lang): string {
 
 function paymentAnswer(lang: Lang): string {
   return lang === "id"
-    ? `Proyek dibayar 50% di awal dan 50% saat launch, lewat transfer bank (IDR). Paket perawatan ditagih bulanan dan bisa dihentikan dengan pemberitahuan 30 hari. Tidak ada biaya per jam: harganya tetap dan tertulis di blueprint.`
-    : `Projects are ${site.terms.deposit}, by ${site.terms.payment}. Care plans are billed monthly and can be cancelled with ${site.terms.carePlanNotice}' notice. There is no hourly meter: the price is fixed in your blueprint.`;
+    ? `Proyek dibayar 50% di awal dan 50% saat launch, lewat transfer bank (IDR). Perawatan tidak wajib: bulan pertama gratis, lalu bayar per perubahan, per bulan (berhenti kapan saja, tanpa tagihan otomatis), atau sekali setahun. Tidak ada biaya per jam: harganya tetap dan tertulis di blueprint.`
+    : `Projects are ${site.terms.deposit}, by ${site.terms.payment}. Care is optional: the first month is free, then you pay per change, per month (cancel any time, nothing charged automatically) or once a year. There is no hourly meter: the price is fixed in your blueprint.`;
 }
 
 function contactAnswer(lang: Lang): string {
@@ -242,8 +273,8 @@ function extrasAnswer(lang: Lang): string {
 
 function changesAnswer(lang: Lang): string {
   return lang === "id"
-    ? `Setiap paket sudah termasuk putaran revisi dan masa perbaikan gratis setelah launch (14 sampai 60 hari, tergantung paket). Setelah itu, perubahan kecil ditangani lewat [paket perawatan](/services/care-plans) dan perubahan besar mendapat penawaran tetap sendiri.`
-    : `Every package includes revision rounds and a free fix window after launch (14 to 60 days, depending on the package). After that, small changes are covered by a [care plan](/services/care-plans) and bigger ones get their own fixed quote.`;
+    ? `Setiap proyek termasuk **${REVISIONS.included} putaran revisi**, dijamin; putaran tambahan ${money(REVISIONS.extra, lang)}. Error dari pekerjaan kami diperbaiki gratis **${FIX_DAYS} hari** setelah launch, dan itu tidak memotong jatah revisi. Sesudahnya, perubahan ditangani lewat [perawatan](/services/care-plans): per perubahan, bulanan, atau setahun.`
+    : `Every project includes **${REVISIONS.included} revision rounds**, guaranteed; an extra round is ${money(REVISIONS.extra, lang)}. Errors in our work are fixed free for **${FIX_DAYS} days** after launch, and that never counts against your revisions. After that, changes go through [care](/services/care-plans): per change, monthly or yearly.`;
 }
 
 function techAnswer(lang: Lang): string {
@@ -260,14 +291,14 @@ function locationAnswer(lang: Lang): string {
 
 function discountAnswer(lang: Lang): string {
   return lang === "id"
-    ? `Saya tidak punya info diskon. Harganya dibahas langsung dengan founder dan lingkupnya bisa disesuaikan: tulis anggaran Anda di ${briefLink(lang).replace("isi brief singkat", "brief")}, nanti blueprint disusun supaya pas.`
-    : `I do not have any discounts to offer. Prices are worked out with a founder and scope is flexible: put your budget in ${briefLink(lang).replace("send a short brief", "the brief")} and the blueprint will be shaped to fit it.`;
+    ? `Diskonnya sudah ada di harganya: angka yang dicoret adalah harga normal, dan harga launching berlaku untuk ${LAUNCH_CLIENTS} klien pertama, misalnya Foundation ~~${money(BUNDLES[0]!.price.regular, lang)}~~ **${money(BUNDLES[0]!.price.launch, lang)}**. Di luar itu tidak ada potongan lain, tetapi scope bisa disesuaikan: tulis anggaran Anda di ${briefLink(lang).replace("isi brief singkat", "brief")}.`
+    : `The discount is already in the price: the crossed-out figure is the regular price, and the launch price is held for our first ${LAUNCH_CLIENTS} clients, for example Foundation ~~${money(BUNDLES[0]!.price.regular, lang)}~~ **${money(BUNDLES[0]!.price.launch, lang)}**. There is no further discount, but scope is flexible: put your budget in ${briefLink(lang).replace("send a short brief", "the brief")}.`;
 }
 
 function recommendAnswer(lang: Lang): string {
   return lang === "id"
-    ? `Patokan singkat: **Starter** untuk satu kebutuhan yang jelas, **Growth** untuk bisnis yang sudah berjalan (ini yang paling sering dipilih), dan **Pro** kalau perlu terhubung ke data atau sistem lain. Ceritakan bisnis dan kebutuhan Anda, atau ${briefLink(lang)}.`
-    : `A quick rule: **Starter** for one clear need, **Growth** for an established business (the usual pick), and **Pro** when it has to connect to live data or other systems. Tell me about your business and what you need, or ${briefLink(lang)}.`;
+    ? `Patokan singkat: **Foundation** (website + dashboard) untuk mulai punya rumah sendiri di internet, **Pillar** menambah chatbot AI yang menjawab pelanggan 24 jam (ini yang paling sering dipilih), dan **Keystone** kalau pekerjaan rutin juga ingin berjalan sendiri. Butuh satu hal saja? Layanan satuan bisa. Ceritakan bisnis Anda, atau coba [penyusun paket](/build).`
+    : `A quick rule: **Foundation** (website + dashboard) to get your own home online, **Pillar** adds an AI chatbot that answers customers around the clock (the usual pick), and **Keystone** when the routine work should run by itself too. Need just one thing? Single services work as well. Tell me about your business, or try [the package builder](/build).`;
 }
 
 function identityAnswer(lang: Lang): string {
@@ -359,6 +390,8 @@ export function quickAnswer(question: string, earlier: string[] = [], person?: P
   }
 
   if (topics.has("discount")) return done("discount", discountAnswer(lang));
+  // "Which package should I pick?" asks for advice, even though "package" also signals price.
+  if (topics.has("recommend") && !service && !topics.has("time")) return done("recommend", recommendAnswer(lang));
 
   if (service) {
     if (topics.has("price")) return done(`price:${service.slug}`, servicePricing(lang, service));

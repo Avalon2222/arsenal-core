@@ -11,6 +11,7 @@ import { SectionHead } from "@/components/SectionHead";
 import { ServiceCard } from "@/components/ServiceCard";
 import { Steps } from "@/components/Steps";
 import { WorkCard } from "@/components/WorkCard";
+import { BUNDLES, formatIdr, pricingFor } from "@/content/pricing";
 import { getServiceFor, services, servicesFor } from "@/content/services";
 import { site } from "@/content/site";
 import { relatedWork } from "@/content/work";
@@ -29,16 +30,20 @@ export function generateStaticParams() {
 const text = {
   en: {
     services: "Services",
-    startCare: "Start a care plan",
+    startCare: "Choose a care option",
     start: "Start a project",
-    seePackages: "See packages",
-    onRequest: "After a free chat",
+    startVideo: "Order a video",
+    seePackages: "See the price",
+    from: "From",
+    perVideo: "per video",
+    noSubscription: "No subscription",
     billing: "Billing",
     commitment: "Commitment",
     delivery: "Delivery",
     pricing: "Pricing",
-    flat: "Monthly, no lock-in",
-    fixed: "Agreed first, in writing",
+    flat: "Per change, monthly or yearly",
+    perUnit: "Per video, or monthly",
+    fixed: "Published, fixed in writing",
     ownership: "Ownership",
     yours: "100% yours",
     getLabel: "What you get",
@@ -51,14 +56,26 @@ const text = {
     fitLabel: "Good fit",
     fitTitle: "This is for you if…",
     fitSub: "Not sure it applies? Describe your situation in the brief and we will tell you honestly.",
-    plans: "Plans",
-    packages: "Packages",
-    plansTitle: "Three plans, billed monthly.",
-    packagesTitle: "Three sizes, priced around you.",
-    plansSub: `Cancel with ${site.terms.carePlanNotice}' notice. Everything stays in your accounts either way.`,
-    packagesSub: "Pick the size that sounds closest and contact us. We talk it through, then put your price in the blueprint before any work begins.",
+    plans: "After launch",
+    packages: "Price",
+    videos: "Options",
+    plansTitle: "Three ways to keep it running. None of them required.",
+    packagesTitle: "One published price. Upgrades when you want them.",
+    videosTitle: "One video, or three a month.",
+    plansSub: "The first month is free for everyone and nothing is charged automatically. Pick what suits you after that; everything stays in your accounts either way.",
+    packagesSub: "The start-from price covers the base scope below. Add what you need from the upgrades and it is priced in your blueprint before any work begins.",
+    videosSub: "Add videos to any package or order them on their own. Each one is made from your material and delivered ready to post.",
+    upgradesTitle: "Often added on top",
+    upgradesSub: "Each upgrade is priced in your blueprint, before work starts.",
+    inBundles: "Also part of",
+    inBundlesSub: "Buying several services together costs less than buying them one by one.",
     note: "Third-party costs such as a domain, paid hosting or AI usage are billed at cost, with no markup.",
-    compareAll: "Compare all services",
+    compareAll: "See all prices",
+    build: "Build my package",
+    reels: "Our own Reels",
+    reelsTitle: "See how we do it",
+    reelsEm: "on our own accounts.",
+    reelsText: "Every video we post for the studio is made the same way we would make yours: a hook in the first second, captions that read without sound, and a clear next step at the end.",
     processLabel: "Process",
     processTitle: "How it goes from brief to launch.",
     processSub: "The clock on every delivery time starts when you approve the blueprint.",
@@ -73,22 +90,26 @@ const text = {
     also: "Also from the studio",
     pairs: "Pairs well with.",
     bandTitle: "Ready when you are.",
-    bandEm: "A quote takes a day.",
-    bandCare: "Tell us what needs looking after and we will recommend the plan that fits.",
-    bandProject: "Send a short brief and get a price made for your project and a delivery date back.",
+    bandEm: "The price is already on the table.",
+    bandCare: "Pick the care option that suits you in the package builder, or tell us what needs looking after and we recommend one.",
+    bandProject: "Add this to your package, see the total at once, and send the brief with your choices attached. A founder replies within one working day.",
   },
   id: {
     services: "Layanan",
-    startCare: "Mulai paket perawatan",
+    startCare: "Pilih opsi perawatan",
     start: "Mulai proyek",
-    seePackages: "Lihat paket",
-    onRequest: "Setelah konsultasi gratis",
+    startVideo: "Pesan video",
+    seePackages: "Lihat harganya",
+    from: "Mulai",
+    perVideo: "per video",
+    noSubscription: "Tanpa langganan",
     billing: "Pembayaran",
     commitment: "Komitmen",
     delivery: "Pengerjaan",
     pricing: "Harga",
-    flat: "Bulanan, tanpa kontrak panjang",
-    fixed: "Disepakati dulu, tertulis",
+    flat: "Per perubahan, bulanan, atau tahunan",
+    perUnit: "Per video, atau bulanan",
+    fixed: "Tertera, dikunci tertulis",
     ownership: "Kepemilikan",
     yours: "100% milik Anda",
     getLabel: "Yang Anda dapat",
@@ -101,14 +122,26 @@ const text = {
     fitLabel: "Cocok untuk",
     fitTitle: "Ini untuk Anda kalau…",
     fitSub: "Belum yakin cocok? Ceritakan situasi Anda di brief, dan kami jawab dengan jujur.",
-    plans: "Paket",
-    packages: "Paket",
-    plansTitle: "Tiga paket, ditagih bulanan.",
-    packagesTitle: "Tiga ukuran, harga menyesuaikan Anda.",
-    plansSub: "Bisa dihentikan dengan pemberitahuan 30 hari. Semuanya tetap ada di akun Anda.",
-    packagesSub: "Pilih ukuran yang paling mendekati, lalu hubungi kami. Kita bahas bersama, lalu harganya kami tulis di blueprint sebelum pekerjaan dimulai.",
+    plans: "Setelah launch",
+    packages: "Harga",
+    videos: "Pilihan",
+    plansTitle: "Tiga cara menjaganya tetap jalan. Tidak ada yang wajib.",
+    packagesTitle: "Satu harga yang tertera. Upgrade kalau Anda mau.",
+    videosTitle: "Satu video, atau tiga per bulan.",
+    plansSub: "Bulan pertama gratis untuk semua, dan tidak ada tagihan otomatis. Setelah itu pilih yang paling pas; apa pun pilihannya, semuanya tetap ada di akun Anda.",
+    packagesSub: "Harga mulai dari mencakup scope dasar di bawah ini. Tambahkan yang Anda butuhkan dari daftar upgrade, dan harganya dihitung di blueprint sebelum pekerjaan dimulai.",
+    videosSub: "Tambahkan video ke paket mana pun atau pesan sendiri. Setiap video dibuat dari bahan Anda dan diserahkan siap posting.",
+    upgradesTitle: "Yang sering ditambahkan",
+    upgradesSub: "Setiap upgrade dihitung di blueprint Anda, sebelum pekerjaan dimulai.",
+    inBundles: "Juga termasuk dalam",
+    inBundlesSub: "Membeli beberapa layanan sekaligus lebih hemat daripada satu per satu.",
     note: "Biaya pihak ketiga seperti domain, hosting berbayar, atau pemakaian AI ditagih sesuai biaya asli, tanpa markup.",
-    compareAll: "Bandingkan semua layanan",
+    compareAll: "Lihat semua harga",
+    build: "Susun paket saya",
+    reels: "Reels kami sendiri",
+    reelsTitle: "Lihat cara kami membuatnya",
+    reelsEm: "di akun kami sendiri.",
+    reelsText: "Setiap video yang kami posting untuk studio dibuat dengan cara yang sama seperti untuk Anda: hook di detik pertama, caption yang terbaca tanpa suara, dan langkah berikutnya yang jelas di akhir.",
     processLabel: "Proses",
     processTitle: "Dari brief sampai launch.",
     processSub: "Hitungan waktu pengerjaan dimulai saat Anda menyetujui blueprint.",
@@ -123,9 +156,9 @@ const text = {
     also: "Juga dari studio kami",
     pairs: "Cocok dipadukan dengan.",
     bandTitle: "Siap kapan pun Anda siap.",
-    bandEm: "Penawaran cukup sehari.",
-    bandCare: "Ceritakan apa yang perlu dirawat, dan kami rekomendasikan paket yang pas.",
-    bandProject: "Kirim brief singkat, dan dapatkan harga yang sesuai kebutuhan serta tanggal selesai.",
+    bandEm: "Harganya sudah di depan mata.",
+    bandCare: "Pilih opsi perawatan yang pas di penyusun paket, atau ceritakan apa yang perlu dirawat dan kami rekomendasikan satu.",
+    bandProject: "Tambahkan ini ke paket Anda, lihat totalnya langsung, dan kirim brief bersama pilihan Anda. Founder membalas dalam satu hari kerja.",
   },
 };
 
@@ -146,8 +179,19 @@ export default async function ServicePage({ params }: Props) {
   if (!service) notFound();
 
   const monthly = service.billing === "monthly";
+  const unit = service.billing === "unit";
+  const project = service.billing === "project";
+  const p = pricingFor(lang);
   const related = relatedWork(lang, service.slug, service.work).slice(0, 3);
   const others = servicesFor(lang).filter((other) => other.slug !== service.slug);
+  const base = service.packages.find((pack) => pack.price);
+  const bundles = project ? BUNDLES.filter((bundle) => (bundle.services as string[]).includes(service.slug)) : [];
+  const buildHref = monthly ? "/build?care=monthly" : unit ? "/build?video=one" : `/build?services=${service.slug}`;
+  const priceLine = monthly
+    ? `${formatIdr(0, lang)} · ${t.noSubscription.toLowerCase()}`
+    : base?.price
+      ? `${t.from} ${formatIdr(base.price.launch, lang)}${unit ? ` ${t.perVideo}` : ""}`
+      : "";
 
   const schema = {
     "@context": "https://schema.org",
@@ -161,6 +205,7 @@ export default async function ServicePage({ params }: Props) {
       "@type": "Offer",
       name: `${pack.label}: ${pack.name}`,
       description: pack.bestFor,
+      ...(pack.price ? { price: pack.price.launch, priceCurrency: "IDR" } : {}),
     })),
   };
 
@@ -181,8 +226,8 @@ export default async function ServicePage({ params }: Props) {
         ghost={service.number}
       >
         <div className="cta-row reveal" data-delay="3">
-          <Link className="btn btn-primary" href={to(`/?service=${service.slug}#contact`)}>
-            {monthly ? t.startCare : t.start}
+          <Link className="btn btn-primary" href={to(buildHref)}>
+            {monthly ? t.startCare : unit ? t.startVideo : t.start}
             <Icon name="arrow" className="ic-move" />
           </Link>
           <a className="btn" href="#packages">
@@ -193,7 +238,7 @@ export default async function ServicePage({ params }: Props) {
         <dl className="meta-row reveal" data-delay="4">
           <div>
             <dt>{t.pricing}</dt>
-            <dd>{t.onRequest}</dd>
+            <dd>{priceLine}</dd>
           </div>
           <div>
             <dt>{monthly ? t.commitment : t.delivery}</dt>
@@ -201,7 +246,7 @@ export default async function ServicePage({ params }: Props) {
           </div>
           <div>
             <dt>{t.billing}</dt>
-            <dd>{monthly ? t.flat : t.fixed}</dd>
+            <dd>{monthly ? t.flat : unit ? t.perUnit : t.fixed}</dd>
           </div>
           <div>
             <dt>{t.ownership}</dt>
@@ -242,6 +287,30 @@ export default async function ServicePage({ params }: Props) {
         </section>
       ) : null}
 
+      {unit && site.social.length ? (
+        <section className="section section-tight" aria-labelledby="reels-title" style={{ paddingTop: 0 }}>
+          <div className="wrap">
+            <div className="demo reveal">
+              <div>
+                <p className="label">{t.reels}</p>
+                <h2 id="reels-title">
+                  {t.reelsTitle} <em>{t.reelsEm}</em>
+                </h2>
+                <p>{t.reelsText}</p>
+              </div>
+              <div className="cta-row">
+                {site.social.map((profile) => (
+                  <a key={profile.href} className="btn" href={profile.href} target="_blank" rel="noopener">
+                    <Icon name={profile.kind} />
+                    {profile.label}
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      ) : null}
+
       <section className="section section-alt" aria-labelledby="fit-title">
         <div className="wrap split">
           <SectionHead number="02" label={t.fitLabel} id="fit-title" title={t.fitTitle}>
@@ -260,13 +329,50 @@ export default async function ServicePage({ params }: Props) {
 
       <section className="section" id="packages" aria-labelledby="packages-title">
         <div className="wrap">
-          <SectionHead number="03" label={monthly ? t.plans : t.packages} id="packages-title" title={monthly ? t.plansTitle : t.packagesTitle}>
-            {monthly ? t.plansSub : t.packagesSub}
+          <SectionHead number="03" label={monthly ? t.plans : unit ? t.videos : t.packages} id="packages-title" title={monthly ? t.plansTitle : unit ? t.videosTitle : t.packagesTitle}>
+            {monthly ? t.plansSub : unit ? t.videosSub : t.packagesSub}
           </SectionHead>
-          <div className="reveal">
+          <div className={project ? "pack-pair reveal" : "reveal"}>
             <PackageCards service={service} />
+            {service.upgrades.length ? (
+              <aside className="upgrades" aria-labelledby="upgrades-title">
+                <p className="label" id="upgrades-title">
+                  {t.upgradesTitle}
+                </p>
+                <ul className="checks">
+                  {service.upgrades.map((item) => (
+                    <li key={item}>
+                      <Icon name="plus" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="upgrades-note">{t.upgradesSub}</p>
+                {bundles.length ? (
+                  <div className="in-bundles">
+                    <p className="label">{t.inBundles}</p>
+                    <ul>
+                      {bundles.map((bundle) => (
+                        <li key={bundle.id}>
+                          <Link href={to(`/pricing#bundle-${bundle.id}`)}>{p.bundles[bundle.id].name}</Link>
+                          <span>
+                            <s>{formatIdr(bundle.price.regular, lang)}</s> {formatIdr(bundle.price.launch, lang)}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="upgrades-note">{t.inBundlesSub}</p>
+                  </div>
+                ) : null}
+                <Link className="btn btn-block" href={to(buildHref)}>
+                  <Icon name="sliders" />
+                  {t.build}
+                </Link>
+              </aside>
+            ) : null}
           </div>
           <p className="pack-note reveal">
+            {monthly ? `${p.firstMonthFree} ` : ""}
             {t.note} <Link href={to("/pricing")}>{t.compareAll}</Link>.
           </p>
         </div>
@@ -328,7 +434,8 @@ export default async function ServicePage({ params }: Props) {
       </section>
 
       <CtaBand
-        href={`/?service=${service.slug}#contact`}
+        href={buildHref}
+        cta={t.build}
         title={
           <>
             {t.bandTitle} <em>{t.bandEm}</em>

@@ -2,7 +2,9 @@
  * Indonesian copy for content/services.ts. Only the words live here: slugs, prices, tiers,
  * icons and portfolio links always come from the English file, so they can never drift apart.
  */
-type PackageText = { label: string; name: string; meta: string; bestFor: string; features: string[] };
+import { CARE, FIX_DAYS, REVISIONS, VIDEO } from "./pricing.ts";
+
+type PackageText = { label: string; name: string; meta: string; bestFor: string; features: string[]; priceNote?: string };
 
 export type ServiceText = {
   name: string;
@@ -13,7 +15,9 @@ export type ServiceText = {
   timeline: string;
   deliverables: { title: string; text: string }[];
   fit: string[];
-  packages: [PackageText, PackageText, PackageText];
+  /** The same number of entries as the English service, in the same order. */
+  packages: PackageText[];
+  upgrades: string[];
   faqs: { q: string; a: string }[];
 };
 
@@ -44,55 +48,26 @@ export const servicesId: Record<string, ServiceText> = {
     ],
     packages: [
       {
-        label: "Starter",
+        label: "Mulai dari",
         name: "Landing page",
         meta: "3–5 hari kerja",
-        bestFor: "Satu penawaran, satu halaman, tayang minggu ini.",
+        bestFor: "Satu halaman yang menjual satu hal dengan baik, tayang minggu ini.",
         features: [
           "Satu halaman, maksimal 6 section",
           "Desain khusus dan perapian copy",
           "Tombol WhatsApp dan form kontak",
           "SEO dasar dan gambar preview media sosial",
-          "Setup domain dan hosting",
-          "1 putaran revisi",
-          "Perbaikan gratis 14 hari setelah launch",
-        ],
-      },
-      {
-        label: "Growth",
-        name: "Company profile",
-        meta: "7–10 hari kerja",
-        bestFor: "Rumah digital lengkap untuk bisnis yang sudah berjalan.",
-        features: [
-          "Maksimal 6 halaman",
-          "Design system khusus",
-          "Blog atau katalog sampai 20 item",
-          "Setup Search Console dan Google Business Profile",
-          "Analytics yang ramah privasi",
-          "2 putaran revisi",
-          "Perbaikan gratis 30 hari setelah launch",
-        ],
-      },
-      {
-        label: "Pro",
-        name: "Custom build",
-        meta: "2–3 minggu",
-        bestFor: "Dua bahasa, terintegrasi, dan siap berkembang.",
-        features: [
-          "Maksimal 12 halaman",
-          "Bahasa Inggris dan Bahasa Indonesia",
-          "Konten yang bisa Anda edit sendiri",
-          "Integrasi: booking, link pembayaran, peta",
-          "Asisten FAQ bawaan",
-          "3 putaran revisi",
-          "Perbaikan gratis 30 hari setelah launch",
+          "Domain dan hosting dipasang atas nama Anda",
+          `${REVISIONS.included} putaran revisi, dijamin`,
+          `Perbaikan gratis ${FIX_DAYS} hari setelah launch`,
         ],
       },
     ],
+    upgrades: ["Halaman lebih banyak: company profile lengkap sampai 6 halaman", "Blog atau katalog sampai 20 item", "Bahasa Indonesia dan Inggris", "Konten yang bisa Anda edit sendiri", "Booking, link pembayaran, atau peta", "Setup Search Console dan Google Business Profile"],
     faqs: [
       {
         q: "Pakai WordPress atau page builder?",
-        a: "Tidak. Kami menulis website dengan framework web modern, jadi tetap cepat dan tidak ada plugin yang harus ditambal tiap bulan. Kalau ingin mengedit konten sendiri, paket Pro sudah termasuk editor sederhana.",
+        a: "Tidak. Kami menulis website dengan framework web modern, jadi tetap cepat dan tidak ada plugin yang harus ditambal tiap bulan. Kalau ingin mengedit konten sendiri, editor sederhana adalah salah satu upgrade-nya.",
       },
       {
         q: "Bisa sekalian dibuatkan teksnya?",
@@ -134,48 +109,22 @@ export const servicesId: Record<string, ServiceText> = {
     ],
     packages: [
       {
-        label: "Starter",
+        label: "Mulai dari",
         name: "Asisten website",
         meta: "4–6 hari kerja",
-        bestFor: "FAQ Anda terjawab di website, siang dan malam.",
+        bestFor: "FAQ Anda terjawab di situs, siang dan malam.",
         features: [
-          "Widget chat untuk website Anda",
-          "Dilatih dari maksimal 50 pertanyaan atau halaman",
-          "Gaya bahasa dan warna brand Anda",
-          "Arahkan ke channel kontak Anda saat tidak tahu",
+          "Widget chat untuk website",
+          "Dilatih sampai 50 pertanyaan atau halaman",
+          "Gaya bicara dan warna brand Anda",
+          "Alih ke channel kontak Anda",
           "Bahasa Indonesia dan Inggris",
-          "Tuning 14 hari",
-        ],
-      },
-      {
-        label: "Growth",
-        name: "WhatsApp + web",
-        meta: "10–14 hari kerja",
-        bestFor: "Jualan dan layanan pelanggan di tempat pelanggan Anda berada.",
-        features: [
-          "WhatsApp Business dan widget website",
-          "Dilatih dari maksimal 200 pertanyaan atau halaman",
-          "Lead dan order masuk ke Google Sheets",
-          "Serah ke manusia dengan notifikasi",
-          "Ringkasan percakapan bulanan",
-          "Tuning 30 hari",
-        ],
-      },
-      {
-        label: "Pro",
-        name: "Asisten terhubung",
-        meta: "3–4 minggu",
-        bestFor: "Jawaban dari stok, order, dan booking yang live.",
-        features: [
-          "Semua yang ada di Growth",
-          "Data live: stok, status order, booking",
-          "Alur bertahap: penawaran, booking, repeat order",
-          "Halaman admin untuk update pengetahuannya",
-          "Channel tambahan: Telegram atau Discord",
-          "Tuning 60 hari",
+          `${REVISIONS.included} putaran revisi, dijamin`,
+          `Tuning dan perbaikan gratis ${FIX_DAYS} hari`,
         ],
       },
     ],
+    upgrades: ["Nomor WhatsApp Business dengan otak yang sama", "Lead dan order tercatat ke Google Sheets", "Alih ke manusia dengan notifikasi", "Data live: stok, status order, booking", "Alur bertahap: penawaran, booking, repeat order", "Channel tambahan: Telegram atau Discord"],
     faqs: [
       {
         q: "Apakah dia bisa mengarang jawaban?",
@@ -191,7 +140,7 @@ export const servicesId: Record<string, ServiceText> = {
       },
       {
         q: "Bagaimana kalau dia tidak bisa menjawab?",
-        a: "Ia bilang terus terang ke pelanggan dan menawarkan channel kontak Anda. Mulai paket Growth, Anda juga dapat notifikasi beserta transkripnya supaya bisa langsung turun tangan.",
+        a: "Ia bilang terus terang ke pelanggan dan menawarkan channel kontak Anda. Dengan upgrade WhatsApp, Anda juga dapat notifikasi beserta transkripnya supaya bisa langsung turun tangan.",
       },
     ],
   },
@@ -224,48 +173,22 @@ export const servicesId: Record<string, ServiceText> = {
     ],
     packages: [
       {
-        label: "Starter",
+        label: "Mulai dari",
         name: "Satu tampilan",
         meta: "4–6 hari kerja",
         bestFor: "Satu sumber, satu halaman, yang penting-penting saja.",
         features: [
           "1 sumber data",
-          "1 halaman dengan maksimal 6 grafik dan KPI",
+          "1 halaman, sampai 6 grafik dan KPI",
           "Filter tanggal dan kategori",
-          "Refresh harian",
-          "Layout ramah HP",
-          "Perbaikan gratis 14 hari setelah launch",
-        ],
-      },
-      {
-        label: "Growth",
-        name: "Dashboard operasional",
-        meta: "8–12 hari kerja",
-        bestFor: "Penjualan, stok, dan keuangan di satu tempat.",
-        features: [
-          "Maksimal 3 sumber data",
-          "Maksimal 4 halaman",
-          "Pembersihan dan refresh otomatis",
-          "Login untuk tim Anda",
-          "Ringkasan mingguan lewat email",
-          "Perbaikan gratis 30 hari setelah launch",
-        ],
-      },
-      {
-        label: "Pro",
-        name: "Platform data",
-        meta: "3–4 minggu",
-        bestFor: "Pipeline yang serius di balik grafiknya.",
-        features: [
-          "Database pusat dan pipeline terjadwal",
-          "Akses berdasarkan peran",
-          "Peringatan saat angka melewati batas",
-          "Prediksi penjualan atau stok",
-          "Asisten untuk bertanya ke data",
-          "Perbaikan gratis 60 hari setelah launch",
+          "Pembaruan harian",
+          "Tata letak ramah HP",
+          `${REVISIONS.included} putaran revisi, dijamin`,
+          `Perbaikan gratis ${FIX_DAYS} hari setelah launch`,
         ],
       },
     ],
+    upgrades: ["Sumber lebih banyak: POS, ekspor marketplace, database", "Halaman tambahan dan login untuk tim Anda", "Ringkasan mingguan lewat email", "Peringatan saat angka melewati batas", "Prediksi penjualan atau stok", "Asisten untuk bertanya ke data"],
     faqs: [
       {
         q: "Data kami berantakan. Masalah?",
@@ -277,7 +200,7 @@ export const servicesId: Record<string, ServiceText> = {
       },
       {
         q: "Bisa bertanya ke data pakai bahasa sehari-hari?",
-        a: "Bisa, di paket Pro. Anda mengetik pertanyaan dengan bahasa sehari-hari dan mendapat jawabannya dalam bentuk angka atau grafik, lengkap dengan baris data di baliknya supaya bisa dicek.",
+        a: "Bisa, sebagai upgrade. Anda mengetik pertanyaan dengan bahasa sehari-hari dan mendapat jawabannya dalam bentuk angka atau grafik, lengkap dengan baris data di baliknya supaya bisa dicek.",
       },
       {
         q: "Perlu lisensi Power BI atau Tableau?",
@@ -308,48 +231,22 @@ export const servicesId: Record<string, ServiceText> = {
     ],
     packages: [
       {
-        label: "Starter",
+        label: "Mulai dari",
         name: "Satu workflow",
         meta: "3–5 hari kerja",
         bestFor: "Bereskan satu tugas yang paling menyebalkan.",
         features: [
           "1 workflow otomatis",
-          "Maksimal 2 aplikasi yang tersambung",
+          "Sampai 2 aplikasi terhubung",
           "Berjalan sesuai jadwal atau pemicu",
           "Notifikasi saat gagal",
-          "Dokumentasi dengan bahasa sederhana",
-          "Perbaikan gratis 14 hari setelah launch",
-        ],
-      },
-      {
-        label: "Growth",
-        name: "Paket workflow",
-        meta: "8–12 hari kerja",
-        bestFor: "Kembalikan pagi hari admin Anda.",
-        features: [
-          "Maksimal 4 workflow",
-          "Maksimal 5 aplikasi yang tersambung",
-          "Invoice, kuitansi, dan penawaran PDF",
-          "Log eksekusi di Google Sheets",
-          "Walkthrough untuk staf",
-          "Perbaikan gratis 30 hari setelah launch",
-        ],
-      },
-      {
-        label: "Pro",
-        name: "Suite operasional",
-        meta: "3–4 minggu",
-        bestFor: "Rutinitas back-office, dari ujung ke ujung.",
-        features: [
-          "Maksimal 10 workflow",
-          "Integrasi khusus lewat API",
-          "Dashboard status terpusat",
-          "Peringatan lewat email atau chat",
-          "Workshop pemetaan proses",
-          "Perbaikan gratis 60 hari setelah launch",
+          "Dokumentasi bahasa sederhana",
+          `${REVISIONS.included} putaran revisi, dijamin`,
+          `Perbaikan gratis ${FIX_DAYS} hari setelah launch`,
         ],
       },
     ],
+    upgrades: ["Workflow dan aplikasi terhubung lebih banyak", "Invoice, kuitansi, dan penawaran PDF", "Log run di Google Sheets", "Integrasi khusus lewat API", "Dashboard status terpusat", "Pendampingan staf"],
     faqs: [
       {
         q: "Apa saja yang bisa diotomasi?",
@@ -358,7 +255,7 @@ export const servicesId: Record<string, ServiceText> = {
       { q: "Apakah ini menggantikan staf saya?", a: "Ini menggantikan satu jam paling membosankan di hari mereka. Keputusan yang butuh pertimbangan tetap di tangan manusia." },
       {
         q: "Bagaimana kalau aplikasinya berubah dan otomasinya rusak?",
-        a: "Kegagalan memicu notifikasi, tidak lewat diam-diam. Perbaikan gratis selama masa setelah launch, dan sesudahnya ditanggung paket perawatan.",
+        a: `Kegagalan memicu notifikasi, tidak lewat diam-diam. Perbaikan gratis ${FIX_DAYS} hari setelah launch, sesudahnya ditanggung paket perawatan atau dibayar per perubahan.`,
       },
       {
         q: "Otomasinya berjalan di mana?",
@@ -366,21 +263,79 @@ export const servicesId: Record<string, ServiceText> = {
       },
     ],
   },
+  "promo-videos": {
+    name: "Video promosi",
+    shortName: "Video",
+    headline: { lead: "Video pendek yang bikin", em: "jempol berhenti." },
+    tagline: "Reels dan TikTok untuk bisnis Anda, dibuat dari produk, tempat, dan website Anda sendiri.",
+    summary:
+      "Video vertikal untuk Instagram Reels dan TikTok: hook di detik pertama, pesan yang jelas, caption yang terbaca tanpa suara, dan website atau WhatsApp Anda di akhir. Satu video saat Anda butuh, atau tiga per bulan supaya feed tetap hidup.",
+    timeline: "3–5 hari kerja per video",
+    deliverables: [
+      { title: "Hook yang kena", text: "Detik pertama menentukan apakah orang lanjut menonton. Setiap video dibuka dengan pertanyaan, angka, atau momen yang bikin orang bertahan." },
+      { title: "Bahan Anda, editan kami", text: "Foto, klip, rekaman layar, dan produk Anda, dipotong mengikuti beat dengan motion graphic berwarna brand Anda." },
+      { title: "Terbaca tanpa suara", text: "Kebanyakan orang menonton dalam mode senyap. Setiap kalimat narasi tampil di layar, cukup besar untuk HP." },
+      { title: "Dibuat untuk dua aplikasi", text: "Vertikal 9:16, di bawah satu menit, diekspor untuk Instagram Reels dan TikTok, lengkap dengan gambar cover dan caption." },
+      { title: "Langkah berikutnya yang jelas", text: "Setiap video berakhir di website, WhatsApp, atau penawaran Anda, supaya perhatian berubah jadi pertanyaan masuk." },
+      { title: "Bebas dipakai ulang", text: "Anda menerima file jadi beserta cover-nya. Posting, iklankan, atau potong untuk Stories." },
+    ],
+    fit: [
+      "Feed Anda sepi, atau semua postingannya foto diam.",
+      "Anda punya website, produk, atau promo baru dan ingin orang benar-benar melihatnya.",
+      "Anda ingin video yang terlihat profesional tanpa menyewa kru atau belajar aplikasi edit.",
+    ],
+    packages: [
+      {
+        label: "Per video",
+        name: "Satu video",
+        meta: "3–5 hari kerja",
+        bestFor: "Untuk launching, promo, atau produk yang layak punya video sendiri.",
+        features: ["Satu video vertikal, 15 sampai 60 detik", "Naskah, edit, caption, dan musik", "Gambar cover dan teks caption", "1 putaran revisi", "Diekspor untuk Reels dan TikTok"],
+      },
+      {
+        label: "Bulanan",
+        name: `${VIDEO.monthly.videos} video per bulan`,
+        meta: "Satu video kira-kira tiap sepuluh hari",
+        bestFor: "Feed tetap hidup tanpa harus Anda pikirkan.",
+        priceNote: "Berhenti kapan saja",
+        features: [`${VIDEO.monthly.videos} video vertikal setiap bulan`, "Rencana konten bulanan yang disepakati bersama", "Naskah, edit, caption, dan musik untuk masing-masing", "Gambar cover dan teks caption", "1 putaran revisi per video"],
+      },
+    ],
+    upgrades: ["Pengambilan gambar di lokasi Anda", "Voice-over dalam Bahasa Indonesia atau Inggris", "Landing page tujuan penonton"],
+    faqs: [
+      {
+        q: "Apakah kalian syuting di tempat kami?",
+        a: "Harga dasar bekerja dari bahan yang sudah Anda punya: foto, klip dari HP, rekaman layar website. Syuting di lokasi adalah upgrade yang kami hitung di blueprint, tergantung lokasi Anda.",
+      },
+      {
+        q: "Siapa yang mengunggah videonya?",
+        a: "Anda, dari akun Anda sendiri, supaya jangkauan dan pengikutnya tetap milik Anda. Anda menerima file, gambar cover, dan caption yang siap tempel. Kalau Anda ikut paket perawatan, kami bisa menjadwalkannya untuk Anda.",
+      },
+      {
+        q: "Bisa menambahkan video ke paket website?",
+        a: "Bisa. Video dapat ditambahkan ke Foundation, Pillar, atau Keystone, satu video atau tiga per bulan, dan penyusun paket langsung menampilkan totalnya.",
+      },
+      {
+        q: "Bagaimana dengan hak musik?",
+        a: "Kami memakai musik yang berlisensi untuk bisnis, atau pustaka musik di dalam Instagram dan TikTok saat mengunggah. Kami tidak pernah memakai lagu yang bisa membuat akun Anda dibisukan.",
+      },
+    ],
+  },
   "care-plans": {
-    name: "Perawatan bulanan",
+    name: "Perawatan setelah launch",
     shortName: "Perawatan",
     headline: { lead: "Hari launch bukan", em: "hari terakhir." },
-    tagline: "Hosting, update, backup, dan perubahan kecil, diurus setiap bulan.",
+    tagline: "Tanpa langganan wajib. Bayar per perubahan, bulanan, atau sekali setahun.",
     summary:
-      "Website, chatbot, dan otomasi perlu dirawat: update, backup, harga yang berubah, produk baru. Paket perawatan menjadikan semua itu tugas seseorang, dan orang itu yang membangunnya.",
-    timeline: "Bulanan",
+      "Website, chatbot, dan otomasi perlu dirawat: update, backup, harga yang berubah, produk baru. Setiap proyek sudah termasuk perawatan bulan pertama gratis. Setelah itu Anda yang memilih: bayar hanya saat butuh, paket bulanan, atau sekali bayar untuk setahun penuh. Tidak ada tagihan otomatis, dan hasilnya tetap milik Anda apa pun pilihannya.",
+    timeline: "Bulan pertama gratis",
     deliverables: [
       { title: "Tetap online", text: "Pemantauan uptime, perpanjangan SSL, dan hosting diurus. Kalau situs down, kami tahu lebih dulu dari Anda." },
       { title: "Tetap aman", text: "Update keamanan dan dependency dipasang, dan backup diambil sesuai jadwal." },
       { title: "Tetap terbaru", text: "Jam kerja bulanan untuk perubahan kecil: harga baru, foto, satu halaman, jawaban chatbot tambahan." },
-      { title: "Tetap transparan", text: "Mulai paket Growth, laporan bulanan singkat: apa yang kami kerjakan, bagaimana performanya, apa langkah berikutnya." },
+      { title: "Tetap transparan", text: "Catatan singkat di setiap perubahan dan, di paket tahunan, sesi cek tiap kuartal: apa yang kami kerjakan, bagaimana performanya, apa langkah berikutnya." },
       { title: "Waktu respons yang jelas", text: "Anda tahu seberapa cepat kami membalas sebelum Anda membutuhkannya." },
-      { title: "Tanpa kontrak mengikat", text: "Berhenti kapan saja dengan pemberitahuan 30 hari. Semuanya tetap ada di akun Anda." },
+      { title: "Tanpa kontrak mengikat", text: "Tidak ada langganan wajib. Paket bulanan bisa dihentikan kapan saja, dan semuanya tetap ada di akun Anda." },
     ],
     fit: [
       "Tidak ada orang teknis di tim Anda, dan Anda ingin tetap begitu.",
@@ -389,78 +344,82 @@ export const servicesId: Record<string, ServiceText> = {
     ],
     packages: [
       {
-        label: "Essential",
-        name: "Perawatan Essential",
+        label: "Tanpa langganan",
+        name: "Per perubahan",
         meta: "Dibalas maksimal 2 hari kerja",
-        bestFor: "Menjaga situs kecil tetap aman dan online.",
+        bestFor: "Untuk owner yang lebih suka bayar hanya saat ada yang perlu diubah.",
+        priceNote: `Mulai Rp ${CARE.payg.perChange.toLocaleString("id-ID")} per perubahan`,
         features: [
-          "Pengelolaan hosting dan SSL",
-          "Pemantauan uptime",
+          "Situs Anda tetap online dan tetap milik Anda",
+          `Error dari kami diperbaiki gratis ${FIX_DAYS} hari`,
+          "Perubahan sesuai permintaan, dihitung per perubahan",
+          "Update keamanan saat Anda minta",
+          "Tidak ada tagihan bulanan, sama sekali",
+        ],
+      },
+      {
+        label: "Bulanan",
+        name: "Perawatan bulanan",
+        meta: "Dibalas maksimal 1 hari kerja",
+        bestFor: "Untuk situs, chatbot, dan dashboard yang sering berubah.",
+        priceNote: "Bulan pertama gratis, berhenti kapan saja",
+        features: [
+          "Hosting, SSL, dan uptime diurus",
           "Update keamanan dan dependency",
           "Backup bulanan",
-          "1 jam perubahan per bulan",
-          "Dibalas maksimal 2 hari kerja",
-        ],
-      },
-      {
-        label: "Growth",
-        name: "Perawatan Growth",
-        meta: "Dibalas maksimal 1 hari kerja",
-        bestFor: "Untuk situs dan chatbot yang sering berubah.",
-        features: [
-          "Semua yang ada di Essential",
-          "Backup mingguan",
-          "3 jam perubahan per bulan",
+          "Perubahan kecil tiap bulan: harga, foto, jawaban baru",
           "Update pengetahuan chatbot",
-          "Laporan performa bulanan",
-          "Dibalas maksimal 1 hari kerja",
+          "Berhenti kapan saja, tidak ada tagihan otomatis",
         ],
       },
       {
-        label: "Priority",
-        name: "Perawatan Priority",
+        label: "Tahunan",
+        name: "Terima beres setahun",
         meta: "Dibalas di hari yang sama (hari kerja)",
-        bestFor: "Saat situs atau bot jadi bagian dari cara Anda berjualan.",
+        bestFor: "Pikirkan sekali setahun, sisanya biar kami yang urus.",
+        priceNote: "Termasuk domain dan hosting",
         features: [
-          "Semua yang ada di Growth",
-          "Backup harian",
-          "8 jam perubahan atau fitur baru",
-          "Sesi perencanaan tiap kuartal",
+          "Semua yang ada di Perawatan bulanan",
+          "Domain dan hosting standar, kami yang bayar",
+          "Backup mingguan",
           "Prioritas perbaikan bug",
-          "Dibalas di hari yang sama (hari kerja)",
+          "Sesi cek berkala tiap kuartal",
+          "Sekitar 30% lebih hemat daripada bayar bulanan",
         ],
       },
     ],
+    upgrades: [],
     faqs: [
       {
         q: "Apakah paket perawatan wajib?",
-        a: "Tidak. Setiap proyek diserahkan dalam keadaan lengkap, dengan akun atas nama Anda. Paket perawatan untuk owner yang tidak mau memikirkan urusan teknis.",
+        a: "Tidak. Setiap proyek diserahkan dalam keadaan lengkap, dengan akun atas nama Anda, dan perawatan bulan pertama gratis untuk semua. Setelah itu Anda hanya membayar kalau memilih paket atau minta perubahan. Website Anda tetap jalan apa pun pilihannya.",
       },
       {
-        q: "Apa yang dihitung sebagai perubahan?",
-        a: "Apa pun yang muat di jam bulanan: teks, gambar, harga, section baru, jawaban chatbot tambahan, penyesuaian laporan. Pekerjaan yang lebih besar dapat penawaran harga tetap tersendiri.",
+        q: "Apa maksudnya bayar saat butuh?",
+        a: `Tidak ada tagihan bulanan. Saat ada yang perlu diubah, Anda minta, kami hitung per perubahan mulai Rp ${CARE.payg.perChange.toLocaleString("id-ID")}, lalu kami kerjakan. Error dari pekerjaan kami sendiri tetap diperbaiki gratis ${FIX_DAYS} hari setelah launch, dan itu tidak pernah memotong jatah revisi Anda.`,
       },
       {
-        q: "Jam yang tidak terpakai bisa dibawa ke bulan depan?",
-        a: "Jam di-reset tiap bulan, itulah yang membuat paketnya terjangkau. Kalau bulan depan akan sibuk, kabari kami dan kami atur jadwalnya.",
+        q: "Apa isi paket setahun?",
+        a: "Sekali bayar untuk dua belas bulan perawatan, domain dan hosting standar, backup mingguan, dan prioritas perbaikan. Hitungannya sekitar 30% lebih hemat daripada bayar bulanan, dan Anda hanya memikirkannya setahun sekali.",
+      },
+      {
+        q: "Paket bulanan bisa dihentikan?",
+        a: "Bisa, kapan saja, dan tidak ada tagihan otomatis: paket hanya berlanjut karena Anda memilih melanjutkan. Semuanya tetap ada di akun Anda.",
       },
       {
         q: "Bisa merawat sistem yang bukan buatan Anda?",
         a: "Biasanya bisa, setelah review singkat soal cara pembuatannya. Kalau terlalu rapuh untuk dirawat dengan bertanggung jawab, kami akan bilang terus terang.",
-      },
-      {
-        q: "Apakah sudah termasuk hosting?",
-        a: "Pengelolaannya termasuk. Kebanyakan situs kecil cukup di tier hosting gratis. Kalau butuh tier berbayar, ditagih sesuai biaya asli tanpa markup.",
       },
     ],
   },
 };
 
 export const alwaysIncludedId = [
-  { title: "Harga disepakati, tertulis", text: "Blueprint mencantumkan scope, harga, dan tanggal. Tidak ada argo per jam yang jalan diam-diam." },
+  { title: "Harga terbuka, dikunci tertulis", text: "Anda melihat harganya sebelum menghubungi kami. Blueprint mengulangnya bersama scope dan tanggal, dan sejak itu tidak berubah." },
   { title: "Link preview pribadi", text: "Anda melihat pekerjaannya terbentuk sejak hari-hari pertama, bukan menunggu satu kejutan besar." },
   { title: "Akun atas nama Anda", text: "Domain, hosting, data, dan kode milik Anda sejak hari pertama. Tidak ada yang disandera." },
   { title: "Serah terima yang mudah diikuti", text: "Panduan tertulis singkat dan sesi walkthrough, dengan bahasa sederhana." },
-  { title: "Masa perbaikan setelah launch", text: "Antara 14 dan 60 hari, tergantung paket, saat semua kesalahan kami diperbaiki gratis." },
+  { title: `${REVISIONS.included} putaran revisi, dijamin`, text: "Dua putaran perubahan adalah bagian dari setiap proyek. Butuh lebih? Setiap putaran tambahan punya harga yang tertera, jadi tidak ada kejutan." },
+  { title: `Perbaikan gratis ${FIX_DAYS} hari`, text: "Semua kesalahan kami diperbaiki gratis selama dua bulan setelah launch, dan itu tidak pernah memotong jatah revisi Anda." },
   { title: "Langsung ke pembuatnya", text: "Anda bicara dengan dua orang yang mengerjakannya. Tidak ada perantara." },
 ];

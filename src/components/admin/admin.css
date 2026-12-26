@@ -1153,3 +1153,85 @@
   background: var(--gold-soft);
   color: var(--gold);
 }
+
+/* ---------- package estimates on briefs ---------- */
+.brief-row .brief-estimate {
+  display: inline-block;
+  margin-top: 0;
+  padding: 2px 9px;
+  border: 1px solid var(--gold-line);
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--gold);
+  white-space: nowrap;
+}
+.brief-row[open] .brief-estimate {
+  display: none;
+}
+.brief-quote {
+  display: grid;
+  gap: 4px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.brief-quote li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13.5px;
+}
+.brief-quote li span {
+  color: var(--muted);
+}
+.brief-quote li b {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.brief-quote li small {
+  color: var(--dim);
+}
+.brief-quote-total {
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+.brief-quote-total b {
+  color: var(--gold);
+}
+.brief-quote-hint {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--dim);
+}
+.briefs-pipeline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 20px;
+  margin: -8px 0 18px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.briefs-pipeline b {
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  font-weight: 400;
+  color: var(--text);
+}
+.briefs-pipeline small {
+  font-size: 12px;
+  color: var(--dim);
+}
+.brief-quote-more {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.brief-quote li b {
+  white-space: normal;
+  text-align: right;
+}
