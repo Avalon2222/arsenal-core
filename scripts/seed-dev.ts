@@ -10,6 +10,8 @@ import { ensureSchema, openLocal, useDatabase } from "../src/lib/db/index.ts";
 import { recordBrief, recordChat, recordEvent, recordView, saltForToday } from "../src/lib/analytics/record.ts";
 import type { Visitor } from "../src/lib/analytics/record.ts";
 import { sql } from "../src/lib/db/index.ts";
+import { readEvents } from "../src/lib/whatsapp/events.ts";
+import { saveInbound, saveOutbound, saveSent, setNeedsHuman } from "../src/lib/whatsapp/store.ts";
 import { createUser } from "../src/lib/auth/store.ts";
 
 if (process.env.DATABASE_URL || process.env.POSTGRES_URL) {
@@ -120,6 +122,29 @@ for (let dayBack = 34; dayBack >= 0; dayBack--) {
     }
   }
 }
+
+// A few WhatsApp chats: one the assistant handled, one that waits for a founder, one a founder took over.
+const waCall = (step: "received" | "sent", contact: { phone: string; name: string }, minutesAgo: number, body: string, origin = "cloud_api", type = "text") =>
+  readEvents(`whatsapp.message.${step}`, {
+    message: { id: `wamid.seed-${contact.phone}-${minutesAgo}`, timestamp: String(Math.round((now - minutesAgo * 60_000) / 1000)), type, [type]: type === "text" ? { body } : { caption: body }, kapso: { origin } },
+    conversation: { phone_number: contact.phone, contact_name: contact.name },
+    phone_number_id: "seed",
+  })[0]!;
+const [rina, bayu, dewi] = [{ phone: "6281200000001", name: "Rina Catering" }, { phone: "6281200000002", name: "Bayu" }, { phone: "6281200000003", name: "Dewi Kos Melati" }];
+const botSays = async (contactId: number, minutesAgo: number, body: string) => {
+  const wamid = `wamid.seed-bot-${contactId}-${minutesAgo}`;
+  await saveSent(contactId, { author: "bot", body, wamid });
+  await sql(`update wa_messages set at = $2, status = 'read' where wamid = $1`, [wamid, new Date(now - minutesAgo * 60_000).toISOString()]);
+};
+let wa = (await saveInbound(waCall("received", rina, 180, "Halo, saya dari adfastones.com dan mau tanya soal proyek.")))!.contactId;
+await botSays(wa, 179, "Halo, ini asisten otomatis ADFA STONES. Boleh cerita bisnisnya bergerak di bidang apa?");
+await saveInbound(waCall("received", rina, 170, "Katering. Berapa harga website sama dashboard?"));
+await botSays(wa, 169, "Yang paling pas *Foundation*: website dan dashboard, mulai dari Rp 999.999 untuk 10 klien pertama.\n\nContoh katering: https://dulang-laras.vercel.app");
+wa = (await saveInbound(waCall("received", bayu, 42, "Bisa ketemu langsung minggu depan?")))!.contactId;
+await botSays(wa, 41, "Halo, ini asisten otomatis ADFA STONES. Founder kami akan membalas soal jadwal di chat ini. Kira-kira hari apa yang cocok?");
+await setNeedsHuman(wa, true);
+await saveInbound(waCall("received", dewi, 1500, "Ini foto kamarnya ya", "", "image"));
+await saveOutbound(waCall("sent", dewi, 1440, "Terima kasih Bu Dewi, fotonya sudah cukup. Besok saya kirim rancangannya.", "business_app"));
 
 await createUser({ email: "adam@example.com", name: "Adam Mucoffa", password: "dev-password-1", role: "admin" });
 await createUser({ email: "alfarez@example.com", name: "Alfarez Prajantoro", password: "dev-password-1", role: "admin" });

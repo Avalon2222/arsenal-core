@@ -73,7 +73,7 @@ export async function sql(text: string, params: unknown[] = []): Promise<Row[]> 
   return query!(text, params);
 }
 
-export const SCHEMA_VERSION = 5;
+export const SCHEMA_VERSION = 6;
 
 /** Every table, written so that running it twice changes nothing. */
 export const SCHEMA: string[] = [
@@ -185,6 +185,37 @@ export const SCHEMA: string[] = [
   )`,
   `create index if not exists chat_at on chat_messages(at)`,
   `alter table chat_messages add column if not exists user_id bigint`,
+  // Version 6: chats on the studio's WhatsApp number. A person is known by phone number, by WhatsApp's own id, or by both.
+  `create table if not exists wa_contacts (
+    id bigserial primary key,
+    phone text unique,
+    wa_id text unique,
+    name text not null default '',
+    created_at timestamptz not null default now(),
+    last_at timestamptz not null default now(),
+    last_in_at timestamptz,
+    bot boolean not null default true,
+    resumed_at timestamptz,
+    needs_human boolean not null default false,
+    handled_at timestamptz,
+    answered_id bigint not null default 0
+  )`,
+  `create index if not exists wa_contacts_last on wa_contacts(last_at)`,
+  `create table if not exists wa_messages (
+    id bigserial primary key,
+    contact_id bigint not null references wa_contacts(id) on delete cascade,
+    wamid text unique,
+    at timestamptz not null default now(),
+    author text not null,
+    origin text not null,
+    kind text not null default 'text',
+    body text not null default '',
+    status text,
+    error text,
+    user_id bigint
+  )`,
+  `create index if not exists wa_messages_contact on wa_messages(contact_id, at)`,
+  `create index if not exists wa_messages_at on wa_messages(at)`,
 ];
 
 let schemaReady: Promise<void> | null = null;

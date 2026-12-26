@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { deleteBrief, isBriefStatus, updateBrief } from "@/lib/analytics/queries";
+import { sendText } from "@/lib/whatsapp/send";
+import { chatById, deleteChat, saveSent, setBotEnabled, setChatBot, setNeedsHuman, windowOpen } from "@/lib/whatsapp/store";
 import { currentUser } from "./current";
 import { passwordProblem, temporaryPassword } from "./password";
 import { countAdmins, deleteUser, deleteUserSessions, findUserById, setPassword, setRole } from "./store";
@@ -80,5 +82,45 @@ export async function userDeleteAction(form: FormData): Promise<void> {
   const target = await findUserById(id);
   if (!target || target.role === "admin") return;
   await deleteUser(id);
+  revalidatePath("/[lang]/(admin)/admin", "layout");
+}
+
+/** The assistant on WhatsApp: for every chat, or for one when the form carries its id. */
+export async function whatsappBotAction(form: FormData): Promise<void> {
+  await requireAdmin();
+  const on = field(form, "on", 3) === "yes";
+  const id = Number(field(form, "id", 20));
+  if (id > 0 && Number.isInteger(id)) await setChatBot(id, on);
+  else await setBotEnabled(on);
+  revalidatePath("/[lang]/(admin)/admin", "layout");
+}
+
+export async function whatsappDoneAction(form: FormData): Promise<void> {
+  await requireAdmin();
+  const id = Number(field(form, "id", 20));
+  if (!Number.isInteger(id)) return;
+  await setNeedsHuman(id, false);
+  revalidatePath("/[lang]/(admin)/admin", "layout");
+}
+
+export async function whatsappReplyAction(_previous: FormState, form: FormData): Promise<FormState> {
+  const me = await requireAdmin();
+  const id = Number(field(form, "id", 20));
+  const body = field(form, "body").trim();
+  const chat = Number.isInteger(id) ? await chatById(id) : null;
+  if (!chat || !body) return { error: "bad" };
+  if (!windowOpen(chat)) return { error: "closed" };
+  const result = await sendText(chat, body);
+  await saveSent(id, { author: "founder", body, wamid: result.wamid, error: result.error, userId: me.id });
+  if (!result.error) await setNeedsHuman(id, false);
+  revalidatePath("/[lang]/(admin)/admin", "layout");
+  return result.error ? { error: result.error } : { ok: String(Date.now()) };
+}
+
+export async function whatsappDeleteAction(form: FormData): Promise<void> {
+  await requireAdmin();
+  const id = Number(field(form, "id", 20));
+  if (!Number.isInteger(id)) return;
+  await deleteChat(id);
   revalidatePath("/[lang]/(admin)/admin", "layout");
 }

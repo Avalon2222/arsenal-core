@@ -15,6 +15,7 @@ import { byColumn, funnel, heatmap, listBriefs, live, recentQuestions, series, t
 import { countryName, flagOf, formatDuration, formatNumber, formatPercent, timeAgo } from "@/lib/format";
 import { localize } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
+import { listChats } from "@/lib/whatsapp/store";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -22,7 +23,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/[lang]/
   const lang = await getLang();
   const t = adminText[lang];
   const range = rangeFromSearch(await searchParams);
-  const [sums, points, pages, sources, countries, devices, grid, demos, searches, stages, now, briefs, questions] = await Promise.all([
+  const [sums, points, pages, sources, countries, devices, grid, demos, searches, stages, now, briefs, questions, chats] = await Promise.all([
     totals(range),
     series(range),
     topPages(range, 7),
@@ -36,6 +37,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/[lang]/
     live(),
     listBriefs({ limit: 5 }),
     recentQuestions(range, 6),
+    listChats(5),
   ]);
   const to = (path: string) => localize(lang, path);
   const spark = (key: "visits" | "pageviews" | "briefs") => points.map((point) => point[key]);
@@ -118,7 +120,7 @@ export default async function OverviewPage({ searchParams }: PageProps<"/[lang]/
           )}
         </Card>
 
-        <Card title={t.cards.recentBriefs} span={3} action={<Link href={to("/admin/briefs")}>{t.seeAll}</Link>}>
+        <Card title={t.cards.recentBriefs} span={2} action={<Link href={to("/admin/briefs")}>{t.seeAll}</Link>}>
           {briefs.length ? (
             <ul className="feed">
               {briefs.map((brief) => (
@@ -144,6 +146,28 @@ export default async function OverviewPage({ searchParams }: PageProps<"/[lang]/
             </ul>
           ) : (
             <p className="card-empty">{t.empty}</p>
+          )}
+        </Card>
+        <Card title={t.cards.recentWhatsapp} action={<Link href={to("/admin/whatsapp")}>{t.seeAll}</Link>}>
+          {chats.length ? (
+            <ul className="feed">
+              {chats.map((chat) => (
+                <li key={chat.id}>
+                  <Link href={`${to("/admin/whatsapp")}?chat=${chat.id}`}>
+                    <div className="feed-top">
+                      <b>{chat.name || `+${chat.phone}`}</b>
+                      <time dateTime={chat.lastAt}>{timeAgo(chat.lastAt, lang)}</time>
+                    </div>
+                    <p>
+                      {chat.lastAuthor && chat.lastAuthor !== "customer" ? `${t.whatsapp.author[chat.lastAuthor]}: ` : ""}
+                      {chat.lastBody}
+                    </p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="card-empty">{t.whatsapp.none}</p>
           )}
         </Card>
       </div>

@@ -10,6 +10,8 @@ export const RETENTION = {
   statisticsDays: 400,
   /** Questions to the assistant and its answers. */
   chatDays: 90,
+  /** Messages on the WhatsApp number, and the contact once its last message is gone. */
+  whatsappDays: 90,
   /** Briefs that did not become a project, counted from their last change. */
   briefMonths: 24,
 } as const;
@@ -19,6 +21,8 @@ export async function pruneOld(): Promise<void> {
   await sql(`delete from pageviews where at < now() - make_interval(days => $1)`, [RETENTION.statisticsDays]);
   await sql(`delete from events where at < now() - make_interval(days => $1)`, [RETENTION.statisticsDays]);
   await sql(`delete from chat_messages where at < now() - make_interval(days => $1)`, [RETENTION.chatDays]);
+  await sql(`delete from wa_messages where at < now() - make_interval(days => $1)`, [RETENTION.whatsappDays]);
+  await sql(`delete from wa_contacts where last_at < now() - make_interval(days => $1)`, [RETENTION.whatsappDays]);
   await sql(`delete from briefs where status <> 'won' and updated_at < now() - make_interval(months => $1)`, [RETENTION.briefMonths]);
   await pruneSessions();
 }
