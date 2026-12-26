@@ -12,7 +12,7 @@ import "@/components/builder/builder.css";
 const text = {
   en: {
     title: "Build your package",
-    description: `Pick a package or single services, add promo videos and care after launch, and see the total at once. Launch prices for the first ${LAUNCH_CLIENTS} clients.`,
+    description: `Pick a package or single services, add AI promo videos and care after launch, and see the total at once. Launch prices for the first ${LAUNCH_CLIENTS} clients.`,
     crumb: "Packages",
     h1: "Build your package.",
     h1em: "The total updates as you choose.",
@@ -20,7 +20,7 @@ const text = {
   },
   id: {
     title: "Susun paket Anda",
-    description: `Pilih paket atau layanan satuan, tambahkan video promosi dan perawatan setelah launch, dan lihat totalnya langsung. Harga launching untuk ${LAUNCH_CLIENTS} klien pertama.`,
+    description: `Pilih paket atau layanan satuan, tambahkan video promosi AI dan perawatan setelah launch, dan lihat totalnya langsung. Harga launching untuk ${LAUNCH_CLIENTS} klien pertama.`,
     crumb: "Paket",
     h1: "Susun paket Anda.",
     h1em: "Totalnya berubah sambil Anda memilih.",
