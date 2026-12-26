@@ -4,7 +4,6 @@
   "git": {
     "deploymentEnabled": {
       "**": false,
-      "*/project-thread-ygg81x": true,
       "main": true
     }
   }

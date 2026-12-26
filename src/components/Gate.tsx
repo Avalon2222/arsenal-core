@@ -39,7 +39,7 @@ const TEXT = {
   id: {
     h1: "Coba dulu.",
     h1em: "Baru percaya.",
-    lead: "Website, chatbot AI, dan dashboard untuk semua jenis bisnis dan perusahaan. Tiap batu di lengkungan ini satu demo yang benar-benar jalan: pilih yang paling mirip punya Anda.",
+    lead: "Website, chatbot AI, dan dashboard untuk semua jenis bisnis dan perusahaan. Tiap batu di lengkungan ini satu demo yang benar-benar jalan: pilih yang paling dekat dengan bisnis Anda.",
     leadShort: "Website, chatbot AI, dan dashboard untuk semua jenis bisnis dan perusahaan. Tiap batu di atas bisa langsung Anda coba.",
     enter: "Coba demonya",
     quote: "Tanya harga",
