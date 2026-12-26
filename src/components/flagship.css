@@ -305,6 +305,10 @@
       background: var(--gold);
       animation: flag-drip 1.9s var(--ease) infinite;
     }
+    /* Far from the screen the browser would go on counting its frames. */
+    [data-far] .flag-hint i::after {
+      animation-play-state: paused;
+    }
     @media (hover: none) {
       .flag-hint-lens {
         display: none;

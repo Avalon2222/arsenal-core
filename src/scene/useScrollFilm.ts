@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 import type { Film, FilmSource, FilmState } from "./film";
+import { Pace } from "./pace";
 
 export const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
 export const span = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
@@ -62,6 +63,10 @@ export function useScrollFilm<S extends FilmSource>({ root, canvas, shots, frame
     let born = 0;
     let lastKey = "";
     let lastTime = 0;
+    /** Counts the scenes that were started: only the newest one may report back. */
+    let turn = 0;
+    let drew = false;
+    const pace = new Pace((quality) => film?.setQuality(quality) ?? false);
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     /** Lens position in CSS pixels on the stage. `held` while a pointer is over the scene. */
     const glass = { x: 0, y: 0, tx: 0, ty: 0, radius: 0, held: false, used: false, placed: false };
@@ -73,20 +78,24 @@ export function useScrollFilm<S extends FilmSource>({ root, canvas, shots, frame
     }));
 
     const start = async (which: S) => {
+      const mine = ++turn;
+      let next: Film | null = null;
       try {
         const { Film: Engine } = await import("./film");
-        if (!alive) return;
-        const next = new Engine(surface, which);
+        if (!alive || mine !== turn) return;
+        next = new Engine(surface, which);
         await next.load();
-        if (!alive) return next.dispose();
+        if (!alive || mine !== turn) return next.dispose();
         film?.dispose();
         film = next;
+        pace.reset();
         shot = which;
         born ||= performance.now();
         lastKey = "";
         setReady(true);
       } catch {
-        if (alive) setFailed(true);
+        next?.dispose();
+        if (alive && mine === turn) setFailed(true);
       }
     };
 
@@ -98,7 +107,8 @@ export function useScrollFilm<S extends FilmSource>({ root, canvas, shots, frame
       const range = Math.max(1, box.height - window.innerHeight);
       const target = clamp01(-box.top / range);
       // Time-based smoothing, so it feels the same at 60 Hz and 120 Hz.
-      const dt = Math.min(120, now - (lastTime || now));
+      const gap = now - (lastTime || now);
+      const dt = Math.min(120, gap);
       lastTime = now;
       if (current < 0) current = target;
       current += (target - current) * (1 - Math.exp(-dt / 115));
@@ -154,16 +164,20 @@ export function useScrollFilm<S extends FilmSource>({ root, canvas, shots, frame
       const key = `${Object.values(state).map((n) => (n as number).toFixed(4)).join("|")}|${pointer.x.toFixed(3)}|${pointer.y.toFixed(3)}|${lensKey}`;
       if (key !== lastKey) {
         lastKey = key;
+        // Two pictures in a row show how long one takes on this device. A new size empties the canvas, so it comes first.
+        if (drew) pace.frame(gap);
         film.set(state);
         film.render();
-      }
+        drew = true;
+      } else drew = false;
       live.current.after?.({ ...info, film });
     };
 
-    // The scene (and three.js) only loads when it is about to be seen, so the page stays light.
+    // The scene and its pictures only load when it is about to be seen, so the page stays light.
     const watcher = new IntersectionObserver(
       ([entry]) => {
         near = Boolean(entry?.isIntersecting);
+        host.toggleAttribute("data-far", !near);
         if (!near) return;
         lastTime = 0;
         if (!raf) raf = requestAnimationFrame(tick);
@@ -197,6 +211,14 @@ export function useScrollFilm<S extends FilmSource>({ root, canvas, shots, frame
       film?.resize();
       lastKey = "";
     };
+    // A phone may take the graphics memory back while the page is in the background. The scene is then built again.
+    const onLost = (event: Event) => {
+      event.preventDefault();
+      turn++;
+      film = null;
+      setReady(false);
+    };
+    const onRestored = () => void start(shot);
     const onFlip = () => {
       const next = pick();
       if (wanted) void start(next);
@@ -208,6 +230,8 @@ export function useScrollFilm<S extends FilmSource>({ root, canvas, shots, frame
     host.addEventListener("pointerleave", onLeave);
     host.addEventListener("pointercancel", onLeave);
     window.addEventListener("resize", onResize);
+    surface.addEventListener("webglcontextlost", onLost);
+    surface.addEventListener("webglcontextrestored", onRestored);
     tallQuery.addEventListener("change", onFlip);
 
     return () => {
@@ -219,6 +243,8 @@ export function useScrollFilm<S extends FilmSource>({ root, canvas, shots, frame
       host.removeEventListener("pointerleave", onLeave);
       host.removeEventListener("pointercancel", onLeave);
       window.removeEventListener("resize", onResize);
+      surface.removeEventListener("webglcontextlost", onLost);
+      surface.removeEventListener("webglcontextrestored", onRestored);
       tallQuery.removeEventListener("change", onFlip);
       film?.dispose();
       for (const { node } of layers) node.removeAttribute("style");
