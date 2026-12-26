@@ -8,6 +8,7 @@ import { Avatar } from "@/components/Avatar";
 import { Icon } from "@/components/Icon";
 import { PageHero } from "@/components/PageHero";
 import { LEGAL_VERSION } from "@/content/legal";
+import { quoteTotals, selectionTitle } from "@/content/pricing";
 import { briefsForUser } from "@/lib/analytics/queries";
 import { avatarUrl } from "@/lib/auth/avatar";
 import { currentUser } from "@/lib/auth/current";
@@ -68,7 +69,8 @@ export default async function AccountPage() {
                     </div>
                     <p>{brief.details}</p>
                     <small>
-                      {brief.services.join(", ") || "-"} · {t.status}: <em>{accountText[lang].status[brief.status]}</em>
+                      {brief.selection ? selectionTitle(brief.selection, lang) : brief.services.join(", ") || "-"}
+                      {brief.estimate ? ` · ${quoteTotals(brief.estimate, lang)}` : ""} · {t.status}: <em>{accountText[lang].status[brief.status]}</em>
                     </small>
                   </li>
                 ))}

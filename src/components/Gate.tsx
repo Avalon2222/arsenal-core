@@ -19,7 +19,7 @@ const TEXT = {
     lead: "Websites, AI chatbots and dashboards for every type of business and company. Every stone in this arch is a working demo: pick the one closest to yours.",
     leadShort: "Websites, AI chatbots and dashboards for every type of business and company. Every stone above is a working demo.",
     enter: "Try the demos",
-    quote: "Get a quote",
+    quote: "See prices",
     see: "See it",
     openFull: "Open the demo",
     study: "Read the case study",
@@ -42,7 +42,7 @@ const TEXT = {
     lead: "Website, chatbot AI, dan dashboard untuk semua jenis bisnis dan perusahaan. Tiap batu di lengkungan ini satu demo yang benar-benar jalan: pilih yang paling dekat dengan bisnis Anda.",
     leadShort: "Website, chatbot AI, dan dashboard untuk semua jenis bisnis dan perusahaan. Tiap batu di atas bisa langsung Anda coba.",
     enter: "Coba demonya",
-    quote: "Tanya harga",
+    quote: "Lihat harga",
     see: "Lihat demo",
     openFull: "Buka demonya",
     study: "Baca studi kasusnya",
@@ -581,7 +581,7 @@ export function Gate({ demos, stones, lead, focus, groups }: { demos: GateDemo[]
                 {t.enter}
                 <Icon name="arrow-down" className="ic-drop" />
               </a>
-              <Link className="btn" href={to("/#contact")}>
+              <Link className="btn" href={to("/#pricing")}>
                 {t.quote}
               </Link>
             </div>

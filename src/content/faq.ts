@@ -1,3 +1,4 @@
+import { CARE, FIX_DAYS, formatIdr, LAUNCH_CLIENTS, REVISIONS } from "./pricing.ts";
 import { site } from "./site.ts";
 
 export type Faq = { q: string; a: string };
@@ -5,7 +6,11 @@ export type Faq = { q: string; a: string };
 export const generalFaqs: Faq[] = [
   {
     q: "How does payment work?",
-    a: `Projects are ${site.terms.deposit}, by ${site.terms.payment}. Care plans are billed monthly and can be cancelled with ${site.terms.carePlanNotice}' notice.`,
+    a: `Projects are ${site.terms.deposit}, by ${site.terms.payment}. Care after launch is optional: the first month is free, then you pay per change, per month (cancel any time) or once a year. Nothing is charged automatically.`,
+  },
+  {
+    q: "Why are there two prices on each package?",
+    a: `The crossed-out figure is our regular price. The lower one is the launch price, held for our first ${LAUNCH_CLIENTS} clients; after that the regular price applies. Both cover the base scope described on the service page, and the price you approve in the blueprint is the price you pay.`,
   },
   {
     q: "Are there costs on top of the package price?",
@@ -21,7 +26,11 @@ export const generalFaqs: Faq[] = [
   },
   {
     q: "What if I need changes after launch?",
-    a: "Every package includes a post-launch window for fixes. After that, small changes are covered by a care plan and larger ones get their own fixed quote.",
+    a: `Every project includes ${REVISIONS.included} revision rounds, guaranteed; an extra round is ${formatIdr(REVISIONS.extra, "en")}. Errors in our work are fixed free for ${FIX_DAYS} days after launch, and that never counts against your revisions. Later changes go through care: from ${formatIdr(CARE.payg.perChange, "en")} per change, or a monthly or yearly plan.`,
+  },
+  {
+    q: "Do I have to take a care plan?",
+    a: "No. Every project is handed over complete, in accounts in your name, and the first month of care is free for everyone. After that you only pay when you choose a plan or ask for a change. Your website keeps running either way.",
   },
   {
     q: "Can you work with a system we already have?",
@@ -40,7 +49,11 @@ export const generalFaqs: Faq[] = [
 export const generalFaqsId: Faq[] = [
   {
     q: "Bagaimana sistem pembayarannya?",
-    a: "Proyek dibayar 50% di awal dan 50% saat launch, lewat transfer bank dalam rupiah. Paket perawatan ditagih bulanan dan bisa dihentikan dengan pemberitahuan 30 hari.",
+    a: "Proyek dibayar 50% di awal dan 50% saat launch, lewat transfer bank dalam rupiah. Perawatan setelah launch tidak wajib: bulan pertama gratis, lalu bayar per perubahan, per bulan (berhenti kapan saja), atau sekali setahun. Tidak ada tagihan otomatis.",
+  },
+  {
+    q: "Kenapa ada dua harga di setiap paket?",
+    a: `Angka yang dicoret adalah harga normal kami. Yang lebih rendah adalah harga launching, berlaku untuk ${LAUNCH_CLIENTS} klien pertama; setelah itu harga normal yang berlaku. Keduanya mencakup scope dasar yang dijelaskan di halaman layanan, dan harga yang Anda setujui di blueprint adalah harga yang Anda bayar.`,
   },
   {
     q: "Ada biaya lain di luar harga paket?",
@@ -56,7 +69,11 @@ export const generalFaqsId: Faq[] = [
   },
   {
     q: "Bagaimana kalau butuh perubahan setelah launch?",
-    a: "Setiap paket punya masa perbaikan setelah launch. Sesudahnya, perubahan kecil ditanggung paket perawatan, dan yang lebih besar dapat penawaran harga tetap tersendiri.",
+    a: `Setiap proyek termasuk ${REVISIONS.included} putaran revisi, dijamin; putaran tambahan ${formatIdr(REVISIONS.extra, "id")}. Error dari pekerjaan kami diperbaiki gratis ${FIX_DAYS} hari setelah launch, dan itu tidak pernah memotong jatah revisi. Perubahan sesudahnya lewat perawatan: mulai ${formatIdr(CARE.payg.perChange, "id")} per perubahan, atau paket bulanan atau tahunan.`,
+  },
+  {
+    q: "Apakah saya harus ambil paket perawatan?",
+    a: "Tidak. Setiap proyek diserahkan lengkap, di akun atas nama Anda, dan perawatan bulan pertama gratis untuk semua. Setelah itu Anda hanya membayar kalau memilih paket atau minta perubahan. Website Anda tetap jalan apa pun pilihannya.",
   },
   {
     q: "Bisa bekerja dengan sistem yang sudah kami punya?",

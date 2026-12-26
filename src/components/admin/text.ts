@@ -75,6 +75,11 @@ export const adminText = {
       timeline: "Timeline",
       none: "No briefs with this status.",
       sent: "Sent",
+      estimate: "Estimate",
+      estimateHint: "At the published prices; the blueprint decides.",
+      open: "Open estimates",
+      wonTotal: "Won",
+      saving: "launch saving",
     },
     chat: {
       title: "Chat",
@@ -193,6 +198,11 @@ export const adminText = {
       timeline: "Waktu",
       none: "Tidak ada brief dengan status ini.",
       sent: "Dikirim",
+      estimate: "Perkiraan",
+      estimateHint: "Menurut harga yang tertera; blueprint yang menentukan.",
+      open: "Perkiraan yang masih terbuka",
+      wonTotal: "Deal",
+      saving: "hemat harga launching",
     },
     chat: {
       title: "Chat",

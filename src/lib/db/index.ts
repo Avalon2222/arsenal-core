@@ -73,7 +73,7 @@ export async function sql(text: string, params: unknown[] = []): Promise<Row[]> 
   return query!(text, params);
 }
 
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 
 /** Every table, written so that running it twice changes nothing. */
 export const SCHEMA: string[] = [
@@ -167,6 +167,9 @@ export const SCHEMA: string[] = [
   `create index if not exists briefs_at on briefs(at)`,
   `alter table briefs add column if not exists user_id bigint`,
   `alter table briefs add column if not exists consent_version text`,
+  // Version 5: the package a visitor put together and its estimate at the published prices.
+  `alter table briefs add column if not exists selection jsonb`,
+  `alter table briefs add column if not exists estimate jsonb`,
   // Before version 4 an account showed every brief with the same email address. Only accounts and briefs from that time are linked that way.
   `update briefs b set user_id = u.id from users u where b.user_id is null and lower(b.reach) = u.email and b.at < '2026-12-27' and u.created_at < '2026-12-27'`,
   `create table if not exists chat_messages (

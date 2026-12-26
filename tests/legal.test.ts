@@ -82,7 +82,7 @@ test("every cookie and storage key of the site is in the privacy policy", () => 
 });
 
 const browser = (id: string): Visitor => ({ id, ip: "203.0.113.9", userAgent: "test", country: "ID", city: "Bandung", host: "adfastones.com" });
-const brief = { name: "Sari", business: "Toko Sari", reach: "sari@example.com", services: [], pack: "", timeline: "", details: "Butuh website baru.", lang: "id" as const };
+const brief = { name: "Sari", business: "Toko Sari", reach: "sari@example.com", services: [], pack: "", timeline: "", details: "Butuh website baru.", lang: "id" as const, selection: null };
 
 test("knowing someone's email address does not open their briefs", async () => {
   await recordBrief(browser("sari-phone"), "claim-1", brief, true, "/");
