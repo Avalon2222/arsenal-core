@@ -138,8 +138,8 @@ export function wheelPull({ inner, pitch }: ArchBuild, from: Point, to: Point): 
   let by = angle(to) - angle(from);
   if (by > 180) by -= 360;
   if (by < -180) by += 360;
-  // On the ring a stone stays under the hand. Near the centre a small move is a large angle, so there it counts for less.
-  return (-by * Math.min(1, Math.hypot(to.x, to.y) / inner)) / pitch;
+  // A stone stays under the hand, also when that strays from the ring. Only near the centre, where a small move is a large angle, it counts for less.
+  return (-by * Math.min(1, Math.hypot(to.x, to.y) / (inner / 2))) / pitch;
 }
 
 /** The plain blocks of the two legs, from the springline down. */
