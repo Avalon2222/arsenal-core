@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "../Link";
 import type { ReactNode } from "react";
 import { site } from "@/content/site";
 import { localize } from "@/lib/i18n";

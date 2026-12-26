@@ -31,7 +31,7 @@ export type GateDemo = {
 export type GateGroup = { slug: string; label: string };
 
 const THUMB_WIDTH = 640;
-const WIDE_WIDTH = 1080;
+const WIDE_WIDTH = 1200;
 const STONE_WIDTHS = [256, 384, 640, 828];
 const SHOT_SIZES = "(min-width: 960px) 680px, 100vw";
 

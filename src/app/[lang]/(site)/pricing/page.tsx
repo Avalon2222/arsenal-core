@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Link } from "@/components/Link";
 import { CtaBand } from "@/components/CtaBand";
 import { FaqList, FaqSchema } from "@/components/Faq";
 import { Icon } from "@/components/Icon";

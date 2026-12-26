@@ -45,7 +45,8 @@ The **Quartermaster** in the corner is a live example of the assistants the stud
 
 - Next.js 16 (App Router), React 19, TypeScript
 - Plain CSS with design tokens, self-hosted fonts, no UI framework
-- three.js for the main project's scroll scene only, loaded when the visitor gets close to it
+- Plain WebGL (`src/scene`) for the main project's scroll scene only, loaded when the visitor gets close to it
+- The search palette and other pages load only when they are about to be used
 - Static public pages; small API routes for the assistant, the search, the brief copy and the visit statistics
 - Postgres on [Neon](https://neon.tech) for accounts, statistics, briefs and chat logs; an in-process [PGlite](https://pglite.dev) stands in for it on a laptop
 - Deployed on Vercel (Singapore region)

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "./Link";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from "react";
 import { ARCH_BOX, ARCH_OUTER, TALL, WIDE, archLegs, archOpening, archPassage, keyTransform } from "@/lib/arch";
@@ -89,6 +89,7 @@ function cover(box: { x: number; y: number; width: number; height: number }, foc
 
 const passageBox = ({ inner, legs }: ArchBuild) => ({ x: -inner, y: -inner, width: inner * 2, height: inner + legs + 18 });
 const PASSAGE_BOX = passageBox(WIDE);
+const PASSAGE_VIEW = `${PASSAGE_BOX.x} ${PASSAGE_BOX.y} ${PASSAGE_BOX.width} ${PASSAGE_BOX.height}`;
 const TALL_BOX = passageBox(TALL);
 /**
  * On a phone one screenshot serves the opening at rest and the tall passage of the walk. It is laid
@@ -183,6 +184,7 @@ export function Gate({ demos, stones, lead, focus, groups }: { demos: GateDemo[]
     let gateTop = 0;
     // Each number is written on the few elements that use it, so a frame restyles those and not the whole section.
     const svg = arch.querySelector<SVGElement>(".arch-svg");
+    const layers = [...arch.querySelectorAll<SVGElement>(".arch-layer")];
     const copy = hero.querySelector<HTMLElement>(".gate-copy");
     const fading = [copy, hero.querySelector<HTMLElement>(".gate-cue"), arch.querySelector<HTMLElement>(".arch-door")];
     const written = new Map<string, string>();
@@ -195,8 +197,9 @@ export function Gate({ demos, stones, lead, focus, groups }: { demos: GateDemo[]
     const clear = () => {
       if (!written.size) return;
       arch.removeAttribute("data-walk");
+      arch.removeAttribute("data-gone");
       written.clear();
-      for (const element of [arch, svg, room, ...fading]) for (const name of ["--gz", "--gy", "--gl", "--ga", "--gc", "--gcy", "--gv", "--gr", "--gry"]) element?.style.removeProperty(name);
+      for (const element of [arch, svg, room, ...layers, ...fading]) for (const name of ["--gz", "--gy", "--gl", "--ga", "--gc", "--gcy", "--gv", "--gr", "--gry"]) element?.style.removeProperty(name);
     };
 
     const setPhase = (phase: "hero" | "room" | "both") => {
@@ -271,9 +274,14 @@ export function Gate({ demos, stones, lead, focus, groups }: { demos: GateDemo[]
       const roomIn = ease(upright ? span(p, 0.72, 0.98) : span(p, 0.6, 0.92));
       put(arch, "--gz", zoom.toFixed(4));
       put(arch, "--gy", `${(lift * ease(span(p, 0.02, 0.42))).toFixed(1)}px`);
-      put(arch, "--ga", (1 - ease(upright ? span(p, 0.58, 0.82) : span(p, 0.44, 0.7))).toFixed(3));
+      const shown = 1 - ease(upright ? span(p, 0.58, 0.82) : span(p, 0.44, 0.7));
+      put(arch, "--ga", shown.toFixed(3));
+      // Once it has faded out it only costs time to draw, so it leaves the page until the visitor comes back.
+      if (arch.hasAttribute("data-gone") !== shown <= 0) arch.toggleAttribute("data-gone", shown <= 0);
       put(svg, "--gl", ease(span(p, 0.08, 0.32)).toFixed(3));
-      put(svg, "--gv", ease(upright ? span(p, 0.26, 0.6) : span(p, 0.03, 0.5)).toFixed(3));
+      const brightness = ease(upright ? span(p, 0.26, 0.6) : span(p, 0.03, 0.5)).toFixed(3);
+      put(svg, "--gv", brightness);
+      if (!upright) layers.forEach((layer, index) => put(layer, "--gv", brightness, index + 1));
       const fade = (1 - ease(span(p, 0, upright ? 0.13 : 0.24))).toFixed(3);
       fading.forEach((element, index) => put(element, "--gc", fade, index));
       // The names on the stones go first; an attribute is enough, gate.css fades them.
@@ -435,6 +443,42 @@ export function Gate({ demos, stones, lead, focus, groups }: { demos: GateDemo[]
       <div className="gate-stage">
         <div className="gate-hero" ref={heroRef}>
           <div className="gate-arch" ref={archRef}>
+            {/* What lies behind the arch on a wide screen: the chosen demo, dimmed where the headline stands. The picture and
+                its two veils are drawn once and lie on layers of their own; the walk only moves and fades them. */}
+            <div className="arch-back" aria-hidden="true">
+              <svg className="arch-layer arch-photo" viewBox={PASSAGE_VIEW}>
+                <defs>
+                  <clipPath id={`${uid}-passage`}>
+                    <path d={archPassage(WIDE)} />
+                  </clipPath>
+                </defs>
+                <g clipPath={`url(#${uid}-passage)`}>
+                  {seen.map((demo) => (
+                    // Only the demos that were chosen are fetched at this size.
+                    <image key={demo.slug} href={demo.wide} {...cover(PASSAGE_BOX, focus[demo.slug] ?? 0.5)} preserveAspectRatio="none" data-on={demo.slug === stone} />
+                  ))}
+                </g>
+              </svg>
+              <svg className="arch-layer arch-veil" viewBox={PASSAGE_VIEW}>
+                <defs>
+                  <radialGradient id={`${uid}-veil`} gradientUnits="userSpaceOnUse" cx="0" cy="-250" r="760">
+                    <stop offset="0" stopColor="#070a12" stopOpacity="0.94" />
+                    <stop offset="0.58" stopColor="#070a12" stopOpacity="0.86" />
+                    <stop offset="1" stopColor="#070a12" stopOpacity="0.34" />
+                  </radialGradient>
+                </defs>
+                <path d={archPassage(WIDE)} fill={`url(#${uid}-veil)`} />
+              </svg>
+              <svg className="arch-layer arch-veil" viewBox={PASSAGE_VIEW}>
+                <defs>
+                  <linearGradient id={`${uid}-floor`} gradientUnits="userSpaceOnUse" x1="0" y1="-300" x2="0" y2="260">
+                    <stop offset="0" stopColor="#070a12" stopOpacity="0" />
+                    <stop offset="1" stopColor="#070a12" stopOpacity="1" />
+                  </linearGradient>
+                </defs>
+                <path d={archPassage(WIDE)} fill={`url(#${uid}-floor)`} />
+              </svg>
+            </div>
             <svg
               className="arch-svg"
               viewBox={`${ARCH_BOX.x} ${ARCH_BOX.y} ${ARCH_BOX.width} ${ARCH_BOX.height}`}
@@ -447,18 +491,6 @@ export function Gate({ demos, stones, lead, focus, groups }: { demos: GateDemo[]
                   <stop offset="0.5" stopColor={gold2} />
                   <stop offset="1" stopColor={gold3} />
                 </linearGradient>
-                <radialGradient id={`${uid}-veil`} gradientUnits="userSpaceOnUse" cx="0" cy="-250" r="760">
-                  <stop offset="0" stopColor="#070a12" stopOpacity="0.94" />
-                  <stop offset="0.58" stopColor="#070a12" stopOpacity="0.86" />
-                  <stop offset="1" stopColor="#070a12" stopOpacity="0.34" />
-                </radialGradient>
-                <linearGradient id={`${uid}-floor`} gradientUnits="userSpaceOnUse" x1="0" y1="-300" x2="0" y2="260">
-                  <stop offset="0" stopColor="#070a12" stopOpacity="0" />
-                  <stop offset="1" stopColor="#070a12" stopOpacity="1" />
-                </linearGradient>
-                <clipPath id={`${uid}-passage`}>
-                  <path d={archPassage(WIDE)} />
-                </clipPath>
                 <linearGradient id={`${uid}-ground`} x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0.6" stopColor="#070a12" stopOpacity="0" />
                   <stop offset="1" stopColor="#070a12" stopOpacity="1" />
@@ -478,15 +510,6 @@ export function Gate({ demos, stones, lead, focus, groups }: { demos: GateDemo[]
                 </clipPath>
               </defs>
 
-              {/* What lies behind the arch: the chosen demo, dimmed where the headline stands. */}
-              <g className="arch-view arch-view-wide" clipPath={`url(#${uid}-passage)`} aria-hidden="true">
-                {seen.map((demo) => (
-                  // Only the demos that were chosen are fetched at this size.
-                  <image key={demo.slug} href={demo.wide} {...cover(PASSAGE_BOX, focus[demo.slug] ?? 0.5)} preserveAspectRatio="none" data-on={demo.slug === stone} />
-                ))}
-                <rect className="arch-veil" x={PASSAGE_BOX.x} y={PASSAGE_BOX.y} width={PASSAGE_BOX.width} height={PASSAGE_BOX.height} fill={`url(#${uid}-veil)`} />
-                <rect className="arch-veil" x={PASSAGE_BOX.x} y={-300} width={PASSAGE_BOX.width} height={WIDE.legs + 320} fill={`url(#${uid}-floor)`} />
-              </g>
               {/* On a phone: the chosen demo in the opening, and in the passage below it once the legs come down. */}
               <g className="arch-view arch-view-narrow" clipPath={`url(#${uid}-opening)`} aria-hidden="true">
                 {seen.map((demo) => {
@@ -634,6 +657,7 @@ export function Gate({ demos, stones, lead, focus, groups }: { demos: GateDemo[]
                         width={1440}
                         height={900}
                         decoding="async"
+                        fetchPriority={slug === first.slug ? "low" : undefined}
                         draggable={false}
                         data-on={slug === shown}
                         ref={(node) => {

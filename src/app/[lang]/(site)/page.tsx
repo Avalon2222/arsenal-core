@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/components/Link";
 import { ConceptWork } from "@/components/ConceptWork";
 import { ContactSection } from "@/components/ContactSection";
 import { Flagship } from "@/components/Flagship";

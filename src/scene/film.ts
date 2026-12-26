@@ -1,4 +1,5 @@
-import * as THREE from "three";
+import { compile, linked, loadPicture, matrices, nextFrame, upload } from "./gl";
+import type { Mat4, Program } from "./gl";
 
 /** One door leaf. Positions are fractions of the door opening's width, 0 = left. */
 export type Leaf = { from: number; to: number; hinge: number };
@@ -41,16 +42,29 @@ export type FilmState = {
 
 const Z0 = 1.452;
 const MARGIN = 1.05;
+const NEAR = 0.012;
+const FAR = 12;
 
-const reliefVertex = /* glsl */ `
-varying vec2 vUv;
+const HEAD = /* glsl */ `#version 300 es
+precision highp float;
+precision highp int;
+precision highp sampler2D;
+`;
+
+/** Everything that stands in the scene: the picture itself, the door leaves and the frame around the door. */
+const sceneVertex = /* glsl */ `${HEAD}
+layout(location = 0) in vec3 position;
+layout(location = 1) in vec2 uv;
+uniform mat4 uView;
+uniform mat4 uProjection;
+out vec2 vUv;
 void main() {
   vUv = uv;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  gl_Position = uProjection * uView * vec4(position, 1.0);
 }`;
 
-const reliefFragment = /* glsl */ `
-precision highp float;
+const reliefFragment = /* glsl */ `${HEAD}
+out vec4 outColor;
 uniform sampler2D uColor;
 uniform sampler2D uInk;
 uniform sampler2D uDepth;
@@ -64,7 +78,7 @@ uniform float uAspect;
 uniform float uRef;
 uniform vec4 uDoor;
 uniform vec3 uLens;
-varying vec2 vUv;
+in vec2 vUv;
 
 const vec3 PAPER = vec3(0.039, 0.082, 0.137);
 const vec3 LINE = vec3(0.78, 0.90, 1.0);
@@ -78,9 +92,9 @@ float gridLine(vec2 cell) {
 void main() {
   if (uHole > 0.5 && vUv.x > uDoor.x && vUv.x < uDoor.z && vUv.y > uDoor.y && vUv.y < uDoor.w) discard;
 
-  vec3 photo = texture2D(uColor, vUv).rgb;
-  float ink = texture2D(uInk, vUv).r;
-  float depth = texture2D(uDepth, vUv).r;
+  vec3 photo = texture(uColor, vUv).rgb;
+  float ink = texture(uInk, vUv).r;
+  float depth = texture(uDepth, vUv).r;
   float lum = dot(photo, vec3(0.299, 0.587, 0.114));
   float y = 1.0 - vUv.y;
   vec2 p = vUv * vec2(uAspect, 1.0);
@@ -136,196 +150,207 @@ void main() {
     color += GOLD * 0.16 * exp(-max(gap, 0.0) * 0.045) * step(0.0, gap);
   }
 
-  gl_FragColor = vec4(color * uDim, 1.0);
+  outColor = vec4(color * uDim, 1.0);
 }`;
 
-const leafVertex = /* glsl */ `
-varying vec2 vUv;
-void main() {
-  vUv = uv;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-}`;
-
-const leafFragment = /* glsl */ `
-precision highp float;
+const leafFragment = /* glsl */ `${HEAD}
+out vec4 outColor;
 uniform sampler2D uColor;
 uniform float uShade;
 uniform float uDim;
-varying vec2 vUv;
+in vec2 vUv;
 void main() {
-  vec3 c = texture2D(uColor, vUv).rgb;
-  gl_FragColor = vec4(c * uShade * uDim, 1.0);
+  vec3 c = texture(uColor, vUv).rgb;
+  outColor = vec4(c * uShade * uDim, 1.0);
 }`;
 
-const backdropVertex = /* glsl */ `
-varying vec2 vUv;
+/** Wood in one colour; the frame of the door gets darker with its depth, which travels in uv.x. */
+const plainFragment = /* glsl */ `${HEAD}
+uniform vec3 uNear;
+uniform vec3 uFar;
+in vec2 vUv;
+out vec4 outColor;
+void main() {
+  outColor = vec4(mix(uNear, uFar, vUv.x), 1.0);
+}`;
+
+const backdropVertex = /* glsl */ `${HEAD}
+layout(location = 0) in vec3 position;
+layout(location = 1) in vec2 uv;
+out vec2 vUv;
 void main() {
   vUv = uv;
   gl_Position = vec4(position.xy, 0.999, 1.0);
 }`;
 
-const backdropFragment = /* glsl */ `
-precision highp float;
+const backdropFragment = /* glsl */ `${HEAD}
+out vec4 outColor;
 uniform sampler2D uColor;
 uniform sampler2D uDepth;
 uniform vec2 uCover;
 uniform vec2 uShift;
 uniform float uScale;
 uniform float uExposure;
-varying vec2 vUv;
+in vec2 vUv;
 void main() {
   vec2 uv = (vUv - 0.5) * uCover / uScale + 0.5;
   uv.y = 1.0 - uv.y;
-  float d = texture2D(uDepth, uv).r;
+  float d = texture(uDepth, uv).r;
   uv += (d - 0.32) * uShift;
-  vec3 c = texture2D(uColor, clamp(uv, 0.001, 0.999)).rgb;
+  vec3 c = texture(uColor, clamp(uv, 0.001, 0.999)).rgb;
   vec2 v = vUv - 0.5;
   c *= 1.0 - dot(v, v) * 0.55;
-  gl_FragColor = vec4(c * uExposure, 1.0);
+  outColor = vec4(c * uExposure, 1.0);
 }`;
-
-function loadImage(src: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    const image = new Image();
-    image.decoding = "async";
-    image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error(`could not load ${src}`));
-    image.src = src;
-  });
-}
-
-function texture(image: HTMLImageElement, smooth = true): THREE.Texture {
-  const tex = new THREE.Texture(image);
-  tex.flipY = false;
-  tex.colorSpace = THREE.NoColorSpace;
-  tex.generateMipmaps = smooth;
-  tex.minFilter = smooth ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter;
-  tex.magFilter = THREE.LinearFilter;
-  tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
-  tex.needsUpdate = true;
-  return tex;
-}
 
 const ease = (t: number) => t * t * (3 - 2 * t);
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
-/** Colours are used as they are, without colour-space conversion, like the photo textures. */
-const tone = (hex: number) => new THREE.Color().setHex(hex, THREE.LinearSRGBColorSpace);
+/** Colours are used as they are, like the photos. */
+const tone = (hex: number): [number, number, number] => [((hex >> 16) & 255) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255];
+const WOOD = tone(0x4a2b16);
+const FRAME_NEAR = tone(0x3b2414);
+const FRAME_FAR = tone(0x150d08);
+
+type Mesh = { vao: WebGLVertexArrayObject; count: number; indexed: boolean };
+type Leaves = { hinge: number; dir: number; face: Mesh; slab: Mesh };
 
 /**
  * A still picture with depth, placed in 3D space. The camera can walk up to the door, the
  * leaf turns on its hinge, and the room is visible behind the opening. The same scene opens
  * the Sangga Wastu demo; the lens under the pointer is only here.
+ *
+ * It talks to WebGL directly: the scene is five small meshes, and a 3D library for that would weigh
+ * more than all its pictures on a phone. Loading is cut into pieces of one frame each (decoding happens
+ * off the main thread), so the page keeps scrolling smoothly while the scene gets ready behind it.
  */
 export class Film {
   readonly canvas: HTMLCanvasElement;
-  private renderer: THREE.WebGLRenderer;
-  private scene = new THREE.Scene();
-  private backScene = new THREE.Scene();
-  private camera = new THREE.PerspectiveCamera(38, 1, 0.012, 12);
-  private flat = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  private relief?: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
-  private backdrop?: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
-  private hinges: { group: THREE.Group; dir: number; face: THREE.ShaderMaterial }[] = [];
-  private doorParts = new THREE.Group();
+  private gl: WebGL2RenderingContext;
   private source: FilmSource;
+  private programs: { relief: Program; leaf: Program; plain: Program; backdrop: Program };
+  private textures: { color?: WebGLTexture; ink?: WebGLTexture; depth?: WebGLTexture; room?: WebGLTexture; roomDepth?: WebGLTexture } = {};
+  private buffers: WebGLBuffer[] = [];
+  private meshes: Mesh[] = [];
+  private relief?: Mesh;
+  private backdrop?: Mesh;
+  private jamb?: Mesh;
+  private leaves: Leaves[] = [];
+  /** Depth of the facade in the depth map. */
+  private ref = 0;
   private state: FilmState = { sketch: 0, frontA: 0, frontB: 0, dolly: 0, through: 0, open: 0, inside: 0 };
-  private pointer = new THREE.Vector2();
+  private pointer = { x: 0, y: 0 };
   private lens = { x: 0, y: 0, radius: 0 };
-  private doorCenter = new THREE.Vector2();
+  private doorCenter = { x: 0, y: 0 };
   private doorWidth = 0;
   private width = 1;
   private height = 1;
+  private ratio = 1;
+  private quality = 1;
+  private cover = { x: 1, y: 1 };
+  private projection: Mat4 = matrices.identity();
+  private view: Mat4 = matrices.identity();
   private disposed = false;
   ready = false;
 
   constructor(canvas: HTMLCanvasElement, source: FilmSource) {
+    const gl = canvas.getContext("webgl2", { alpha: false, antialias: true, depth: true, stencil: false, powerPreference: "high-performance" });
+    if (!gl || gl.isContextLost()) throw new Error("no WebGL 2");
     this.canvas = canvas;
     this.source = source;
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
-    this.renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
-    this.renderer.setClearColor(0x0a1523, 1);
-    this.renderer.autoClear = false;
-    this.scene.add(this.doorParts);
+    this.gl = gl;
+    this.programs = {
+      relief: compile(gl, sceneVertex, reliefFragment),
+      leaf: compile(gl, sceneVertex, leafFragment),
+      plain: compile(gl, sceneVertex, plainFragment),
+      backdrop: compile(gl, backdropVertex, backdropFragment),
+    };
   }
 
   async load(): Promise<void> {
-    const { source } = this;
-    const [color, ink, depth, inColor, inDepth] = await Promise.all([
-      loadImage(source.color),
-      loadImage(source.ink),
-      loadImage(source.depth),
-      source.interior ? loadImage(source.interior.color) : Promise.resolve(null),
-      source.interior ? loadImage(source.interior.depth) : Promise.resolve(null),
+    const { gl, source } = this;
+    const [color, ink, depth, room, roomDepth] = await Promise.all([
+      loadPicture(source.color),
+      loadPicture(source.ink),
+      loadPicture(source.depth, true),
+      source.interior ? loadPicture(source.interior.color) : null,
+      source.interior ? loadPicture(source.interior.depth, true) : null,
     ]);
-    if (this.disposed) return;
+    const pictures = [color, ink, depth, room, roomDepth];
+    const anisotropic = gl.getExtension("EXT_texture_filter_anisotropic");
+    const sharpness = anisotropic ? Math.min(8, gl.getParameter(anisotropic.MAX_TEXTURE_MAX_ANISOTROPY_EXT) as number) : 1;
 
-    const colorTex = texture(color);
-    colorTex.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
-    const inkTex = texture(ink);
-    const depthTex = texture(depth, false);
-
-    const { positions, uvs, index, ref } = this.buildRelief(depth);
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    geometry.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
-    geometry.setIndex(new THREE.BufferAttribute(index, 1));
-    const door = source.door;
-    const material = new THREE.ShaderMaterial({
-      vertexShader: reliefVertex,
-      fragmentShader: reliefFragment,
-      uniforms: {
-        uColor: { value: colorTex },
-        uInk: { value: inkTex },
-        uDepth: { value: depthTex },
-        uSketch: { value: 0 },
-        uFrontA: { value: 0 },
-        uFrontB: { value: 0 },
-        uHole: { value: 0 },
-        uGlow: { value: 0 },
-        uDim: { value: 1 },
-        uAspect: { value: source.aspect },
-        uRef: { value: ref },
-        uLens: { value: new THREE.Vector3() },
-        uDoor: { value: door ? new THREE.Vector4(door.u0, door.v0, door.u1, door.v1) : new THREE.Vector4(2, 2, 2, 2) },
+    // One piece of work for each frame.
+    const steps: (() => void)[] = [
+      () => this.buildRelief(depth),
+      () => {
+        this.textures.color = upload(gl, color, true);
+        if (anisotropic) gl.texParameterf(gl.TEXTURE_2D, anisotropic.TEXTURE_MAX_ANISOTROPY_EXT, sharpness);
       },
-    });
-    this.relief = new THREE.Mesh(geometry, material);
-    this.relief.frustumCulled = false;
-    this.scene.add(this.relief);
-
-    if (door) this.buildDoor(door, colorTex);
-
-    if (source.interior && inColor && inDepth) {
-      const quad = new THREE.BufferGeometry();
-      quad.setAttribute("position", new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3));
-      quad.setAttribute("uv", new THREE.BufferAttribute(new Float32Array([0, 0, 1, 0, 1, 1, 0, 1]), 2));
-      quad.setIndex([0, 1, 2, 0, 2, 3]);
-      this.backdrop = new THREE.Mesh(
-        quad,
-        new THREE.ShaderMaterial({
-          vertexShader: backdropVertex,
-          fragmentShader: backdropFragment,
-          depthTest: false,
-          depthWrite: false,
-          uniforms: {
-            uColor: { value: texture(inColor) },
-            uDepth: { value: texture(inDepth, false) },
-            uCover: { value: new THREE.Vector2(1, 1) },
-            uShift: { value: new THREE.Vector2() },
-            uScale: { value: 1 },
-            uExposure: { value: 1 },
-          },
-        }),
-      );
-      this.backdrop.frustumCulled = false;
-      this.backScene.add(this.backdrop);
+      () => {
+        this.textures.ink = upload(gl, ink, true);
+        this.textures.depth = upload(gl, depth, false);
+      },
+    ];
+    if (room && roomDepth) {
+      steps.push(() => {
+        this.textures.room = upload(gl, room, true);
+        this.textures.roomDepth = upload(gl, roomDepth, false);
+        this.backdrop = this.mesh([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], [0, 0, 1, 0, 1, 1, 0, 1], [0, 1, 2, 0, 2, 3]);
+      });
     }
-    this.ready = true;
+    if (source.door) steps.push(() => this.buildDoor(source.door!));
+    try {
+      for (const step of steps) {
+        await nextFrame();
+        if (this.disposed) return;
+        step();
+      }
+    } finally {
+      for (const picture of pictures) if (picture && "close" in picture) picture.close();
+    }
+    await linked(gl, Object.values(this.programs));
+    if (this.disposed) return;
     this.resize();
+
+    // Drivers finish a shader when it is first used. That happens here, in one corner pixel, and not in
+    // the middle of the walk to the door.
+    await nextFrame();
+    if (this.disposed) return;
+    const kept = this.state;
+    this.state = { ...kept, dolly: 0.5, open: 0.5 };
+    gl.enable(gl.SCISSOR_TEST);
+    gl.scissor(0, 0, 1, 1);
+    this.draw();
+    gl.disable(gl.SCISSOR_TEST);
+    this.state = kept;
+    this.ready = true;
+  }
+
+  private mesh(positions: ArrayLike<number>, uvs: ArrayLike<number>, index?: ArrayLike<number>): Mesh {
+    const { gl } = this;
+    const vao = gl.createVertexArray()!;
+    gl.bindVertexArray(vao);
+    const fill = (target: number, data: Float32Array | Uint32Array) => {
+      const buffer = gl.createBuffer()!;
+      this.buffers.push(buffer);
+      gl.bindBuffer(target, buffer);
+      gl.bufferData(target, data, gl.STATIC_DRAW);
+    };
+    fill(gl.ARRAY_BUFFER, positions instanceof Float32Array ? positions : new Float32Array(positions));
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+    fill(gl.ARRAY_BUFFER, uvs instanceof Float32Array ? uvs : new Float32Array(uvs));
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 0, 0);
+    if (index) fill(gl.ELEMENT_ARRAY_BUFFER, index instanceof Uint32Array ? index : new Uint32Array(index));
+    gl.bindVertexArray(null);
+    const mesh = { vao, count: index ? index.length : positions.length / 3, indexed: Boolean(index) };
+    this.meshes.push(mesh);
+    return mesh;
   }
 
   /** Every point moves along its original line of sight, so the first frame matches the picture exactly. */
-  private buildRelief(depth: HTMLImageElement) {
+  private buildRelief(depth: ImageBitmap | HTMLImageElement) {
     const { aspect, relief, anchor, door } = this.source;
     const cols = aspect >= 1 ? 256 : 144;
     const rows = Math.round(cols / aspect);
@@ -387,10 +412,11 @@ export class Film {
         index[n++] = e;
       }
     }
-    return { positions, uvs, index, ref };
+    this.ref = ref;
+    this.relief = this.mesh(positions, uvs, index);
   }
 
-  private buildDoor(door: NonNullable<FilmSource["door"]>, colorTex: THREE.Texture) {
+  private buildDoor(door: NonNullable<FilmSource["door"]>) {
     const { aspect } = this.source;
     const x0 = (door.u0 - 0.5) * aspect;
     const x1 = (door.u1 - 0.5) * aspect;
@@ -398,45 +424,29 @@ export class Film {
     const yBottom = 0.5 - door.v1;
     const width = x1 - x0;
     const height = yTop - yBottom;
-    this.doorCenter.set((x0 + x1) / 2, (yTop + yBottom) / 2);
+    this.doorCenter = { x: (x0 + x1) / 2, y: (yTop + yBottom) / 2 };
     this.doorWidth = width;
     const thickness = width * 0.045;
 
+    // A leaf is a thin slab of wood with its part of the photo on the front. Its points are measured from the hinge.
     for (const leaf of door.leaves) {
-      const group = new THREE.Group();
-      const hingeX = x0 + width * leaf.hinge;
-      group.position.set(hingeX, (yTop + yBottom) / 2, -Z0);
-      const left = x0 + width * leaf.from - 0.0015;
-      const right = x0 + width * leaf.to + 0.0015;
-      const leafWidth = right - left;
-      const face = new THREE.PlaneGeometry(leafWidth, height + 0.003);
-      const uv = face.getAttribute("uv") as THREE.BufferAttribute;
+      const hinge = x0 + width * leaf.hinge;
+      const left = x0 + width * leaf.from - 0.0015 - hinge;
+      const right = x0 + width * leaf.to + 0.0015 - hinge;
+      const half = (height + 0.003) / 2;
       const uA = door.u0 + (door.u1 - door.u0) * leaf.from;
       const uB = door.u0 + (door.u1 - door.u0) * leaf.to;
-      // PlaneGeometry order: top left, top right, bottom left, bottom right.
-      uv.setXY(0, uA, door.v0);
-      uv.setXY(1, uB, door.v0);
-      uv.setXY(2, uA, door.v1);
-      uv.setXY(3, uB, door.v1);
-      const faceMaterial = new THREE.ShaderMaterial({
-        vertexShader: leafVertex,
-        fragmentShader: leafFragment,
-        uniforms: { uColor: { value: colorTex }, uShade: { value: 1 }, uDim: { value: 1 } },
-      });
-      const front = new THREE.Mesh(face, faceMaterial);
-      front.position.set((left + right) / 2 - hingeX, 0, 0.0008);
-      const slab = new THREE.Mesh(new THREE.BoxGeometry(leafWidth, height + 0.003, thickness), new THREE.MeshBasicMaterial({ color: tone(0x4a2b16) }));
-      slab.position.set((left + right) / 2 - hingeX, 0, -thickness / 2);
-      group.add(slab, front);
-      this.doorParts.add(group);
-      const centre = (leaf.from + leaf.to) / 2;
-      this.hinges.push({ group, dir: centre >= leaf.hinge ? 1 : -1, face: faceMaterial });
+      const face = this.mesh([left, half, 0.0008, right, half, 0.0008, left, -half, 0.0008, right, -half, 0.0008], [uA, door.v0, uB, door.v0, uA, door.v1, uB, door.v1], [0, 2, 1, 2, 3, 1]);
+      const corners = [0, -thickness].flatMap((z) => [left, half, z, right, half, z, right, -half, z, left, -half, z]);
+      const sides = [0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 5, 4, 1, 2, 6, 5, 2, 3, 7, 6, 3, 0, 4, 7];
+      const index = [0, 4, 8, 12, 16, 20].flatMap((k) => [sides[k]!, sides[k + 1]!, sides[k + 2]!, sides[k]!, sides[k + 2]!, sides[k + 3]!]);
+      const slab = this.mesh(corners, new Float32Array(16), index);
+      this.leaves.push({ hinge, dir: (leaf.from + leaf.to) / 2 >= leaf.hinge ? 1 : -1, face, slab });
     }
 
     // Door frame: a short tunnel behind the opening, so the wall has thickness as the camera passes.
-    const deep = width * 0.3;
     const zFront = -Z0;
-    const zBack = -Z0 - deep;
+    const zBack = -Z0 - width * 0.3;
     const corners: [number, number][] = [
       [x0, yBottom],
       [x1, yBottom],
@@ -444,30 +454,24 @@ export class Film {
       [x0, yTop],
     ];
     const vertices: number[] = [];
-    const colors: number[] = [];
-    const near = tone(0x3b2414);
-    const far = tone(0x150d08);
-    for (let s = 0; s < 4; s++) {
-      const [ax, ay] = corners[s]!;
-      const [bx, by] = corners[(s + 1) % 4]!;
+    const shade: number[] = [];
+    for (let side = 0; side < 4; side++) {
+      const [ax, ay] = corners[side]!;
+      const [bx, by] = corners[(side + 1) % 4]!;
       vertices.push(ax, ay, zFront, bx, by, zFront, bx, by, zBack, ax, ay, zFront, bx, by, zBack, ax, ay, zBack);
-      for (const tone of [near, near, far, near, far, far]) colors.push(tone.r, tone.g, tone.b);
+      for (const far of [0, 0, 1, 0, 1, 1]) shade.push(far, 0);
     }
-    const jamb = new THREE.BufferGeometry();
-    jamb.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
-    jamb.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
-    this.doorParts.add(new THREE.Mesh(jamb, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })));
-    this.doorParts.visible = false;
+    this.jamb = this.mesh(vertices, shade);
   }
 
   /** Where a point of the picture is on screen, so labels can follow it. */
   project(u: number, v: number): { x: number; y: number } {
-    const point = new THREE.Vector3((u - 0.5) * this.source.aspect, 0.5 - v, -Z0).project(this.camera);
-    return { x: (point.x * 0.5 + 0.5) * this.width, y: (0.5 - point.y * 0.5) * this.height };
+    const [x, y] = matrices.project(this.projection, this.view, (u - 0.5) * this.source.aspect, 0.5 - v, -Z0);
+    return { x: (x * 0.5 + 0.5) * this.width, y: (0.5 - y * 0.5) * this.height };
   }
 
   setPointer(x: number, y: number) {
-    this.pointer.set(x, y);
+    this.pointer = { x, y };
   }
 
   /** The round window onto the other state, in CSS pixels from the top left of the stage. */
@@ -479,46 +483,61 @@ export class Film {
     Object.assign(this.state, state);
   }
 
+  /** Draws with fewer pixels (1 = as sharp as the screen allows) for a device that cannot keep up. False if nothing is left to give. */
+  setQuality(quality: number): boolean {
+    const before = this.ratio;
+    this.quality = quality;
+    this.resize();
+    return this.ratio !== before;
+  }
+
   resize() {
     const box = this.canvas.getBoundingClientRect();
     const width = Math.max(1, Math.round(box.width));
     const height = Math.max(1, Math.round(box.height));
     this.width = width;
     this.height = height;
-    const ratio = Math.min(window.devicePixelRatio || 1, width < 760 ? 2 : 1.75);
-    this.renderer.setPixelRatio(ratio);
-    this.renderer.setSize(width, height, false);
+    const full = Math.min(window.devicePixelRatio || 1, width < 760 ? 2 : 1.75);
+    this.ratio = Math.min(full, Math.max(1, full * this.quality));
+    const columns = Math.floor(width * this.ratio);
+    const rows = Math.floor(height * this.ratio);
+    // Setting the size empties the canvas, also when it stays the same.
+    if (this.canvas.width !== columns) this.canvas.width = columns;
+    if (this.canvas.height !== rows) this.canvas.height = rows;
     const view = width / height;
     const { aspect } = this.source;
     // The picture always covers the stage. Only the camera's field of view changes.
     const visible = view > aspect ? aspect / view : 1;
-    this.camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(visible / MARGIN / 2 / Z0));
-    this.camera.aspect = view;
-    this.camera.updateProjectionMatrix();
-    if (this.backdrop && this.source.interior) {
+    this.projection = matrices.perspective(visible / MARGIN / 2 / Z0, view, NEAR, FAR);
+    if (this.source.interior) {
       const inner = this.source.interior.aspect;
-      const cover = this.backdrop.material.uniforms.uCover!.value as THREE.Vector2;
-      if (view > inner) cover.set(1, inner / view);
-      else cover.set(view / inner, 1);
+      this.cover = view > inner ? { x: 1, y: inner / view } : { x: view / inner, y: 1 };
     }
   }
 
   render() {
-    if (!this.ready || !this.relief) return;
-    const s = this.state;
-    const u = this.relief.material.uniforms;
-    u.uSketch!.value = s.sketch;
-    u.uFrontA!.value = s.frontA;
-    u.uFrontB!.value = s.frontB;
+    if (this.ready) this.draw();
+  }
 
-    const ratio = this.renderer.getPixelRatio();
-    (u.uLens!.value as THREE.Vector3).set(this.lens.x * ratio, (this.height - this.lens.y) * ratio, this.lens.radius * ratio);
+  private paint(mesh: Mesh) {
+    const { gl } = this;
+    gl.bindVertexArray(mesh.vao);
+    if (mesh.indexed) gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_INT, 0);
+    else gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
+  }
 
-    const hasDoor = this.hinges.length > 0;
+  private bind(program: Program, name: string, unit: number, texture: WebGLTexture | undefined) {
+    const { gl } = this;
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.bindTexture(gl.TEXTURE_2D, texture ?? null);
+    gl.uniform1i(program.at(name), unit);
+  }
+
+  private draw() {
+    const { gl, state: s, programs, textures, pointer, ratio } = this;
+    if (!this.relief || gl.isContextLost()) return;
+    const hasDoor = this.leaves.length > 0;
     const travelling = s.dolly > 0.0005 || s.open > 0.0005;
-    this.doorParts.visible = hasDoor && travelling;
-    u.uHole!.value = hasDoor && travelling ? 1 : 0;
-    u.uGlow!.value = s.open;
 
     // The distance to the door shrinks exponentially, which makes the approach feel even.
     const rate = 3.1;
@@ -530,49 +549,100 @@ export class Film {
     const calm = 1 - clamp01(s.dolly * 1.6);
     const targetX = hasDoor ? this.doorCenter.x * settle : 0;
     const targetY = hasDoor ? this.doorCenter.y * settle : 0;
-    this.camera.position.set(targetX + this.pointer.x * 0.03 * calm, targetY - this.pointer.y * 0.018 * calm, z);
-    this.camera.rotation.set(this.pointer.y * 0.006 * calm, -this.pointer.x * 0.01 * calm, 0);
+    this.view = matrices.camera(targetX + pointer.x * 0.03 * calm, targetY - pointer.y * 0.018 * calm, z, pointer.y * 0.006 * calm, -pointer.x * 0.01 * calm);
 
-    const angle = ease(s.open) * 1.5;
-    for (const hinge of this.hinges) {
-      hinge.group.rotation.y = hinge.dir * angle;
-      hinge.face.uniforms.uShade!.value = 1 - 0.5 * Math.sin(angle) + 0.25 * s.open * Math.cos(angle);
-    }
-    const dim = 1 - 0.55 * ease(clamp01((s.dolly - 0.62) / 0.38));
-    u.uDim!.value = dim;
-    for (const hinge of this.hinges) hinge.face.uniforms.uDim!.value = 0.55 + dim * 0.45;
+    gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+    gl.disable(gl.BLEND);
+    gl.colorMask(true, true, true, true);
+    gl.depthMask(true);
+    gl.frontFace(gl.CCW);
+    gl.cullFace(gl.BACK);
+    gl.clearColor(0.003, 0.0075, 0.0168, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-    this.renderer.clear();
-    if (this.backdrop) {
-      const b = this.backdrop.material.uniforms;
+    // The room behind the door fills the whole picture; the facade is drawn over it with a hole for the door.
+    if (this.backdrop && travelling) {
+      const program = programs.backdrop;
+      gl.useProgram(program.handle);
+      gl.disable(gl.DEPTH_TEST);
+      gl.disable(gl.CULL_FACE);
+      this.bind(program, "uColor", 0, textures.room);
+      this.bind(program, "uDepth", 1, textures.roomDepth);
       const arrive = ease(clamp01((s.dolly - 0.25) / 0.75));
-      b.uScale!.value = 1.34 - 0.30 * arrive + 0.07 * s.inside;
-      b.uExposure!.value = 1.28 - 0.28 * ease(clamp01(s.through * 0.6 + s.inside));
       const drift = 0.012 + 0.02 * s.inside;
-      (b.uShift!.value as THREE.Vector2).set(-this.pointer.x * drift, this.pointer.y * drift * 0.6);
-      if (travelling) this.renderer.render(this.backScene, this.flat);
+      gl.uniform2f(program.at("uCover"), this.cover.x, this.cover.y);
+      gl.uniform2f(program.at("uShift"), -pointer.x * drift, pointer.y * drift * 0.6);
+      gl.uniform1f(program.at("uScale"), 1.34 - 0.3 * arrive + 0.07 * s.inside);
+      gl.uniform1f(program.at("uExposure"), 1.28 - 0.28 * ease(clamp01(s.through * 0.6 + s.inside)));
+      this.paint(this.backdrop);
     }
-    this.renderer.clearDepth();
-    this.renderer.render(this.scene, this.camera);
+
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.LEQUAL);
+    const dim = 1 - 0.55 * ease(clamp01((s.dolly - 0.62) / 0.38));
+
+    if (hasDoor && travelling) {
+      const angle = ease(s.open) * 1.5;
+      const shade = 1 - 0.5 * Math.sin(angle) + 0.25 * s.open * Math.cos(angle);
+      const placed = this.leaves.map((leaf) => ({ ...leaf, view: matrices.hinge(this.view, leaf.hinge, this.doorCenter.y, -Z0, leaf.dir * angle) }));
+
+      gl.useProgram(programs.plain.handle);
+      gl.disable(gl.CULL_FACE);
+      gl.uniformMatrix4fv(programs.plain.at("uProjection"), false, this.projection);
+      gl.uniformMatrix4fv(programs.plain.at("uView"), false, this.view);
+      gl.uniform3fv(programs.plain.at("uNear"), FRAME_NEAR);
+      gl.uniform3fv(programs.plain.at("uFar"), FRAME_FAR);
+      if (this.jamb) this.paint(this.jamb);
+      gl.uniform3fv(programs.plain.at("uNear"), WOOD);
+      gl.uniform3fv(programs.plain.at("uFar"), WOOD);
+      for (const leaf of placed) {
+        gl.uniformMatrix4fv(programs.plain.at("uView"), false, leaf.view);
+        this.paint(leaf.slab);
+      }
+
+      gl.useProgram(programs.leaf.handle);
+      gl.enable(gl.CULL_FACE);
+      this.bind(programs.leaf, "uColor", 0, textures.color);
+      gl.uniformMatrix4fv(programs.leaf.at("uProjection"), false, this.projection);
+      gl.uniform1f(programs.leaf.at("uShade"), shade);
+      gl.uniform1f(programs.leaf.at("uDim"), 0.55 + dim * 0.45);
+      for (const leaf of placed) {
+        gl.uniformMatrix4fv(programs.leaf.at("uView"), false, leaf.view);
+        this.paint(leaf.face);
+      }
+    }
+
+    const program = programs.relief;
+    const door = this.source.door;
+    gl.useProgram(program.handle);
+    gl.enable(gl.CULL_FACE);
+    this.bind(program, "uColor", 0, textures.color);
+    this.bind(program, "uInk", 1, textures.ink);
+    this.bind(program, "uDepth", 2, textures.depth);
+    gl.uniformMatrix4fv(program.at("uProjection"), false, this.projection);
+    gl.uniformMatrix4fv(program.at("uView"), false, this.view);
+    gl.uniform1f(program.at("uSketch"), s.sketch);
+    gl.uniform1f(program.at("uFrontA"), s.frontA);
+    gl.uniform1f(program.at("uFrontB"), s.frontB);
+    gl.uniform1f(program.at("uHole"), hasDoor && travelling ? 1 : 0);
+    gl.uniform1f(program.at("uGlow"), s.open);
+    gl.uniform1f(program.at("uDim"), dim);
+    gl.uniform1f(program.at("uAspect"), this.source.aspect);
+    gl.uniform1f(program.at("uRef"), this.ref);
+    gl.uniform3f(program.at("uLens"), this.lens.x * ratio, (this.height - this.lens.y) * ratio, this.lens.radius * ratio);
+    if (door) gl.uniform4f(program.at("uDoor"), door.u0, door.v0, door.u1, door.v1);
+    else gl.uniform4f(program.at("uDoor"), 2, 2, 2, 2);
+    this.paint(this.relief);
+    gl.bindVertexArray(null);
   }
 
   dispose() {
     this.disposed = true;
-    this.scene.traverse((item) => {
-      const mesh = item as THREE.Mesh;
-      mesh.geometry?.dispose?.();
-      const material = mesh.material as THREE.Material | THREE.Material[] | undefined;
-      for (const one of Array.isArray(material) ? material : material ? [material] : []) {
-        const uniforms = (one as THREE.ShaderMaterial).uniforms;
-        if (uniforms) for (const value of Object.values(uniforms)) (value.value as THREE.Texture | null)?.dispose?.();
-        one.dispose();
-      }
-    });
-    this.backdrop?.geometry.dispose();
-    if (this.backdrop) {
-      for (const value of Object.values(this.backdrop.material.uniforms)) (value.value as THREE.Texture | null)?.dispose?.();
-      this.backdrop.material.dispose();
-    }
-    this.renderer.dispose();
+    this.ready = false;
+    const { gl } = this;
+    for (const mesh of this.meshes) gl.deleteVertexArray(mesh.vao);
+    for (const buffer of this.buffers) gl.deleteBuffer(buffer);
+    for (const texture of Object.values(this.textures)) gl.deleteTexture(texture);
+    for (const program of Object.values(this.programs)) gl.deleteProgram(program.handle);
   }
 }

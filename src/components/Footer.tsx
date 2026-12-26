@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "./Link";
 import { LEGAL_PAGES, legalDoc } from "@/content/legal";
 import { servicesFor } from "@/content/services";
 import { contactChannels, site, siteFor } from "@/content/site";

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "../Link";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect } from "react";
 import { acceptLegalAction, changePasswordAction, deleteAccountAction, loginAction, logoutAction, registerAction, updateProfileAction } from "@/lib/auth/actions";
