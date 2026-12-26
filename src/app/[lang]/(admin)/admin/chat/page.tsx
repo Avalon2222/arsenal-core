@@ -4,6 +4,7 @@ import { RangePicker } from "@/components/admin/RangePicker";
 import { rangeFromSearch } from "@/components/admin/range";
 import { adminText } from "@/components/admin/text";
 import { conversationTurns, listConversations } from "@/lib/analytics/queries";
+import { isAdmin } from "@/lib/auth/current";
 import { formatDateTime, formatDuration, timeAgo } from "@/lib/format";
 import { localize } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
@@ -11,6 +12,7 @@ import { getLang } from "@/lib/lang";
 export const metadata: Metadata = { title: "Chat" };
 
 export default async function ChatPage({ searchParams }: PageProps<"/[lang]/admin/chat">) {
+  if (!(await isAdmin())) return null;
   const lang = await getLang();
   const t = adminText[lang].chat;
   const range = rangeFromSearch(await searchParams);

@@ -5,12 +5,13 @@ import { Card } from "@/components/admin/Card";
 import { PageHead } from "@/components/admin/PageHead";
 import { adminText } from "@/components/admin/text";
 import { avatarUrl } from "@/lib/auth/avatar";
-import { currentUser } from "@/lib/auth/current";
+import { currentUser, isAdmin } from "@/lib/auth/current";
 import { getLang } from "@/lib/lang";
 
 export const metadata: Metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
+  if (!(await isAdmin())) return null;
   const lang = await getLang();
   const t = adminText[lang].settings;
   const a = accountText[lang].account;

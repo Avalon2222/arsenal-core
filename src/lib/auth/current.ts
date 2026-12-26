@@ -23,6 +23,15 @@ export const currentUser = cache(async (): Promise<User | null> => {
   }
 });
 
+/**
+ * Every dashboard page asks this before it reads anything. The check in the layout is not
+ * enough: Next renders a page next to its layout, so the page's data reaches the response
+ * even when the layout redirects or refuses.
+ */
+export async function isAdmin(): Promise<boolean> {
+  return (await currentUser())?.role === "admin";
+}
+
 export async function currentToken(): Promise<string | undefined> {
   return (await cookies()).get(SESSION_COOKIE)?.value;
 }
