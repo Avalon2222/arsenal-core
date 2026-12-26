@@ -14,7 +14,8 @@ export function LaunchPlaces({ lang }: { lang: Lang }) {
   useEffect(() => {
     let alive = true;
     fetch("/api/launch")
-      .then((response) => (response.ok ? response.json() : null))
+      // The answer is read even when it is an error, so the connection is given back straight away.
+      .then((response) => response.json().then((data) => (response.ok ? data : null), () => null))
       .then((data: { left?: unknown } | null) => {
         if (alive && data && typeof data.left === "number" && data.left > 0) setLeft(data.left);
       })
