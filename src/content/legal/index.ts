@@ -5,11 +5,11 @@ import type { LegalDoc, LegalLang } from "./types.ts";
 
 export type LegalKey = "privacy" | "terms" | "ip";
 
-/** The three legal pages, in the order of the tabs and the footer. */
-export const LEGAL_PAGES: { key: LegalKey; path: string }[] = [
-  { key: "privacy", path: "/privacy" },
-  { key: "terms", path: "/terms" },
-  { key: "ip", path: "/intellectual-property" },
+/** The three legal pages, in the order of the tabs and the footer, with the day each first went online. */
+export const LEGAL_PAGES: { key: LegalKey; path: string; firstPublished: string }[] = [
+  { key: "privacy", path: "/privacy", firstPublished: "2026-12-23" },
+  { key: "terms", path: "/terms", firstPublished: "2026-12-26" },
+  { key: "ip", path: "/intellectual-property", firstPublished: "2026-12-26" },
 ];
 
 /**

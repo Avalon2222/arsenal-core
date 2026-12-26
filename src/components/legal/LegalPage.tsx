@@ -8,6 +8,7 @@ import type { LegalBlock } from "@/content/legal/types";
 import { localize } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
 import { pageMeta } from "@/lib/meta";
+import { site } from "@/content/site";
 import { legalInline } from "./inline";
 import "./legal.css";
 
@@ -16,7 +17,9 @@ const text = {
     eyebrow: "Legal",
     documents: "Legal documents",
     contents: "Contents",
-    updated: "In force since",
+    founded: "ADFA STONES was officially launched on",
+    first: "First published",
+    updated: "Last updated",
     language: "Available in Indonesian and English. The Indonesian version applies if they differ.",
     summaryNote: "This summary helps you read. The full text below is what counts.",
     article: "Section",
@@ -26,7 +29,9 @@ const text = {
     eyebrow: "Legal",
     documents: "Dokumen legal",
     contents: "Daftar isi",
-    updated: "Berlaku sejak",
+    founded: "ADFA STONES resmi berdiri pada",
+    first: "Pertama terbit",
+    updated: "Terakhir diperbarui",
     language: "Tersedia dalam Bahasa Indonesia dan Inggris. Kalau berbeda, versi Bahasa Indonesia yang berlaku.",
     summaryNote: "Ringkasan ini membantu membaca. Yang berlaku adalah teks lengkap di bawah.",
     article: "Pasal",
@@ -46,7 +51,9 @@ export async function LegalPage({ doc: key }: { doc: LegalKey }) {
   const lang = await getLang();
   const t = text[lang];
   const doc = legalDoc(key, lang);
-  const since = new Intl.DateTimeFormat(lang === "id" ? "id-ID" : "en-GB", { dateStyle: "long", timeZone: "UTC" }).format(new Date(LEGAL_VERSION));
+  const long = new Intl.DateTimeFormat(lang === "id" ? "id-ID" : "en-GB", { dateStyle: "long", timeZone: "UTC" });
+  const date = (iso: string) => <time dateTime={iso}>{long.format(new Date(iso))}</time>;
+  const first = LEGAL_PAGES.find((page) => page.key === key)!.firstPublished;
   const inline = (value: string) => legalInline(value, lang);
 
   /** Text blocks of a section become numbered clauses, so a letter or an email can point at "13.2". */
@@ -138,7 +145,7 @@ export async function LegalPage({ doc: key }: { doc: LegalKey }) {
               <p>{t.summaryNote}</p>
             </aside>
             <p className="lg-meta">
-              {t.updated} <time dateTime={LEGAL_VERSION}>{since}</time>. {t.language}
+              {t.founded} {date(site.foundedOn)}. {t.language}
             </p>
             {doc.sections.map((section, index) => {
               let clause = 0;
@@ -156,6 +163,14 @@ export async function LegalPage({ doc: key }: { doc: LegalKey }) {
                 </section>
               );
             })}
+            <p className="lg-dates">
+              {first !== LEGAL_VERSION ? (
+                <>
+                  {t.first} {date(first)}.{" "}
+                </>
+              ) : null}
+              {t.updated} {date(LEGAL_VERSION)}.
+            </p>
           </article>
         </div>
       </section>
