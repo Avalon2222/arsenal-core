@@ -47,16 +47,6 @@
 .deal-mini .cut-tag {
   margin-left: 6px;
 }
-.svc-was {
-  display: block;
-  margin-bottom: 6px;
-}
-.svc-was .was {
-  margin-left: 2px;
-  font-family: var(--sans);
-  font-size: 15px;
-  font-weight: 600;
-}
 .meta-was {
   display: flex;
   flex-wrap: wrap;
