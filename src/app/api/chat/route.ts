@@ -8,6 +8,7 @@ import { askModel } from "@/lib/chat/model";
 import type { ChatMessage } from "@/lib/chat/model";
 import { personContext } from "@/lib/chat/person";
 import type { Person } from "@/lib/chat/person";
+import { isCurrency } from "@/content/pricing";
 import { hasDatabase } from "@/lib/db";
 
 export const runtime = "nodejs";
@@ -64,7 +65,7 @@ export async function POST(request: Request) {
   };
   if (quota.blocked) return json(429, { error: "rate_limit" }, { ...quotaHeaders, "Retry-After": String(quota.resetSeconds) });
 
-  let payload: { messages?: unknown; conversation?: unknown; lang?: unknown };
+  let payload: { messages?: unknown; conversation?: unknown; lang?: unknown; currency?: unknown };
   try {
     const raw = await request.text();
     if (raw.length > 20_000) throw new Error("too large");
@@ -86,11 +87,13 @@ export async function POST(request: Request) {
   if (!question) return json(400, { error: "bad_request" }, quotaHeaders);
 
   const earlier = history.slice(0, -1).filter((message) => message.role === "user").map((message) => message.content);
+  // Sent only when the visitor picked a currency on the site.
+  const currency = isCurrency(payload.currency) ? payload.currency : undefined;
   const started = Date.now();
   const user = await currentUser();
   const person = user ? await personFor(user) : undefined;
   const quick = () => {
-    const reply = quickAnswer(question, earlier, person).reply;
+    const reply = quickAnswer(question, earlier, person, currency).reply;
     log(request, payload, question, reply, "quick", Date.now() - started, user?.id ?? null);
     return json(200, { reply, mode: "quick" }, quotaHeaders);
   };
@@ -98,7 +101,7 @@ export async function POST(request: Request) {
   const key = process.env.GROQ_API_KEY || process.env.CHAT_API_KEY;
   if (!key) return quick();
 
-  const result = await askModel(key, [{ role: "system", content: systemPrompt(person ? personContext(person) : "") }, ...history]);
+  const result = await askModel(key, [{ role: "system", content: systemPrompt(person ? personContext(person) : "", currency) }, ...history]);
   console.info("[chat]", JSON.stringify({ mode: result.reply ? "ai" : "quick", model: result.model || null, attempts: result.attempts, ms: Date.now() - started }));
 
   if (!result.reply) return quick();

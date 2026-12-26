@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PackageBuilder } from "@/components/builder/PackageBuilder";
 import { PageHero } from "@/components/PageHero";
-import { LAUNCH_CLIENTS, selectionFromParams } from "@/content/pricing";
+import { isCurrency, LAUNCH_CLIENTS, selectionFromParams } from "@/content/pricing";
 import { servicesFor } from "@/content/services";
 import { contactChannels, site } from "@/content/site";
 import { builderData } from "@/lib/builder";
@@ -43,6 +43,7 @@ export default async function BuildPage({ searchParams }: PageProps<"/[lang]/bui
     if (typeof value === "string") query.set(key, value);
   }
   const initial = selectionFromParams(query);
+  const currency = typeof params.currency === "string" ? params.currency.toUpperCase() : "";
   return (
     <>
       <PageHero
@@ -57,6 +58,7 @@ export default async function BuildPage({ searchParams }: PageProps<"/[lang]/bui
       />
       <PackageBuilder
         initial={initial}
+        initialCurrency={isCurrency(currency) ? currency : undefined}
         data={builderData(lang)}
         companyName={site.name}
         services={servicesFor(lang).map((service) => ({ slug: service.slug, name: service.name }))}

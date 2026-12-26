@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { Link } from "@/components/Link";
 import { CtaBand } from "@/components/CtaBand";
+import { PriceText } from "@/components/Currency";
 import { FaqList, FaqSchema } from "@/components/Faq";
 import { Icon } from "@/components/Icon";
 import { PageHero } from "@/components/PageHero";
 import { Bundles, PackageCards, SingleServices } from "@/components/Pricing";
 import { SectionHead } from "@/components/SectionHead";
 import { generalFaqsFor } from "@/content/faq";
-import { formatIdr, LAUNCH_CLIENTS, pricingFor, REVISIONS } from "@/content/pricing";
+import { LAUNCH_CLIENTS, pricingFor } from "@/content/pricing";
 import { alwaysIncludedFor, carePlansFor, videoServiceFor } from "@/content/services";
 import { site } from "@/content/site";
 import { localize } from "@/lib/i18n";
@@ -43,7 +44,7 @@ const text = {
     faqTitle: "Questions, answered plainly.",
     bandTitle: "Want it exactly your way?",
     bandEm: "Build the package yourself.",
-    bandSub: `Pick a package or single services, add AI videos and care, and see the total before you write a word. The brief you send arrives with your choices attached. Extra revision rounds are ${formatIdr(REVISIONS.extra, "en")} each.`,
+    bandSub: "Pick a package or single services, add AI videos and care, and see the total before you write a word. The brief you send arrives with your choices attached. Extra revision rounds are {extraRound} each.",
     bandCta: "Open the package builder",
     payment: `Payment is ${site.terms.deposit}.`,
   },
@@ -75,7 +76,7 @@ const text = {
     faqTitle: "Pertanyaan, dijawab apa adanya.",
     bandTitle: "Mau persis sesuai kebutuhan?",
     bandEm: "Susun paketnya sendiri.",
-    bandSub: `Pilih paket atau layanan satuan, tambahkan video AI dan perawatan, lalu lihat totalnya sebelum menulis sepatah kata pun. Brief yang Anda kirim datang bersama pilihan Anda. Putaran revisi tambahan ${formatIdr(REVISIONS.extra, "id")} per putaran.`,
+    bandSub: "Pilih paket atau layanan satuan, tambahkan video AI dan perawatan, lalu lihat totalnya sebelum menulis sepatah kata pun. Brief yang Anda kirim datang bersama pilihan Anda. Putaran revisi tambahan {extraRound} per putaran.",
     bandCta: "Buka penyusun paket",
     payment: "Pembayaran 50% di awal dan 50% saat launch.",
   },
@@ -95,7 +96,7 @@ export default async function PricingPage() {
   const video = videoServiceFor(lang);
   return (
     <>
-      <FaqSchema items={faqs} />
+      <FaqSchema items={faqs} lang={lang} />
       <PageHero
         crumbs={[{ label: t.title }]}
         eyebrow={t.title}
@@ -134,7 +135,7 @@ export default async function PricingPage() {
           </SectionHead>
           <SingleServices />
           <p className="pack-note reveal">
-            {p.revisions}. {p.extraRevision}. {p.fixes}.
+            {p.revisions}. <PriceText>{p.extraRevision}</PriceText>. {p.fixes}.
           </p>
         </div>
       </section>
@@ -220,7 +221,7 @@ export default async function PricingPage() {
           </>
         }
       >
-        {t.bandSub}
+        <PriceText>{t.bandSub}</PriceText>
       </CtaBand>
     </>
   );

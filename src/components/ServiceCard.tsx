@@ -1,8 +1,9 @@
 import { Link } from "./Link";
 import type { Service } from "@/content/services";
-import { formatIdr, pricingFor } from "@/content/pricing";
+import { launchOf, NOTHING, pricingFor, regularOf } from "@/content/pricing";
 import { localize } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
+import { Price } from "./Currency";
 import { CutTag, Was } from "./Deal";
 import { Icon } from "./Icon";
 
@@ -31,14 +32,14 @@ export async function ServiceCard({ service, delay }: { service: Service; delay?
         <span>
           {monthly ? (
             <>
-              <b>{formatIdr(0, lang)}</b> {lang === "id" ? "tanpa langganan" : "no subscription"}
+              <b><Price of={NOTHING} /></b> {lang === "id" ? "tanpa langganan" : "no subscription"}
             </>
           ) : priced?.price ? (
             <>
               <span className="svc-was deal-mini">
-                <Was amount={priced.price.regular} lang={lang} /> <CutTag price={priced.price} />
+                <Was amount={regularOf(priced.price)} lang={lang} /> <CutTag price={priced.price} />
               </span>
-              {p.from.toLowerCase()} <b>{formatIdr(priced.price.launch, lang)}</b> {period}
+              {p.from.toLowerCase()} <b><Price of={launchOf(priced.price)} /></b> {period}
             </>
           ) : null}
         </span>

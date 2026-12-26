@@ -8,7 +8,8 @@
 import { generalFaqsFor } from "../../content/faq.ts";
 import { PROFILE_SECTIONS, profileFor } from "../../content/profile.ts";
 import { servicesFor } from "../../content/services.ts";
-import { BUNDLES, formatIdr, pricingFor } from "../../content/pricing.ts";
+import { BUNDLES, currencyOf, formatMoney, NOTHING, pricingFor } from "../../content/pricing.ts";
+import type { Currency } from "../../content/pricing.ts";
 import { site, whatsappDisplay, whatsappLink } from "../../content/site.ts";
 import { foundersFor } from "../../content/team.ts";
 import { conceptWorkFor } from "../../content/work.ts";
@@ -218,11 +219,11 @@ function words(value: string): string[] {
     .filter(Boolean);
 }
 
-const cache: Partial<Record<Lang, SearchEntry[]>> = {};
+const cache: Partial<Record<`${Lang}:${Currency}`, SearchEntry[]>> = {};
 
-/** Every searchable entry, in one language. Built once per language. */
-export function searchIndex(lang: Lang): SearchEntry[] {
-  const cached = cache[lang];
+/** Every searchable entry, in one language and currency. Built once for each. */
+export function searchIndex(lang: Lang, currency: Currency = currencyOf(lang)): SearchEntry[] {
+  const cached = cache[`${lang}:${currency}`];
   if (cached) return cached;
   const t = text[lang];
   const entries: SearchEntry[] = [];
@@ -259,7 +260,7 @@ export function searchIndex(lang: Lang): SearchEntry[] {
       icon: serviceIcons[service.slug] || "spark",
     });
     for (const pack of service.packages) {
-      const price = pack.price ? formatIdr(pack.price.launch, lang) : formatIdr(0, lang);
+      const price = formatMoney(pack.price?.[currency].launch ?? NOTHING[currency], currency, lang);
       entries.push({
         id: `package:${service.slug}:${pack.id}`,
         group: "package",
@@ -292,9 +293,9 @@ export function searchIndex(lang: Lang): SearchEntry[] {
       id: `bundle:${bundle.id}`,
       group: "package",
       title: words_.name,
-      subtitle: `${formatIdr(bundle.price.launch, lang)} · ${words_.tagline}`,
+      subtitle: `${formatMoney(bundle.price[currency].launch, currency, lang)} · ${words_.tagline}`,
       keywords: [bundle.id, "paket", "package", "bundle", "harga", "price", ...bundle.services.map((id) => pricing.single[id]), ...bundle.services.flatMap((id) => (serviceWords[id] || []).slice(0, 3))],
-      brief: `${words_.name} package, ${formatIdr(bundle.price.launch, lang)} (regular ${formatIdr(bundle.price.regular, lang)}): ${words_.tagline} ${words_.bestFor}`,
+      brief: `${words_.name} package, ${formatMoney(bundle.price[currency].launch, currency, lang)} (regular ${formatMoney(bundle.price[currency].regular, currency, lang)}): ${words_.tagline} ${words_.bestFor}`,
       href: `/pricing#bundle-${bundle.id}`,
       icon: "flow",
     });
@@ -361,7 +362,7 @@ export function searchIndex(lang: Lang): SearchEntry[] {
     entries.push({ id: "action:email", group: "action", title: email[0], subtitle: email[1], keywords: [...email[2], "email", "kontak", "contact"], brief: `Email: ${site.contact.email}`, href: `mailto:${site.contact.email}`, external: true, icon: "mail" });
   }
 
-  cache[lang] = entries;
+  cache[`${lang}:${currency}`] = entries;
   return entries;
 }
 

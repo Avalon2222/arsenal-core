@@ -15,6 +15,7 @@ export type TrackEvent =
   | "demo_click"
   | "outbound"
   | "lang_switch"
+  | "currency_switch"
   | "package_click"
   | "service_click";
 

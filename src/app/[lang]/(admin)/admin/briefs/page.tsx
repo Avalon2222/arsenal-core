@@ -3,7 +3,7 @@ import Link from "next/link";
 import { BriefRow } from "@/components/admin/BriefRow";
 import { PageHead } from "@/components/admin/PageHead";
 import { adminText } from "@/components/admin/text";
-import { formatIdr } from "@/content/pricing";
+import { CURRENCIES, formatMoney } from "@/content/pricing";
 import { briefCounts, isBriefStatus, listBriefs } from "@/lib/analytics/queries";
 import { localize } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
@@ -18,7 +18,14 @@ export default async function BriefsPage({ searchParams }: PageProps<"/[lang]/ad
   const [briefs, counts] = await Promise.all([listBriefs({ status }), briefCounts()]);
   const path = localize(lang, "/admin/briefs");
   // What the listed briefs add up to at the published one-off prices, open ones and won ones apart.
-  const sum = (keep: (status: string) => boolean) => briefs.filter((brief) => brief.estimate && keep(brief.status)).reduce((total, brief) => total + (brief.estimate?.once ?? 0), 0);
+  // Rupiah and dollars are never added together: "IDR 3,999,998 + $219".
+  const sum = (keep: (status: string) => boolean) =>
+    [...CURRENCIES]
+      .reverse()
+      .map((currency) => ({ currency, total: briefs.reduce((total, brief) => total + (brief.estimate?.currency === currency && keep(brief.status) ? brief.estimate.once : 0), 0) }))
+      .filter(({ total }) => total)
+      .map(({ currency, total }) => formatMoney(total, currency, lang))
+      .join(" + ");
   const openTotal = sum((status) => status === "new" || status === "contacted" || status === "quoted");
   const wonTotal = sum((status) => status === "won");
   return (
@@ -35,12 +42,12 @@ export default async function BriefsPage({ searchParams }: PageProps<"/[lang]/ad
         <p className="briefs-pipeline">
           {openTotal ? (
             <span>
-              {t.open}: <b>{formatIdr(openTotal, lang)}</b>
+              {t.open}: <b>{openTotal}</b>
             </span>
           ) : null}
           {wonTotal ? (
             <span>
-              {t.wonTotal}: <b>{formatIdr(wonTotal, lang)}</b>
+              {t.wonTotal}: <b>{wonTotal}</b>
             </span>
           ) : null}
           <small>{t.estimateHint}</small>

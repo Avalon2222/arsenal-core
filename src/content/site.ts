@@ -58,7 +58,7 @@ export const site = {
   terms: {
     deposit: "50% to start, 50% on launch",
     carePlanNotice: "30 days",
-    payment: "bank transfer in IDR",
+    payment: "bank transfer in rupiah for clients in Indonesia, or in US dollars as stated on the invoice for clients abroad",
   },
 } as const;
 
@@ -91,7 +91,7 @@ export const siteText = {
     base: "Indonesia",
     languages: "Bahasa Indonesia dan Inggris",
     deposit: "50% di awal, 50% saat launch",
-    payment: "transfer bank dalam rupiah",
+    payment: "transfer bank dalam rupiah untuk klien di Indonesia, atau dalam dolar AS sesuai invoice untuk klien di luar negeri",
     carePlanNotice: "30 hari",
     fallbackLabel: "Kirim brief ke kami",
     nav: [
