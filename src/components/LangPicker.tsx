@@ -10,9 +10,10 @@ import { useLang } from "./LangProvider";
 /** How long the page settles before the card slides in. */
 const DELAY_MS = 900;
 
-const OPTIONS: { lang: Lang; name: string }[] = [
-  { lang: "en", name: "English" },
-  { lang: "id", name: "Bahasa Indonesia" },
+/** `short` is the name on a phone, where the card is a single slim row. */
+const OPTIONS: { lang: Lang; name: string; short: string }[] = [
+  { lang: "en", name: "English", short: "English" },
+  { lang: "id", name: "Bahasa Indonesia", short: "Indonesia" },
 ];
 
 const text = {
@@ -89,7 +90,10 @@ export function LangPicker() {
             <svg className="ic check" viewBox="0 0 24 24" aria-hidden="true">
               <path d="m5 12 5 5 9-10" />
             </svg>
-            {option.name}
+            <span className="picker-long">{option.name}</span>
+            <span className="picker-short" aria-hidden="true">
+              {option.short}
+            </span>
           </button>
         ))}
       </div>
