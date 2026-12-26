@@ -150,6 +150,7 @@ export function SearchPalette() {
   const aiOff = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
 
   const trimmed = query.trim();
@@ -235,6 +236,11 @@ export function SearchPalette() {
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     inputRef.current?.focus({ preventScroll: true });
+    // The keyboard of a phone covers part of the page without changing its height, so the list asks how much is left.
+    const view = window.visualViewport;
+    const fit = () => rootRef.current?.style.setProperty("--view", `${Math.round(view?.height ?? window.innerHeight)}px`);
+    fit();
+    view?.addEventListener("resize", fit);
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -244,6 +250,7 @@ export function SearchPalette() {
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = previous;
+      view?.removeEventListener("resize", fit);
       window.removeEventListener("keydown", onKey);
     };
   }, [open, close]);
@@ -425,7 +432,7 @@ export function SearchPalette() {
   if (!open) return null;
 
   return (
-    <div className="pal-root">
+    <div className="pal-root" ref={rootRef}>
       <div className="pal-backdrop" onClick={close} />
       <div className="pal" role="dialog" aria-modal="true" aria-label={t.dialog}>
         <div className="pal-head">
@@ -469,7 +476,8 @@ export function SearchPalette() {
             </button>
           ) : null}
           <button type="button" className="pal-esc" onClick={close}>
-            esc
+            <span className="pal-esc-key">esc</span>
+            <span className="pal-esc-word">{t.close}</span>
           </button>
         </div>
 
