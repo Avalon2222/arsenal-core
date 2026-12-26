@@ -186,8 +186,8 @@ function servicesOverview(lang: Lang): string {
     })
     .join("\n");
   return lang === "id"
-    ? `${site.name} mengerjakan lima hal untuk bisnis kecil:\n\n${lines}\n\nCeritakan kebutuhan Anda, nanti saya tunjukkan paket yang paling pas.`
-    : `${site.name} does five things for small businesses:\n\n${lines}\n\nTell me what you need and I will point you to the package that fits.`;
+    ? `${site.name} mengerjakan lima hal untuk semua jenis bisnis dan perusahaan:\n\n${lines}\n\nCeritakan kebutuhan Anda, nanti saya tunjukkan paket yang paling pas.`
+    : `${site.name} does five things for every type of business and company:\n\n${lines}\n\nTell me what you need and I will point you to the package that fits.`;
 }
 
 function processAnswer(lang: Lang): string {

@@ -2,7 +2,7 @@
 
 *Accelerating Digital Frontiers & Advancement*
 
-The website of ADFA STONES, a two-person digital studio that builds websites, AI chatbots, data dashboards and workflow automations for small businesses, and looks after them every month.
+The website of ADFA STONES, a two-person digital studio that builds websites, AI chatbots, data dashboards and workflow automations for every type of business and company, and looks after them every month.
 
 Dark navy, gold accents, serif headlines. Fast, private (no third-party trackers, no advertising cookies) and bilingual. Prices are agreed with each client, so none are published.
 
@@ -13,7 +13,7 @@ The home page is one long scroll. The menu in the top right scrolls smoothly to 
 | Section | What it holds |
 | --- | --- |
 | `/#services` | The five services, each linking to its own detail page |
-| `/#work` | The main project as a full-screen scroll scene, then concept demos built for fictional small businesses |
+| `/#work` | The main project as a full-screen scroll scene, then concept demos built for fictional businesses |
 | `/#process` | Four steps from first message to launch |
 | `/#pricing` | The three package sizes |
 | `/#about` | Why the studio exists and the founders |

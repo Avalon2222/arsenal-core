@@ -35,7 +35,7 @@ export type WorkItemId = { kind: string; hook: string; summary: string; proves: 
 /** One file in content/cases: a concept project in both languages. */
 export type ConceptCase = { en: WorkItem; id: WorkItemId };
 
-/** Concept projects for fictional small businesses. Each one lives in content/cases. */
+/** Concept projects for fictional businesses. Each one lives in content/cases. */
 export const conceptWork: WorkItem[] = conceptCases.map((entry) => ({ ...entry.en, concept: true }));
 
 export const work: WorkItem[] = conceptWork;

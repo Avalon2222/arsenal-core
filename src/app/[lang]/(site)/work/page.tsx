@@ -12,7 +12,7 @@ import { pageMeta } from "@/lib/meta";
 const text = {
   en: {
     title: "Work",
-    description: `Concept projects by ${site.name}: websites, AI chatbots, dashboards and automations built for fictional small businesses. Every one is a live product you can try.`,
+    description: `Concept projects by ${site.name}: websites, AI chatbots, dashboards and automations built for fictional businesses. Every one is a live product you can try.`,
     h1: "Proof,",
     h1em: "not promises.",
     lead: `${site.name} is a new studio, so there are no client logos to show yet. What we can show is better evidence: concept projects built for businesses like yours. The businesses are invented, the products are real and live, so you can try each one before asking for a quote.`,
@@ -24,7 +24,7 @@ const text = {
   },
   id: {
     title: "Karya",
-    description: `Proyek konsep ${site.name}: website, chatbot AI, dashboard, dan otomasi yang dibuat untuk bisnis kecil fiktif. Semuanya produk live yang bisa langsung dicoba.`,
+    description: `Proyek konsep ${site.name}: website, chatbot AI, dashboard, dan otomasi yang dibuat untuk bisnis fiktif. Semuanya produk live yang bisa langsung dicoba.`,
     h1: "Bukti,",
     h1em: "bukan janji.",
     lead: `${site.name} adalah studio baru, jadi belum ada logo klien yang bisa ditampilkan. Yang bisa kami tunjukkan justru bukti yang lebih baik: proyek konsep untuk bisnis seperti milik Anda. Bisnisnya rekaan, produknya nyata dan live, jadi Anda bisa mencoba masing-masing sebelum meminta penawaran.`,
