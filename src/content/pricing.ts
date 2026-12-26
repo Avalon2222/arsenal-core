@@ -16,11 +16,15 @@ export const LAUNCH_CLIENTS = 10;
 export const SINGLE_IDS = ["websites", "data-dashboards", "ai-chatbots", "automation"] as const;
 export type SingleId = (typeof SINGLE_IDS)[number];
 
-/** One service on its own: a "start from" price for the base scope described on its page. */
+/**
+ * One service on its own: a "start from" price for the base scope described on its page.
+ * A package must always cost less than any other way of buying the same services (a smaller
+ * package plus singles included); tests/pricing.test.ts checks every combination.
+ */
 export const SINGLE: Record<SingleId, Money> = {
   websites: { regular: 3_500_000, launch: 699_999 },
   "data-dashboards": { regular: 1_900_000, launch: 499_999 },
-  "ai-chatbots": { regular: 7_900_000, launch: 1_999_999 },
+  "ai-chatbots": { regular: 7_900_000, launch: 2_499_999 },
   automation: { regular: 8_900_000, launch: 2_499_999 },
 };
 
@@ -117,7 +121,7 @@ export function normalizeSelection(input: Partial<Selection> | null | undefined)
 /** Reads a selection sent by a browser, or null when there is none worth keeping. */
 export function readSelection(value: unknown): Selection | null {
   if (!value || typeof value !== "object") return null;
-  const selection = normalizeSelection(value as Partial<Selection>);
+  const selection = cheapestFor(normalizeSelection(value as Partial<Selection>));
   return isEmptySelection(selection) ? null : selection;
 }
 
@@ -131,6 +135,63 @@ export function selectedServices(selection: Selection): SingleId[] {
   return SINGLE_IDS.filter((id) => inBundle.includes(id) || selection.services.includes(id));
 }
 
+/** What the one-off part of a selection costs at launch prices. */
+function onceLaunch(selection: Selection): number {
+  const bundle = selection.bundle ? getBundle(selection.bundle)!.price.launch : 0;
+  return bundle + selection.services.reduce((total, id) => total + SINGLE[id].launch, 0);
+}
+
+/**
+ * The cheapest way to buy exactly the services of a selection: the package that saves most, with
+ * the rest as single services. Videos and care stay as chosen. The builder and the brief both run
+ * a selection through this, so nobody is quoted more than the price list allows.
+ */
+export function cheapestFor(input: Selection): Selection {
+  const selection = normalizeSelection(input);
+  const wanted = selectedServices(selection);
+  let best: Selection = { ...selection, bundle: null, services: wanted };
+  for (const bundle of BUNDLES) {
+    if (!bundle.services.every((id) => wanted.includes(id))) continue;
+    const candidate = normalizeSelection({ ...selection, bundle: bundle.id, services: wanted });
+    if (onceLaunch(candidate) < onceLaunch(best)) best = candidate;
+  }
+  return best;
+}
+
+export type Offer = {
+  bundle: BundleId;
+  selection: Selection;
+  /** The services the package brings on top of what was chosen. */
+  adds: SingleId[];
+  /** What the package costs more than the current choice. Zero or less when it is cheaper. */
+  extra: number;
+  /** What the added services would cost on their own. */
+  worth: number;
+};
+
+/**
+ * A package worth pointing out: one that holds everything chosen plus more, for less than the
+ * extra services cost alone. Only offered while the step up is no bigger than the current total,
+ * so a small order is never pushed towards the largest package.
+ */
+export function betterOffer(input: Selection): Offer | null {
+  const selection = cheapestFor(input);
+  const wanted = selectedServices(selection);
+  if (!wanted.length) return null;
+  const now = onceLaunch(selection);
+  let best: Offer | null = null;
+  for (const bundle of BUNDLES) {
+    const adds = bundle.services.filter((id) => !wanted.includes(id));
+    if (!adds.length) continue;
+    const candidate = normalizeSelection({ ...selection, bundle: bundle.id, services: wanted });
+    const extra = onceLaunch(candidate) - now;
+    const worth = adds.reduce((total, id) => total + SINGLE[id].launch, 0);
+    if (extra >= worth || extra > now) continue;
+    if (!best || extra < best.extra) best = { bundle: bundle.id, selection: candidate, adds, extra, worth };
+  }
+  return best;
+}
+
 /** Writes a selection into a query string, so a package card can link to the builder with it filled in. */
 export function selectionToParams(selection: Selection): URLSearchParams {
   const params = new URLSearchParams();
@@ -142,12 +203,12 @@ export function selectionToParams(selection: Selection): URLSearchParams {
 }
 
 export function selectionFromParams(params: URLSearchParams): Selection {
-  return normalizeSelection({
+  return cheapestFor({
     bundle: params.get("bundle") as BundleId | null,
     services: (params.get("services") || "").split(",").filter(Boolean) as SingleId[],
     video: (params.get("video") || "none") as VideoId,
     care: (params.get("care") || "payg") as CareId,
-  });
+  } as Selection);
 }
 
 /* ---------- what the launch price saves ---------- */
@@ -161,6 +222,11 @@ export type Discount = { percent: number; saved: number };
 export function discountOf({ regular, launch }: Money): Discount | null {
   if (!(regular > launch) || launch < 0) return null;
   return { percent: Math.floor(((regular - launch) / regular) * 100), saved: regular - launch };
+}
+
+/** What a package saves against its services bought one by one, at launch prices. */
+export function bundleSaving(bundle: Bundle): number {
+  return bundle.services.reduce((total, id) => total + SINGLE[id].launch, 0) - bundle.price.launch;
 }
 
 /** The largest percentage in a list of prices, for "save up to". */
@@ -222,6 +288,8 @@ export function readQuote(value: unknown): Quote | null {
 type PricingText = {
   from: string;
   regular: string;
+  /** The regular price with the moment it starts to apply, for the spots with room for it. */
+  regularFrom: string;
   launch: string;
   launchNote: string;
   /** Stands before an amount: "You save IDR 3,700,001". */
@@ -233,6 +301,12 @@ type PricingText = {
   paidMonthly: string;
   paidOnce: string;
   ticket: { upTo: string; title: string; text: string; perk: string };
+  /** "7 of 10 launch places left", from the number of clients so far. */
+  placesLeft: (left: number) => string;
+  /** On a package card: what it saves against buying its services one by one. */
+  vsSingles: string;
+  /** The first words of a WhatsApp message sent from a package card. */
+  askPack: (name: string, price: string) => string;
   perMonth: string;
   perYear: string;
   once: string;
@@ -257,14 +331,18 @@ type PricingText = {
 const en: PricingText = {
   from: "Start from",
   regular: "Regular price",
+  regularFrom: `Regular price · from client ${LAUNCH_CLIENTS + 1}`,
   launch: `Launch price · first ${LAUNCH_CLIENTS} clients`,
-  launchNote: `The crossed-out figure is our regular price. The launch price is held for our first ${LAUNCH_CLIENTS} clients; after that the regular price applies.`,
+  launchNote: `The crossed-out figure is our regular price, the one that applies from client ${LAUNCH_CLIENTS + 1} onwards. The launch price is held for our first ${LAUNCH_CLIENTS} clients.`,
   save: "You save",
   sealWord: "Save",
   recommended: "We recommend",
   paidMonthly: "Paid monthly for a year",
   paidOnce: "Paid once a year",
-  ticket: { upTo: "Save up to", title: `Launch prices for our first ${LAUNCH_CLIENTS} clients`, text: "After that, the crossed-out price is the price.", perk: "First month of care free" },
+  ticket: { upTo: "Save up to", title: `Launch prices for our first ${LAUNCH_CLIENTS} clients`, text: `From client ${LAUNCH_CLIENTS + 1} onwards, the crossed-out price is the price.`, perk: "First month of care free" },
+  placesLeft: (left) => `${left} of ${LAUNCH_CLIENTS} launch places left`,
+  vsSingles: "less than the same services bought one by one",
+  askPack: (name, price) => `Hello ADFA STONES, I am interested in the ${name} package (${price}) on adfastones.com. My business:`,
   perMonth: "per month",
   perYear: "per year",
   once: "one-time",
@@ -309,14 +387,18 @@ const en: PricingText = {
 const id: PricingText = {
   from: "Mulai dari",
   regular: "Harga normal",
+  regularFrom: `Harga normal · mulai klien ke-${LAUNCH_CLIENTS + 1}`,
   launch: `Harga launching · ${LAUNCH_CLIENTS} klien pertama`,
-  launchNote: `Angka yang dicoret adalah harga normal kami. Harga launching berlaku untuk ${LAUNCH_CLIENTS} klien pertama; setelah itu harga normal yang berlaku.`,
+  launchNote: `Angka yang dicoret adalah harga normal kami, yang berlaku mulai klien ke-${LAUNCH_CLIENTS + 1}. Harga launching berlaku untuk ${LAUNCH_CLIENTS} klien pertama.`,
   save: "Hemat",
   sealWord: "Hemat",
   recommended: "Rekomendasi kami",
   paidMonthly: "Kalau bayar bulanan setahun",
   paidOnce: "Bayar sekali setahun",
-  ticket: { upTo: "Hemat sampai", title: `Harga launching untuk ${LAUNCH_CLIENTS} klien pertama`, text: "Setelah itu, harga yang dicoret yang berlaku.", perk: "Perawatan bulan pertama gratis" },
+  ticket: { upTo: "Hemat sampai", title: `Harga launching untuk ${LAUNCH_CLIENTS} klien pertama`, text: `Mulai klien ke-${LAUNCH_CLIENTS + 1}, harga yang dicoret yang berlaku.`, perk: "Perawatan bulan pertama gratis" },
+  placesLeft: (left) => `Tersisa ${left} dari ${LAUNCH_CLIENTS} slot launching`,
+  vsSingles: "lebih hemat dibanding beli layanannya satu per satu",
+  askPack: (name, price) => `Halo ADFA STONES, saya tertarik paket ${name} (${price}) di adfastones.com. Bisnis saya:`,
   perMonth: "per bulan",
   perYear: "per tahun",
   once: "sekali bayar",

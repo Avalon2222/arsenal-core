@@ -1,5 +1,5 @@
 import { sql } from "../db/index.ts";
-import { quote } from "../../content/pricing.ts";
+import { cheapestFor, quote } from "../../content/pricing.ts";
 import type { BriefInput } from "../brief.ts";
 import { browserOf, clientIp, deviceOf, isBot, newSalt, normalizePath, osOf, pathCounts, referrerHost, sourceOf, visitorHash } from "./visitor.ts";
 import type { ViewInput } from "./visitor.ts";
@@ -109,7 +109,9 @@ export async function recordBrief(
   path: string,
   owner: { userId?: number | null; consent?: string | null } = {},
 ): Promise<number> {
-  const estimate = brief.selection ? quote(brief.selection) : null;
+  // Stored the way the price list would sell it: the package that holds these services, when one is cheaper.
+  const selection = brief.selection ? cheapestFor(brief.selection) : null;
+  const estimate = selection ? quote(selection) : null;
   const rows = await sql(
     `insert into briefs (client_id, visitor, name, business, reach, services, pack, timeline, details, lang, country, source, path, delivered, user_id, consent_version, selection, estimate)
      values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
@@ -132,7 +134,7 @@ export async function recordBrief(
       delivered,
       owner.userId ?? null,
       owner.consent ?? null,
-      brief.selection ? JSON.stringify(brief.selection) : null,
+      selection ? JSON.stringify(selection) : null,
       estimate ? JSON.stringify(estimate) : null,
     ],
   );

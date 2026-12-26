@@ -1,7 +1,8 @@
 import { Link } from "./Link";
 import type { Package, Service } from "@/content/services";
 import { projectServicesFor } from "@/content/services";
-import { BUNDLES, CARE_YEAR_BY_MONTH, discountOf, formatIdr, pricingFor, SINGLE, topPercent } from "@/content/pricing";
+import { BUNDLES, bundleSaving, CARE_YEAR_BY_MONTH, discountOf, formatIdr, pricingFor, SINGLE, topPercent } from "@/content/pricing";
+import { site, whatsappLink } from "@/content/site";
 import type { Money } from "@/content/pricing";
 import type { Lang } from "@/lib/i18n";
 import { localize } from "@/lib/i18n";
@@ -16,6 +17,7 @@ const text = {
     addToPackage: "Add to my package",
     choose: "Choose this",
     brief: "Start with this in a brief",
+    ask: "Ask on WhatsApp",
     includes: "Base scope of",
     seeService: "See",
     period: { once: "one-time", month: "per month", year: "per year" },
@@ -27,6 +29,7 @@ const text = {
     addToPackage: "Tambah ke paket saya",
     choose: "Pilih ini",
     brief: "Mulai brief dengan ini",
+    ask: "Tanya di WhatsApp",
     includes: "Scope dasar",
     seeService: "Lihat",
     period: { once: "sekali bayar", month: "per bulan", year: "per tahun" },
@@ -112,6 +115,9 @@ export async function Bundles() {
               <h3>{words.name}</h3>
               <p className="pack-for">{words.bestFor}</p>
               <PriceTag lang={lang} price={bundle.price} period="once" size="lg" />
+              <p className="pack-vs">
+                <b>{formatIdr(bundleSaving(bundle), lang)}</b> {p.vsSingles}
+              </p>
               <ul className="checks tier-checks">
                 {bundle.services.map((slug) => {
                   const service = services.find((item) => item.slug === slug);
@@ -136,9 +142,17 @@ export async function Bundles() {
                 {t.build}
                 <Icon name="arrow" className="ic-move" />
               </Link>
-              <Link className="pack-sub" href={localize(lang, `/?package=${bundle.id}#contact`)}>
-                {t.brief}
-              </Link>
+              <p className="pack-subs">
+                <Link className="pack-sub" href={localize(lang, `/?package=${bundle.id}#contact`)}>
+                  {t.brief}
+                </Link>
+                {site.contact.whatsapp ? (
+                  <a className="pack-sub pack-wa" href={whatsappLink(lang, p.askPack(words.name, formatIdr(bundle.price.launch, lang)))} target="_blank" rel="noopener">
+                    <Icon name="whatsapp" />
+                    {t.ask}
+                  </a>
+                ) : null}
+              </p>
             </article>
           );
         })}

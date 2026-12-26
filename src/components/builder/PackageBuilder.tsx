@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BUNDLES, CARE, CARE_YEAR_BY_MONTH, EMPTY_SELECTION, LAUNCH_CLIENTS, formatIdr, formatIdrShort, getBundle, isEmptySelection, lineName, normalizeSelection, pricingFor, quote, SINGLE, selectedServices, selectionLines, selectionTitle, selectionToParams, VIDEO } from "@/content/pricing";
+import { betterOffer, BUNDLES, CARE, CARE_YEAR_BY_MONTH, cheapestFor, EMPTY_SELECTION, LAUNCH_CLIENTS, formatIdr, formatIdrShort, getBundle, isEmptySelection, lineName, normalizeSelection, pricingFor, quote, SINGLE, selectedServices, selectionLines, selectionTitle, selectionToParams, VIDEO } from "@/content/pricing";
 import type { BundleId, CareId, Selection, SingleId, VideoId } from "@/content/pricing";
 import type { ContactChannel } from "@/content/site";
 import { whatsappLink } from "@/content/site";
@@ -46,6 +46,10 @@ const TEXT = {
     briefTitle: "Send it as a brief.",
     briefSub: "Your choices travel with the brief, so the founder who replies already knows what you have in mind.",
     waIntro: "Hello, I put together a package on your website:",
+    swapped: (name: string, saved: string) => `Now the ${name} package: the same services for ${saved} less.`,
+    offerMore: (extra: string, adds: string, worth: string, name: string) => `Add ${extra} and ${name} brings ${adds} too, worth ${worth} on its own.`,
+    offerLess: (saved: string, adds: string, name: string) => `${name} costs ${saved} less and includes ${adds} as well.`,
+    takeOffer: (name: string) => `Switch to ${name}`,
   },
   id: {
     steps: ["Mulai dari paket", "Layanan satuan", "Video promosi", "Setelah launch"],
@@ -78,6 +82,10 @@ const TEXT = {
     briefTitle: "Kirim sebagai brief.",
     briefSub: "Pilihan Anda ikut terkirim bersama brief, jadi founder yang membalas sudah tahu yang Anda bayangkan.",
     waIntro: "Halo, saya menyusun paket di website Anda:",
+    swapped: (name: string, saved: string) => `Jadi paket ${name}: isinya sama, lebih hemat ${saved}.`,
+    offerMore: (extra: string, adds: string, worth: string, name: string) => `Tambah ${extra}, paket ${name} sudah termasuk ${adds}, yang satuannya ${worth}.`,
+    offerLess: (saved: string, adds: string, name: string) => `Paket ${name} lebih murah ${saved} dan sudah termasuk ${adds}.`,
+    takeOffer: (name: string) => `Pakai paket ${name}`,
   },
 };
 
@@ -108,7 +116,9 @@ export function PackageBuilder({ initial, data, companyName, services, channels 
   const lang = useLang();
   const t = TEXT[lang];
   const p = pricingFor(lang);
-  const [selection, setSelection] = useState<Selection>(() => normalizeSelection(initial));
+  const [selection, setSelection] = useState<Selection>(() => cheapestFor(initial));
+  // Set when a choice of single services turned out to be a package: the package replaces it and the saving is said out loud.
+  const [swap, setSwap] = useState<{ bundle: BundleId; saved: number } | null>(null);
   const [open, setOpen] = useState(false);
   // Once the brief section is on screen the bar steps aside: the brief shows the same selection.
   const [away, setAway] = useState(false);
@@ -144,15 +154,29 @@ export function PackageBuilder({ initial, data, companyName, services, channels 
     window.history.replaceState(window.history.state, "", url);
   }, [selection]);
 
-  const update = useCallback((patch: Partial<Selection>, label: string) => {
-    setSelection((current) => normalizeSelection({ ...current, ...patch }));
-    track("package_click", label);
-  }, []);
+  // Every change is priced the cheapest way the price list allows: services that add up to a package become that package.
+  const update = useCallback(
+    (patch: Partial<Selection>, label: string) => {
+      const asChosen = normalizeSelection({ ...selection, ...patch });
+      const best = cheapestFor(asChosen);
+      const saved = quote(asChosen).once - quote(best).once;
+      setSwap(saved > 0 && best.bundle ? { bundle: best.bundle, saved } : null);
+      setSelection(best);
+      track("package_click", label);
+    },
+    [selection],
+  );
 
   const pickBundle = (id: BundleId | null) => update({ bundle: id }, id ? `bundle:${id}` : "bundle:none");
+  // Unticking a service that sits inside the package takes the package apart; what is left is priced again.
   const toggleService = (id: SingleId) => {
-    const has = selection.services.includes(id);
-    update({ services: has ? selection.services.filter((item) => item !== id) : [...selection.services, id] }, `${has ? "remove" : "add"}:${id}`);
+    const has = covered.has(id);
+    const all = selectedServices(selection);
+    update({ bundle: has ? null : selection.bundle, services: has ? all.filter((item) => item !== id) : [...selection.services, id] }, `${has ? "remove" : "add"}:${id}`);
+  };
+  const offer = useMemo(() => betterOffer(selection), [selection]);
+  const takeOffer = () => {
+    if (offer) update(offer.selection, `offer:${offer.bundle}`);
   };
   const pickVideo = (id: VideoId) => update({ video: id }, `video:${id}`);
   const pickCare = (id: CareId) => update({ care: id }, `care:${id}`);
@@ -237,6 +261,26 @@ export function PackageBuilder({ initial, data, companyName, services, channels 
               <small>{t.launch}</small>
             </div>
           ) : null}
+        </div>
+      ) : null}
+      {swap && selection.bundle === swap.bundle ? (
+        <p className="bo-tip bo-tip-done" role="status">
+          <Icon name="check" />
+          <span>{t.swapped(p.bundles[swap.bundle].name, formatIdr(swap.saved, lang))}</span>
+        </p>
+      ) : null}
+      {offer ? (
+        <div className="bo-tip">
+          <Icon name="spark" />
+          <span>
+            {offer.extra > 0
+              ? t.offerMore(formatIdr(offer.extra, lang), offer.adds.map((id) => p.single[id]).join(" + "), formatIdr(offer.worth, lang), p.bundles[offer.bundle].name)
+              : t.offerLess(formatIdr(-offer.extra, lang), offer.adds.map((id) => p.single[id]).join(" + "), p.bundles[offer.bundle].name)}
+            <button type="button" className="text-link" onClick={takeOffer}>
+              {t.takeOffer(p.bundles[offer.bundle].name)}
+              <Icon name="arrow" />
+            </button>
+          </span>
         </div>
       ) : null}
       <ul className="bo-notes">
@@ -339,8 +383,8 @@ export function PackageBuilder({ initial, data, companyName, services, channels 
                   const inBundle = Boolean(bundle && (bundle.services as string[]).includes(item.id));
                   const active = covered.has(item.id);
                   return (
-                    <label key={item.id} className={`bo-opt${active ? " is-on" : ""}${inBundle ? " is-locked" : ""}`}>
-                      <input type="checkbox" name="services" value={item.id} checked={active} disabled={inBundle} onChange={() => toggleService(item.id)} />
+                    <label key={item.id} className={`bo-opt${active ? " is-on" : ""}${inBundle ? " is-inpack" : ""}`}>
+                      <input type="checkbox" name="services" value={item.id} checked={active} onChange={() => toggleService(item.id)} />
                       <span className="bo-opt-head">
                         <span className="bo-opt-name">{item.name}</span>
                         <span className="bo-tick" aria-hidden="true">

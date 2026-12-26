@@ -141,8 +141,9 @@ test("page views, events, briefs and chats are stored and summed", async () => {
   assert.equal(briefs[0]!.delivered, true);
   assert.equal(briefs[0]!.source, "Instagram");
   assert.deepEqual(briefs[0]!.services, ["Website"]);
-  assert.deepEqual(briefs[0]!.selection, brief.selection);
-  assert.equal(briefs[0]!.estimate?.once, 2_999_999 + 2_499_999 + 299_999);
+  // Pillar plus automation is what Keystone holds, for less: the brief is stored and priced as Keystone.
+  assert.deepEqual(briefs[0]!.selection, { bundle: "keystone", services: [], video: "one", care: "yearly" });
+  assert.equal(briefs[0]!.estimate?.once, 4_999_999 + 299_999);
   assert.equal(briefs[0]!.estimate?.yearly, 2_499_999);
   await updateBrief(id, { status: "contacted", notes: "Called on Monday" });
   assert.equal((await briefCounts()).contacted, 1);

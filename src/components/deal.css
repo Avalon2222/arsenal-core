@@ -303,6 +303,23 @@
   height: 15px;
   stroke-width: 2.6;
 }
+/* the launch places still open, with a small live dot */
+.ticket-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 13.5px;
+  color: #ffd9cf;
+}
+.ticket-left i {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cut);
+  box-shadow: 0 0 0 4px var(--cut-soft);
+}
 .ticket-count {
   display: none;
 }
