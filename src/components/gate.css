@@ -195,12 +195,15 @@
   -webkit-user-select: none;
   user-select: none;
 }
-/* A finger that moves up or down scrolls the page; one that moves sideways turns the wheel. */
+/* On the logo and in the opening a finger that moves up or down scrolls the page and one that moves sideways
+   turns the wheel. The stones follow the finger wherever it goes, so there the page stays where it is, until the
+   walk has begun: then they grow over the whole screen, and a finger has to be able to go on. */
 .gate-arch,
-.wheel,
-.stone,
 .arch-door {
   touch-action: pan-y pinch-zoom;
+}
+.gate-arch:not([data-walk]) :is(.wheel, .stone, .stone span) {
+  touch-action: pinch-zoom;
 }
 .stone span {
   position: absolute;

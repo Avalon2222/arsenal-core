@@ -3,7 +3,7 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import type { CSSProperties, MouseEvent as ReactMouseEvent, RefObject } from "react";
-import { TALL, WIDE, wheelPhase, wheelPlace, wheelPull, wheelStone, wheelStones, wheelTop } from "@/lib/arch";
+import { ARCH_OUTER, TALL, WIDE, wheelPhase, wheelPlace, wheelPull, wheelStone, wheelStones, wheelTop } from "@/lib/arch";
 import type { ArchBuild } from "@/lib/arch";
 import type { GateDemo } from "@/lib/gateDemos";
 
@@ -76,6 +76,8 @@ type Hand = {
   x: number;
   y: number;
   turning: boolean;
+  /** A finger on the stones turns the wheel wherever it goes; one on the logo or in the opening only when it starts out sideways. */
+  ring: boolean;
   /** Taken hold of inside the ring, where only the way to the left or right counts. */
   inside: boolean;
   /** The last moments of the turn, to know how hard the wheel was pushed when the hand lets go. */
@@ -107,6 +109,7 @@ export const ArchWheel = memo(function ArchWheel({ belt, chosen, focus, label, d
   useEffect(() => {
     const wheel = wheelRef.current;
     if (!wheel) return;
+    const arch = wheel.closest<HTMLElement>(".gate-arch");
     const narrow = window.matchMedia(narrowQuery);
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -362,8 +365,9 @@ export const ArchWheel = memo(function ArchWheel({ belt, chosen, focus, label, d
       if (!held.turning) {
         const across = Math.abs(x - held.x);
         const down = Math.abs(y - held.y);
-        // A finger that moves up or down scrolls the page, on a stone as much as anywhere else.
-        if (event.pointerType === "mouse" ? Math.hypot(across, down) < SLOP.mouse : across < SLOP.touch || across < down) return;
+        if (Math.hypot(across, down) < (event.pointerType === "mouse" ? SLOP.mouse : SLOP.touch)) return;
+        // Beside the stones a finger that moves up or down scrolls the page.
+        if (event.pointerType !== "mouse" && !held.ring && across < down) return;
         takeHold(held);
         // The stones still moved while a finger made up its mind; under a cursor they were at rest, so nothing is lost there.
         if (event.pointerType !== "mouse") {
@@ -406,9 +410,14 @@ export const ArchWheel = memo(function ArchWheel({ belt, chosen, focus, label, d
       if (hand) letGo(false);
       if (!event.target.closest(event.pointerType === "mouse" ? HANDLES.mouse : HANDLES.touch)) return;
       const from = seen(event.clientX, event.clientY, false);
-      hand = { id: event.pointerId, x: event.clientX, y: event.clientY, turning: false, inside: Math.hypot(from.x, from.y) < build.inner, trail: [] };
+      const reach = Math.hypot(from.x, from.y);
+      const stone = event.target.closest(".stone") !== null;
+      // The joints between the stones belong to them: a thumb does not see the difference. Once the walk has begun
+      // the stones grow over the whole screen, and there the finger has to be able to go on scrolling.
+      const ring = !arch?.hasAttribute("data-walk") && (stone || (reach >= build.inner && reach <= ARCH_OUTER && from.y < 0 && !event.target.closest(".arch-key")));
+      hand = { id: event.pointerId, x: event.clientX, y: event.clientY, turning: false, ring, inside: !stone && reach < build.inner, trail: [] };
       // The logo and the opening are no stones: only a turn, not a touch, stops the wheel there.
-      pressed = event.target.closest(".stone") !== null;
+      pressed = ring || stone;
       clickless = -1000;
       if (push !== null) {
         // A hand on the coasting wheel stops it, and that is all it wanted.
@@ -424,6 +433,17 @@ export const ArchWheel = memo(function ArchWheel({ belt, chosen, focus, label, d
       letGo(event.type !== "pointercancel");
       if (event.pointerType === "mouse") look();
       settle();
+    };
+    /** Keeps the page where it is while a finger turns the wheel. Safari would otherwise start to scroll halfway through a turn. */
+    const onTouch = (event: TouchEvent) => {
+      const touch = event.touches[0];
+      if (!hand || !touch || event.touches.length > 1 || !event.cancelable) return;
+      const sideways = Math.abs(touch.clientX - hand.x) > Math.abs(touch.clientY - hand.y);
+      if (hand.turning || hand.ring || sideways) event.preventDefault();
+    };
+    /** A thumb that rests on a stone is about to turn the wheel, not to ask for the menu of a link. */
+    const onMenu = (event: Event) => {
+      if (hand?.ring && (event as PointerEvent).pointerType !== "mouse") event.preventDefault();
     };
     const onClick = (event: MouseEvent) => {
       if (event.detail === 0 || performance.now() - clickless > 250 || !(event.target instanceof Element) || !event.target.closest(".gate-arch")) return;
@@ -494,6 +514,8 @@ export const ArchWheel = memo(function ArchWheel({ belt, chosen, focus, label, d
     window.addEventListener("pointercancel", onUp);
     window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("visibilitychange", settle);
+    arch?.addEventListener("touchmove", onTouch, { passive: false });
+    arch?.addEventListener("contextmenu", onMenu);
     // Before anybody else hears of a click: the opener walks to the demos on one.
     window.addEventListener("click", onClick, true);
     wheel.addEventListener("keydown", onKey);
@@ -514,6 +536,8 @@ export const ArchWheel = memo(function ArchWheel({ belt, chosen, focus, label, d
       window.removeEventListener("pointercancel", onUp);
       window.removeEventListener("scroll", onScroll);
       document.removeEventListener("visibilitychange", settle);
+      arch?.removeEventListener("touchmove", onTouch);
+      arch?.removeEventListener("contextmenu", onMenu);
       window.removeEventListener("click", onClick, true);
       wheel.removeEventListener("keydown", onKey);
       wheel.removeEventListener("focusin", onFocus);
