@@ -941,240 +941,39 @@ img.avatar {
   }
 }
 
-/* ---------- hero ---------- */
-.hero {
-  position: relative;
-  overflow: hidden;
-  padding: clamp(56px, 9vw, 116px) 0 clamp(52px, 7vw, 96px);
-  border-bottom: 1px solid var(--border);
-  background:
-    radial-gradient(60% 70% at 85% 10%, rgba(242, 198, 109, 0.075), transparent 70%),
-    radial-gradient(50% 60% at 0% 100%, rgba(80, 120, 220, 0.07), transparent 70%);
-}
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
-  background-size: 56px 56px;
-  -webkit-mask-image: radial-gradient(70% 80% at 70% 30%, #000 10%, transparent 75%);
-  mask-image: radial-gradient(70% 80% at 70% 30%, #000 10%, transparent 75%);
-  pointer-events: none;
-}
-.hero-grid {
-  position: relative;
-  display: grid;
-  gap: 40px;
-  align-items: center;
-}
-.hero-copy h1 {
-  max-width: 13ch;
-  margin-top: 20px;
-}
-.hero-copy .lead {
-  margin-top: 24px;
-}
-.hero-copy .cta-row {
-  margin-top: 32px;
-}
-.avail {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 14px 6px 12px;
-  border: 1px solid var(--border-strong);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.025);
-  font-family: var(--mono);
-  font-size: 11.5px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.avail::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--ok);
-  box-shadow: 0 0 0 0 rgba(110, 231, 160, 0.6);
-  animation: ping 2.4s ease-out infinite;
-}
-@keyframes ping {
-  70%,
-  100% {
-    box-shadow: 0 0 0 8px rgba(110, 231, 160, 0);
-  }
-}
-
+/* ---------- key facts, under the opener ---------- */
 .facts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  max-width: 660px;
-  margin-top: clamp(40px, 6vw, 64px);
-  padding-top: 24px;
-  border-top: 1px solid var(--border);
+  gap: 16px clamp(16px, 4vw, 56px);
+  padding: clamp(26px, 4vw, 40px) 0;
+}
+.facts div {
+  display: grid;
+  gap: 6px;
+  align-content: start;
 }
 .facts dt {
   font-family: var(--serif);
-  font-size: clamp(1.6rem, 4.4vw, 2.25rem);
+  font-size: clamp(1.6rem, 4.4vw, 2.5rem);
   line-height: 1.1;
   white-space: nowrap;
 }
 .facts dd {
-  margin-top: 6px;
-  font-size: 13px;
+  max-width: 26ch;
+  font-size: 13.5px;
   line-height: 1.45;
   color: var(--dim);
 }
-
-/* the "core": services orbiting the studio */
-.core {
-  position: absolute;
-  top: -150px;
-  right: -270px;
-  width: 560px;
-  aspect-ratio: 1;
-  opacity: 0.5;
-  pointer-events: none;
-}
-.core > svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.core .ring {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.085);
-}
-.core .ring-dash {
-  fill: none;
-  stroke: rgba(242, 198, 109, 0.28);
-  stroke-dasharray: 2 12;
-  transform-origin: 260px 260px;
-  animation: spin 140s linear infinite;
-}
-.core .spoke {
-  display: none;
-  stroke: url(#spoke);
-  stroke-width: 1;
-}
-.core .tick {
-  stroke: rgba(242, 198, 109, 0.5);
-  stroke-width: 1.2;
-}
-.core .orbiters {
-  transform-origin: 260px 260px;
-  animation: spin 70s linear infinite;
-}
-.core .orbiters-2 {
-  animation-duration: 110s;
-  animation-direction: reverse;
-}
-.core .sat {
-  fill: var(--gold);
-  opacity: 0.8;
-}
-.core .sat-dim {
-  opacity: 0.4;
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-.core-center {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  display: grid;
-  place-items: center;
-  width: 21%;
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  border: 1px solid rgba(242, 198, 109, 0.5);
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 35%, #141b2e, #080b14 70%);
-  box-shadow: 0 0 0 10px rgba(242, 198, 109, 0.04), 0 0 80px rgba(242, 198, 109, 0.16);
-  color: var(--gold);
-  font-family: var(--monogram);
-  font-weight: 600;
-  font-size: clamp(30px, 3.4vw, 42px);
-  line-height: 1;
-}
-.core-center svg {
-  display: block;
-  width: 62%;
-  height: 62%;
-}
-.core-node,
-.core-center,
-.core .orbiters,
-.core .tick {
-  display: none;
-}
-@media (min-width: 1000px) {
-  .core-center {
-    display: grid;
-  }
-  .core .spoke,
-  .core .orbiters,
-  .core .tick {
-    display: inline;
-  }
-  .hero-grid {
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-    gap: 32px;
-  }
-  .core {
-    position: relative;
-    top: auto;
-    right: auto;
-    width: 100%;
-    max-width: 540px;
-    margin-left: auto;
-    opacity: 1;
-    pointer-events: auto;
-  }
-  .core-node {
-    position: absolute;
-    display: inline-flex;
+@media (min-width: 720px) {
+  .facts div {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 16px;
     align-items: center;
-    gap: 9px;
-    padding: 8px 14px 8px 9px;
-    transform: translate(-50%, -50%);
-    border: 1px solid var(--border-strong);
-    border-radius: 999px;
-    background: rgba(11, 15, 27, 0.92);
-    box-shadow: 0 14px 34px -18px rgba(0, 0, 0, 0.9);
-    font-size: 13.5px;
-    font-weight: 500;
-    white-space: nowrap;
-    transition: border-color 0.25s var(--ease), color 0.25s var(--ease), transform 0.25s var(--ease);
   }
-  .core-node:hover {
-    border-color: var(--gold-line);
-    color: var(--gold);
-    transform: translate(-50%, calc(-50% - 2px));
-  }
-  .core-node i {
-    display: grid;
-    place-items: center;
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    background: var(--gold-soft);
-    color: var(--gold);
-  }
-  .core-node .ic {
-    width: 14px;
-    height: 14px;
-  }
+}
+.strip-facts {
+  border-bottom: 1px solid var(--border);
 }
 
 /* ---------- capability strip ---------- */
@@ -1732,6 +1531,31 @@ a.shot:hover,
   position: relative;
   display: flex;
   flex-direction: column;
+}
+/* Brief cards: on a phone, one row to swipe through instead of a long column. */
+@media (max-width: 719px) {
+  .work-grid.rail {
+    grid-auto-flow: column;
+    grid-auto-columns: min(82%, 330px);
+    grid-template-columns: none;
+    gap: 16px;
+    margin-inline: -20px;
+    padding: 6px 20px 18px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 20px;
+    scrollbar-width: none;
+  }
+  .work-grid.rail::-webkit-scrollbar {
+    display: none;
+  }
+  .work-grid.rail .work-card {
+    scroll-snap-align: start;
+  }
+  .work-grid.rail .work-card:hover .shot {
+    transform: none;
+  }
 }
 .work-card .kicker {
   margin-top: 18px;
@@ -3203,18 +3027,110 @@ fieldset.field {
     width: 46px;
     height: 46px;
   }
+  /* On a phone the panel is a small card in the corner, so the page behind it stays readable.
+     --kb and --vvh come from Chat.tsx: the part of the screen the keyboard covers, and what is left. */
   .chat {
-    right: 8px;
-    bottom: max(8px, env(safe-area-inset-bottom));
-    left: 8px;
-    width: auto;
-    height: min(640px, calc(100vh - 76px));
-    height: min(640px, calc(100dvh - 76px));
-    transform-origin: bottom center;
+    right: max(10px, env(safe-area-inset-right));
+    bottom: calc(max(10px, env(safe-area-inset-bottom)) + var(--kb, 0px));
+    width: min(324px, calc(100% - 20px));
+    height: min(400px, 56vh);
+    height: min(400px, max(324px, 54dvh), calc(var(--vvh, 100dvh) - 20px));
+    border-radius: 16px;
+    transition: height 0.3s var(--ease), width 0.3s var(--ease);
+  }
+  .chat.is-tall {
+    width: calc(100% - 20px);
+    height: calc(100vh - 84px);
+    height: min(calc(100dvh - 84px), calc(var(--vvh, 100dvh) - 20px));
+  }
+  .chat-head {
+    gap: 9px;
+    padding: 8px 6px 8px 12px;
+  }
+  .chat-logo {
+    width: 28px;
+    height: 28px;
+  }
+  .chat-logo .ic {
+    width: 15px;
+    height: 15px;
+  }
+  .chat-title {
+    font-size: 18px;
+  }
+  /* One line each, whatever the width: a second line would take the room of a message. */
+  .chat-mode {
+    display: block;
+    margin-top: 1px;
+    overflow: hidden;
+    font-size: 9.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .chat-mode::before {
+    display: inline-block;
+    margin-right: 7px;
+    vertical-align: 1px;
+  }
+  .chat-close {
+    width: 36px;
+    height: 36px;
+  }
+  .chat-close .ic {
+    width: 16px;
+    height: 16px;
+  }
+  .chat-log {
+    gap: 8px;
+    padding: 12px;
+  }
+  .msg {
+    padding: 8px 12px;
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+  /* The suggestions sit on one row that scrolls sideways instead of taking a third of the card. */
+  .chat-chips {
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding: 0 12px 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .chat-chips::-webkit-scrollbar {
+    display: none;
+  }
+  .chat-chips .chip {
+    flex: none;
+    padding: 6px 11px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .chat-form {
+    margin: 0 8px;
+    padding: 4px 4px 4px 12px;
+    border-radius: 14px;
+  }
+  .chat-form textarea {
+    padding: 7px 0;
+  }
+  .chat-send {
+    width: 36px;
+    height: 36px;
+  }
+  .chat-note {
+    padding: 6px 12px 8px;
+    font-size: 10px;
+    line-height: 1.35;
   }
   .chat-open .fab {
     opacity: 0;
     pointer-events: none;
+  }
+}
+@media (min-width: 640px) {
+  .chat-size {
+    display: none;
   }
 }
 .menu-open .fab {
@@ -3400,13 +3316,82 @@ fieldset.field {
     transform: scaleX(0);
   }
 }
+.picker-short {
+  display: none;
+}
 /* The picker and the Quartermaster button share the bottom-right corner. */
-@media (min-width: 900px) {
+@media (min-width: 1024px) {
   .picker {
     bottom: 96px;
   }
 }
-@media (max-width: 899px) {
+/* On a phone or a tablet the card is one slim row at the bottom, so it does not sit on the page behind it. */
+@media (max-width: 1023px) {
+  .picker {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: min(332px, calc(100% - 20px));
+    padding: 7px 6px 9px 12px;
+    border-radius: 999px;
+  }
+  .picker-head {
+    display: contents;
+  }
+  .picker-head > .ic {
+    width: 17px;
+    height: 17px;
+    color: var(--gold);
+  }
+  .picker-head p,
+  .picker-hint,
+  .picker-long {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .picker-opts {
+    order: 1;
+    flex: 1;
+    grid-template-columns: auto auto;
+    gap: 6px;
+    min-width: 0;
+    margin-top: 0;
+  }
+  .picker-opts button {
+    min-height: 36px;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: 13.5px;
+  }
+  .picker-short {
+    display: inline;
+  }
+  .picker-close {
+    order: 2;
+    margin: 0;
+    border-radius: 50%;
+  }
+  .picker-time {
+    left: 22px;
+    right: 22px;
+  }
+}
+/* A low phone screen: the row moves under the header, clear of the buttons of the page. */
+@media (max-width: 1023px) and (max-height: 619px) {
+  .picker {
+    top: calc(var(--header) + 8px);
+    bottom: auto;
+    transform: translate(-50%, -14px);
+  }
+  .picker.show {
+    transform: translate(-50%, 0);
+  }
+}
+@media (max-width: 1023px) {
   .picker-open .fab {
     opacity: 0;
     pointer-events: none;
@@ -3422,9 +3407,6 @@ fieldset.field {
   html {
     scroll-behavior: auto;
   }
-  .core .ring-dash,
-  .core .orbiters,
-  .avail::before,
   .fab,
   .msg,
   .chat,
@@ -3439,7 +3421,6 @@ fieldset.field {
   .btn,
   .svc-card,
   .shot,
-  .core-node,
   .channel,
   .demo-ask {
     transition: none;
