@@ -5,7 +5,7 @@ import { Header } from "@/components/Header";
 import { InPageLinks } from "@/components/InPageLinks";
 import { LangPicker } from "@/components/LangPicker";
 import { Reveal } from "@/components/Reveal";
-import { SearchPalette } from "@/components/Search";
+import { SearchRoot } from "@/components/Search";
 import { getLang } from "@/lib/lang";
 
 /** The public site: header, footer, assistant and search around every page. The dashboard has its own shell. */
@@ -20,7 +20,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
       <main id="main">{children}</main>
       <Footer />
       <Chat />
-      <SearchPalette />
+      <SearchRoot />
       <Reveal />
       <InPageLinks />
       <LangPicker />

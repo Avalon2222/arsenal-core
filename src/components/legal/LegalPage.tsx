@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Link } from "../Link";
 import { PageHero } from "@/components/PageHero";
 import { ProfileToc } from "@/components/ProfileToc";
 import { LEGAL_PAGES, LEGAL_VERSION, legalDoc } from "@/content/legal";

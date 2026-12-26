@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "./Link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { firstNameOf, useAccount } from "@/lib/auth/me-client";
 import type { ReactNode } from "react";
@@ -8,6 +8,7 @@ import { site } from "@/content/site";
 import { localize } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n";
 import { newId, track } from "@/lib/track";
+import { FabRing } from "./FabRing";
 import { Icon } from "./Icon";
 import { LegalText } from "./legal/LegalText";
 import { useLang } from "./LangProvider";
@@ -275,6 +276,7 @@ export function Chat() {
   return (
     <>
       <button ref={fabRef} type="button" className="fab" aria-expanded={open} aria-controls="assistant" onClick={() => setOpen((value) => !value)}>
+        <FabRing />
         <span className="fab-logo">
           <Icon name="chat" />
         </span>

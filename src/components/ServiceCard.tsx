@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "./Link";
 import type { Service } from "@/content/services";
 import { localize } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";

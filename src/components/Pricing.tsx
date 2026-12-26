@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "./Link";
 import type { Package, Service } from "@/content/services";
 import { carePlansFor, projectServicesFor } from "@/content/services";
 import { localize } from "@/lib/i18n";

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "./Link";
 import { usePathname, useRouter } from "next/navigation";
 import { localize, stripLang } from "@/lib/i18n";
 import { rememberLang } from "@/lib/langPref";

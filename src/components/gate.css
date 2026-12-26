@@ -90,12 +90,35 @@
   height: auto;
   overflow: visible;
 }
-.arch-view image {
+.arch-view image,
+.arch-photo image {
   opacity: 0;
   transition: opacity 0.7s ease;
 }
-.arch-view-wide image[data-on="true"] {
+.arch-photo image[data-on="true"] {
+  opacity: 1;
+}
+/* The passage inside the drawing: from -720 -720 to 720 618, see lib/arch.ts. */
+.arch-back {
+  position: absolute;
+  left: calc(100% * 340 / 2120);
+  top: calc(100% * 362 / 1700);
+  width: calc(100% * 1440 / 2120);
+  aspect-ratio: 1440 / 1338;
+}
+/* Layers of their own: the walk scales and fades them without drawing the picture again. The picture has
+   fewer pixels than the layer, so nothing of it is lost. */
+.arch-layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  will-change: transform, opacity;
+}
+.arch-photo {
   opacity: calc(0.34 + var(--gv, 0) * 0.66);
+  transition: opacity 0.7s ease;
 }
 .arch-veil {
   opacity: calc(1 - var(--gv, 0) * 0.9);
@@ -712,7 +735,7 @@
   .gate-arch::before {
     display: none;
   }
-  .arch-view-wide,
+  .arch-back,
   .arch-legs,
   .arch-rim,
   .stone-line-wide,
@@ -947,6 +970,9 @@
     opacity: var(--ga, 1);
     transform: translate(0, var(--gy, 0px)) scale(var(--gz, 1));
   }
+  .js .gate-arch[data-gone] {
+    visibility: hidden;
+  }
   .js .gate-copy {
     opacity: var(--gc, 1);
     transform: translate3d(0, var(--gcy, 0px), 0);
@@ -1009,6 +1035,7 @@
   }
   .arch-legs,
   .arch-rim,
+  .arch-back,
   .arch-view {
     animation: gate-fade 1s ease 0.2s backwards;
   }
@@ -1041,6 +1068,10 @@
   }
   .gate-now i {
     animation: gate-blink 2.4s ease-in-out infinite;
+  }
+  /* Behind the visitor both would go on counting frames all the way down the page. */
+  .gate[data-phase="room"] :is(.gate-cue i, .gate-now i) {
+    animation-play-state: paused;
   }
 }
 @keyframes stone-in {

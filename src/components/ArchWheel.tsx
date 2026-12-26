@@ -212,6 +212,8 @@ export const ArchWheel = memo(function ArchWheel({ belt, chosen, focus, label, d
     };
 
     const beat = () => {
+      // Out of sight the wheel rests, and there is nothing to look after.
+      if (!visible() && origin === null && !frame) return;
       const time = performance.now();
       if (focused && document.activeElement !== focused) focused = null;
       turn = now();
