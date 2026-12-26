@@ -14,15 +14,15 @@ const TEXT = {
   en: {
     h1: "Try first.",
     h1em: "Trust later.",
-    lead: "Websites, AI chatbots and dashboards for small businesses. Every stone in this arch is a working demo: open the one closest to your business.",
+    lead: "Websites, AI chatbots and dashboards for small businesses. Every stone in this arch is a working demo: pick the one closest to your business.",
     leadShort: "Websites, AI chatbots and dashboards for small businesses. Every stone above is a working demo.",
     enter: "Try the demos",
     quote: "Get a quote",
-    open: "Open demo",
+    see: "See it",
     openFull: "Open the demo",
     study: "Read the case study",
     arch: "Live demos, one on each stone",
-    stone: (label: string, title: string) => `${label}: ${title}. Opens the live demo in a new tab`,
+    stone: (label: string, title: string) => `${label}: ${title}. Shows the demo further down this page`,
     tap: "Tap a stone",
     cue: "Scroll to walk through",
     roomLabel: "Live demos",
@@ -37,15 +37,15 @@ const TEXT = {
   id: {
     h1: "Coba dulu.",
     h1em: "Baru percaya.",
-    lead: "Website, chatbot AI, dan dashboard untuk bisnis kecil. Tiap batu di lengkungan ini satu demo yang benar-benar jalan: buka yang paling mirip bisnis Anda.",
+    lead: "Website, chatbot AI, dan dashboard untuk bisnis kecil. Tiap batu di lengkungan ini satu demo yang benar-benar jalan: pilih yang paling mirip bisnis Anda.",
     leadShort: "Website, chatbot AI, dan dashboard untuk bisnis kecil. Tiap batu di atas adalah demo yang benar-benar jalan.",
     enter: "Coba demonya",
     quote: "Tanya harga",
-    open: "Buka demo",
+    see: "Lihat demo",
     openFull: "Buka demonya",
     study: "Baca studi kasusnya",
     arch: "Demo live, satu di tiap batu",
-    stone: (label: string, title: string) => `${label}: ${title}. Membuka demo live di tab baru`,
+    stone: (label: string, title: string) => `${label}: ${title}. Menampilkan demonya di bawah halaman ini`,
     tap: "Ketuk batunya",
     cue: "Scroll untuk masuk",
     roomLabel: "Demo live",
@@ -69,11 +69,14 @@ const SHOT_ASPECT = 16 / 10;
 const LIVE_QUERY = "(prefers-reduced-motion: no-preference) and (min-height: 560px)";
 /** On a narrow or a very low screen the arch stands above the headline instead of around it; the same numbers are in gate.css. */
 const NARROW_QUERY = "(max-width: 1023px), (max-height: 559px)";
-const CYCLE_MS = 3400;
+const CYCLE_MS = 2200;
+/** How long the walk through the arch takes when a click starts it. */
+const WALK_MS = 1700;
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 const span = (value: number, from: number, to: number) => clamp01((value - from) / (to - from));
 const ease = (value: number) => value * value * (3 - 2 * value);
+const glide = (value: number) => (value < 0.5 ? 2 * value * value : 1 - (2 - 2 * value) ** 2 / 2);
 
 /** Where a screenshot goes so that it covers a box, with its interesting part (`focus`) kept inside. */
 function cover(box: { x: number; y: number; width: number; height: number }, focus: number, top = false) {
@@ -112,7 +115,7 @@ function tallShot(focus: number) {
  * Without JavaScript, with reduced motion or on a very low screen the arch and the room simply
  * follow each other down the page.
  */
-export function Gate({ demos, stones, focus, groups }: { demos: GateDemo[]; stones: string[]; focus: Record<string, number>; groups: GateGroup[] }) {
+export function Gate({ demos, stones, lead, focus, groups }: { demos: GateDemo[]; stones: string[]; lead: string; focus: Record<string, number>; groups: GateGroup[] }) {
   const lang = useLang();
   const to = useLocalize();
   const t = TEXT[lang];
@@ -123,10 +126,12 @@ export function Gate({ demos, stones, focus, groups }: { demos: GateDemo[]; ston
   /** Every demo in the order of the room: group by group. */
   const ordered = useMemo(() => groups.flatMap((group) => demos.filter((demo) => demo.group === group.slug)), [groups, demos]);
 
-  const first = onStones[Math.floor(onStones.length / 2) - 1] ?? onStones[0] ?? demos[0]!;
+  const first = bySlug.get(lead) ?? onStones[0] ?? demos[0]!;
   const [stone, setStone] = useState(first.slug);
   const [pick, setPick] = useState(first.slug);
   const [auto, setAuto] = useState(true);
+  /** The stone whose turn it is to light up while nobody has touched the arch. */
+  const [glow, setGlow] = useState<string | null>(null);
   const [shown, setShown] = useState(first.slug);
   const [visited, setVisited] = useState<string[]>([first.slug]);
   /** Set by the first scroll: from then on the passage on a phone gets its large picture. */
@@ -138,9 +143,7 @@ export function Gate({ demos, stones, focus, groups }: { demos: GateDemo[]; ston
   const archRef = useRef<HTMLDivElement>(null);
   const phaseRef = useRef<"hero" | "room" | "both">("both");
   const walkedRef = useRef(false);
-  const pointerRef = useRef("mouse");
-  /** The stone that was chosen when the finger came down: a tap also focuses its stone, which chooses it before the click arrives. */
-  const pressedRef = useRef<string | null>(null);
+  const enterRef = useRef<((smooth: boolean, done?: () => void) => void) | null>(null);
   const swipeRef = useRef<{ x: number; y: number; moved: boolean } | null>(null);
 
   const current = bySlug.get(pick) ?? first;
@@ -148,6 +151,7 @@ export function Gate({ demos, stones, focus, groups }: { demos: GateDemo[]; ston
 
   const choose = useCallback(
     (slug: string, from: "arch" | "room") => {
+      setAuto(false);
       setPick(slug);
       setVisited((list) => (list.includes(slug) ? list : [...list, slug]));
       if (from === "arch" || stones.includes(slug)) setStone(slug);
@@ -155,22 +159,23 @@ export function Gate({ demos, stones, focus, groups }: { demos: GateDemo[]; ston
     [stones],
   );
 
-  // Until somebody touches the arch, the stones take turns, so it is plain that each one is a demo.
+  // Until somebody touches the arch, a light goes round it, so it is plain that every stone is one of its own.
+  // The demo behind the arch stays the same: only the visitor changes that.
   useEffect(() => {
     if (!auto || onStones.length < 2) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const others = onStones.filter((demo) => demo.slug !== first.slug);
+    let turn = 0;
     const timer = window.setInterval(() => {
       if (document.hidden || phaseRef.current === "room" || window.scrollY > 48) return;
-      setStone((slug) => {
-        const index = onStones.findIndex((demo) => demo.slug === slug);
-        const next = onStones[(index + 1) % onStones.length]!.slug;
-        setPick(next);
-        setVisited((list) => (list.includes(next) ? list : [...list, next]));
-        return next;
-      });
+      setGlow(others[turn % others.length]!.slug);
+      turn += 1;
     }, CYCLE_MS);
-    return () => window.clearInterval(timer);
-  }, [auto, onStones]);
+    return () => {
+      window.clearInterval(timer);
+      setGlow(null);
+    };
+  }, [auto, onStones, first.slug]);
 
   // The scroll scene: how far the visitor has walked through the arch, written to CSS variables.
   useEffect(() => {
@@ -184,6 +189,10 @@ export function Gate({ demos, stones, focus, groups }: { demos: GateDemo[]; ston
     let frame = 0;
     let endScale = 0;
     let lift = 0;
+    // Read once per layout, so that a frame of the walk never has to ask the browser for styles.
+    let header = 0;
+    let track = 1;
+    let gateTop = 0;
 
     const setPhase = (phase: "hero" | "room" | "both") => {
       if (phaseRef.current === phase) return;
@@ -205,7 +214,9 @@ export function Gate({ demos, stones, focus, groups }: { demos: GateDemo[]; ston
       const origin = { x: arch.offsetLeft + originX, y: top + originY };
       const upright = narrow.matches;
       const depth = (width * (upright ? LEG_DEPTH_TALL : LEG_DEPTH)) / ARCH_BOX.width;
-      const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header")) || 0;
+      header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header")) || 0;
+      track = parseFloat(getComputedStyle(gate, "::after").height) || 1;
+      gateTop = window.scrollY + gate.getBoundingClientRect().top;
       // On a phone the arch rests at the top of the screen and comes down to the middle for the walk.
       lift = upright ? Math.min(stage.height, window.innerHeight - header) * 0.42 - origin.y : 0;
       let need = (stage.width / 2 / inner) * 1.06;
@@ -246,9 +257,7 @@ export function Gate({ demos, stones, focus, groups }: { demos: GateDemo[]; ston
         return;
       }
       if (!endScale) measure();
-      const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header")) || 0;
-      const track = parseFloat(getComputedStyle(gate, "::after").height) || 1;
-      const p = clamp01((header - gate.getBoundingClientRect().top) / track);
+      const p = clamp01((header + window.scrollY - gateTop) / track);
       // On a phone the legs come down first, so the walk itself starts and ends a little later.
       const upright = narrow.matches;
       const walk = upright ? span(p, 0.05, 0.82) : span(p, 0.02, 0.84);
@@ -273,13 +282,41 @@ export function Gate({ demos, stones, focus, groups }: { demos: GateDemo[]; ston
       request();
     };
 
-    /** Scrolls to the point where the walk through the arch is over and the room stands still. */
-    const enter = (smooth: boolean) => {
-      const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header")) || 0;
-      const track = parseFloat(getComputedStyle(gate, "::after").height) || 0;
-      const top = window.scrollY + gate.getBoundingClientRect().top - header + track + 1;
-      window.scrollTo({ top, behavior: smooth ? "smooth" : "instant" });
+    let walking = 0;
+    const stop = () => {
+      if (walking) cancelAnimationFrame(walking);
+      walking = 0;
     };
+    /** Goes to the point where the walk through the arch is over and the room stands still. */
+    const enter = (smooth: boolean, done?: () => void) => {
+      stop();
+      if (!live.matches) {
+        room.scrollIntoView({ behavior: "auto", block: "start" });
+        done?.();
+        return;
+      }
+      if (!endScale) measure();
+      const from = window.scrollY;
+      const top = gateTop - header + track + 1;
+      if (!smooth || Math.abs(top - from) < 4) {
+        window.scrollTo({ top, behavior: "instant" });
+        done?.();
+        return;
+      }
+      const start = performance.now();
+      const step = (now: number) => {
+        const k = clamp01((now - start) / WALK_MS);
+        window.scrollTo({ top: from + (top - from) * glide(k), behavior: "instant" });
+        if (k < 1) {
+          walking = requestAnimationFrame(step);
+          return;
+        }
+        walking = 0;
+        done?.();
+      };
+      walking = requestAnimationFrame(step);
+    };
+    enterRef.current = enter;
     // A link to #demos means the room; in the scroll scene that is the end of the walk, not the top of the stage.
     const onClick = (event: MouseEvent) => {
       if (!live.matches || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -297,6 +334,10 @@ export function Gate({ demos, stones, focus, groups }: { demos: GateDemo[]; ston
     window.addEventListener("scroll", request, { passive: true });
     window.addEventListener("resize", remeasure);
     window.addEventListener("click", onClick, true);
+    // The visitor's own scrolling always wins over the walk.
+    window.addEventListener("wheel", stop, { passive: true });
+    window.addEventListener("touchstart", stop, { passive: true });
+    window.addEventListener("keydown", stop);
     live.addEventListener("change", remeasure);
     narrow.addEventListener("change", remeasure);
     return () => {
@@ -304,6 +345,11 @@ export function Gate({ demos, stones, focus, groups }: { demos: GateDemo[]; ston
       window.removeEventListener("scroll", request);
       window.removeEventListener("resize", remeasure);
       window.removeEventListener("click", onClick, true);
+      window.removeEventListener("wheel", stop);
+      window.removeEventListener("touchstart", stop);
+      window.removeEventListener("keydown", stop);
+      stop();
+      enterRef.current = null;
       live.removeEventListener("change", remeasure);
       narrow.removeEventListener("change", remeasure);
       hero.inert = false;
@@ -314,14 +360,16 @@ export function Gate({ demos, stones, focus, groups }: { demos: GateDemo[]; ston
 
   /* ---------- the arch ---------- */
 
+  /** A stone does not leave the site: it walks the visitor through the arch to its demo in the room. */
   const onStoneClick = (event: ReactMouseEvent, slug: string) => {
-    setAuto(false);
-    // A finger has no hover: the first tap chooses the stone, the second opens its demo.
-    // (`detail` is 0 for a click made with the keyboard, where focus has already chosen it.)
-    if (event.detail !== 0 && pointerRef.current !== "mouse" && slug !== pressedRef.current) {
-      event.preventDefault();
-      choose(slug, "arch");
-    }
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    choose(slug, "arch");
+    const keyboard = event.detail === 0;
+    enterRef.current?.(true, () => {
+      if (keyboard) roomRef.current?.querySelector<HTMLElement>(".room-shot")?.focus({ preventScroll: true });
+    });
+    if (window.location.hash !== "#demos") window.history.pushState(window.history.state, "", "#demos");
   };
 
   /* ---------- the room ---------- */
@@ -376,10 +424,6 @@ export function Gate({ demos, stones, focus, groups }: { demos: GateDemo[]; ston
               role="group"
               aria-label={t.arch}
               style={{ "--p0": TALL_REST.toFixed(4), "--py": TALL_BOX.y } as React.CSSProperties}
-              onPointerDown={(event) => {
-                pointerRef.current = event.pointerType || "mouse";
-                pressedRef.current = stone;
-              }}
             >
               <defs>
                 <linearGradient id={`${uid}-gold`} x1="0" y1="0" x2="0" y2="1">
@@ -470,21 +514,17 @@ export function Gate({ demos, stones, focus, groups }: { demos: GateDemo[]; ston
                   <a
                     key={demo.slug}
                     className="stone"
-                    href={demo.live}
-                    target="_blank"
-                    rel="noopener"
+                    href="#demos"
+                    data-slug={demo.slug}
+                    data-glow={demo.slug === glow}
                     aria-label={t.stone(demo.label, demo.title)}
                     data-on={demo.slug === stone}
                     style={{ "--ox": shape.out.x, "--oy": shape.out.y, "--order": order } as React.CSSProperties}
                     onPointerEnter={(event) => {
-                      if (event.pointerType !== "mouse") return;
-                      setAuto(false);
-                      choose(demo.slug, "arch");
+                      // During the walk the stones pass under a resting cursor; that is not a choice.
+                      if (event.pointerType === "mouse" && window.scrollY < 48) choose(demo.slug, "arch");
                     }}
-                    onFocus={() => {
-                      setAuto(false);
-                      choose(demo.slug, "arch");
-                    }}
+                    onFocus={() => choose(demo.slug, "arch")}
                     onClick={(event) => onStoneClick(event, demo.slug)}
                   >
                     <g className="stone-in">
@@ -514,7 +554,7 @@ export function Gate({ demos, stones, focus, groups }: { demos: GateDemo[]; ston
                 const demo = onStones[index];
                 if (!demo) return null;
                 return (
-                  <span key={demo.slug} className="arch-tag" data-on={demo.slug === stone} style={{ left: `${shape.at.x * 100}%`, top: `${shape.at.y * 100}%` }}>
+                  <span key={demo.slug} className="arch-tag" data-on={demo.slug === stone} data-glow={demo.slug === glow} style={{ left: `${shape.at.x * 100}%`, top: `${shape.at.y * 100}%` }}>
                     {demo.label}
                   </span>
                 );
@@ -522,10 +562,10 @@ export function Gate({ demos, stones, focus, groups }: { demos: GateDemo[]; ston
             </div>
 
             {/* On a phone the opening is a window onto the chosen demo, and the way into it. */}
-            <a className="arch-door" href={onStone.live} target="_blank" rel="noopener" aria-label={`${onStone.label}: ${onStone.title}. ${t.open}, ${t.newTab}`}>
+            <a className="arch-door" href="#demos" data-slug={onStone.slug} aria-label={t.stone(onStone.label, onStone.title)} onClick={() => choose(onStone.slug, "arch")}>
               <span className="arch-door-tag">
                 <b>{onStone.label}</b>
-                <Icon name="arrow-up" />
+                <Icon name="arrow-down" />
               </span>
             </a>
           </div>
@@ -548,13 +588,13 @@ export function Gate({ demos, stones, focus, groups }: { demos: GateDemo[]; ston
                 {t.quote}
               </Link>
             </div>
-            <a className="gate-now" href={onStone.live} target="_blank" rel="noopener" aria-label={`${onStone.label}: ${onStone.title}. ${t.open}, ${t.newTab}`}>
+            <a className="gate-now" href="#demos" data-slug={onStone.slug} aria-label={t.stone(onStone.label, onStone.title)} onClick={() => choose(onStone.slug, "arch")}>
               <i aria-hidden="true" />
               <b>{onStone.label}</b>
               <span className="gate-now-title">{onStone.title}</span>
               <span className="gate-now-open">
-                {t.open}
-                <Icon name="arrow-up" />
+                {t.see}
+                <Icon name="arrow-down" />
               </span>
             </a>
           </div>

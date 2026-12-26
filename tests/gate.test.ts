@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { GATE_FOCUS, GATE_STONES } from "../src/content/gate.ts";
+import { GATE_FOCUS, GATE_LEAD, GATE_STONES } from "../src/content/gate.ts";
 import { conceptWork } from "../src/content/work.ts";
 import { ARCH_BOX, ARCH_INNER, ARCH_OUTER, KEY_SCALE, KEY_TRANSFORM, LEG_DEPTH, LEG_DEPTH_TALL, archLegs, archStones } from "../src/lib/arch.ts";
 import { KEYSTONE_PATH } from "../src/lib/keystone.ts";
@@ -76,6 +76,7 @@ test("the legs run from the springline to their depth, on both sides", () => {
 
 test("each stone carries a concept demo that is live on our own domain and has a screenshot", () => {
   assert.equal(new Set(GATE_STONES).size, GATE_STONES.length, "no demo sits on two stones");
+  assert.ok(GATE_STONES.includes(GATE_LEAD), "the demo behind the arch is on a stone");
   for (const slug of GATE_STONES) {
     const item = conceptWork.find((entry) => entry.slug === slug);
     assert.ok(item, `${slug} is a concept project`);

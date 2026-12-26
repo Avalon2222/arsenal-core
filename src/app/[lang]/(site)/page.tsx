@@ -17,7 +17,7 @@ import { servicesFor } from "@/content/services";
 import { site } from "@/content/site";
 import { founders } from "@/content/team";
 import { conceptWorkFor, mainWorkFor } from "@/content/work";
-import { GATE_FOCUS, GATE_STONES } from "@/content/gate";
+import { GATE_FOCUS, GATE_LEAD, GATE_STONES } from "@/content/gate";
 import { gateDemos, gateGroups } from "@/lib/gateDemos";
 import { localize } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
@@ -121,7 +121,7 @@ export default async function HomePage() {
   const demos = gateDemos(lang);
   return (
     <>
-      <Gate demos={demos} stones={GATE_STONES} focus={GATE_FOCUS} groups={gateGroups(lang, demos)} />
+      <Gate demos={demos} stones={GATE_STONES} lead={GATE_LEAD} focus={GATE_FOCUS} groups={gateGroups(lang, demos)} />
 
       <div className="strip">
         <div className="strip-facts">
