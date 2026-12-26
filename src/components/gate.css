@@ -132,48 +132,137 @@
   vector-effect: non-scaling-stroke;
 }
 
-.stone {
-  cursor: pointer;
-  outline: none;
-  -webkit-tap-highlight-color: transparent;
+/* The wheel of stones. Lengths are in the units of the drawing (--u), so it scales with the arch; the
+   numbers come from lib/arch.ts, one set for each build. It ends at the springline: there a stone comes
+   up from the leg on the right and goes down into the one on the left. */
+.wheel {
+  --u: calc(var(--aw) / 2120);
+  --x: var(--w-x);
+  --y: var(--w-y);
+  --width: var(--w-width);
+  --height: var(--w-height);
+  --clip: var(--w-clip);
+  --fx: var(--w-fx);
+  --fy: var(--w-fy);
+  --face: var(--w-face);
+  --pitch: var(--w-pitch);
+  --top: var(--w-top);
+  --lift: 18;
+  position: absolute;
+  left: calc(var(--u) * -40);
+  top: calc(var(--u) * -40);
+  width: calc(var(--u) * 2200);
+  height: calc(var(--u) * 1122);
+  overflow: hidden;
+  pointer-events: none;
 }
-.stone-body {
-  transition: transform 0.55s var(--ease);
+.stone {
+  position: absolute;
+  left: calc(50% + var(--x) * var(--u));
+  top: calc(100% - var(--y) * var(--u));
+  width: calc(var(--width) * var(--u));
+  height: calc(var(--height) * var(--u));
+  transform-origin: 50% calc(var(--y) * var(--u));
+  transform: rotate(calc((var(--place) - var(--top)) * var(--pitch) * 1deg));
+  will-change: transform;
+  outline: none;
+  color: #d3d8e2;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.stone span {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.stone .stone-hit,
+.stone .stone-cut {
+  clip-path: var(--clip);
+  pointer-events: auto;
+  cursor: pointer;
+}
+.stone .stone-body {
+  transition: transform 0.45s var(--ease);
 }
 .stone[data-on="true"] .stone-body {
-  transform: translate(calc(var(--ox) * 18px), calc(var(--oy) * 18px));
+  transform: translateY(calc(var(--u) * var(--lift) * -1));
+}
+.stone .stone-cut {
+  background: #0b101c;
+}
+/* Turns against the stone, so the picture and the name stay upright all the way round. */
+.stone .stone-face {
+  inset: auto;
+  left: calc(var(--fx) * var(--u));
+  top: calc(var(--fy) * var(--u));
+  width: calc(var(--face) * var(--u));
+  height: calc(var(--face) * var(--u));
+  transform: rotate(calc((var(--top) - var(--place)) * var(--pitch) * 1deg));
+  will-change: transform;
+}
+.stone-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .stone-dim {
-  fill: #070a12;
-  opacity: 0.52;
-  pointer-events: none;
-  transition: opacity 0.5s ease;
+  position: absolute;
+  inset: 0;
+  background: #070a12;
+  opacity: 0.44;
+  transition: opacity 0.4s ease;
 }
 .stone[data-on="true"] .stone-dim {
   opacity: 0;
 }
-/* The pictures travel from stone to stone against the clock; the stones themselves stand still.
-   One arrives from the neighbour on its clockwise side while the other leaves for the next stone. */
-.stone-pic[data-at="next"] {
-  opacity: 0;
-  transform: translate(calc(var(--fx) * 1px), calc(var(--fy) * 1px));
+.stone-tag {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max-content;
+  max-width: calc(var(--u) * 216);
+  padding: 3px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(7, 10, 18, 0.78);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: inherit;
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  text-align: center;
+  text-transform: uppercase;
+  text-wrap: balance;
+  transform: translate(-50%, -50%);
+  transition: background 0.35s ease, color 0.35s ease, border-color 0.35s ease, opacity 0.3s ease;
 }
-.stone-pic[data-at="here"],
-.stone-pic[data-at="gone"] {
-  transition: transform 1s cubic-bezier(0.65, 0, 0.25, 1), opacity 0.5s ease;
-  transition-delay: calc(var(--wait) * 45ms);
+.stone[data-on="true"] .stone-tag {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: var(--ink);
 }
-.stone-pic[data-at="gone"] {
+.gate-arch[data-walk] .stone-tag {
   opacity: 0;
-  transform: translate(calc(var(--tx) * 1px), calc(var(--ty) * 1px));
-  transition-delay: calc(var(--wait) * 45ms), calc(var(--wait) * 45ms + 0.5s);
+}
+.stone-line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.stone-line-tall,
+.key-tall {
+  display: none;
 }
 .stone-edge {
   fill: none;
   stroke: rgba(255, 255, 255, 0.17);
   stroke-width: 1px;
   vector-effect: non-scaling-stroke;
-  pointer-events: none;
   transition: stroke 0.35s ease, stroke-width 0.35s ease;
 }
 .stone[data-on="true"] .stone-edge {
@@ -184,55 +273,25 @@
   stroke: #fff;
   stroke-width: 2.5px;
 }
-
-.arch-tags {
+.arch-key {
   position: absolute;
-  inset: 0;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: auto;
+  overflow: visible;
   pointer-events: none;
 }
-.arch-tag {
-  position: absolute;
-  max-width: calc(var(--aw) * 0.1);
-  padding: 3px 8px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 999px;
-  background: rgba(7, 10, 18, 0.74);
-  font-family: var(--mono);
-  font-size: 9.5px;
-  line-height: 1.3;
-  letter-spacing: 0.12em;
-  text-align: center;
-  text-transform: uppercase;
-  text-wrap: balance;
-  color: #d3d8e2;
-  transform: translate(-50%, -50%);
-  transition: background 0.35s ease, color 0.35s ease, border-color 0.35s ease;
+/* The logo is not a stone: a cursor on it leaves the wheel turning. */
+.arch-key path {
+  pointer-events: auto;
 }
-.arch-tag[data-on="true"] {
-  border-color: var(--gold);
-  background: var(--gold);
-  color: var(--ink);
+.key-joint {
+  fill: #070a12;
+  stroke: #070a12;
+  stroke-width: 2.2px;
 }
-.gate-arch[data-turning] .stone-body,
-.gate-arch[data-turning] .stone-dim,
-.gate-arch[data-turning] .stone-edge,
-.gate-arch[data-turning] .arch-tag {
-  transition-delay: calc(var(--wait) * 45ms + 0.3s);
-}
-.arch-tag b {
-  display: block;
-  font-weight: inherit;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .arch-tag b {
-    animation: tag-in 0.55s ease calc(var(--wait) * 45ms + 0.35s) backwards;
-  }
-}
-@keyframes tag-in {
-  from {
-    opacity: 0;
-  }
-}
+
 .arch-door {
   display: none;
 }
@@ -627,7 +686,8 @@
 /* ----- phones: the arch stands above the words, and its opening shows the chosen demo ----- */
 @media (max-width: 1023px), (max-height: 559px) {
   .gate {
-    --aw: min(calc(100vw - 20px), 600px);
+    /* Wider than the screen: the feet of the arch run off its sides, so the stones can be large. */
+    --aw: min(124vw, 680px, max(280px, calc((var(--sh) - 268px) / 0.517)));
     --track: 88vh;
     --track: 88svh;
   }
@@ -655,8 +715,35 @@
   .arch-view-wide,
   .arch-legs,
   .arch-rim,
-  .arch-tags {
+  .stone-line-wide,
+  .key-wide {
     display: none;
+  }
+  .stone-line-tall,
+  .key-tall {
+    display: inline;
+  }
+  .wheel {
+    --x: var(--t-x);
+    --y: var(--t-y);
+    --width: var(--t-width);
+    --height: var(--t-height);
+    --clip: var(--t-clip);
+    --fx: var(--t-fx);
+    --fy: var(--t-fy);
+    --face: var(--t-face);
+    --pitch: var(--t-pitch);
+    --top: var(--t-top);
+    --lift: 22;
+  }
+  .stone:nth-child(n + 9) {
+    display: none;
+  }
+  .stone-tag {
+    max-width: calc(var(--u) * 340);
+    padding: 2px 6px;
+    font-size: 8px;
+    letter-spacing: 0.08em;
   }
   .arch-view-narrow {
     display: inline;
@@ -665,18 +752,15 @@
   .arch-view-lower image[data-on="true"] {
     opacity: 1;
   }
-  .stone[data-on="true"] .stone-body {
-    transform: translate(calc(var(--ox) * 26px), calc(var(--oy) * 26px));
-  }
   .arch-door {
     position: absolute;
-    left: 16.04%;
-    top: 33.03%;
+    left: 23.58%;
+    top: 47.63%;
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    width: 67.92%;
-    height: 65.7%;
+    width: 52.83%;
+    height: 51.1%;
     padding-bottom: 9px;
     border-radius: 50% 50% 0 0 / 100% 100% 0 0;
     background: linear-gradient(transparent 55%, rgba(7, 10, 18, 0.55));
@@ -773,10 +857,18 @@
   .gate-hero {
     padding-bottom: 20px;
   }
-  /* The assistant button would sit on the buttons of the opener, so it waits for the first scroll. */
+}
+/* The assistant button would sit on the buttons of the opener, so it waits for the first scroll. */
+@media (max-width: 639px) and (max-height: 759px), (max-height: 559px) {
   .gate-top .fab {
     opacity: 0;
     pointer-events: none;
+  }
+}
+/* A tall phone has room for an even larger arch. */
+@media (max-width: 599px) and (min-height: 740px) {
+  .gate {
+    --aw: min(140vw, 680px);
   }
 }
 /* Tablets held upright: the arch and the words sit in the middle of the screen. */
@@ -788,7 +880,7 @@
 /* A wide but not so tall screen: the arch gives up some width so the buttons stay on the screen. */
 @media (min-width: 600px) and (max-width: 1023px) and (min-height: 560px) {
   .gate {
-    --aw: min(calc(100vw - 20px), 600px, max(300px, calc((var(--sh) - 372px) / 0.517)));
+    --aw: min(calc(100vw - 20px), 820px, max(300px, calc((var(--sh) - 372px) / 0.517)));
   }
 }
 /* A phone on its side, or a very low window: the arch and the words stand next to each other. */
@@ -860,8 +952,7 @@
     transform: translate3d(0, var(--gcy, 0px), 0);
   }
   .js .gate-cue,
-  .js .arch-door,
-  .js .arch-tags {
+  .js .arch-door {
     opacity: var(--gc, 1);
   }
   .js .room {
@@ -921,7 +1012,6 @@
   .arch-view {
     animation: gate-fade 1s ease 0.2s backwards;
   }
-  .arch-tags,
   .arch-door {
     animation: gate-fade 0.7s ease 1.2s backwards;
   }
@@ -956,13 +1046,13 @@
 @keyframes stone-in {
   from {
     opacity: 0;
-    transform: translate(calc(var(--ox) * 90px), calc(var(--oy) * 90px + 60px));
+    transform: translateY(calc(var(--u) * -120));
   }
 }
 @keyframes key-in {
   from {
     opacity: 0;
-    transform: translateY(-130px);
+    transform: translateY(-13%);
   }
 }
 @keyframes gate-fade {

@@ -18,8 +18,9 @@ export type GateDemo = {
   live: string;
   /** The address as shown in the browser frame. */
   address: string;
-  /** A small copy of the screenshot, for the stone. */
+  /** A small copy of the screenshot, and a set of small ones to pick from for a stone. */
   thumb: string;
+  stone: string;
   /** A larger copy, for the view through the arch on wide screens. */
   wide: string;
   /** The screenshot for the browser frame. */
@@ -31,6 +32,7 @@ export type GateGroup = { slug: string; label: string };
 
 const THUMB_WIDTH = 640;
 const WIDE_WIDTH = 1080;
+const STONE_WIDTHS = [256, 384, 640, 828];
 const SHOT_SIZES = "(min-width: 960px) 680px, 100vw";
 
 /** Every concept project that has a screenshot, with the image addresses the opener needs. */
@@ -52,6 +54,7 @@ export function gateDemos(lang: Lang): GateDemo[] {
         live: item.live,
         address: item.live.replace(/^https?:\/\//, "").replace(/\/$/, ""),
         thumb: sized(THUMB_WIDTH),
+        stone: small.split(", ").filter((entry) => STONE_WIDTHS.some((width) => entry.endsWith(` ${width}w`))).join(", "),
         wide: sized(WIDE_WIDTH),
         shot: { src: props.src, srcSet: props.srcSet || "" },
         alt: item.imageAlt ?? "",
