@@ -268,7 +268,7 @@ const en: ProfileText = {
     termsIntro: "The published terms are the same for every project.",
     terms: [
       { term: "Payment", text: "50% to start and 50% on launch, by bank transfer in rupiah.[^faq]" },
-      { term: "Third-party costs", text: "A domain, paid hosting, WhatsApp Business Platform charges and AI usage are billed at cost, with no markup.[^faq]" },
+      { term: "Third-party costs", text: "A domain, paid hosting, WhatsApp Business Platform charges and the AI usage of chatbots are billed at cost, with no markup.[^faq]" },
       { term: "Ownership", text: "Domain, hosting, data and source code are registered to the client.[^faq]" },
       { term: "After launch", text: "Two revision rounds are guaranteed in every project, and errors in the studio's work are fixed free for sixty days.[^pricing]" },
       { term: "Care plans", text: "Never required. The first month is free; after that a client pays per change, per month with no notice period, or once a year.[^faq]" },
@@ -439,7 +439,7 @@ const id: ProfileText = {
     termsIntro: "Ketentuan yang dipublikasikan berlaku sama untuk semua proyek.",
     terms: [
       { term: "Pembayaran", text: "50% di awal dan 50% saat launch, lewat transfer bank dalam rupiah.[^faq]" },
-      { term: "Biaya pihak ketiga", text: "Domain, hosting berbayar, biaya WhatsApp Business Platform, dan pemakaian AI ditagih sesuai biaya asli, tanpa markup.[^faq]" },
+      { term: "Biaya pihak ketiga", text: "Domain, hosting berbayar, biaya WhatsApp Business Platform, dan pemakaian AI untuk chatbot ditagih sesuai biaya asli, tanpa markup.[^faq]" },
       { term: "Kepemilikan", text: "Domain, hosting, data, dan source code terdaftar atas nama klien.[^faq]" },
       { term: "Setelah launch", text: "Dua putaran revisi dijamin di setiap proyek, dan kesalahan dari pekerjaan studio diperbaiki gratis selama enam puluh hari.[^pricing]" },
       { term: "Paket perawatan", text: "Tidak pernah wajib. Bulan pertama gratis; setelah itu klien membayar per perubahan, per bulan tanpa masa pemberitahuan, atau sekali setahun.[^faq]" },

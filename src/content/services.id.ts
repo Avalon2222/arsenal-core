@@ -2,7 +2,7 @@
  * Indonesian copy for content/services.ts. Only the words live here: slugs, prices, tiers,
  * icons and portfolio links always come from the English file, so they can never drift apart.
  */
-import { CARE, FIX_DAYS, REVISIONS, VIDEO } from "./pricing.ts";
+import { CARE, FIX_DAYS, REVISIONS, VIDEO, VIDEO_SECONDS } from "./pricing.ts";
 
 type PackageText = { label: string; name: string; meta: string; bestFor: string; features: string[]; priceNote?: string };
 
@@ -275,7 +275,7 @@ export const servicesId: Record<string, ServiceText> = {
       { title: "Hook yang kena", text: "Detik pertama menentukan apakah orang lanjut menonton. Setiap video dibuka dengan pertanyaan, angka, atau momen yang bikin orang bertahan." },
       { title: "Bahan Anda, digerakkan AI", text: "AI mengubah foto, klip, dan produk Anda jadi adegan yang bergerak. Kami mengarahkan tiap adegan, memotongnya mengikuti beat dengan warna brand Anda, dan memeriksanya sebelum sampai ke Anda." },
       { title: "Terbaca tanpa suara", text: "Kebanyakan orang menonton dalam mode senyap. Setiap kalimat narasi tampil di layar, cukup besar untuk HP." },
-      { title: "Dibuat untuk dua aplikasi", text: "Vertikal 9:16, di bawah satu menit, diekspor untuk Instagram Reels dan TikTok, lengkap dengan gambar cover dan caption." },
+      { title: "Dibuat untuk dua aplikasi", text: `Vertikal 9:16, maksimal ${VIDEO_SECONDS} detik, diekspor untuk Instagram Reels dan TikTok, lengkap dengan gambar cover dan caption.` },
       { title: "Langkah berikutnya yang jelas", text: "Setiap video berakhir di website, WhatsApp, atau penawaran Anda, supaya perhatian berubah jadi pertanyaan masuk." },
       { title: "Bebas dipakai ulang", text: "Anda menerima file jadi beserta cover-nya. Posting, iklankan, atau potong untuk Stories." },
     ],
@@ -290,7 +290,7 @@ export const servicesId: Record<string, ServiceText> = {
         name: "Satu video AI",
         meta: "3–5 hari kerja",
         bestFor: "Untuk launching, promo, atau produk yang layak punya video sendiri.",
-        features: ["Satu video vertikal, 15 sampai 60 detik", "Naskah, visual AI, edit, caption, dan musik", "Gambar cover dan teks caption", "1 putaran revisi", "Diekspor untuk Reels dan TikTok"],
+        features: [`Satu video vertikal, maksimal ${VIDEO_SECONDS} detik`, "Sudah termasuk biaya AI", "Naskah, visual AI, edit, caption, dan musik", "Gambar cover dan teks caption", "1 putaran revisi", "Diekspor untuk Reels dan TikTok"],
       },
       {
         label: "Bulanan",
@@ -298,10 +298,10 @@ export const servicesId: Record<string, ServiceText> = {
         meta: "Satu video kira-kira tiap sepuluh hari",
         bestFor: "Feed tetap hidup tanpa harus Anda pikirkan.",
         priceNote: "Berhenti kapan saja",
-        features: [`${VIDEO.monthly.videos} video vertikal setiap bulan`, "Rencana konten bulanan yang disepakati bersama", "Naskah, visual AI, edit, caption, dan musik untuk masing-masing", "Gambar cover dan teks caption", "1 putaran revisi per video"],
+        features: [`${VIDEO.monthly.videos} video vertikal setiap bulan, maksimal ${VIDEO_SECONDS} detik per video`, "Sudah termasuk biaya AI", "Rencana konten bulanan yang disepakati bersama", "Naskah, visual AI, edit, caption, dan musik untuk masing-masing", "Gambar cover dan teks caption", "1 putaran revisi per video"],
       },
     ],
-    upgrades: ["Pengambilan gambar di lokasi Anda", "Voice-over dalam Bahasa Indonesia atau Inggris", "Landing page tujuan penonton"],
+    upgrades: ["Model video AI premium", "Pengambilan gambar di lokasi Anda", "Voice-over dalam Bahasa Indonesia atau Inggris", "Landing page tujuan penonton"],
     faqs: [
       {
         q: "Apakah videonya dibuat dengan AI?",
