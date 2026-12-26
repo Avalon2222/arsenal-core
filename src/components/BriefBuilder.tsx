@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { BUNDLE_IDS, formatIdr, normalizeSelection, pricingFor, quote, quoteTotals, selectedServices, selectionLines, selectionTitle } from "@/content/pricing";
+import { BUNDLE_IDS, formatIdr, getBundle, normalizeSelection, pricingFor, quote, quoteTotals, selectedServices, selectionLines, selectionTitle } from "@/content/pricing";
 import type { BundleId, Selection } from "@/content/pricing";
 import { whatsappLink } from "@/content/site";
 import type { ContactChannel } from "@/content/site";
 import { Link } from "./Link";
 import { useAccount } from "@/lib/auth/me-client";
-import { briefAllowed, briefRequests, readBrief, SEND_TIMEOUT_MS } from "@/lib/brief";
+import { briefAllowed, briefRequests, readBrief, readReach, SEND_TIMEOUT_MS } from "@/lib/brief";
 import { newId, track } from "@/lib/track";
 import { Icon } from "./Icon";
 import { useLang } from "./LangProvider";
@@ -27,6 +27,8 @@ const TEXT = {
     timelines: ["As soon as possible", "Within a month", "No fixed date"],
     errName: "Please tell us your name.",
     errReach: "Please add an email address or WhatsApp number so we can reply.",
+    errReachFormat: "That does not look like a full email address or phone number. For example: name@email.com or 0812 3456 7890.",
+    reachHint: "We reply here, so please check it twice.",
     errDetails: "A sentence or two about what you need is enough.",
     briefFor: "Project brief for",
     name: "Name",
@@ -78,6 +80,8 @@ const TEXT = {
     timelines: ["Secepatnya", "Dalam sebulan", "Belum ada tanggal"],
     errName: "Mohon isi nama Anda.",
     errReach: "Mohon isi email atau nomor WhatsApp supaya kami bisa membalas.",
+    errReachFormat: "Sepertinya itu belum email atau nomor yang lengkap. Contoh: nama@email.com atau 0812 3456 7890.",
+    reachHint: "Kami membalas ke sini, jadi mohon dicek dua kali.",
     errDetails: "Satu atau dua kalimat tentang kebutuhan Anda sudah cukup.",
     briefFor: "Brief proyek untuk",
     name: "Nama",
@@ -123,7 +127,7 @@ const TEXT = {
 
 /**
  * A short form that turns into a tidy written brief. The visitor reviews the text, then
- * sends it straight to the studio inbox (Web3Forms or FormSubmit, from the browser) or through their own email or WhatsApp.
+ * sends it straight to the studio inbox (Web3Forms, from the browser) or through their own email or WhatsApp.
  */
 export function BriefBuilder({
   companyName,
@@ -184,6 +188,14 @@ export function BriefBuilder({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [services]);
 
+  // A package ticked on the form ticks the services it holds, so the brief never says "not sure yet" about a known package.
+  useEffect(() => {
+    const inPack = getBundle(pack)?.services;
+    if (!inPack || selection) return;
+    setPicked((current) => [...new Set([...current, ...inPack])].filter((slug) => services.some((option) => option.slug === slug)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pack, services]);
+
   // The builder's choices arrive ticked as services too, so the brief lists them even if nothing else is touched.
   const selectionKey = selection ? JSON.stringify(selection) : "";
   useEffect(() => {
@@ -207,6 +219,7 @@ export function BriefBuilder({
     const found: Record<string, string> = {};
     if (!name.trim()) found.name = t.errName;
     if (!reach.trim()) found.reach = t.errReach;
+    else if (!readReach(reach)) found.reach = t.errReachFormat;
     if (details.trim().length < 10) found.details = t.errDetails;
     if (!consent) found.consent = t.errConsent;
     setErrors(found);
@@ -223,7 +236,9 @@ export function BriefBuilder({
       `${t.name}: ${name.trim()}`,
       business.trim() ? `${t.business}: ${business.trim()}` : "",
       `${t.reachAt}: ${reach.trim()}`,
-      ...(selection ? selectionLines(selection, lang) : [`${t.services}: ${chosenServices.length ? chosenServices.join(", ") : t.unsure}`, `${t.pack}: ${packLabel}`]),
+      ...(selection
+        ? selectionLines(selection, lang)
+        : [`${t.services}: ${chosenServices.length ? chosenServices.join(", ") : t.unsure}`, `${t.pack}: ${packLabel}`, chosenSelection ? `${t.estimate}: ${quoteTotals(quote(chosenSelection), lang)}` : ""]),
       `${t.timeline}: ${timeline}`,
     ].filter(Boolean);
     const lines = [`${t.briefFor} ${companyName}`, "", ...facts, "", t.need, details.trim()];
@@ -261,7 +276,7 @@ export function BriefBuilder({
       setStatus(t.tooMany);
       return;
     }
-    const targets = briefRequests(clean, companyName, channels.find((channel) => channel.kind === "email")?.value);
+    const targets = briefRequests(clean, companyName);
     // Every inbox gets its own copy; the brief counts as sent once any of them has it.
     const send = async (target: (typeof targets)[number]) => {
       const response = await fetch(target.url, {
@@ -325,12 +340,26 @@ export function BriefBuilder({
         </div>
         <div className="field">
           <label htmlFor="brief-reach">{t.reach}</label>
-          <input id="brief-reach" name="reach" inputMode="email" autoComplete="email" value={reach} onChange={(event) => setReach(event.target.value)} aria-invalid={Boolean(errors.reach)} aria-describedby={errors.reach ? "brief-reach-error" : undefined} />
+          <input
+            id="brief-reach"
+            name="reach"
+            inputMode="email"
+            autoComplete="email"
+            value={reach}
+            onChange={(event) => setReach(event.target.value)}
+            onBlur={() => setErrors((current) => ({ ...current, reach: reach.trim() && !readReach(reach) ? t.errReachFormat : "" }))}
+            aria-invalid={Boolean(errors.reach)}
+            aria-describedby={errors.reach ? "brief-reach-error" : "brief-reach-hint"}
+          />
           {errors.reach ? (
             <p className="error" id="brief-reach-error">
               {errors.reach}
             </p>
-          ) : null}
+          ) : (
+            <p className="field-hint" id="brief-reach-hint">
+              {t.reachHint}
+            </p>
+          )}
         </div>
         <fieldset className="field">
           <legend>

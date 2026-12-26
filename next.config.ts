@@ -8,7 +8,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
-  `connect-src 'self' https://api.web3forms.com https://formsubmit.co${dev ? " ws:" : ""}`,
+  `connect-src 'self' https://api.web3forms.com${dev ? " ws:" : ""}`,
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
