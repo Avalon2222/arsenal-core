@@ -1,6 +1,6 @@
 import { getImageProps } from "next/image";
 import { servicesFor } from "@/content/services";
-import { conceptWorkFor } from "@/content/work";
+import { conceptWorkFor, primaryService } from "@/content/work";
 import type { Lang } from "@/lib/i18n";
 import { workImages } from "@/lib/workImages";
 
@@ -49,7 +49,7 @@ export function gateDemos(lang: Lang): GateDemo[] {
         title: item.title,
         kind: item.kind,
         label: item.kind.split(" · ").pop() || item.kind,
-        group: item.services[0] ?? "websites",
+        group: primaryService(item),
         hook: item.hook,
         live: item.live,
         address: item.live.replace(/^https?:\/\//, "").replace(/\/$/, ""),

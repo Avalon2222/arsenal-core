@@ -6,6 +6,7 @@ import type { Lang } from "@/lib/i18n";
 import { KEYSTONE_PATH } from "@/lib/keystone";
 import { Price, useCurrency } from "./Currency";
 import { Icon } from "./Icon";
+import { LaunchPlaces } from "./LaunchPlaces";
 import { RollPrice } from "./RollPrice";
 import "./deal.css";
 
@@ -76,8 +77,9 @@ export function Deal({ lang, price, label, wasLabel, period, size = "md", roll =
   return (
     <div className={`deal deal-${size}${live ? " is-live" : ""}`}>
       <div className="deal-was">
-        <small>{wasLabel ?? p.regular}</small>
-        <Was amount={regularOf(price)} lang={lang} label={wasLabel} live={live} />
+        {/* Small cards keep the short label; the note beside them says when the regular price starts. */}
+        <small>{wasLabel ?? (size === "sm" ? p.regular : p.regularFrom)}</small>
+        <Was amount={regularOf(price)} lang={lang} label={wasLabel ?? p.regularFrom} live={live} />
       </div>
       <Seal percent={cut.percent} word={p.sealWord} />
       <div className="deal-pay">
@@ -113,6 +115,7 @@ export function LaunchTicket({ lang }: { lang: Lang }) {
           <Icon name="check" />
           {ticket.perk}
         </p>
+        <LaunchPlaces lang={lang} />
       </div>
       <p className="ticket-count" aria-hidden="true">
         <b>{LAUNCH_CLIENTS}</b>

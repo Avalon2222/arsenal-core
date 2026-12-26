@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import type { Price } from "../src/content/pricing.ts";
-import { BUNDLES, CARE, CARE_YEAR, CURRENCIES, currencyOf, discountOf, fillAmounts, flat, formatMoney, formatMoneyShort, LAUNCH_CLIENTS, normalizeSelection, pricingFor, quote, readQuote, readSelection, REVISIONS, selectionFromParams, selectionLines, selectionTitle, selectionToParams, SINGLE, topPercent, VIDEO, VIDEO_SECONDS } from "../src/content/pricing.ts";
+import type { Price, Selection, SingleId } from "../src/content/pricing.ts";
+import { betterOffer, BUNDLES, bundleSaving, CARE, CARE_YEAR, cheapestFor, CURRENCIES, currencyOf, discountOf, fillAmounts, flat, formatMoney, formatMoneyShort, LAUNCH_CLIENTS, normalizeSelection, onceLaunch, pricingFor, quote, readQuote, readSelection, REVISIONS, selectionFromParams, selectionLines, selectionTitle, selectionToParams, SINGLE, SINGLE_IDS, topPercent, VIDEO, VIDEO_SECONDS } from "../src/content/pricing.ts";
 import { generalFaqsFor } from "../src/content/faq.ts";
 import { alwaysIncluded, carePlans, projectServices, servicesFor, videoService } from "../src/content/services.ts";
 import { alwaysIncludedId } from "../src/content/services.id.ts";
@@ -18,7 +18,7 @@ test("the approved price list", () => {
   assert.deepEqual(Object.entries(SINGLE).map(([id, price]) => [id, ...list(price)]), [
     ["websites", 3_500_000, 699_999, 249, 55],
     ["data-dashboards", 1_900_000, 499_999, 139, 39],
-    ["ai-chatbots", 7_900_000, 1_999_999, 569, 149],
+    ["ai-chatbots", 7_900_000, 2_499_999, 569, 149],
     ["automation", 8_900_000, 2_499_999, 649, 179],
   ]);
   assert.deepEqual(list(VIDEO.one.price), [500_000, 299_999, 39, 25]);
@@ -80,6 +80,69 @@ test("a selection is cleaned: unknown ids dropped, services in the package not c
   assert.equal(readSelection({ bundle: null, services: [], video: "none", care: "payg" }), null, "an empty selection is not stored");
   assert.equal(readSelection("x"), null);
   assert.deepEqual(readSelection({ services: ["websites"] }), { bundle: null, services: ["websites"], video: "none", care: "payg" });
+});
+
+test("no mix of services is ever quoted above the cheapest way to buy it", () => {
+  const pick = (bundle: Selection["bundle"], services: SingleId[]): Selection => ({ bundle, services, video: "none", care: "payg" });
+  for (const currency of CURRENCIES) {
+    const once = (selection: Selection) => onceLaunch(selection, currency);
+    // A package always beats its services one by one, and a smaller package topped up with single services.
+    for (const bundle of BUNDLES) {
+      assert.ok(bundleSaving(bundle, currency) > 0, `${bundle.id} ${currency}`);
+      for (const smaller of BUNDLES.filter((other) => other.services.length < bundle.services.length)) {
+        const rest = bundle.services.filter((id) => !smaller.services.includes(id));
+        assert.ok(bundle.price[currency].launch < once(pick(smaller.id, rest)), `${currency}: ${bundle.id} against ${smaller.id} plus ${rest.join(", ")}`);
+      }
+    }
+    // Every one of the sixteen combinations: the result holds the same services and is never dearer, in either currency.
+    for (let mask = 0; mask < 2 ** SINGLE_IDS.length; mask += 1) {
+      const services = SINGLE_IDS.filter((_, index) => mask & (1 << index));
+      const best = cheapestFor(pick(null, services));
+      const held = SINGLE_IDS.filter((id) => best.services.includes(id) || BUNDLES.find((bundle) => bundle.id === best.bundle)?.services.includes(id));
+      assert.deepEqual(held, services);
+      assert.ok(once(best) <= once(pick(null, services)), `${currency} ${services.join(",")}`);
+      for (const bundle of BUNDLES) {
+        if (bundle.services.every((id) => services.includes(id))) assert.ok(once(best) <= once(pick(bundle.id, services.filter((id) => !bundle.services.includes(id)))), `${currency} ${services.join(",")} against ${bundle.id}`);
+      }
+    }
+  }
+  for (const bundle of BUNDLES) {
+    assert.deepEqual(cheapestFor(pick(null, [...bundle.services])), pick(bundle.id, []), bundle.id);
+    for (const smaller of BUNDLES.filter((other) => other.services.length < bundle.services.length)) {
+      assert.deepEqual(cheapestFor(pick(smaller.id, bundle.services.filter((id) => !smaller.services.includes(id)))), pick(bundle.id, []));
+    }
+  }
+  // Videos and care stay as chosen, and a selection read from a browser is already the cheapest one.
+  assert.deepEqual(cheapestFor({ bundle: "pillar", services: ["automation"], video: "monthly", care: "yearly" }), { bundle: "keystone", services: [], video: "monthly", care: "yearly" });
+  assert.deepEqual(readSelection({ bundle: "foundation", services: ["ai-chatbots"] }), pick("pillar", []));
+  assert.deepEqual(selectionFromParams(new URLSearchParams("bundle=foundation&services=ai-chatbots,automation")), pick("keystone", []));
+});
+
+test("a package that adds more for little is pointed out, never forced", () => {
+  // A website and a chatbot alone cost more than Pillar, which also brings the dashboard.
+  const offer = betterOffer({ bundle: null, services: ["websites", "ai-chatbots"], video: "none", care: "payg" }, "IDR")!;
+  assert.equal(offer.bundle, "pillar");
+  assert.deepEqual(offer.adds, ["data-dashboards"]);
+  assert.equal(offer.extra, 2_999_999 - (699_999 + 2_499_999));
+  assert.equal(offer.worth, 499_999);
+  assert.deepEqual(offer.selection, { bundle: "pillar", services: [], video: "none", care: "payg" });
+  // The same step in dollars: Pillar adds automation's neighbour for less than it costs alone.
+  const abroad = betterOffer({ bundle: "pillar", services: [], video: "none", care: "payg" }, "USD")!;
+  assert.deepEqual([abroad.bundle, abroad.adds, abroad.extra, abroad.worth], ["keystone", ["automation"], 349 - 219, 179]);
+  for (const currency of CURRENCIES) {
+    // One dashboard is not pushed towards a package that costs more than it does.
+    assert.equal(betterOffer({ bundle: null, services: ["data-dashboards"], video: "none", care: "payg" }, currency), null);
+    assert.equal(betterOffer({ bundle: null, services: [], video: "one", care: "payg" }, currency), null);
+    assert.equal(betterOffer({ bundle: "keystone", services: [], video: "none", care: "payg" }, currency), null);
+    // An offer always holds everything chosen and costs less than the added services alone.
+    for (let mask = 1; mask < 2 ** SINGLE_IDS.length; mask += 1) {
+      const services = SINGLE_IDS.filter((_, index) => mask & (1 << index));
+      const found = betterOffer({ bundle: null, services, video: "none", care: "payg" }, currency);
+      if (!found) continue;
+      assert.ok(found.extra < found.worth, `${currency} ${services.join(",")}`);
+      assert.ok(found.adds.length > 0);
+    }
+  }
 });
 
 test("the total adds the one-off, monthly and yearly parts separately", () => {

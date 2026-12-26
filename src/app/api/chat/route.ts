@@ -3,7 +3,7 @@ import { recordChat, visitorFrom } from "@/lib/analytics/record";
 import { currentUser } from "@/lib/auth/current";
 import { quickAnswer } from "@/lib/chat/answer";
 import { LIMIT_PER_WINDOW, originAllowed, rateLimit } from "@/lib/chat/guard";
-import { systemPrompt } from "@/lib/chat/knowledge";
+import { focusFor, systemPrompt } from "@/lib/chat/knowledge";
 import { askModel } from "@/lib/chat/model";
 import type { ChatMessage } from "@/lib/chat/model";
 import { personContext } from "@/lib/chat/person";
@@ -93,7 +93,7 @@ export async function POST(request: Request) {
   const user = await currentUser();
   const person = user ? await personFor(user) : undefined;
   const quick = () => {
-    const reply = quickAnswer(question, earlier, person, currency).reply;
+    const reply = quickAnswer(question, earlier, person, { pageLang: payload.lang === "id" ? "id" : "en", currency }).reply;
     log(request, payload, question, reply, "quick", Date.now() - started, user?.id ?? null);
     return json(200, { reply, mode: "quick" }, quotaHeaders);
   };
@@ -101,7 +101,7 @@ export async function POST(request: Request) {
   const key = process.env.GROQ_API_KEY || process.env.CHAT_API_KEY;
   if (!key) return quick();
 
-  const result = await askModel(key, [{ role: "system", content: systemPrompt(person ? personContext(person) : "", currency) }, ...history]);
+  const result = await askModel(key, [{ role: "system", content: systemPrompt(person ? personContext(person) : "", focusFor([...earlier, question]), currency) }, ...history]);
   console.info("[chat]", JSON.stringify({ mode: result.reply ? "ai" : "quick", model: result.model || null, attempts: result.attempts, ms: Date.now() - started }));
 
   if (!result.reply) return quick();

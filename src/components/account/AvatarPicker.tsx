@@ -87,7 +87,7 @@ export function AvatarPicker({ name, current, isDefault = false }: { name: strin
     <div className="avatar-picker">
       <input type="hidden" name="avatar" value={photo} />
       <input type="hidden" name="avatar_remove" value={removed ? "1" : ""} />
-      <input ref={input} id={id} type="file" accept="image/*" className="avatar-file" onChange={(event) => void pick(event.target.files?.[0])} />
+      <input ref={input} id={id} type="file" accept="image/*" className="avatar-file" aria-label={t.choosePhoto} tabIndex={-1} onChange={(event) => void pick(event.target.files?.[0])} />
       <Avatar name={name} src={shown} size={88} className="avatar-picker-preview" />
       <div className="avatar-picker-body">
         <div className="avatar-picker-actions">

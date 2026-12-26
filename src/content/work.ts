@@ -48,6 +48,20 @@ const conceptId: Record<string, WorkItemId> = Object.fromEntries(conceptCases.ma
 
 const workIdList: WorkItem[] = work.map((item) => ({ ...item, ...(conceptId[item.slug] ?? {}) }));
 
+/**
+ * A short selection across the services: three websites, then a chatbot, a dashboard and an automation.
+ * The home page shows these below the main project, and /work shows them first, before "show all".
+ */
+export const WORK_PICKS = ["sekar-janji", "arka-motor-gallery", "kafilah-zamrud", "tepi-kala", "laris-board", "ops-autopilot"];
+
+/**
+ * The one service a project is filed under: the first in its list. The home page and /work
+ * both count with this, so "Chatbot 3" means the same three projects in both places.
+ */
+export function primaryService(item: Pick<WorkItem, "services">): string {
+  return item.services[0] ?? "websites";
+}
+
 export function workList(lang: Lang): WorkItem[] {
   return lang === "id" ? workIdList : work;
 }

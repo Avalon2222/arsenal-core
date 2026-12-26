@@ -1,4 +1,4 @@
-import { site } from "../site.ts";
+import { site, whatsappDisplay } from "../site.ts";
 import type { LegalDoc, LegalLang } from "./types.ts";
 
 /**
@@ -188,7 +188,7 @@ const en: LegalDoc = {
       title: "Impersonation and fraud",
       blocks: [
         `Nobody may pose as ${site.name}, our founders, our assistant, our staff or our partners. We have no agents, branches or resellers unless they are named on this site.`,
-        "These are our only channels: adfastones.com and its subdomains, the email address below, and [@adfastones on Instagram](https://www.instagram.com/adfastones/) and [@adfastones on TikTok](https://www.tiktok.com/@adfastones). We never ask for passwords, one-time codes or payment to a personal account that is not on our invoice.",
+        `These are our only channels: adfastones.com and its subdomains, the email address below, our WhatsApp number ${whatsappDisplay()}, and [@adfastones on Instagram](https://www.instagram.com/adfastones/) and [@adfastones on TikTok](https://www.tiktok.com/@adfastones). We never ask for passwords, one-time codes or payment to a personal account that is not on our invoice.`,
         "We report impersonation to the platform, the domain registrar, the bank and the police, and warn the people who may be affected.",
       ],
     },
@@ -457,7 +457,7 @@ const id: LegalDoc = {
       title: "Penyamaran dan penipuan",
       blocks: [
         `Tidak seorang pun boleh mengaku sebagai ${site.name}, founder kami, asisten kami, staf kami, atau mitra kami. Kami tidak punya agen, cabang, atau reseller kecuali disebutkan di situs ini.`,
-        "Saluran kami hanya ini: adfastones.com dan subdomainnya, alamat email di bawah, serta [@adfastones di Instagram](https://www.instagram.com/adfastones/) dan [@adfastones di TikTok](https://www.tiktok.com/@adfastones). Kami tidak pernah meminta kata sandi, kode OTP, atau pembayaran ke rekening pribadi yang tidak tercantum di invoice kami.",
+        `Saluran kami hanya ini: adfastones.com dan subdomainnya, alamat email di bawah, nomor WhatsApp kami ${whatsappDisplay()}, serta [@adfastones di Instagram](https://www.instagram.com/adfastones/) dan [@adfastones di TikTok](https://www.tiktok.com/@adfastones). Kami tidak pernah meminta kata sandi, kode OTP, atau pembayaran ke rekening pribadi yang tidak tercantum di invoice kami.`,
         "Penyamaran kami laporkan ke platform, registrar domain, bank, dan kepolisian, dan kami memperingatkan orang yang mungkin terdampak.",
       ],
     },

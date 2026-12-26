@@ -1,7 +1,8 @@
 import { Link } from "./Link";
 import type { Package, Service } from "@/content/services";
 import { projectServicesFor } from "@/content/services";
-import { BUNDLES, CARE_YEAR, discountOf, launchOf, NOTHING, pricingFor, SINGLE } from "@/content/pricing";
+import { BUNDLES, bundleSaving, CARE_YEAR, discountOf, launchOf, NOTHING, pricingFor, SINGLE } from "@/content/pricing";
+import { site } from "@/content/site";
 import type { Price as PriceOf } from "@/content/pricing";
 import type { Lang } from "@/lib/i18n";
 import { localize } from "@/lib/i18n";
@@ -9,6 +10,7 @@ import { getLang } from "@/lib/lang";
 import { CurrencySwitch, Price, PriceText } from "./Currency";
 import { Deal, LaunchTicket } from "./Deal";
 import { Icon } from "./Icon";
+import { PackAsk } from "./PackAsk";
 
 const text = {
   en: {
@@ -17,6 +19,7 @@ const text = {
     addToPackage: "Add to my package",
     choose: "Choose this",
     brief: "Start with this in a brief",
+    ask: "Ask on WhatsApp",
     includes: "Base scope of",
     seeService: "See",
     period: { once: "one-time", month: "per month", year: "per year" },
@@ -28,6 +31,7 @@ const text = {
     addToPackage: "Tambah ke paket saya",
     choose: "Pilih ini",
     brief: "Mulai brief dengan ini",
+    ask: "Tanya di WhatsApp",
     includes: "Scope dasar",
     seeService: "Lihat",
     period: { once: "sekali bayar", month: "per bulan", year: "per tahun" },
@@ -116,6 +120,12 @@ export async function Bundles() {
               <h3>{words.name}</h3>
               <p className="pack-for">{words.bestFor}</p>
               <PriceTag lang={lang} price={bundle.price} period="once" size="lg" />
+              <p className="pack-vs">
+                <b>
+                  <Price of={{ IDR: bundleSaving(bundle, "IDR"), USD: bundleSaving(bundle, "USD") }} />
+                </b>{" "}
+                {p.vsSingles}
+              </p>
               <ul className="checks tier-checks">
                 {bundle.services.map((slug) => {
                   const service = services.find((item) => item.slug === slug);
@@ -140,9 +150,12 @@ export async function Bundles() {
                 {t.build}
                 <Icon name="arrow" className="ic-move" />
               </Link>
-              <Link className="pack-sub" href={localize(lang, `/?package=${bundle.id}#contact`)}>
-                {t.brief}
-              </Link>
+              <p className="pack-subs">
+                <Link className="pack-sub" href={localize(lang, `/?package=${bundle.id}#contact`)}>
+                  {t.brief}
+                </Link>
+                {site.contact.whatsapp ? <PackAsk bundle={bundle.id} label={t.ask} /> : null}
+              </p>
             </article>
           );
         })}

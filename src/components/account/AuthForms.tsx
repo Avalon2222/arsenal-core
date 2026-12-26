@@ -2,20 +2,50 @@
 
 import { Link } from "../Link";
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { acceptLegalAction, changePasswordAction, deleteAccountAction, loginAction, logoutAction, registerAction, updateProfileAction } from "@/lib/auth/actions";
 import type { FormState } from "@/lib/auth/actions";
 import { PROFILE_EVENT } from "@/lib/auth/events";
 import type { Profile } from "@/lib/auth/profile";
 import { localize } from "@/lib/i18n";
+import type { Lang } from "@/lib/i18n";
+import { whatsappLink } from "@/content/site";
 import { useLang } from "../LangProvider";
 import { Icon } from "../Icon";
 import { LegalText } from "../legal/LegalText";
 import "../legal/legal.css";
 import { AvatarPicker } from "./AvatarPicker";
-import { accountText, errorText } from "./text";
+import { accountText, errorText, validityMessage } from "./text";
 
 const idle: FormState = {};
+
+/**
+ * A browser words its own "please fill in this field" in the language of the device.
+ * This puts those messages in the language of the page, and clears them as the visitor types.
+ */
+function useLocalValidity(lang: Lang) {
+  const ref = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    const form = ref.current;
+    if (!form) return;
+    const refuse = (event: Event) => {
+      const field = event.target as HTMLInputElement;
+      field.setCustomValidity("");
+      if (!field.validity.valid) field.setCustomValidity(validityMessage(lang, field));
+    };
+    const clear = (event: Event) => (event.target as HTMLInputElement).setCustomValidity?.("");
+    // "invalid" does not bubble, so it is caught on its way down.
+    form.addEventListener("invalid", refuse, true);
+    form.addEventListener("input", clear);
+    form.addEventListener("change", clear);
+    return () => {
+      form.removeEventListener("invalid", refuse, true);
+      form.removeEventListener("input", clear);
+      form.removeEventListener("change", clear);
+    };
+  }, [lang]);
+  return ref;
+}
 
 function Message({ state, okText }: { state: FormState; okText?: string }) {
   const lang = useLang();
@@ -55,8 +85,10 @@ export function LoginForm({ next }: { next: string }) {
   const lang = useLang();
   const t = accountText[lang].login;
   const [state, action, pending] = useActionState(loginAction, idle);
+  const form = useLocalValidity(lang);
+  const reset = whatsappLink(lang, t.forgotMessage);
   return (
-    <form className="fields auth-fields" action={action}>
+    <form ref={form} className="fields auth-fields" action={action}>
       <input type="hidden" name="lang" value={lang} />
       <input type="hidden" name="next" value={next} />
       <div className="field">
@@ -66,6 +98,14 @@ export function LoginForm({ next }: { next: string }) {
       <div className="field">
         <label htmlFor="login-password">{t.password}</label>
         <input id="login-password" name="password" type="password" autoComplete="current-password" required />
+        {reset ? (
+          <p className="field-hint auth-forgot">
+            {t.forgot}{" "}
+            <a href={reset} target="_blank" rel="noopener noreferrer">
+              {t.forgotLink}
+            </a>
+          </p>
+        ) : null}
       </div>
       <Message state={state} />
       <button className="btn btn-primary btn-block" type="submit" disabled={pending}>
@@ -83,8 +123,9 @@ export function RegisterForm({ next }: { next: string }) {
   const lang = useLang();
   const t = accountText[lang].register;
   const [state, action, pending] = useActionState(registerAction, idle);
+  const form = useLocalValidity(lang);
   return (
-    <form className="fields auth-fields" action={action}>
+    <form ref={form} className="fields auth-fields" action={action}>
       <input type="hidden" name="lang" value={lang} />
       <input type="hidden" name="next" value={next} />
       <div className="field hp" aria-hidden="true">

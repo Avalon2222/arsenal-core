@@ -85,13 +85,39 @@
     var(--surface);
   box-shadow: 0 24px 50px -36px rgba(242, 198, 109, 0.55);
 }
-.bo-opt.is-locked {
-  cursor: default;
-  opacity: 0.78;
+/* a hint in the summary: a cheaper way to buy the same, or a package one step up */
+.bo-tip {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--gold-line);
+  border-radius: 12px;
+  background: var(--gold-soft);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text);
 }
-.bo-opt.is-locked:hover {
-  transform: none;
-  border-color: var(--gold);
+.bo-tip > .ic {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--gold);
+}
+.bo-tip .text-link {
+  display: flex;
+  margin-top: 6px;
+  border-color: var(--gold-line);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--gold);
+}
+.bo-tip-done {
+  border-color: var(--border);
+  background: transparent;
+  color: var(--muted);
 }
 .bo-opt input {
   position: absolute;

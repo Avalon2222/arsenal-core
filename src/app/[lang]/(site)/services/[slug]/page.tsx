@@ -436,9 +436,10 @@ export default async function ServicePage({ params }: Props) {
         </section>
       ) : null}
 
-      <section className={`section${monthly ? "" : " section-alt"}`} aria-labelledby="faq-title">
+      {/* A service without related projects has one section less: the number and the background follow. */}
+      <section className={`section${(related.length ? !monthly : monthly) ? " section-alt" : ""}`} aria-labelledby="faq-title">
         <div className="wrap split">
-          <SectionHead number={monthly ? "05" : "06"} label={t.questions} id="faq-title" title={t.finePrint(service.shortName)} />
+          <SectionHead number={String((monthly ? 4 : 5) + (related.length ? 1 : 0)).padStart(2, "0")} label={t.questions} id="faq-title" title={t.finePrint(service.shortName)} />
           <FaqList items={service.faqs} />
         </div>
       </section>

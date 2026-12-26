@@ -118,7 +118,7 @@ test("three quick messages get one answer", async () => {
   const results = [];
   for (const item of pending) results.push(await answer(item, 0));
   assert.deepEqual(results, ["skipped", "skipped", "sent"]);
-  assert.match(String((sent[0]!.body.text as { body: string }).body), /1\.999\.999/);
+  assert.match(String((sent[0]!.body.text as { body: string }).body), /2\.499\.999/);
 });
 
 test("the greeting of the app is not a founder, whichever call comes first", async () => {

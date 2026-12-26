@@ -6,7 +6,7 @@ import type { FormState } from "@/lib/auth/actions";
 import { BRIEF_STATUSES } from "@/lib/analytics/queries";
 import type { Brief } from "@/lib/analytics/queries";
 import { formatMoney, lineName, quoteTotalLines, selectionTitle } from "@/content/pricing";
-import { looksLikeEmail } from "@/lib/brief";
+import { looksLikeEmail, readReach, whatsappNumber } from "@/lib/brief";
 import { formatDateTime, timeAgo } from "@/lib/format";
 import type { Lang } from "@/lib/i18n";
 import { Icon } from "../Icon";
@@ -28,8 +28,10 @@ export function BriefRow({ brief, lang, open = false }: { brief: Brief; lang: La
     if (!editing) setText(brief.notes);
   }, [brief.notes, editing]);
   const estimate = brief.estimate;
-  const email = looksLikeEmail(brief.reach) ? brief.reach : "";
-  const digits = email ? "" : brief.reach.replace(/\D/g, "").replace(/^0/, "62");
+  // Older briefs may hold anything in the contact field; newer ones are an email, a number, or both.
+  const reach = readReach(brief.reach);
+  const email = reach ? reach.email : looksLikeEmail(brief.reach) ? brief.reach : "";
+  const digits = reach ? whatsappNumber(reach.phone) : email ? "" : brief.reach.replace(/\D/g, "").replace(/^0/, "62");
   const whatsapp = digits.length >= 9 ? `https://wa.me/${digits}` : "";
   const delivery = brief.delivered === true ? "ok" : brief.delivered === false ? "failed" : "pending";
   return (

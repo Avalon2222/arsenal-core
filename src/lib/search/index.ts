@@ -6,6 +6,7 @@
  * Safe to import from both server and client code.
  */
 import { generalFaqsFor } from "../../content/faq.ts";
+import { industries } from "../../content/industries.ts";
 import { PROFILE_SECTIONS, profileFor } from "../../content/profile.ts";
 import { servicesFor } from "../../content/services.ts";
 import { BUNDLES, currencyOf, formatMoney, NOTHING, pricingFor } from "../../content/pricing.ts";
@@ -219,6 +220,10 @@ function words(value: string): string[] {
     .filter(Boolean);
 }
 
+/** Words a project or a service already answers to. A kind of business only adds the ones nothing else claims. */
+const claimed = new Set([...Object.values(projectWords).flat(), ...Object.values(serviceWords).flat()].flatMap((word) => word.split(/[\s-]+/)));
+const newWords = (industry: { words: string[] }) => industry.words.filter((word) => !word.split(/[\s-]+/).some((part) => claimed.has(part)));
+
 const cache: Partial<Record<`${Lang}:${Currency}`, SearchEntry[]>> = {};
 
 /** Every searchable entry, in one language and currency. Built once for each. */
@@ -294,7 +299,8 @@ export function searchIndex(lang: Lang, currency: Currency = currencyOf(lang)): 
       group: "package",
       title: words_.name,
       subtitle: `${formatMoney(bundle.price[currency].launch, currency, lang)} · ${words_.tagline}`,
-      keywords: [bundle.id, "paket", "package", "bundle", "harga", "price", ...bundle.services.map((id) => pricing.single[id]), ...bundle.services.flatMap((id) => (serviceWords[id] || []).slice(0, 3))],
+      // A kind of business ("laundry", "bengkel") finds the package that suits it, whether or not a demo exists for it.
+      keywords: [bundle.id, "paket", "package", "bundle", "harga", "price", ...bundle.services.map((id) => pricing.single[id]), ...bundle.services.flatMap((id) => (serviceWords[id] || []).slice(0, 3)), ...industries.filter((industry) => industry.bundle === bundle.id).flatMap(newWords)],
       brief: `${words_.name} package, ${formatMoney(bundle.price[currency].launch, currency, lang)} (regular ${formatMoney(bundle.price[currency].regular, currency, lang)}): ${words_.tagline} ${words_.bestFor}`,
       href: `/pricing#bundle-${bundle.id}`,
       icon: "flow",
@@ -308,7 +314,8 @@ export function searchIndex(lang: Lang, currency: Currency = currencyOf(lang)): 
       group: "project",
       title: item.title,
       subtitle: t.projectSub(item.kind),
-      keywords: [...item.slug.split("-"), ...words(item.kind), ...item.stack, ...serviceNames, ...(projectWords[item.slug] || [])],
+      // The two projects closest to a kind of business are found by its words too.
+      keywords: [...item.slug.split("-"), ...words(item.kind), ...item.stack, ...serviceNames, ...(projectWords[item.slug] || []), ...industries.filter((industry) => industry.work.slice(0, 2).includes(item.slug)).flatMap(newWords)],
       brief: `${item.kind}: ${item.hook}`,
       href: `/work#work-${item.slug}`,
       live: item.live,

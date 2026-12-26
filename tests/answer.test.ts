@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { detectLang, quickAnswer } from "../src/lib/chat/answer.ts";
 import { originAllowed, rateLimit, LIMIT_PER_WINDOW } from "../src/lib/chat/guard.ts";
-import { knowledgeText, systemPrompt } from "../src/lib/chat/knowledge.ts";
+import { focusFor, knowledgeText, systemPrompt } from "../src/lib/chat/knowledge.ts";
+import { detectIndustry, industries } from "../src/content/industries.ts";
 import { services } from "../src/content/services.ts";
 import { site, siteFor } from "../src/content/site.ts";
 import { conceptCases } from "../src/content/cases/index.ts";
@@ -40,7 +41,7 @@ const cases: [string, string][] = [
   ["how does it work?", "process"],
   ["Do you use WordPress?", "tech"],
   ["bisa bikin video reels buat tiktok?", "service:promo-videos"],
-  ["berapa harga paket pillar?", "price"],
+  ["berapa harga paket pillar?", "package:pillar"],
   ["Which package should I pick?", "recommend"],
 ];
 
@@ -62,6 +63,134 @@ test("answers follow the visitor's language", () => {
   assert.match(quickAnswer("how much is a website?").reply, /package builder/);
 });
 
+test("a message that shows no language takes that of the conversation, then of the page", () => {
+  assert.equal(detectLang("Alamat kantornya di mana?"), "id");
+  assert.equal(detectLang("gua punya laundry di depok, enaknya ambil paket apa?"), "id");
+  assert.equal(detectLang("website?"), "en");
+  assert.equal(detectLang("website?", "id"), "id");
+  assert.equal(quickAnswer("website?", [], undefined, { pageLang: "id" }).lang, "id");
+  assert.equal(quickAnswer("website?", ["berapa harga chatbot?"], undefined, { pageLang: "en" }).lang, "id");
+  assert.equal(quickAnswer("chatbot", ["how much is a website?"], undefined, { pageLang: "id" }).lang, "en");
+  assert.equal(quickAnswer("Where is your office?", [], undefined, { pageLang: "id" }).lang, "en");
+});
+
+test("Indonesian answers hold no English leftovers, and the other way round", () => {
+  const indonesian = ["berapa harga video reels?", "berapa harga perawatan?", "berapa lama bikin website?", "berapa harga chatbot whatsapp?", "apa saja layanan kalian?", "berapa lama pengerjaannya?", "Alamat kantornya di mana?", "berapa harganya?"];
+  for (const question of indonesian) {
+    const { reply, lang } = quickAnswer(question);
+    assert.equal(lang, "id", question);
+    assert.doesNotMatch(reply, /videos a month|Cancel any time|working days|weeks\b|Reply within|per month|per year|one-time|first month|IDR \d/i, question);
+  }
+  for (const question of ["How much are promo videos?", "how much is a care plan?", "How long does a website take?", "What services do you offer?"]) {
+    const { reply, lang } = quickAnswer(question);
+    assert.equal(lang, "en", question);
+    assert.doesNotMatch(reply, /hari kerja|per bulan|sekali bayar|Rp \d|Berhenti kapan saja/i, question);
+  }
+});
+
+test("the questions the audit caught are answered, in the visitor's language", () => {
+  // An office address: Indonesian, about where the studio works, with a way to reach a person.
+  const office = quickAnswer("Alamat kantornya di mana?");
+  assert.equal(office.topic, "location");
+  assert.match(office.reply, /remote/);
+  assert.match(office.reply, /wa\.me\/6285121621133/);
+
+  // A kind of business and "which package": advice for that business, not the price list of the last topic.
+  const laundry = quickAnswer("gua punya laundry di depok, enaknya ambil paket apa?", ["berapa harga video promosi?"]);
+  assert.equal(laundry.topic, "recommend");
+  assert.equal(laundry.lang, "id");
+  assert.match(laundry.reply, /laundry/);
+  assert.match(laundry.reply, /\*\*Pillar\*\*/);
+  assert.match(laundry.reply, /Rp 2\.999\.999/);
+  assert.doesNotMatch(laundry.reply, /video/i);
+  assert.match(quickAnswer("I run a dental clinic, which package fits?").reply, /clinic/);
+
+  // A sum: the pieces against the package that holds them.
+  const sum = quickAnswer("Foundation ditambah chatbot dibanding Pillar, murah mana?");
+  assert.equal(sum.topic, "compare");
+  assert.match(sum.reply, /\*\*Pillar\*\* lebih murah/);
+  assert.match(sum.reply, /Rp 3\.499\.998/);
+  assert.match(sum.reply, /hemat Rp 499\.999/);
+  assert.match(quickAnswer("is Keystone cheaper than Pillar plus automation?").reply, /\*\*Keystone\*\* is cheaper/);
+  assert.match(quickAnswer("website sama chatbot berapa?").reply, /Rp 3\.199\.998/);
+  assert.match(quickAnswer("website sama chatbot berapa?").reply, /\*\*Pillar\*\*/);
+  const sideBySide = quickAnswer("bedanya foundation sama pillar apa?");
+  assert.equal(sideBySide.topic, "compare");
+  assert.match(sideBySide.reply, /Selisihnya Rp 2\.000\.000/);
+  assert.equal(quickAnswer("Pillar itu isinya apa?").topic, "package:pillar");
+
+  // Revisions per service: a video has one round, a project two.
+  const video = quickAnswer("Video dapat berapa kali revisi?");
+  assert.equal(video.topic, "changes");
+  assert.match(video.reply, /1 putaran revisi/);
+  assert.match(quickAnswer("revisi website berapa kali?").reply, /2 putaran revisi/);
+  assert.match(quickAnswer("How many revisions do I get?").reply, /2 revision rounds/);
+
+  // Outside what is written down: say so, and hand over to a person.
+  const unknown = quickAnswer("Apakah kalian menerima pembayaran pakai kripto dogecoin?");
+  assert.match(quickAnswer("What is the capital of France?").reply, /wa\.me/);
+  assert.doesNotMatch(unknown.reply, /undefined/);
+  // On WhatsApp itself nobody is sent to WhatsApp.
+  assert.doesNotMatch(quickAnswer("Alamat kantornya di mana?", [], undefined, { onWhatsapp: true }).reply, /wa\.me/);
+  assert.doesNotMatch(quickAnswer("saya punya laundry, cocoknya paket apa?", [], undefined, { onWhatsapp: true }).reply, /wa\.me/);
+});
+
+test("a follow-up only borrows the earlier subject when it has none of its own", () => {
+  assert.equal(quickAnswer("berapa harganya?", ["berapa harga video promosi?"]).topic, "price:promo-videos");
+  assert.equal(quickAnswer("saya punya kafe di bandung, berapa harga paketnya ya kira kira?", ["berapa harga video promosi?"]).topic, "price");
+  assert.equal(quickAnswer("revisinya berapa kali?", ["mau bikin video reels"]).topic, "changes");
+  assert.match(quickAnswer("revisinya berapa kali?", ["mau bikin video reels"]).reply, /1 putaran revisi/);
+});
+
+test("every kind of business points to a real package and real projects", () => {
+  const slugs = new Set(work.map((item) => item.slug));
+  const seen = new Set<string>();
+  for (const industry of industries) {
+    assert.ok(BUNDLES.some((bundle) => bundle.id === industry.bundle), industry.id);
+    assert.ok(industry.work.length >= 2, industry.id);
+    for (const slug of industry.work) assert.ok(slugs.has(slug), `${industry.id} → ${slug}`);
+    for (const word of industry.words) {
+      assert.equal(word, word.toLowerCase().trim(), word);
+      assert.ok(!seen.has(word), `"${word}" is listed twice`);
+      seen.add(word);
+    }
+    for (const lang of ["en", "id"] as const) {
+      assert.ok(industry.name[lang].length > 3 && industry.why[lang].length > 40, `${industry.id} ${lang}`);
+      assert.doesNotMatch(industry.why[lang], /\.$/, "the reason is a clause; the answer adds the full stop");
+    }
+  }
+  assert.equal(detectIndustry("gua punya laundry di depok")?.id, "laundry");
+  assert.equal(detectIndustry("We run a coffee shop in Bandung")?.id, "food");
+  assert.equal(detectIndustry("usaha kos-kosan 20 kamar")?.id, "property");
+  assert.equal(detectIndustry("how much is a website?"), undefined);
+  assert.equal(detectIndustry("of course, tell me about training the chatbot"), undefined);
+});
+
+test("the prompt carries what the conversation needs, at half the size", () => {
+  const full = systemPrompt().length;
+  for (const messages of [["halo"], ["berapa harga website?"], ["gua punya laundry di depok, enaknya ambil paket apa?"], ["how much are videos?", "and care?", "and a website?"]]) {
+    const focus = focusFor(messages);
+    const prompt = systemPrompt("", focus);
+    assert.ok(prompt.length < 16_000, `${messages.at(-1)}: ${prompt.length}`);
+    assert.ok(prompt.length < full * 0.72, `${messages.at(-1)}: ${prompt.length} of ${full}`);
+    // Whatever is left out, the prices, every service and every project are still named.
+    for (const bundle of BUNDLES) assert.ok(prompt.includes(formatMoney(bundle.price.IDR.launch, "IDR", "en")));
+    for (const service of services) assert.ok(prompt.includes(`/services/${service.slug}`), service.slug);
+    for (const item of work) assert.ok(prompt.includes(item.live), item.slug);
+  }
+  assert.deepEqual(focusFor(["berapa harga website?"]).services, ["websites"]);
+  assert.equal(focusFor(["how much are videos?", "and care?", "and a website?"]).services[0], "websites", "the newest subject is kept");
+  assert.match(systemPrompt("", focusFor(["berapa harga chatbot whatsapp?"])), /AI chatbots \(page: \/services\/ai-chatbots\)\n[^\n]+\n  What you get:[^\n]+\n[^\n]+\n  Upgrades, priced in the blueprint:/);
+  assert.match(systemPrompt("", focusFor(["gua punya laundry"])), /THIS VISITOR'S BUSINESS/);
+  assert.doesNotMatch(systemPrompt(), /THIS VISITOR'S BUSINESS/);
+  // The part that is the same for everyone comes first, so a provider can reuse it between visitors.
+  const a = systemPrompt("", focusFor(["berapa harga website?"]));
+  const b = systemPrompt("", focusFor(["siapa foundernya?"]));
+  let same = 0;
+  while (same < a.length && a[same] === b[same]) same += 1;
+  assert.ok(same > 8000, `shared start: ${same}`);
+});
+
 test("replies never contain placeholders or empty links", () => {
   const questions = cases.map(([question]) => question).concat(["halo", "berapa harganya?", "cara bayar gimana?", "contoh karya?", "siapa kalian?"]);
   for (const question of questions) {
@@ -74,7 +203,7 @@ test("replies never contain placeholders or empty links", () => {
 test("the quick answers state the published prices, exactly, with the launch note", () => {
   assert.match(quickAnswer("How much is a landing page?").reply, /\*\*\$55\*\*/);
   assert.match(quickAnswer("How much is a landing page?").reply, /~~\$249~~/);
-  assert.match(quickAnswer("berapa harga chatbot whatsapp?").reply, /Rp 1\.999\.999/);
+  assert.match(quickAnswer("berapa harga chatbot whatsapp?").reply, /Rp 2\.499\.999/);
   assert.match(quickAnswer("berapa harga chatbot whatsapp?").reply, /10 klien pertama/);
   const all = quickAnswer("What are your prices?").reply;
   for (const bundle of BUNDLES) assert.match(all, new RegExp(`\\$${bundle.price.USD.launch}\\b`));
@@ -88,7 +217,7 @@ test("the quick answers state the published prices, exactly, with the launch not
   const allowed = Object.fromEntries(CURRENCIES.map((currency) => [currency, new Set([...prices.flatMap((price) => [price[currency].regular, price[currency].launch]), CARE.payg.perChange[currency], CARE.monthly.price[currency], REVISIONS.extra[currency], 0])]));
   for (const question of ["How much is a landing page?", "berapa harga chatbot whatsapp?", "What are your prices?", "berapa harganya?", "how much is a care plan?", "Any discount?", "revisi berapa kali?", "harga video"]) {
     for (const known of [undefined, ...CURRENCIES]) {
-      const { reply } = quickAnswer(question, [], undefined, known);
+      const { reply } = quickAnswer(question, [], undefined, { currency: known });
       const found = [...reply.matchAll(/(IDR |Rp |US\$|\$)([\d.,]*\d)/g)].map(([, sign, figure]) => ({ currency: sign!.includes("$") ? "USD" : "IDR", value: Number(figure!.replace(/[.,]/g, "")) }));
       assert.ok(found.length, question);
       for (const { currency, value } of found) assert.ok(allowed[currency]!.has(value), `${question}: ${currency} ${value}`);
@@ -100,15 +229,18 @@ test("the quick answers state the published prices, exactly, with the launch not
   // The AI knows the same figures, in both currencies.
   for (const bundle of BUNDLES) for (const currency of CURRENCIES) assert.ok(systemPrompt().includes(formatMoney(bundle.price[currency].launch, currency, "en")), `${bundle.id} ${currency}`);
   assert.doesNotMatch(systemPrompt(), /\{\w+\}/);
+  // Each price is named. Written as "regular → launch", the model once quoted the crossed-out figure as the launch price.
+  assert.match(systemPrompt(), /Pillar: .* launch price IDR 2,999,999 \/ \$219 \(regular IDR 11,900,000 \/ \$849\)/);
+  assert.doesNotMatch(systemPrompt(), /→/);
   assert.doesNotMatch(systemPrompt(), /not published/);
 });
 
 test("the currency follows the question, then what the visitor picked, then the language", () => {
-  assert.match(quickAnswer("How much is Foundation in rupiah?", [], undefined, "USD").reply, /IDR 999,999/);
+  assert.match(quickAnswer("How much is Foundation in rupiah?", [], undefined, { currency: "USD" }).reply, /IDR 999,999/);
   assert.match(quickAnswer("harga paket Foundation dalam dolar berapa?").reply, /US\$79/);
-  assert.match(quickAnswer("What are your prices?", [], undefined, "IDR").reply, /IDR 999,999/);
+  assert.match(quickAnswer("What are your prices?", [], undefined, { currency: "IDR" }).reply, /IDR 999,999/);
   assert.match(quickAnswer("berapa harga paketnya?").reply, /Rp 999\.999/);
-  assert.match(systemPrompt("", "IDR"), /quote only IDR/);
+  assert.match(systemPrompt("", undefined, "IDR"), /quote only IDR/);
   assert.match(systemPrompt(), /only USD in an English reply and only IDR in an Indonesian one/);
 });
 

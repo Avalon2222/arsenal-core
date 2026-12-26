@@ -176,6 +176,25 @@ export function Chat() {
     messagesRef.current = messages;
   }, [messages]);
 
+  // Past the top of the page the button folds to its round mark (see .fab[data-folded]), so its label
+  // never covers what the visitor is reading.
+  useEffect(() => {
+    let frame = 0;
+    const fold = () => {
+      frame = 0;
+      fabRef.current?.toggleAttribute("data-folded", window.scrollY > 240);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(fold);
+    };
+    fold();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
   const send = useCallback(async (text: string) => {
     const question = text.trim().slice(0, 600);
     if (!question || pendingRef.current) return;

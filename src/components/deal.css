@@ -101,6 +101,7 @@
   line-height: 1.4;
   text-transform: uppercase;
   color: var(--dim);
+  text-wrap: balance;
 }
 .deal .was {
   margin-top: 5px;
@@ -129,9 +130,9 @@
 .seal-word {
   fill: #ffe6d8;
   font-family: var(--sans);
-  font-size: 4.5px;
+  font-size: 5.3px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
 }
 .seal-percent {
   fill: #fff;
@@ -302,6 +303,23 @@
   width: 15px;
   height: 15px;
   stroke-width: 2.6;
+}
+/* the launch places still open, with a small live dot */
+.ticket-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 13.5px;
+  color: #ffd9cf;
+}
+.ticket-left i {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cut);
+  box-shadow: 0 0 0 4px var(--cut-soft);
 }
 .ticket-count {
   display: none;
