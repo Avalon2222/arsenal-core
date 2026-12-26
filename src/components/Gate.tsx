@@ -64,12 +64,25 @@ const STONES = archStones(4);
 const LEGS = archLegs();
 const LEGS_TALL = archLegs(7, LEG_DEPTH_TALL);
 const SHOT_ASPECT = 16 / 10;
+/** The middle of each stone in the units of the drawing, and from there the way to its neighbours along the arch. */
+const SPOTS = STONES.map((shape) => ({ x: shape.at.x * ARCH_BOX.width + ARCH_BOX.x, y: shape.at.y * ARCH_BOX.height + ARCH_BOX.y }));
+const WAYS = SPOTS.map((spot, index) => {
+  const after = SPOTS[index + 1];
+  const before = SPOTS[index - 1];
+  // The feet have one neighbour only: there the pictures come up from, and go down into, the ground.
+  const from = after ? { x: after.x - spot.x, y: after.y - spot.y } : { x: spot.x - before!.x, y: spot.y - before!.y };
+  const to = before ? { x: before.x - spot.x, y: before.y - spot.y } : { x: spot.x - after!.x, y: spot.y - after!.y };
+  return { from, to };
+});
 
 /** The scroll scene runs where there is room for it and motion is welcome; the same rule is in gate.css. */
 const LIVE_QUERY = "(prefers-reduced-motion: no-preference) and (min-height: 560px)";
 /** On a narrow or a very low screen the arch stands above the headline instead of around it; the same numbers are in gate.css. */
 const NARROW_QUERY = "(max-width: 1023px), (max-height: 559px)";
-const CYCLE_MS = 2200;
+/** The stones carry every demo round the arch, against the clock: one place further each time. The move itself is timed in gate.css. */
+const TURN_MS = 3000;
+/** After the visitor has chosen a stone, the arch keeps still for a while. */
+const REST_MS = 7000;
 /** How long the walk through the arch takes when a click starts it. */
 const WALK_MS = 1700;
 
@@ -129,9 +142,8 @@ export function Gate({ demos, stones, lead, focus, groups }: { demos: GateDemo[]
   const first = bySlug.get(lead) ?? onStones[0] ?? demos[0]!;
   const [stone, setStone] = useState(first.slug);
   const [pick, setPick] = useState(first.slug);
-  const [auto, setAuto] = useState(true);
-  /** The stone whose turn it is to light up while nobody has touched the arch. */
-  const [glow, setGlow] = useState<string | null>(null);
+  /** How many places the demos have moved round the arch. */
+  const [turn, setTurn] = useState(0);
   const [shown, setShown] = useState(first.slug);
   const [visited, setVisited] = useState<string[]>([first.slug]);
   /** Set by the first scroll: from then on the passage on a phone gets its large picture. */
@@ -143,6 +155,8 @@ export function Gate({ demos, stones, lead, focus, groups }: { demos: GateDemo[]
   const archRef = useRef<HTMLDivElement>(null);
   const phaseRef = useRef<"hero" | "room" | "both">("both");
   const walkedRef = useRef(false);
+  /** For a while after a choice the arch keeps still. */
+  const restRef = useRef(0);
   const enterRef = useRef<((smooth: boolean, done?: () => void) => void) | null>(null);
   const swipeRef = useRef<{ x: number; y: number; moved: boolean } | null>(null);
 
@@ -151,7 +165,7 @@ export function Gate({ demos, stones, lead, focus, groups }: { demos: GateDemo[]
 
   const choose = useCallback(
     (slug: string, from: "arch" | "room") => {
-      setAuto(false);
+      if (from === "arch") restRef.current = performance.now() + REST_MS;
       setPick(slug);
       setVisited((list) => (list.includes(slug) ? list : [...list, slug]));
       if (from === "arch" || stones.includes(slug)) setStone(slug);
@@ -159,23 +173,31 @@ export function Gate({ demos, stones, lead, focus, groups }: { demos: GateDemo[]
     [stones],
   );
 
-  // Until somebody touches the arch, a light goes round it, so it is plain that every stone is one of its own.
-  // The demo behind the arch stays the same: only the visitor changes that.
+  /** Every demo in the order it comes round the arch: first the eight that stand on it when the page opens. */
+  const belt = useMemo(() => [...onStones, ...ordered.filter((demo) => !onStones.includes(demo))], [onStones, ordered]);
+  const onSlot = (index: number, shift = 0) => belt[(index + turn + shift + belt.length * 2) % belt.length]!;
+
+  // The demos travel round the arch against the clock, so every project gets its turn on a stone.
+  // What stands behind the arch does not change with them: only the visitor chooses that.
   useEffect(() => {
-    if (!auto || onStones.length < 2) return;
+    if (belt.length <= STONES.length) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const others = onStones.filter((demo) => demo.slug !== first.slug);
-    let turn = 0;
+    let settle = 0;
     const timer = window.setInterval(() => {
       if (document.hidden || phaseRef.current === "room" || window.scrollY > 48) return;
-      setGlow(others[turn % others.length]!.slug);
-      turn += 1;
-    }, CYCLE_MS);
+      // A stone under the cursor or with the focus holds everything in place.
+      if (performance.now() < restRef.current || archRef.current?.querySelector(".stone:hover, .stone:focus")) return;
+      setTurn((value) => value + 1);
+      // The gold frame of the chosen demo follows its picture, so it waits until the picture is on its way.
+      if (archRef.current) archRef.current.dataset.turning = "true";
+      window.clearTimeout(settle);
+      settle = window.setTimeout(() => archRef.current?.removeAttribute("data-turning"), 1400);
+    }, TURN_MS);
     return () => {
       window.clearInterval(timer);
-      setGlow(null);
+      window.clearTimeout(settle);
     };
-  }, [auto, onStones, first.slug]);
+  }, [belt.length]);
 
   // The scroll scene: how far the visitor has walked through the arch, written to CSS variables.
   useEffect(() => {
@@ -193,6 +215,22 @@ export function Gate({ demos, stones, lead, focus, groups }: { demos: GateDemo[]
     let header = 0;
     let track = 1;
     let gateTop = 0;
+    // Each number is written on the few elements that use it, so a frame restyles those and not the whole section.
+    const svg = arch.querySelector<SVGElement>(".arch-svg");
+    const copy = hero.querySelector<HTMLElement>(".gate-copy");
+    const fading = [copy, hero.querySelector<HTMLElement>(".gate-cue"), arch.querySelector<HTMLElement>(".arch-door"), arch.querySelector<HTMLElement>(".arch-tags")];
+    const written = new Map<string, string>();
+    const put = (element: HTMLElement | SVGElement | null | undefined, name: string, value: string, slot = 0) => {
+      const key = `${name}${slot}`;
+      if (!element || written.get(key) === value) return;
+      written.set(key, value);
+      element.style.setProperty(name, value);
+    };
+    const clear = () => {
+      if (!written.size) return;
+      written.clear();
+      for (const element of [arch, svg, room, ...fading]) for (const name of ["--gz", "--gy", "--gl", "--ga", "--gc", "--gcy", "--gv", "--gr", "--gry"]) element?.style.removeProperty(name);
+    };
 
     const setPhase = (phase: "hero" | "room" | "both") => {
       if (phaseRef.current === phase) return;
@@ -252,7 +290,7 @@ export function Gate({ demos, stones, lead, focus, groups }: { demos: GateDemo[]
         setWalked(true);
       }
       if (!live.matches) {
-        for (const name of ["--gz", "--gy", "--gl", "--ga", "--gc", "--gcy", "--gv", "--gr", "--gry"]) gate.style.removeProperty(name);
+        clear();
         setPhase("both");
         return;
       }
@@ -263,15 +301,16 @@ export function Gate({ demos, stones, lead, focus, groups }: { demos: GateDemo[]
       const walk = upright ? span(p, 0.05, 0.82) : span(p, 0.02, 0.84);
       const zoom = 1 / (1 - (1 - 1 / endScale) * walk);
       const roomIn = ease(upright ? span(p, 0.72, 0.98) : span(p, 0.6, 0.92));
-      gate.style.setProperty("--gz", zoom.toFixed(4));
-      gate.style.setProperty("--gy", `${(lift * ease(span(p, 0.02, 0.42))).toFixed(1)}px`);
-      gate.style.setProperty("--gl", ease(span(p, 0.08, 0.32)).toFixed(3));
-      gate.style.setProperty("--ga", (1 - ease(upright ? span(p, 0.58, 0.82) : span(p, 0.44, 0.7))).toFixed(3));
-      gate.style.setProperty("--gc", (1 - ease(span(p, 0, upright ? 0.13 : 0.24))).toFixed(3));
-      gate.style.setProperty("--gcy", `${(-56 * span(p, 0, 0.3)).toFixed(1)}px`);
-      gate.style.setProperty("--gv", ease(upright ? span(p, 0.26, 0.6) : span(p, 0.03, 0.5)).toFixed(3));
-      gate.style.setProperty("--gr", roomIn.toFixed(3));
-      gate.style.setProperty("--gry", `${((1 - roomIn) * 64).toFixed(1)}px`);
+      put(arch, "--gz", zoom.toFixed(4));
+      put(arch, "--gy", `${(lift * ease(span(p, 0.02, 0.42))).toFixed(1)}px`);
+      put(arch, "--ga", (1 - ease(upright ? span(p, 0.58, 0.82) : span(p, 0.44, 0.7))).toFixed(3));
+      put(svg, "--gl", ease(span(p, 0.08, 0.32)).toFixed(3));
+      put(svg, "--gv", ease(upright ? span(p, 0.26, 0.6) : span(p, 0.03, 0.5)).toFixed(3));
+      const fade = (1 - ease(span(p, 0, upright ? 0.13 : 0.24))).toFixed(3);
+      fading.forEach((element, index) => put(element, "--gc", fade, index));
+      put(copy, "--gcy", `${(-56 * span(p, 0, 0.3)).toFixed(1)}px`);
+      put(room, "--gr", roomIn.toFixed(3));
+      put(room, "--gry", `${((1 - roomIn) * 64).toFixed(1)}px`);
       setPhase(p < (upright ? 0.62 : 0.5) ? "hero" : "room");
     };
     const request = () => {
@@ -354,6 +393,7 @@ export function Gate({ demos, stones, lead, focus, groups }: { demos: GateDemo[]
       narrow.removeEventListener("change", remeasure);
       hero.inert = false;
       room.inert = false;
+      clear();
       document.documentElement.classList.remove("gate-top");
     };
   }, []);
@@ -409,6 +449,8 @@ export function Gate({ demos, stones, lead, focus, groups }: { demos: GateDemo[]
   };
 
   const tall = tallShot(focus[onStone.slug] ?? 0.5);
+  /** The demos that have stood behind the arch; their pictures stay, so going back to one is instant. */
+  const seen = visited.map((slug) => bySlug.get(slug)).filter((demo): demo is GateDemo => Boolean(demo && (demo.slug === stone || stones.includes(demo.slug) || demo.slug === first.slug)));
   const position = ordered.findIndex((demo) => demo.slug === current.slug) + 1;
   const inGroup = ordered.filter((demo) => demo.group === current.group);
   const [gold1, gold2, gold3] = GOLD_STOPS;
@@ -469,16 +511,16 @@ export function Gate({ demos, stones, lead, focus, groups }: { demos: GateDemo[]
 
               {/* What lies behind the arch: the chosen demo, dimmed where the headline stands. */}
               <g className="arch-view arch-view-wide" clipPath={`url(#${uid}-passage)`} aria-hidden="true">
-                {onStones.map((demo) =>
-                  // Only the stones that have had their turn are fetched at this size.
-                  visited.includes(demo.slug) ? <image key={demo.slug} href={demo.wide} {...cover(PASSAGE_BOX, focus[demo.slug] ?? 0.5)} preserveAspectRatio="none" data-on={demo.slug === stone} /> : null,
-                )}
+                {seen.map((demo) => (
+                  // Only the demos that were chosen are fetched at this size.
+                  <image key={demo.slug} href={demo.wide} {...cover(PASSAGE_BOX, focus[demo.slug] ?? 0.5)} preserveAspectRatio="none" data-on={demo.slug === stone} />
+                ))}
                 <rect className="arch-veil" x={PASSAGE_BOX.x} y={PASSAGE_BOX.y} width={PASSAGE_BOX.width} height={PASSAGE_BOX.height} fill={`url(#${uid}-veil)`} />
                 <rect className="arch-veil" x={PASSAGE_BOX.x} y={-300} width={PASSAGE_BOX.width} height={LEG_DEPTH + 320} fill={`url(#${uid}-floor)`} />
               </g>
               {/* On a phone: the chosen demo in the opening, and in the passage below it once the legs come down. */}
               <g className="arch-view arch-view-narrow" clipPath={`url(#${uid}-opening)`} aria-hidden="true">
-                {onStones.map((demo) => {
+                {seen.map((demo) => {
                   const shot = tallShot(focus[demo.slug] ?? 0.5);
                   return <image key={demo.slug} className="arch-pan" href={demo.thumb} {...shot.box} preserveAspectRatio="none" data-on={demo.slug === stone} style={{ "--px": shot.pan } as React.CSSProperties} />;
                 })}
@@ -507,19 +549,20 @@ export function Gate({ demos, stones, lead, focus, groups }: { demos: GateDemo[]
               </g>
 
               {STONES.map((shape, index) => {
-                const demo = onStones[index];
-                if (!demo) return null;
+                const demo = onSlot(index);
                 const order = shape.side === "left" ? index : STONES.length - 1 - index;
+                const way = WAYS[index]!;
+                // The picture that left for the next stone, the one that stands here, and the one that arrives next.
+                const pictures = [...(turn > 0 ? [{ demo: onSlot(index, -1), at: "gone" }] : []), { demo, at: "here" }, { demo: onSlot(index, 1), at: "next" }];
                 return (
                   <a
-                    key={demo.slug}
+                    key={index}
                     className="stone"
                     href="#demos"
                     data-slug={demo.slug}
-                    data-glow={demo.slug === glow}
                     aria-label={t.stone(demo.label, demo.title)}
                     data-on={demo.slug === stone}
-                    style={{ "--ox": shape.out.x, "--oy": shape.out.y, "--order": order } as React.CSSProperties}
+                    style={{ "--ox": shape.out.x, "--oy": shape.out.y, "--order": order, "--wait": STONES.length - 1 - index, "--fx": way.from.x, "--fy": way.from.y, "--tx": way.to.x, "--ty": way.to.y } as React.CSSProperties}
                     onPointerEnter={(event) => {
                       // During the walk the stones pass under a resting cursor; that is not a choice.
                       if (event.pointerType === "mouse" && window.scrollY < 48) choose(demo.slug, "arch");
@@ -530,7 +573,9 @@ export function Gate({ demos, stones, lead, focus, groups }: { demos: GateDemo[]
                     <g className="stone-in">
                       <g className="stone-body">
                         <g clipPath={`url(#${uid}-s${index})`}>
-                          <image href={demo.thumb} {...cover(shape.box, focus[demo.slug] ?? 0.5)} preserveAspectRatio="none" />
+                          {pictures.map((picture) => (
+                            <image key={picture.demo.slug} className="stone-pic" data-at={picture.at} href={picture.demo.thumb} {...cover(shape.box, focus[picture.demo.slug] ?? 0.5)} preserveAspectRatio="none" />
+                          ))}
                         </g>
                         <path className="stone-dim" d={shape.d} />
                         <path className="stone-edge" d={shape.d} />
@@ -551,11 +596,10 @@ export function Gate({ demos, stones, lead, focus, groups }: { demos: GateDemo[]
 
             <div className="arch-tags" aria-hidden="true">
               {STONES.map((shape, index) => {
-                const demo = onStones[index];
-                if (!demo) return null;
+                const demo = onSlot(index);
                 return (
-                  <span key={demo.slug} className="arch-tag" data-on={demo.slug === stone} data-glow={demo.slug === glow} style={{ left: `${shape.at.x * 100}%`, top: `${shape.at.y * 100}%` }}>
-                    {demo.label}
+                  <span key={index} className="arch-tag" data-on={demo.slug === stone} style={{ left: `${shape.at.x * 100}%`, top: `${shape.at.y * 100}%`, "--wait": STONES.length - 1 - index } as React.CSSProperties}>
+                    <b key={demo.slug}>{demo.label}</b>
                   </span>
                 );
               })}

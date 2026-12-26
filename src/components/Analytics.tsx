@@ -33,8 +33,16 @@ export function Analytics() {
       search: window.location.search,
     });
 
+    // The height of the page is read now and then, never inside a scroll: asking for it there makes the
+    // browser lay the page out again in the middle of every frame.
+    let height = 0;
+    const size = () => {
+      height = document.documentElement.scrollHeight - window.innerHeight;
+    };
+    size();
+    const sizer = window.setInterval(size, 2000);
+    window.addEventListener("resize", size);
     const onScroll = () => {
-      const height = document.documentElement.scrollHeight - window.innerHeight;
       const depth = height > 0 ? Math.round(((window.scrollY + 0.5) / height) * 100) : 100;
       if (depth > scroll) scroll = Math.min(100, depth);
     };
@@ -105,6 +113,8 @@ export function Analytics() {
       leave();
       observer?.disconnect();
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", size);
+      window.clearInterval(sizer);
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pagehide", leave);
       document.removeEventListener("click", onClick, true);

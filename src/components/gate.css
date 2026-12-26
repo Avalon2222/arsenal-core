@@ -1,3 +1,40 @@
+/* The numbers of the scroll scene. They do not pass down the tree: each is written on the element that uses it. */
+@property --gz {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+@property --gy {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --ga {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+@property --gc {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+@property --gcy {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --gr {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --gry {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 64px;
+}
+
 /* ---------- the opener of the home page: an arch of demos, and the room behind it ---------- */
 
 .gate {
@@ -115,8 +152,21 @@
 .stone[data-on="true"] .stone-dim {
   opacity: 0;
 }
-.stone[data-glow="true"] .stone-dim {
-  opacity: 0.12;
+/* The pictures travel from stone to stone against the clock; the stones themselves stand still.
+   One arrives from the neighbour on its clockwise side while the other leaves for the next stone. */
+.stone-pic[data-at="next"] {
+  opacity: 0;
+  transform: translate(calc(var(--fx) * 1px), calc(var(--fy) * 1px));
+}
+.stone-pic[data-at="here"],
+.stone-pic[data-at="gone"] {
+  transition: transform 1s cubic-bezier(0.65, 0, 0.25, 1), opacity 0.5s ease;
+  transition-delay: calc(var(--wait) * 45ms);
+}
+.stone-pic[data-at="gone"] {
+  opacity: 0;
+  transform: translate(calc(var(--tx) * 1px), calc(var(--ty) * 1px));
+  transition-delay: calc(var(--wait) * 45ms), calc(var(--wait) * 45ms + 0.5s);
 }
 .stone-edge {
   fill: none;
@@ -129,9 +179,6 @@
 .stone[data-on="true"] .stone-edge {
   stroke: var(--gold);
   stroke-width: 2px;
-}
-.stone[data-glow="true"] .stone-edge {
-  stroke: rgba(242, 198, 109, 0.6);
 }
 .stone:focus-visible .stone-edge {
   stroke: #fff;
@@ -166,9 +213,25 @@
   background: var(--gold);
   color: var(--ink);
 }
-.arch-tag[data-glow="true"] {
-  border-color: rgba(242, 198, 109, 0.6);
-  color: var(--gold);
+.gate-arch[data-turning] .stone-body,
+.gate-arch[data-turning] .stone-dim,
+.gate-arch[data-turning] .stone-edge,
+.gate-arch[data-turning] .arch-tag {
+  transition-delay: calc(var(--wait) * 45ms + 0.3s);
+}
+.arch-tag b {
+  display: block;
+  font-weight: inherit;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .arch-tag b {
+    animation: tag-in 0.55s ease calc(var(--wait) * 45ms + 0.35s) backwards;
+  }
+}
+@keyframes tag-in {
+  from {
+    opacity: 0;
+  }
 }
 .arch-door {
   display: none;
