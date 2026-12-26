@@ -30,7 +30,6 @@
 }
 
 html {
-  scroll-behavior: smooth;
   scroll-padding-top: calc(var(--header) + 12px);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -3349,9 +3348,6 @@ fieldset.field {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
   .fab,
   .msg,
   .chat,

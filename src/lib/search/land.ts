@@ -1,3 +1,5 @@
+import { landAt } from "../landing.ts";
+
 /**
  * Brings a visitor to one spot on the page after a search: scrolls there, opens a closed
  * question, and lights the target up for a moment so the eye finds it.
@@ -31,7 +33,7 @@ export function takeLanding(): string {
 /** Scrolls to the element with this id and highlights it. False when there is no such element. */
 export function landOn(id: string): boolean {
   if (!id) {
-    window.scrollTo({ top: 0, behavior: motion() });
+    landAt(document.body, { smooth: true });
     return true;
   }
   const target = document.getElementById(id);
@@ -51,7 +53,7 @@ export function landOn(id: string): boolean {
       const section = target.tagName === "SECTION" || target.tagName === "MAIN";
       // A small card sits in the middle of the screen; a section or a tall card starts at the top.
       const tall = target.getBoundingClientRect().height > window.innerHeight * 0.6;
-      target.scrollIntoView({ behavior: motion(), block: section || tall ? "start" : "center" });
+      landAt(target, { smooth: true, block: section || tall ? "start" : "center" });
       // A whole section cannot glow; its heading can.
       const glow = section ? target.querySelector<HTMLElement>("h1, h2") || target : target;
       glow.classList.remove(FOUND_CLASS);
@@ -63,8 +65,4 @@ export function landOn(id: string): boolean {
     }),
   );
   return true;
-}
-
-function motion(): ScrollBehavior {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 }
