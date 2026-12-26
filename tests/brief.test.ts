@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { BRIEFS_PER_WINDOW, briefAllowed, briefFields, readBrief } from "../src/lib/brief.ts";
-import { contactChannels } from "../src/content/site.ts";
+import { contactChannels, whatsappLink } from "../src/content/site.ts";
 
 const good = { name: "Budi", business: "Kopi Senja", reach: "budi@example.com", services: ["Website"], pack: "Starter", timeline: "Within a month", details: "Need a landing page for my cafe.", lang: "id" };
 
@@ -40,10 +40,17 @@ test("a visitor can send only a few briefs per window", () => {
   assert.equal(briefAllowed("visitor", now + 11 * 60 * 1000), true);
 });
 
-test("email is offered as a contact channel", () => {
-  const channels = contactChannels("en");
-  assert.equal(channels[0]?.kind, "email");
-  assert.equal(channels[0]?.href, "mailto:adfastones@gmail.com");
+test("WhatsApp comes first, then email", () => {
+  const [whatsapp, email] = contactChannels("id");
+  assert.equal(whatsapp?.kind, "whatsapp");
+  assert.equal(whatsapp?.value, "+62 851-2162-1133");
+  assert.match(whatsapp!.href, /^https:\/\/wa\.me\/6285121621133\?text=Halo%20ADFA%20STONES/);
+  assert.equal(email?.href, "mailto:adfastones@gmail.com");
+});
+
+test("a brief sent through WhatsApp keeps its lines and symbols", () => {
+  const brief = "Nama: Budi & Sari\nLayanan: Website + chatbot?";
+  assert.equal(new URL(whatsappLink("id", brief)).searchParams.get("text"), brief);
 });
 
 test("briefs use Web3Forms when its key is set, FormSubmit otherwise", async () => {

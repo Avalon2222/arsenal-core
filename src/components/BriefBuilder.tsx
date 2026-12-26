@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { whatsappLink } from "@/content/site";
 import type { ContactChannel } from "@/content/site";
 import { useAccount } from "@/lib/auth/me-client";
 import { briefAllowed, briefRequests, readBrief, SEND_TIMEOUT_MS } from "@/lib/brief";
@@ -401,8 +402,8 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
               }
               if (channel.kind === "whatsapp") {
                 return (
-                  <a key="whatsapp" className="btn" href={`${channel.href}?text=${body}`} target="_blank" rel="noopener">
-                    <Icon name="phone" />
+                  <a key="whatsapp" className="btn" href={whatsappLink(lang, brief)} target="_blank" rel="noopener">
+                    <Icon name="whatsapp" />
                     {t.onWhatsApp}
                   </a>
                 );

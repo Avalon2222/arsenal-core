@@ -98,6 +98,12 @@ function organization(lang: Lang) {
         address: { "@type": "PostalAddress", addressCountry: "ID" },
         knowsLanguage: ["en", "id"],
         ...(site.contact.email ? { email: site.contact.email } : {}),
+        ...(site.contact.whatsapp
+          ? {
+              telephone: `+${site.contact.whatsapp}`,
+              contactPoint: { "@type": "ContactPoint", contactType: "sales", telephone: `+${site.contact.whatsapp}`, url: `https://wa.me/${site.contact.whatsapp}`, availableLanguage: ["en", "id"] },
+            }
+          : {}),
         sameAs: site.social.map((profile) => profile.href),
         hasOfferCatalog: {
           "@type": "OfferCatalog",

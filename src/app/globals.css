@@ -937,6 +937,9 @@ img.avatar {
 .sheet .btn {
   margin-top: 28px;
 }
+.sheet .btn + .btn {
+  margin-top: 12px;
+}
 @media (min-width: 860px) {
   .sheet {
     display: none;
@@ -2490,6 +2493,15 @@ fieldset.field {
   margin-left: auto;
   color: var(--dim);
 }
+@media (max-width: 359px) {
+  .channel {
+    gap: 10px;
+    padding: 13px 12px;
+  }
+  .channel b {
+    font-size: 15px;
+  }
+}
 
 /* ---------- prose blocks (about) ---------- */
 .prose {
@@ -2795,7 +2807,7 @@ fieldset.field {
   margin-top: 3px;
   font-family: var(--mono);
   font-size: 10.5px;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--dim);
 }
@@ -2822,6 +2834,9 @@ fieldset.field {
   background: transparent;
   color: var(--muted);
   transition: background 0.2s, color 0.2s;
+}
+.chat-close + .chat-close {
+  margin-left: -8px;
 }
 .chat-close:hover {
   background: rgba(255, 255, 255, 0.06);

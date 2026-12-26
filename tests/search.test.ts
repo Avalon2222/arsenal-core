@@ -61,6 +61,8 @@ const expectFirst: [string, "en" | "id", string][] = [
   ["sejarah", "id", "profile:history"],
   ["instagram", "en", "action:instagram"],
   ["kontak", "id", "page:contact"],
+  ["nomor wa", "id", "action:whatsapp"],
+  ["phone number", "en", "action:whatsapp"],
 ];
 
 for (const [query, lang, id] of expectFirst) {

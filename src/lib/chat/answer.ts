@@ -205,7 +205,7 @@ function paymentAnswer(lang: Lang): string {
 }
 
 function contactAnswer(lang: Lang): string {
-  const channels = contactChannels()
+  const channels = contactChannels(lang)
     .map((channel) => `[${channel.label}](${channel.href})`)
     .join(lang === "id" ? " atau " : " or ");
   return lang === "id"

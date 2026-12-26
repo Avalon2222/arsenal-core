@@ -16,7 +16,7 @@ export function knowledgeText(): string {
   });
 
   const channels = contactChannels()
-    .map((channel) => `${channel.label}: ${channel.href}`)
+    .map((channel) => `${channel.label}: ${channel.href.split("?")[0]}${channel.kind === "whatsapp" ? ` (${channel.value}, answered by a founder)` : ""}`)
     .join(" | ");
 
   return [
