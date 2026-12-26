@@ -7,13 +7,13 @@ import { localize, stripLang } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n";
 import { GOLD_STOPS, KEYSTONE_A_PATH, KEYSTONE_PATH } from "@/lib/keystone";
 import { expectLanding } from "@/lib/landing";
-import { gateDefault, markPickerSeen, pickerNeeded, rememberLang } from "@/lib/langPref";
+import { markPickerSeen, pickerNeeded, rememberLang } from "@/lib/langPref";
 import { useLang } from "./LangProvider";
 import "./langpicker.css";
 
 /** The page shows itself for a moment before the doors close in front of it. */
 const DELAY_MS = 700;
-/** How long the doors wait for a choice before they open by themselves. */
+/** How long the doors wait for a choice before they open in the language of the page. */
 const WAIT_MS = 10_000;
 /** The doors are open wide enough to walk through; the same times are in langpicker.css. */
 const OPEN_MS = 950;
@@ -35,8 +35,7 @@ const LINES = ["M-54 36V0A54 54 0 0 1 0 -54", "M54 36V0A54 54 0 0 0 0 -54"];
 /**
  * The first visit starts at a small gate: an arch with two doors, one for each language.
  * A gold line climbs the arch as the time runs; when it reaches the keystone, or on Escape or a
- * click beside the gate, the doors open by themselves: in Indonesian for a device set to Indonesian
- * or to an Indonesian time zone, and in the language of the page (English by default) for everyone else.
+ * click beside the gate, the doors open in the language of the page, which is English by default.
  */
 export function LangPicker() {
   const lang = useLang();
@@ -47,12 +46,10 @@ export function LangPicker() {
   const [peek, setPeek] = useState<Lang | null>(null);
   const [chosen, setChosen] = useState<Lang | null>(null);
   const [left, setLeft] = useState(WAIT_MS / 1000);
-  /** The door that opens when nobody chooses. Known once the browser can be asked. */
-  const [fallback, setFallback] = useState<Lang>(lang);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const peekRef = useRef<Lang | null>(null);
   const chosenRef = useRef<Lang | null>(null);
-  const t = TEXT[fallback];
+  const t = TEXT[lang];
 
   const look = (next: Lang | null) => {
     peekRef.current = next;
@@ -91,12 +88,10 @@ export function LangPicker() {
   useEffect(() => {
     if (!pickerNeeded()) return;
     const timer = window.setTimeout(() => {
-      if (!pickerNeeded()) return;
-      setFallback(gateDefault(lang));
-      setMounted(true);
+      if (pickerNeeded()) setMounted(true);
     }, DELAY_MS);
     return () => window.clearTimeout(timer);
-  }, [lang]);
+  }, []);
 
   // The other language is fetched while the visitor is choosing, so its door opens onto a page that is ready.
   useEffect(() => {
@@ -122,7 +117,7 @@ export function LangPicker() {
       dialog.style.setProperty("--burn", (spent / WAIT_MS).toFixed(4));
       setLeft(Math.ceil((WAIT_MS - spent) / 1000));
       if (spent >= WAIT_MS) {
-        chooseRef.current(fallback, false);
+        chooseRef.current(lang, false);
         return;
       }
       frame = requestAnimationFrame(tick);
@@ -140,7 +135,7 @@ export function LangPicker() {
       if (dialog.open) dialog.close();
       if (back && back !== document.body) back.focus({ preventScroll: true });
     };
-  }, [mounted, fallback]);
+  }, [mounted, lang]);
 
   if (!mounted) return null;
 
@@ -174,7 +169,7 @@ export function LangPicker() {
       data-switch={chosen !== null && chosen !== lang}
       onCancel={(event) => {
         event.preventDefault();
-        choose(fallback, false);
+        choose(lang, false);
       }}
       onClose={() => {
         if (!chosenRef.current) markPickerSeen();
@@ -183,7 +178,7 @@ export function LangPicker() {
       onKeyDown={onKeyDown}
       onPointerMove={onTilt}
     >
-      <div className="lp-scrim" onClick={() => choose(fallback, false)} />
+      <div className="lp-scrim" onClick={() => choose(lang, false)} />
       <div className="lp-gate">
         <div className="lp-arch">
           <svg className="lp-frame" viewBox="-60 -60 120 96" aria-hidden="true">
@@ -202,7 +197,7 @@ export function LangPicker() {
               className={`lp-door lp-${door.lang}`}
               lang={door.lang}
               data-peek={peek === door.lang}
-              data-default={door.lang === fallback}
+              data-default={door.lang === lang}
               onPointerEnter={(event) => event.pointerType === "mouse" && look(door.lang)}
               onPointerLeave={(event) => event.pointerType === "mouse" && look(null)}
               onFocus={() => look(door.lang)}
@@ -229,9 +224,9 @@ export function LangPicker() {
             <path fill="#070a12" d={KEYSTONE_A_PATH} />
           </svg>
         </div>
-        <div className="lp-sill" lang={fallback}>
+        <div className="lp-sill">
           <h2 id={`${uid}-title`}>
-            {t.title} <span lang={fallback === "en" ? "id" : "en"}>{t.other}</span>
+            {t.title} <span lang={lang === "en" ? "id" : "en"}>{t.other}</span>
           </h2>
           <p aria-hidden="true">
             {shownDoor ? (
