@@ -971,10 +971,13 @@ img.avatar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 18px 2px;
+  /* The lines follow the height of the screen, so the buttons under them stay in view. */
+  padding: clamp(10px, 1.8vh, 18px) 2px;
+  padding: clamp(10px, 1.8dvh, 18px) 2px;
   border-bottom: 1px solid var(--border);
   font-family: var(--serif);
-  font-size: 30px;
+  font-size: clamp(22px, 3.2vh, 30px);
+  font-size: clamp(22px, 3.2dvh, 30px);
   line-height: 1.1;
 }
 .sheet a.sheet-link[aria-current="page"],
