@@ -1,6 +1,8 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { arrive, expectLanding, landAt } from "@/lib/landing";
 
 /**
  * Makes every link to a section of the current page scroll there, every time.
@@ -9,8 +11,13 @@ import { useEffect } from "react";
  * #work (for example after scrolling back up by hand), because the URL does not change.
  * A link to the page itself (the logo) scrolls back to the top. Links to other pages are
  * left to Next.js.
+ *
+ * It also looks after a section that a page is opened on, from an address or a link elsewhere.
  */
 export function InPageLinks() {
+  const pathname = usePathname();
+  useEffect(() => arrive(), [pathname]);
+
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -20,16 +27,18 @@ export function InPageLinks() {
       if (link.hasAttribute("download")) return;
       const url = new URL(link.href, window.location.href);
       const here = window.location;
-      if (url.origin !== here.origin || url.pathname !== here.pathname || url.search !== here.search) return;
-
+      if (url.origin !== here.origin) return;
       const id = decodeURIComponent(url.hash.slice(1));
+      if (url.pathname !== here.pathname || url.search !== here.search) {
+        expectLanding(id);
+        return;
+      }
+
       const target = id ? document.getElementById(id) : null;
       if (id && !target) return;
 
       event.preventDefault();
-      const behavior: ScrollBehavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
-      if (target) target.scrollIntoView({ behavior, block: "start" });
-      else window.scrollTo({ top: 0, behavior });
+      landAt(target ?? document.body, { smooth: true });
 
       // Keyboard users (Enter on a link, including "Skip to content") continue from the section they jumped to.
       if (target && event.detail === 0) {

@@ -118,15 +118,18 @@ function organization(lang: Lang) {
   };
 }
 
+/** Runs before the first paint: marks that scripts work, and notes a visitor who scrolls before the page is ready (see lib/landing.ts). */
+const EARLY = 'document.documentElement.classList.add("js");["wheel","touchmove","keydown","pointerdown"].forEach(function(n){addEventListener(n,function(){window.adfaMoved=true},{once:true,passive:true,capture:true})})';
+
 /** The document shell shared by the public site and the dashboard: fonts, metadata, language. */
 export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
   const { lang: value } = await params;
   if (!isLang(value)) notFound();
   const lang = value;
   return (
-    <html lang={htmlLang[lang]} data-scroll-behavior="smooth" className={`${sans.variable} ${serif.variable} ${mono.variable} ${monogram.variable}`} suppressHydrationWarning>
+    <html lang={htmlLang[lang]} className={`${sans.variable} ${serif.variable} ${mono.variable} ${monogram.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: 'document.documentElement.classList.add("js")' }} />
+        <script dangerouslySetInnerHTML={{ __html: EARLY }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization(lang)).replace(/</g, "\\u003c") }} />
       </head>
       <body>

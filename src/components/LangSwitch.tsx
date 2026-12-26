@@ -3,6 +3,7 @@
 import { Link } from "./Link";
 import { usePathname, useRouter } from "next/navigation";
 import { localize, stripLang } from "@/lib/i18n";
+import { expectLanding } from "@/lib/landing";
 import { rememberLang } from "@/lib/langPref";
 import type { Lang } from "@/lib/i18n";
 import { useLang } from "./LangProvider";
@@ -54,6 +55,7 @@ export function LangSwitch({ className = "" }: { className?: string }) {
               const section = sectionInView();
               if (!section) return;
               event.preventDefault();
+              expectLanding(section);
               router.push(`${localize(option.lang, "/")}#${section}`);
             }}
           >

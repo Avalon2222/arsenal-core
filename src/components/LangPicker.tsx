@@ -6,6 +6,7 @@ import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerE
 import { localize, stripLang } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n";
 import { GOLD_STOPS, KEYSTONE_A_PATH, KEYSTONE_PATH } from "@/lib/keystone";
+import { expectLanding } from "@/lib/landing";
 import { markPickerSeen, pickerNeeded, rememberLang } from "@/lib/langPref";
 import { useLang } from "./LangProvider";
 import "./langpicker.css";
@@ -66,7 +67,14 @@ export function LangPicker() {
         window.setTimeout(() => setMounted(false), OPEN_MS);
         return;
       }
-      window.setTimeout(() => router.push(`${localize(next, pathname)}${window.location.search}${window.location.hash}`, { scroll: false }), SWITCH_MS);
+      window.setTimeout(() => {
+        const { search, hash } = window.location;
+        // The other language is longer or shorter, so a section that was opened by its address is looked up again.
+        const section = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+        const reading = section ? Math.abs(section.getBoundingClientRect().top) < window.innerHeight / 2 : false;
+        if (section && reading) expectLanding(section.id);
+        router.push(`${localize(next, pathname)}${search}${hash}`, { scroll: reading });
+      }, SWITCH_MS);
       // The new page brings its own copy of this component; this only matters if it never arrives.
       window.setTimeout(() => setMounted(false), 6000);
     },
