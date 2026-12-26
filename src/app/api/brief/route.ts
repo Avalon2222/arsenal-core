@@ -1,8 +1,9 @@
-import { recordBrief, visitorFrom } from "@/lib/analytics/record";
+import { markDelivered, recordBrief, visitorFrom } from "@/lib/analytics/record";
+import { clientIp } from "@/lib/analytics/visitor";
 import { readBrief } from "@/lib/brief";
-import { BRIEFS_PER_WINDOW, briefAllowed } from "@/lib/brief";
 import { LEGAL_VERSION } from "@/content/legal";
 import { currentUser } from "@/lib/auth/current";
+import { allow, BRIEF_PER_IP, BRIEF_PER_IP_DAY, BRIEF_TOTAL_DAY } from "@/lib/auth/limits";
 import { originAllowed } from "@/lib/chat/guard";
 import { hasDatabase } from "@/lib/db";
 
@@ -21,7 +22,6 @@ function json(status: number, body: unknown) {
 export async function POST(request: Request) {
   if (!originAllowed(request.headers)) return json(403, { error: "forbidden" });
   if (!hasDatabase()) return json(503, { error: "unavailable" });
-  const ip = (request.headers.get("x-forwarded-for") || "").split(",")[0]!.trim() || "anon";
 
   let payload: { id?: unknown; brief?: unknown; delivered?: unknown; path?: unknown; consent?: unknown };
   try {
@@ -35,17 +35,20 @@ export async function POST(request: Request) {
   const brief = readBrief(payload.brief);
   if (!id || !brief) return json(400, { error: "bad_request" });
   const delivered = typeof payload.delivered === "boolean" ? payload.delivered : null;
-  // The first call of a brief counts against the limit; the delivery update of the same brief does not.
-  if (delivered === null && !briefAllowed(`brief:${ip}`)) return json(429, { error: "rate_limit", limit: BRIEFS_PER_WINDOW });
 
   try {
+    // News about a brief that is already here is free. Anything else is a new brief and counts,
+    // also when it arrives as delivery news because the first call got lost.
+    if (delivered !== null && (await markDelivered(id, delivered))) return json(200, { ok: true });
+    const ip = clientIp(request.headers);
+    if (!(await allow(BRIEF_PER_IP, ip)) || !(await allow(BRIEF_PER_IP_DAY, ip)) || !(await allow(BRIEF_TOTAL_DAY, "all"))) return json(429, { error: "rate_limit" });
     const visitor = await visitorFrom(request.headers);
     const user = await currentUser();
-    const stored = await recordBrief(visitor, id, brief, delivered, typeof payload.path === "string" ? payload.path : "/", {
+    await recordBrief(visitor, id, brief, delivered, typeof payload.path === "string" ? payload.path : "/", {
       userId: user?.role === "member" ? user.id : null,
       consent: payload.consent === true ? LEGAL_VERSION : null,
     });
-    return json(200, { ok: true, id: stored });
+    return json(200, { ok: true });
   } catch (error) {
     console.error("[brief]", error instanceof Error ? error.message : error);
     return json(500, { error: "failed" });

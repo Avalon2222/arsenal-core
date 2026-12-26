@@ -141,6 +141,11 @@ export async function recordBrief(
   return Number(rows[0]!.id);
 }
 
+/** Notes whether the email of a stored brief went through. False when there is no such brief. */
+export async function markDelivered(clientId: string, delivered: boolean): Promise<boolean> {
+  return (await sql(`update briefs set delivered = $2 where client_id = $1 and at > now() - interval '1 hour' returning id`, [clientId, delivered])).length > 0;
+}
+
 /** Where the visitor entered the site today, so a brief can be credited to Instagram, Google and so on. */
 async function lastSource(visitorId: string): Promise<string | null> {
   const rows = await sql(`select source from pageviews where visitor = $1 order by at asc, id asc limit 1`, [visitorId]);

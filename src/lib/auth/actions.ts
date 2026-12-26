@@ -6,19 +6,21 @@ import { redirect } from "next/navigation";
 import { LEGAL_VERSION } from "@/content/legal";
 import { claimBriefs } from "@/lib/analytics/queries";
 import { visitorFrom } from "@/lib/analytics/record";
-import { rateLimit } from "@/lib/chat/guard";
+import { clientIp } from "@/lib/analytics/visitor";
 import { hasDatabase } from "@/lib/db";
 import { localize } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n";
 import { currentToken, currentUser, signIn, signOut } from "./current";
+import { allow, CODE_PER_ACCOUNT, LOGIN_PER_ACCOUNT, LOGIN_PER_IP, PASSWORD_PER_ACCOUNT, REGISTER_PER_IP, reset } from "./limits";
+import type { Limit } from "./limits";
 import { normalizeEmail, passwordProblem, validEmail, verifyPassword } from "./password";
 import { parseAvatar } from "./profile";
 import { authenticate, createUser, deleteUser, deleteUserSessions, findUserByEmail, removeAvatar, setAvatar, setConsent, setPassword, updateProfile } from "./store";
 import type { User } from "./store";
+import { checkCode, openTicket, useTicket, userForTicket } from "./two-step";
 
-export type FormState = { error?: string; ok?: string };
-
-const LOGINS_PER_WINDOW = 12;
+/** `ticket` is set when the password was right and the form has to ask for a code. */
+export type FormState = { error?: string; ok?: string; ticket?: string };
 
 function field(form: FormData, name: string, max = 200): string {
   const value = form.get(name);
@@ -34,9 +36,15 @@ export async function safeNext(value: string, fallback: string): Promise<string>
   return /^\/(?!\/)[\w\-./?=&#%]*$/.test(value) ? value : fallback;
 }
 
-async function tooManyAttempts(prefix: string): Promise<boolean> {
-  const ip = ((await headers()).get("x-forwarded-for") || "").split(",")[0]!.trim() || "anon";
-  return rateLimit(`${prefix}:${ip}`, Date.now(), LOGINS_PER_WINDOW).blocked;
+async function connectionAllowed(limit: Limit): Promise<boolean> {
+  return allow(limit, clientIp(await headers()));
+}
+
+/** Checks the password of someone who is already signed in. Returns what went wrong, or null. */
+async function passwordError(user: User, password: string): Promise<"too_many" | "current" | null> {
+  if (!(await allow(PASSWORD_PER_ACCOUNT, String(user.id)))) return "too_many";
+  const stored = await findUserByEmail(user.email);
+  return stored && (await verifyPassword(password, stored.passwordHash)) ? null : "current";
 }
 
 /** Briefs this browser sent today, before signing in, move to the account. Never stands in the way of signing in. */
@@ -56,22 +64,44 @@ function accepted(form: FormData): boolean {
 export async function loginAction(_previous: FormState, form: FormData): Promise<FormState> {
   const lang = langOf(form);
   if (!hasDatabase()) return { error: "unavailable" };
-  if (await tooManyAttempts("login")) return { error: "too_many" };
+  if (!(await connectionAllowed(LOGIN_PER_IP))) return { error: "too_many" };
   const email = normalizeEmail(field(form, "email"));
   const password = field(form, "password");
   if (!validEmail(email) || !password) return { error: "wrong" };
+  if (!(await allow(LOGIN_PER_ACCOUNT, email))) return { error: "too_many_account" };
   const user = await authenticate(email, password);
   if (!user) return { error: "wrong" };
+  await reset(LOGIN_PER_ACCOUNT, email);
+  if (user.twoStep) return { ticket: await openTicket(user.id) };
+  return finishSignIn(user, form, lang);
+}
+
+async function finishSignIn(user: User, form: FormData, lang: Lang): Promise<never> {
   await signIn(user);
   await claimTodaysBriefs(user);
   const fallback = localize(lang, user.role === "admin" ? "/admin" : "/account");
   redirect(await safeNext(field(form, "next"), fallback));
 }
 
+/** The second step: the code from the authenticator app, with the ticket that the right password gave. */
+export async function loginCodeAction(_previous: FormState, form: FormData): Promise<FormState> {
+  const lang = langOf(form);
+  const ticket = field(form, "ticket");
+  if (!hasDatabase()) return { error: "unavailable" };
+  if (!(await connectionAllowed(LOGIN_PER_IP))) return { error: "too_many", ticket };
+  const user = await userForTicket(ticket);
+  if (!user) return { error: "ticket" };
+  if (!(await allow(CODE_PER_ACCOUNT, String(user.id)))) return { error: "too_many_account", ticket };
+  if (!(await checkCode(user.id, field(form, "code", 20)))) return { error: "code", ticket };
+  if (!(await useTicket(ticket))) return { error: "ticket" };
+  await reset(CODE_PER_ACCOUNT, String(user.id));
+  return finishSignIn(user, form, lang);
+}
+
 export async function registerAction(_previous: FormState, form: FormData): Promise<FormState> {
   const lang = langOf(form);
   if (!hasDatabase()) return { error: "unavailable" };
-  if (await tooManyAttempts("register")) return { error: "too_many" };
+  if (!(await connectionAllowed(REGISTER_PER_IP))) return { error: "too_many" };
   if (field(form, "website")) return { error: "wrong" };
   const name = field(form, "name", 80).trim();
   const email = normalizeEmail(field(form, "email"));
@@ -104,11 +134,11 @@ export async function changePasswordAction(_previous: FormState, form: FormData)
   if (!user) return { error: "signed_out" };
   const current = field(form, "current");
   const next = field(form, "password");
-  const problem = passwordProblem(next);
+  const problem = passwordProblem(next, user.role === "admin");
   if (problem) return { error: `password_${problem}` };
   if (next !== field(form, "confirm")) return { error: "confirm" };
-  const stored = await findUserByEmail(user.email);
-  if (!stored || !(await verifyPassword(current, stored.passwordHash))) return { error: "current" };
+  const wrong = await passwordError(user, current);
+  if (wrong) return { error: wrong };
   await setPassword(user.id, next);
   await deleteUserSessions(user.id, await currentToken());
   return { ok: "password" };
@@ -145,9 +175,8 @@ export async function deleteAccountAction(_previous: FormState, form: FormData):
   const user = await currentUser();
   if (!user) return { error: "signed_out" };
   if (user.role === "admin") return { error: "bad" };
-  if (await tooManyAttempts("delete")) return { error: "too_many" };
-  const stored = await findUserByEmail(user.email);
-  if (!stored || !(await verifyPassword(field(form, "current"), stored.passwordHash))) return { error: "current" };
+  const wrong = await passwordError(user, field(form, "current"));
+  if (wrong) return { error: wrong };
   await signOut();
   await deleteUser(user.id);
   redirect(localize(lang, "/login?deleted=1"));

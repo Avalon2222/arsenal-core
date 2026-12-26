@@ -17,6 +17,8 @@ export type User = {
   avatarAt: string | null;
   /** The version of the legal texts this person accepted, or null for accounts from before that was asked. */
   consentVersion: string | null;
+  /** True when signing in also asks for a code from an authenticator app. */
+  twoStep: boolean;
 } & Profile;
 
 export const SESSION_DAYS = 30;
@@ -31,6 +33,7 @@ function toUser(row: Record<string, unknown>): User {
     lastLoginAt: row.last_login_at ? new Date(row.last_login_at as string).toISOString() : null,
     avatarAt: row.avatar_at ? new Date(row.avatar_at as string).toISOString() : null,
     consentVersion: row.consent_version ? String(row.consent_version) : null,
+    twoStep: Boolean(row.totp_secret),
     ...cleanProfile(row),
   };
 }
@@ -76,11 +79,13 @@ export async function createUser({
   return user;
 }
 
-/** Checks a password and, when it is right, notes the login time. */
+let decoy: Promise<string> | null = null;
+
+/** Checks a password. An unknown address takes as long as a wrong password, so the time tells nothing. */
 export async function authenticate(email: string, password: string): Promise<User | null> {
   const user = await findUserByEmail(email);
-  if (!user || !(await verifyPassword(password, user.passwordHash))) return null;
-  await sql(`update users set last_login_at = now() where id = $1`, [user.id]);
+  const right = await verifyPassword(password, user?.passwordHash ?? (await (decoy ??= hashPassword("nobody"))));
+  if (!user || !right) return null;
   const { passwordHash, ...rest } = user;
   void passwordHash;
   return rest;
@@ -159,6 +164,7 @@ export function hashToken(token: string): string {
 }
 
 export async function createSession(userId: number, userAgent = ""): Promise<{ token: string; expiresAt: Date }> {
+  await sql(`update users set last_login_at = now() where id = $1`, [userId]);
   const token = randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
   await sql(`insert into sessions (token_hash, user_id, expires_at, user_agent) values ($1, $2, $3, $4)`, [hashToken(token), userId, expiresAt.toISOString(), userAgent.slice(0, 300)]);
@@ -181,6 +187,7 @@ export async function deleteSession(token: string): Promise<void> {
 
 /** Signs the user out everywhere, for example after a password change. */
 export async function deleteUserSessions(userId: number, keepToken?: string): Promise<void> {
+  await sql(`delete from login_tickets where user_id = $1`, [userId]);
   if (keepToken) await sql(`delete from sessions where user_id = $1 and token_hash <> $2`, [userId, hashToken(keepToken)]);
   else await sql(`delete from sessions where user_id = $1`, [userId]);
 }

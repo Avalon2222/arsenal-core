@@ -24,11 +24,14 @@ export async function verifyPassword(password: string, stored: string): Promise<
 }
 
 export const MIN_PASSWORD = 8;
+/** Admins open every client's data, so theirs is longer. */
+export const MIN_ADMIN_PASSWORD = 12;
 export const MAX_PASSWORD = 200;
 
 /** A password is fine when it is long enough and not just one character repeated. */
-export function passwordProblem(password: string): "short" | "long" | "weak" | null {
-  if (password.length < MIN_PASSWORD) return "short";
+export function passwordProblem(password: string, admin = false): "short" | "short_admin" | "long" | "weak" | null {
+  if (password.length < MIN_PASSWORD) return admin ? "short_admin" : "short";
+  if (admin && password.length < MIN_ADMIN_PASSWORD) return "short_admin";
   if (password.length > MAX_PASSWORD) return "long";
   if (new Set(password).size < 4) return "weak";
   return null;

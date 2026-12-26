@@ -73,7 +73,7 @@ export async function sql(text: string, params: unknown[] = []): Promise<Row[]> 
   return query!(text, params);
 }
 
-export const SCHEMA_VERSION = 6;
+export const SCHEMA_VERSION = 7;
 
 /** Every table, written so that running it twice changes nothing. */
 export const SCHEMA: string[] = [
@@ -216,6 +216,16 @@ export const SCHEMA: string[] = [
   )`,
   `create index if not exists wa_messages_contact on wa_messages(contact_id, at)`,
   `create index if not exists wa_messages_at on wa_messages(at)`,
+  // Version 7: the code after the password, and limits shared by every server instance.
+  `alter table users add column if not exists totp_secret text`,
+  `alter table users add column if not exists totp_pending text`,
+  `alter table users add column if not exists totp_step bigint not null default 0`,
+  `create table if not exists login_tickets (
+    token_hash text primary key,
+    user_id bigint not null references users(id) on delete cascade,
+    expires_at timestamptz not null
+  )`,
+  `create table if not exists rate_limits (key text primary key, hits integer not null, until timestamptz not null)`,
 ];
 
 let schemaReady: Promise<void> | null = null;
