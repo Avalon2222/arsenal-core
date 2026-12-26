@@ -43,6 +43,9 @@ export function getBundle(id: string): Bundle | undefined {
 export const VIDEO_IDS = ["none", "one", "monthly"] as const;
 export type VideoId = (typeof VIDEO_IDS)[number];
 
+/** The longest video the price covers. The price already holds the AI cost of making it; a premium AI model is an upgrade. */
+export const VIDEO_SECONDS = 30;
+
 /** AI promo videos for Reels and TikTok: one at a time, or three every month. */
 export const VIDEO = {
   one: { regular: 500_000, launch: 299_999 },
@@ -279,7 +282,7 @@ const en: PricingText = {
   bundleIncludes: [`${REVISIONS.included} revision rounds, guaranteed`, `${FIX_DAYS} days of free fixes after launch`, "First month of care free", "AI promo videos as an optional add-on"],
   videoAddOn: "Add AI promo videos to any package",
   single: { websites: "Website", "data-dashboards": "Dashboard", "ai-chatbots": "AI chatbot", automation: "Automation" },
-  video: { one: { name: "One AI video", meta: "3–5 working days" }, monthly: { name: `${VIDEO.monthly.videos} AI videos a month`, meta: "One video every ten days or so" } },
+  video: { one: { name: "One AI video", meta: `Up to ${VIDEO_SECONDS} seconds, 3–5 working days` }, monthly: { name: `${VIDEO.monthly.videos} AI videos a month`, meta: `Up to ${VIDEO_SECONDS} seconds each, about one every ten days` } },
   videoNone: "No videos",
   care: {
     payg: { name: "Pay as you go", meta: "No subscription" },
@@ -289,7 +292,7 @@ const en: PricingText = {
   revisions: `${REVISIONS.included} revision rounds included, guaranteed`,
   extraRevision: `Extra revision round: ${formatIdr(REVISIONS.extra, "en")}`,
   fixes: `Errors in our work fixed free for ${FIX_DAYS} days after launch`,
-  thirdParty: "Domain, hosting, WhatsApp and AI usage are paid by you at cost, with no markup.",
+  thirdParty: "Domain, hosting, WhatsApp and the AI usage of chatbots and automations are paid by you at cost, with no markup. AI video prices already include the AI cost.",
   thirdPartyYearly: "In the yearly plan, a standard domain and hosting are included. WhatsApp fees stay separate because they depend on how busy your chat is.",
   summary: {
     pack: "Package",
@@ -331,7 +334,7 @@ const id: PricingText = {
   bundleIncludes: [`${REVISIONS.included} putaran revisi, dijamin`, `Perbaikan gratis ${FIX_DAYS} hari setelah launch`, "Perawatan bulan pertama gratis", "Video promosi AI sebagai tambahan opsional"],
   videoAddOn: "Tambahkan video promosi AI ke paket mana pun",
   single: { websites: "Website", "data-dashboards": "Dashboard", "ai-chatbots": "Chatbot AI", automation: "Otomasi" },
-  video: { one: { name: "Satu video AI", meta: "3–5 hari kerja" }, monthly: { name: `${VIDEO.monthly.videos} video AI per bulan`, meta: "Satu video kira-kira tiap sepuluh hari" } },
+  video: { one: { name: "Satu video AI", meta: `Maksimal ${VIDEO_SECONDS} detik, 3–5 hari kerja` }, monthly: { name: `${VIDEO.monthly.videos} video AI per bulan`, meta: `Maksimal ${VIDEO_SECONDS} detik per video, kira-kira tiap sepuluh hari` } },
   videoNone: "Tanpa video",
   care: {
     payg: { name: "Tanpa langganan", meta: "Bayar hanya saat butuh" },
@@ -341,7 +344,7 @@ const id: PricingText = {
   revisions: `${REVISIONS.included} putaran revisi termasuk, dijamin`,
   extraRevision: `Putaran revisi tambahan: ${formatIdr(REVISIONS.extra, "id")}`,
   fixes: `Error dari kami diperbaiki gratis ${FIX_DAYS} hari setelah launch`,
-  thirdParty: "Domain, hosting, WhatsApp, dan pemakaian AI ditanggung Anda sesuai biaya asli, tanpa markup.",
+  thirdParty: "Domain, hosting, WhatsApp, serta pemakaian AI untuk chatbot dan otomasi ditanggung Anda sesuai biaya asli, tanpa markup. Harga video AI sudah termasuk biaya AI-nya.",
   thirdPartyYearly: "Di paket setahun, domain dan hosting standar sudah termasuk. Biaya WhatsApp tetap terpisah karena tergantung ramainya chat.",
   summary: {
     pack: "Paket",
