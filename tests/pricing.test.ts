@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { betterOffer, BUNDLES, bundleSaving, CARE, CARE_YEAR_BY_MONTH, cheapestFor, discountOf, formatIdr, formatIdrShort, LAUNCH_CLIENTS, normalizeSelection, quote, readQuote, readSelection, REVISIONS, selectionFromParams, selectionLines, selectionTitle, selectionToParams, SINGLE, SINGLE_IDS, topPercent, VIDEO } from "../src/content/pricing.ts";
+import { betterOffer, BUNDLES, bundleSaving, CARE, CARE_YEAR_BY_MONTH, cheapestFor, discountOf, formatIdr, formatIdrShort, LAUNCH_CLIENTS, normalizeSelection, quote, readQuote, readSelection, REVISIONS, selectionFromParams, selectionLines, selectionTitle, selectionToParams, SINGLE, SINGLE_IDS, topPercent, VIDEO, VIDEO_SECONDS } from "../src/content/pricing.ts";
 import type { Selection, SingleId } from "../src/content/pricing.ts";
 import { alwaysIncluded, carePlans, projectServices, servicesFor, videoService } from "../src/content/services.ts";
 import { alwaysIncludedId } from "../src/content/services.id.ts";
@@ -134,6 +134,18 @@ test("the selection is described in both languages", () => {
   assert.equal(lines[1], "Layanan: Website, Dashboard, Chatbot AI, Otomasi");
   assert.match(lines[4]!, /^Perkiraan: Rp 5\.799\.997 sekali bayar · Rp 2\.499\.999 per tahun \(harga launching/);
   assert.equal(selectionTitle({ bundle: null, services: [], video: "none", care: "payg" }, "en"), "Custom");
+});
+
+test("the video price says it holds the AI cost, up to 30 seconds, in both languages", () => {
+  assert.equal(VIDEO_SECONDS, 30);
+  for (const [lang, length, cost, premium] of [["en", /up to 30 seconds/, "AI cost included", /premium AI/], ["id", /maksimal 30 detik/, "Sudah termasuk biaya AI", /AI premium/]] as const) {
+    const video = servicesFor(lang).find((service) => service.slug === "promo-videos")!;
+    for (const pack of video.packages) {
+      assert.match(pack.features[0]!, length);
+      assert.ok(pack.features.includes(cost), `${lang} ${pack.id}`);
+    }
+    assert.match(video.upgrades[0]!, premium);
+  }
 });
 
 test("the service pages carry the same prices as the price list", () => {

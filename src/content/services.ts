@@ -1,4 +1,4 @@
-import { CARE, FIX_DAYS, REVISIONS, SINGLE, VIDEO } from "./pricing.ts";
+import { CARE, FIX_DAYS, REVISIONS, SINGLE, VIDEO, VIDEO_SECONDS } from "./pricing.ts";
 import type { Money } from "./pricing.ts";
 import { alwaysIncludedId, servicesId } from "./services.id.ts";
 
@@ -405,7 +405,7 @@ export const services: Service[] = [
       { title: "A hook that lands", text: "The first second decides whether anyone keeps watching. Each video opens with a question, a number or a moment that makes people stay." },
       { title: "Your material, moved by AI", text: "AI turns your photos, clips and products into moving scenes. We direct each one, cut it to the beat in your brand colours and check it before you see it." },
       { title: "Readable without sound", text: "Most people watch on mute. Every line of narration is on screen, large enough for a phone." },
-      { title: "Made for both apps", text: "Vertical 9:16, under a minute, exported for Instagram Reels and TikTok, with a cover image and a caption." },
+      { title: "Made for both apps", text: `Vertical 9:16, up to ${VIDEO_SECONDS} seconds, exported for Instagram Reels and TikTok, with a cover image and a caption.` },
       { title: "A clear next step", text: "Every video ends on your website, your WhatsApp or your offer, so attention turns into enquiries." },
       { title: "Yours to reuse", text: "You receive the finished file and its cover. Post it, boost it or cut it for Stories." },
     ],
@@ -423,7 +423,7 @@ export const services: Service[] = [
         bestFor: "A launch, a promo or a product that deserves its own video.",
         price: VIDEO.one,
         period: "once",
-        features: ["One vertical video, 15 to 60 seconds", "Script, AI visuals, edit, captions and music", "Cover image and caption text", "1 revision round", "Exported for Reels and TikTok"],
+        features: [`One vertical video, up to ${VIDEO_SECONDS} seconds`, "AI cost included", "Script, AI visuals, edit, captions and music", "Cover image and caption text", "1 revision round", "Exported for Reels and TikTok"],
       },
       {
         id: "monthly",
@@ -435,10 +435,10 @@ export const services: Service[] = [
         price: { regular: VIDEO.monthly.regular, launch: VIDEO.monthly.launch },
         period: "month",
         priceNote: "Cancel any time",
-        features: [`${VIDEO.monthly.videos} vertical videos every month`, "A monthly content plan agreed with you", "Script, AI visuals, edit, captions and music for each", "Cover images and caption text", "1 revision round per video"],
+        features: [`${VIDEO.monthly.videos} vertical videos every month, up to ${VIDEO_SECONDS} seconds each`, "AI cost included", "A monthly content plan agreed with you", "Script, AI visuals, edit, captions and music for each", "Cover images and caption text", "1 revision round per video"],
       },
     ],
-    upgrades: ["Filming on location in your city", "Voice-over in Bahasa Indonesia or English", "A landing page to send viewers to"],
+    upgrades: ["A premium AI video model", "Filming on location in your city", "Voice-over in Bahasa Indonesia or English", "A landing page to send viewers to"],
     faqs: [
       {
         q: "Are the videos made with AI?",

@@ -17,7 +17,7 @@ import { SectionHead } from "../SectionHead";
 const TEXT = {
   en: {
     steps: ["Start with a package", "Single services", "AI promo videos", "After launch"],
-    stepSubs: ["Each package holds the base scope of the services it names. Or skip this and pick services one by one.", "Add any service on its own. Services already in your package are ticked for you.", "Short vertical videos for Instagram Reels and TikTok, made with AI from your material.", "The first month of care is free for everyone. After that, pick what suits you. Nothing is charged automatically."],
+    stepSubs: ["Each package holds the base scope of the services it names. Or skip this and pick services one by one.", "Add any service on its own. Services already in your package are ticked for you.", "Short vertical videos for Instagram Reels and TikTok, made with AI from your material. The AI cost is included.", "The first month of care is free for everyone. After that, pick what suits you. Nothing is charged automatically."],
     noBundle: "No package",
     noBundleSub: "Pick single services below instead.",
     included: "Included",
@@ -34,7 +34,7 @@ const TEXT = {
     perMonth: "per month",
     perYear: "per year",
     firstMonth: "First month free",
-    notes: ["2 revision rounds guaranteed, extra rounds priced", "Errors in our work fixed free for 60 days", "Domain, hosting, WhatsApp and AI usage at cost"],
+    notes: ["2 revision rounds guaranteed, extra rounds priced", "Errors in our work fixed free for 60 days", "Domain, hosting, WhatsApp and chatbot AI usage at cost"],
     continueBrief: "Continue to the brief",
     whatsapp: "Ask on WhatsApp",
     copy: "Copy link to this package",
@@ -53,7 +53,7 @@ const TEXT = {
   },
   id: {
     steps: ["Mulai dari paket", "Layanan satuan", "Video promosi AI", "Setelah launch"],
-    stepSubs: ["Setiap paket berisi scope dasar dari layanan yang disebutnya. Atau lewati, dan pilih layanan satu per satu.", "Tambahkan layanan mana pun secara terpisah. Layanan yang sudah ada di paket Anda otomatis tercentang.", "Video vertikal pendek untuk Instagram Reels dan TikTok, dibuat dengan AI dari bahan Anda.", "Perawatan bulan pertama gratis untuk semua. Setelah itu pilih yang paling pas. Tidak ada tagihan otomatis."],
+    stepSubs: ["Setiap paket berisi scope dasar dari layanan yang disebutnya. Atau lewati, dan pilih layanan satu per satu.", "Tambahkan layanan mana pun secara terpisah. Layanan yang sudah ada di paket Anda otomatis tercentang.", "Video vertikal pendek untuk Instagram Reels dan TikTok, dibuat dengan AI dari bahan Anda. Biaya AI-nya sudah termasuk.", "Perawatan bulan pertama gratis untuk semua. Setelah itu pilih yang paling pas. Tidak ada tagihan otomatis."],
     noBundle: "Tanpa paket",
     noBundleSub: "Pilih layanan satuan di bawah saja.",
     included: "Termasuk",
@@ -70,7 +70,7 @@ const TEXT = {
     perMonth: "per bulan",
     perYear: "per tahun",
     firstMonth: "Bulan pertama gratis",
-    notes: ["2 putaran revisi dijamin, putaran tambahan ada harganya", "Error dari kami diperbaiki gratis 60 hari", "Domain, hosting, WhatsApp, dan pemakaian AI sesuai biaya asli"],
+    notes: ["2 putaran revisi dijamin, putaran tambahan ada harganya", "Error dari kami diperbaiki gratis 60 hari", "Domain, hosting, WhatsApp, dan pemakaian AI chatbot sesuai biaya asli"],
     continueBrief: "Lanjut ke brief",
     whatsapp: "Tanya lewat WhatsApp",
     copy: "Salin link paket ini",

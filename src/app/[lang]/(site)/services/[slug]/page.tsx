@@ -71,6 +71,7 @@ const text = {
     inBundles: "Also part of",
     inBundlesSub: "Buying several services together costs less than buying them one by one.",
     note: "Third-party costs such as a domain, paid hosting or AI usage are billed at cost, with no markup.",
+    videoNote: "The price already includes the AI cost of making your video. A premium AI model costs extra, and you see that price before you agree.",
     compareAll: "See all prices",
     build: "Build my package",
     reels: "Our own Reels",
@@ -137,6 +138,7 @@ const text = {
     inBundles: "Juga termasuk dalam",
     inBundlesSub: "Membeli beberapa layanan sekaligus lebih hemat daripada satu per satu.",
     note: "Biaya pihak ketiga seperti domain, hosting berbayar, atau pemakaian AI ditagih sesuai biaya asli, tanpa markup.",
+    videoNote: "Harga ini sudah termasuk biaya AI untuk membuat video Anda. Model AI premium ada biaya tambahannya, dan Anda melihat harganya sebelum setuju.",
     compareAll: "Lihat semua harga",
     build: "Susun paket saya",
     reels: "Reels kami sendiri",
@@ -382,7 +384,7 @@ export default async function ServicePage({ params }: Props) {
           </div>
           <p className="pack-note reveal">
             {monthly ? `${p.firstMonthFree} ` : ""}
-            {t.note} <Link href={to("/pricing")}>{t.compareAll}</Link>.
+            {service.billing === "unit" ? t.videoNote : t.note} <Link href={to("/pricing")}>{t.compareAll}</Link>.
           </p>
         </div>
       </section>
