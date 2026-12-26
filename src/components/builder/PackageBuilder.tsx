@@ -1,13 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BUNDLES, CARE, EMPTY_SELECTION, LAUNCH_CLIENTS, formatIdr, formatIdrShort, getBundle, isEmptySelection, lineName, normalizeSelection, pricingFor, quote, SINGLE, selectedServices, selectionLines, selectionTitle, selectionToParams, VIDEO } from "@/content/pricing";
+import { BUNDLES, CARE, CARE_YEAR_BY_MONTH, EMPTY_SELECTION, LAUNCH_CLIENTS, formatIdr, formatIdrShort, getBundle, isEmptySelection, lineName, normalizeSelection, pricingFor, quote, SINGLE, selectedServices, selectionLines, selectionTitle, selectionToParams, VIDEO } from "@/content/pricing";
 import type { BundleId, CareId, Selection, SingleId, VideoId } from "@/content/pricing";
 import type { ContactChannel } from "@/content/site";
 import { whatsappLink } from "@/content/site";
 import type { BuilderData } from "@/lib/builder";
+import type { Lang } from "@/lib/i18n";
 import { track } from "@/lib/track";
 import { BriefBuilder } from "../BriefBuilder";
+import { CutTag, Deal, Was } from "../Deal";
 import { Icon } from "../Icon";
 import { useLang } from "../LangProvider";
 import { SectionHead } from "../SectionHead";
@@ -87,10 +89,10 @@ type Props = {
   channels: ContactChannel[];
 };
 
-function Price({ regular, launch, lang, period }: { regular: number; launch: number; lang: "en" | "id"; period?: string }) {
+function Price({ regular, launch, lang, period, wasLabel }: { regular: number; launch: number; lang: Lang; period?: string; wasLabel?: string }) {
+  if (launch < regular) return <Deal lang={lang} price={{ regular, launch }} label={wasLabel ? pricingFor(lang).paidOnce : pricingFor(lang).from} wasLabel={wasLabel} period={period} size="sm" live />;
   return (
     <p className="bo-price">
-      {launch < regular ? <s>{formatIdr(regular, lang)}</s> : null}
       <b>{formatIdr(launch, lang)}</b>
       {period ? <span>{period}</span> : null}
     </p>
@@ -202,7 +204,7 @@ export function PackageBuilder({ initial, data, companyName, services, channels 
             <div className="bo-total">
               <span>{t.onceTotal}</span>
               <div>
-                {q.saved ? <s>{formatIdr(q.onceRegular, lang)}</s> : null}
+                {q.saved ? <Was key={q.onceRegular} amount={q.onceRegular} lang={lang} live /> : null}
                 <b key={q.once} className="bo-total-figure">
                   {formatIdr(q.once, lang)}
                 </b>
@@ -227,10 +229,13 @@ export function PackageBuilder({ initial, data, companyName, services, channels 
             </div>
           ) : null}
           {q.saved ? (
-            <p className="bo-saving">
-              <Icon name="spark" />
-              {t.saving} {formatIdr(q.saved, lang)} · {t.launch}
-            </p>
+            <div className="bo-saving" key={q.saved}>
+              <span>
+                {t.saving} <CutTag price={{ regular: q.onceRegular, launch: q.once }} />
+              </span>
+              <b>{formatIdr(q.saved, lang)}</b>
+              <small>{t.launch}</small>
+            </div>
           ) : null}
         </div>
       ) : null}
@@ -250,7 +255,7 @@ export function PackageBuilder({ initial, data, companyName, services, channels 
         {whatsapp ? (
           <a className="btn btn-block" href={whatsapp} target="_blank" rel="noopener" onClick={() => track("cta", "whatsapp")}>
             <Icon name="whatsapp" />
-            {t.whatsapp}
+            <span>{t.whatsapp}</span>
           </a>
         ) : null}
         <div className="bo-minor">
@@ -290,7 +295,7 @@ export function PackageBuilder({ initial, data, companyName, services, channels 
                   return (
                     <label key={item.id} className={`bo-opt${active ? " is-on" : ""}${item.featured ? " is-featured" : ""}`}>
                       <input type="radio" name="bundle" value={item.id} checked={active} onChange={() => pickBundle(item.id)} />
-                      {item.featured ? <span className="bo-flag">{lang === "id" ? "Paling dipilih" : "Most chosen"}</span> : null}
+                      {item.featured ? <span className="bo-flag">{p.recommended}</span> : null}
                       <span className="bo-opt-head">
                         <span className="bo-opt-name">{words.name}</span>
                         <span className="bo-tick" aria-hidden="true">
@@ -413,7 +418,7 @@ export function PackageBuilder({ initial, data, companyName, services, channels 
                   return (
                     <label key={item.id} className={`bo-opt${active ? " is-on" : ""}${item.id === "yearly" ? " is-featured" : ""}`}>
                       <input type="radio" name="care" value={item.id} checked={active} onChange={() => pickCare(item.id)} />
-                      {item.id === "yearly" ? <span className="bo-flag">{lang === "id" ? "Paling hemat" : "Best value"}</span> : null}
+                      {item.id === "yearly" ? <span className="bo-flag">{p.recommended}</span> : null}
                       <span className="bo-opt-head">
                         <span className="bo-opt-name">{item.name}</span>
                         <span className="bo-tick" aria-hidden="true">
@@ -431,7 +436,7 @@ export function PackageBuilder({ initial, data, companyName, services, channels 
                       ) : item.id === "monthly" ? (
                         <Price regular={CARE.monthly.price} launch={CARE.monthly.price} lang={lang} period={t.perMonth} />
                       ) : (
-                        <Price regular={CARE.monthly.price * 12} launch={CARE.yearly.price} lang={lang} period={t.perYear} />
+                        <Price regular={CARE_YEAR_BY_MONTH} launch={CARE.yearly.price} lang={lang} period={t.perYear} wasLabel={p.paidMonthly} />
                       )}
                       <span className="bo-opt-meta">
                         <Icon name={item.id === "payg" ? "check" : item.id === "monthly" ? "clock" : "shield"} />
@@ -455,7 +460,10 @@ export function PackageBuilder({ initial, data, companyName, services, channels 
           <button type="button" className="bo-bar-toggle" aria-expanded={open} aria-controls="bo-sheet" onClick={() => setOpen((value) => !value)}>
             <span className="bo-bar-text">
               <small>{empty ? t.summary : selectionTitle(selection, lang)}</small>
-              <b>{empty ? t.empty : [q.once ? formatIdrShort(q.once, lang) : "", q.monthly ? `${formatIdrShort(q.monthly, lang)}/${lang === "id" ? "bln" : "mo"}` : "", q.yearly ? `${formatIdrShort(q.yearly, lang)}/${lang === "id" ? "thn" : "yr"}` : ""].filter(Boolean).join(" + ")}</b>
+              <b>
+                {empty ? t.empty : [q.once ? formatIdrShort(q.once, lang) : "", q.monthly ? `${formatIdrShort(q.monthly, lang)}/${lang === "id" ? "bln" : "mo"}` : "", q.yearly ? `${formatIdrShort(q.yearly, lang)}/${lang === "id" ? "thn" : "yr"}` : ""].filter(Boolean).join(" + ")}
+                {q.saved ? <CutTag price={{ regular: q.onceRegular, launch: q.once }} /> : null}
+              </b>
             </span>
             <span className="bo-bar-btn">
               {open ? t.hide : t.details}

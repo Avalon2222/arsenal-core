@@ -1,16 +1,16 @@
 import { Link } from "./Link";
 import type { Package, Service } from "@/content/services";
 import { projectServicesFor } from "@/content/services";
-import { BUNDLES, formatIdr, pricingFor, SINGLE } from "@/content/pricing";
+import { BUNDLES, CARE_YEAR_BY_MONTH, discountOf, formatIdr, pricingFor, SINGLE, topPercent } from "@/content/pricing";
 import type { Money } from "@/content/pricing";
 import type { Lang } from "@/lib/i18n";
 import { localize } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
+import { Deal, LaunchTicket } from "./Deal";
 import { Icon } from "./Icon";
 
 const text = {
   en: {
-    flag: "Most chosen",
     build: "Build this package",
     customise: "Customise",
     addToPackage: "Add to my package",
@@ -22,7 +22,6 @@ const text = {
     about: "about",
   },
   id: {
-    flag: "Paling dipilih",
     build: "Susun paket ini",
     customise: "Sesuaikan",
     addToPackage: "Tambah ke paket saya",
@@ -35,23 +34,38 @@ const text = {
   },
 };
 
-/** The price block of a card: the regular price crossed out, the launch price large, the period small. */
-export function PriceTag({ lang, price, period, label, note, launch = true }: { lang: Lang; price: Money; period: Package["period"]; label?: string; note?: string; launch?: boolean }) {
+type PriceTagProps = {
+  lang: Lang;
+  price: Money;
+  period: Package["period"];
+  label?: string;
+  note?: string;
+  size?: "lg" | "md";
+  /** Set when the higher figure is not our regular price but another way to pay. */
+  wasLabel?: string;
+};
+
+/** The price block of a card: a discount in full when there is one, otherwise the plain price. */
+export function PriceTag({ lang, price, period, label, note, size = "md", wasLabel }: PriceTagProps) {
   const t = text[lang];
   const p = pricingFor(lang);
-  const discounted = launch && price.launch < price.regular;
+  const above = label ?? p.from;
+  const large = size === "lg";
   return (
     <div className="pack-price">
-      <small>{label ?? p.from}</small>
-      {discounted ? (
-        <s className="pack-was" aria-label={`${p.regular}: ${formatIdr(price.regular, lang)}`}>
-          {formatIdr(price.regular, lang)}
-        </s>
-      ) : null}
-      <b>
-        {formatIdr(discounted ? price.launch : price.regular, lang)} <span>{t.period[period]}</span>
-      </b>
-      {discounted ? <em className="pack-launch">{p.launch}</em> : null}
+      {discountOf(price) ? (
+        <>
+          <Deal lang={lang} price={price} size={size} roll={large} label={large ? `${above} · ${t.period[period]}` : above} period={large ? undefined : t.period[period]} wasLabel={wasLabel} />
+          {wasLabel ? null : <p className="pack-launch-line">{p.launch}</p>}
+        </>
+      ) : (
+        <>
+          <small>{above}</small>
+          <b>
+            {formatIdr(price.launch, lang)} <span>{t.period[period]}</span>
+          </b>
+        </>
+      )}
       {note ? (
         <p className="pack-meta">
           <Icon name="check" />
@@ -87,16 +101,17 @@ export async function Bundles() {
   const services = projectServicesFor(lang);
   return (
     <div className="reveal">
+      <LaunchTicket lang={lang} percent={topPercent(BUNDLES.map((bundle) => bundle.price))} />
       <div className="packs">
         {BUNDLES.map((bundle) => {
           const words = p.bundles[bundle.id];
           return (
             <article key={bundle.id} className={`pack${bundle.featured ? " featured" : ""}`} id={`bundle-${bundle.id}`}>
-              {bundle.featured ? <span className="pack-flag">{t.flag}</span> : null}
+              {bundle.featured ? <span className="pack-flag">{p.recommended}</span> : null}
               <p className="pack-tier">{words.tagline}</p>
               <h3>{words.name}</h3>
               <p className="pack-for">{words.bestFor}</p>
-              <PriceTag lang={lang} price={bundle.price} period="once" />
+              <PriceTag lang={lang} price={bundle.price} period="once" size="lg" />
               <ul className="checks tier-checks">
                 {bundle.services.map((slug) => {
                   const service = services.find((item) => item.slug === slug);
@@ -145,14 +160,23 @@ function buildHref(service: Service, pack: Package): string {
 export async function PackageCard({ service, pack }: { service: Service; pack: Package }) {
   const lang = await getLang();
   const t = text[lang];
+  const p = pricingFor(lang);
   const project = service.billing === "project";
+  // The yearly plan has no regular price of its own; its saving is measured against a year paid monthly.
+  const yearly = service.billing === "monthly" && pack.id === "yearly" && pack.price;
   return (
     <article className={`pack${pack.featured ? " featured" : ""}`} id={`pack-${service.slug}-${pack.id}`}>
-      {pack.featured ? <span className="pack-flag">{t.flag}</span> : null}
+      {pack.featured ? <span className="pack-flag">{p.recommended}</span> : null}
       <p className="pack-tier">{pack.label}</p>
       <h3>{pack.name}</h3>
       <p className="pack-for">{pack.bestFor}</p>
-      {pack.price ? <PriceTag lang={lang} price={pack.price} period={pack.period} label={pack.label} note={pack.priceNote ?? pack.meta} /> : <FreeTag lang={lang} note={pack.priceNote} />}
+      {yearly ? (
+        <PriceTag lang={lang} price={{ regular: CARE_YEAR_BY_MONTH, launch: yearly.launch }} period="year" label={p.paidOnce} note={pack.priceNote} wasLabel={p.paidMonthly} />
+      ) : pack.price ? (
+        <PriceTag lang={lang} price={pack.price} period={pack.period} label={pack.label} note={pack.priceNote ?? pack.meta} />
+      ) : (
+        <FreeTag lang={lang} note={pack.priceNote} />
+      )}
       <ul className="checks">
         {pack.features.map((feature) => (
           <li key={feature}>

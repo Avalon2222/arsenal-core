@@ -23,7 +23,7 @@ export function knowledgeText(): string {
   });
 
   const words = pricingFor("en");
-  const bundles = BUNDLES.map((bundle) => `- ${words.bundles[bundle.id].name}: ${bundle.services.map((id) => words.single[id]).join(" + ")}. Regular ${formatIdr(bundle.price.regular, "en")}, launch price ${formatIdr(bundle.price.launch, "en")}, one-time.${bundle.featured ? " Most chosen." : ""}`).join("\n");
+  const bundles = BUNDLES.map((bundle) => `- ${words.bundles[bundle.id].name}: ${bundle.services.map((id) => words.single[id]).join(" + ")}. Regular ${formatIdr(bundle.price.regular, "en")}, launch price ${formatIdr(bundle.price.launch, "en")}, one-time.${bundle.featured ? " The one we recommend." : ""}`).join("\n");
   const singles = (Object.keys(SINGLE) as SingleId[]).map((id) => `${words.single[id]} regular ${formatIdr(SINGLE[id].regular, "en")} → ${formatIdr(SINGLE[id].launch, "en")}`).join("; ");
 
   const channels = contactChannels()

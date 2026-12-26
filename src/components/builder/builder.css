@@ -1,7 +1,4 @@
 /* ---------- package builder (/build) ---------- */
-.builder {
-  padding-top: 0;
-}
 .bo-grid {
   display: grid;
   gap: 40px;
@@ -185,16 +182,12 @@
   gap: 6px 10px;
   margin: 4px 0 0;
 }
-.bo-price s {
-  font-size: 13px;
-  color: var(--dim);
-  text-decoration-color: rgba(255, 255, 255, 0.4);
-}
 .bo-price b {
-  font-family: var(--serif);
-  font-size: 1.35rem;
-  font-weight: 400;
-  line-height: 1.1;
+  font-family: var(--sans);
+  font-size: 1.55rem;
+  font-weight: 750;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
   font-variant-numeric: tabular-nums;
   color: var(--text);
   white-space: nowrap;
@@ -330,15 +323,21 @@
   flex-direction: column;
   align-items: flex-end;
 }
-.bo-total s {
-  font-size: 13px;
-  color: var(--dim);
+.bo-total .was {
+  margin: 0 6px 2px 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+.bo-opt .deal {
+  margin-top: 6px;
 }
 .bo-total b {
-  font-family: var(--serif);
-  font-size: 1.9rem;
-  font-weight: 400;
-  line-height: 1.05;
+  font-family: var(--sans);
+  font-size: 1.85rem;
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  color: var(--gold-bright);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -363,20 +362,31 @@
   }
 }
 .bo-saving {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 12px;
-  padding: 8px 12px;
-  border-radius: 10px;
-  background: var(--gold-soft);
-  font-size: 13px;
-  color: var(--gold);
+  display: grid;
+  gap: 2px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--cut-line);
+  border-radius: 12px;
+  background: var(--cut-soft);
+  color: var(--cut-text);
+  animation: bo-pop 0.4s var(--ease);
 }
-.bo-saving .ic {
-  flex: none;
-  width: 14px;
-  height: 14px;
+.bo-saving span {
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.bo-saving b {
+  font-size: 1.6rem;
+  font-weight: 750;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+.bo-saving small {
+  font-size: 12.5px;
+  color: var(--muted);
 }
 .bo-notes {
   display: grid;
@@ -472,10 +482,10 @@
 }
 .bo-bar-text b {
   overflow: hidden;
-  font-family: var(--serif);
-  font-size: 1.15rem;
-  font-weight: 400;
-  line-height: 1.2;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -516,6 +526,36 @@
 .bo-sheet .bo-total b {
   font-size: 1.5rem;
 }
+.bo-sheet .bo-total-sub b {
+  font-size: 1.2rem;
+}
+.bo-bar-text .cut-tag {
+  margin-left: 6px;
+}
+/* The way on stays in reach while the summary scrolls behind it. */
+.bo-sheet .bo-actions {
+  position: sticky;
+  bottom: 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin: 18px -16px -18px;
+  padding: 12px 16px 14px;
+  border-top: 1px solid var(--border);
+  background: #0d1220;
+}
+.bo-sheet .bo-actions > .btn + .btn {
+  width: 52px;
+  padding: 0;
+}
+.bo-sheet .bo-actions > .btn + .btn span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.bo-sheet .bo-minor {
+  grid-column: 1 / -1;
+}
 @keyframes bo-rise {
   from {
     opacity: 0;
@@ -549,6 +589,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .bo-total-figure,
+  .bo-saving,
   .bo-sheet {
     animation: none;
   }

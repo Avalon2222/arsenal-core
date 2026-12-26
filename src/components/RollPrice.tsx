@@ -1,0 +1,49 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { formatIdr } from "@/content/pricing";
+import type { Lang } from "@/lib/i18n";
+
+const DELAY = 450;
+const DURATION = 1100;
+
+/** A price that counts down from the regular figure the first time it is seen. The page itself always holds the final price. */
+export function RollPrice({ from, to, lang }: { from: number; to: number; lang: Lang }) {
+  const ref = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || !("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let frame = 0;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        observer.disconnect();
+        const start = performance.now() + DELAY;
+        const step = (now: number) => {
+          const progress = Math.min(1, Math.max(0, (now - start) / DURATION));
+          const eased = 1 - Math.pow(1 - progress, 4);
+          element.textContent = formatIdr(progress === 1 ? to : Math.round(from + (to - from) * eased), lang);
+          if (progress < 1) frame = requestAnimationFrame(step);
+        };
+        frame = requestAnimationFrame(step);
+      },
+      { rootMargin: "0px 0px -12% 0px", threshold: 0.6 },
+    );
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      element.textContent = formatIdr(to, lang);
+    };
+  }, [from, to, lang]);
+
+  return (
+    <>
+      <span className="sr">{formatIdr(to, lang)}</span>
+      <span ref={ref} aria-hidden="true">
+        {formatIdr(to, lang)}
+      </span>
+    </>
+  );
+}

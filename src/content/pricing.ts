@@ -150,6 +150,24 @@ export function selectionFromParams(params: URLSearchParams): Selection {
   });
 }
 
+/* ---------- what the launch price saves ---------- */
+
+/** A year of monthly care, the figure the yearly plan is compared with. */
+export const CARE_YEAR_BY_MONTH = CARE.monthly.price * 12;
+
+export type Discount = { percent: number; saved: number };
+
+/** The saving on one price, or null when there is none. The percentage is rounded down, so it never promises more than it gives. */
+export function discountOf({ regular, launch }: Money): Discount | null {
+  if (!(regular > launch) || launch < 0) return null;
+  return { percent: Math.floor(((regular - launch) / regular) * 100), saved: regular - launch };
+}
+
+/** The largest percentage in a list of prices, for "save up to". */
+export function topPercent(prices: Money[]): number {
+  return Math.max(0, ...prices.map((price) => discountOf(price)?.percent ?? 0));
+}
+
 /* ---------- the price of a selection ---------- */
 
 export type QuoteLine = {
@@ -206,6 +224,15 @@ type PricingText = {
   regular: string;
   launch: string;
   launchNote: string;
+  /** Stands before an amount: "You save IDR 3,700,001". */
+  save: string;
+  /** The word above the percentage on the seal. */
+  sealWord: string;
+  /** On the package or plan we suggest. It is our advice, not a count of what others bought. */
+  recommended: string;
+  paidMonthly: string;
+  paidOnce: string;
+  ticket: { upTo: string; title: string; text: string; perk: string };
   perMonth: string;
   perYear: string;
   once: string;
@@ -232,6 +259,12 @@ const en: PricingText = {
   regular: "Regular price",
   launch: `Launch price · first ${LAUNCH_CLIENTS} clients`,
   launchNote: `The crossed-out figure is our regular price. The launch price is held for our first ${LAUNCH_CLIENTS} clients; after that the regular price applies.`,
+  save: "You save",
+  sealWord: "Save",
+  recommended: "We recommend",
+  paidMonthly: "Paid monthly for a year",
+  paidOnce: "Paid once a year",
+  ticket: { upTo: "Save up to", title: `Launch prices for our first ${LAUNCH_CLIENTS} clients`, text: "After that, the crossed-out price is the price.", perk: "First month of care free" },
   perMonth: "per month",
   perYear: "per year",
   once: "one-time",
@@ -278,6 +311,12 @@ const id: PricingText = {
   regular: "Harga normal",
   launch: `Harga launching · ${LAUNCH_CLIENTS} klien pertama`,
   launchNote: `Angka yang dicoret adalah harga normal kami. Harga launching berlaku untuk ${LAUNCH_CLIENTS} klien pertama; setelah itu harga normal yang berlaku.`,
+  save: "Hemat",
+  sealWord: "Hemat",
+  recommended: "Rekomendasi kami",
+  paidMonthly: "Kalau bayar bulanan setahun",
+  paidOnce: "Bayar sekali setahun",
+  ticket: { upTo: "Hemat sampai", title: `Harga launching untuk ${LAUNCH_CLIENTS} klien pertama`, text: "Setelah itu, harga yang dicoret yang berlaku.", perk: "Perawatan bulan pertama gratis" },
   perMonth: "per bulan",
   perYear: "per tahun",
   once: "sekali bayar",
@@ -287,7 +326,7 @@ const id: PricingText = {
   bundles: {
     foundation: { name: "Foundation", tagline: "Website dan dashboard.", bestFor: "Pondasi setiap bisnis: rumah sendiri di internet dan angka-angka Anda di satu layar." },
     pillar: { name: "Pillar", tagline: "Foundation plus chatbot AI.", bestFor: "Semua isi Foundation, plus asisten yang menjawab pelanggan Anda saat Anda tidur." },
-    keystone: { name: "Keystone", tagline: "Semuanya, dari website sampai otomasi.", bestFor: "Batu yang mengunci semuanya: Pillar plus pekerjaan rutin yang berjalan sendiri." },
+    keystone: { name: "Keystone", tagline: "Semuanya, sampai otomasi.", bestFor: "Batu yang mengunci semuanya: Pillar plus pekerjaan rutin yang berjalan sendiri." },
   },
   bundleIncludes: [`${REVISIONS.included} putaran revisi, dijamin`, `Perbaikan gratis ${FIX_DAYS} hari setelah launch`, "Perawatan bulan pertama gratis", "Video promosi sebagai tambahan opsional"],
   videoAddOn: "Tambahkan video promosi ke paket mana pun",
