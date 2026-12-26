@@ -7,7 +7,7 @@ import { servicesFor } from "@/content/services";
 import { site, siteFor } from "@/content/site";
 import { htmlLang, isLang, LANGS, localize, ogLocale } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n";
-import { languageAlternates, shareImages } from "@/lib/meta";
+import { shareImages } from "@/lib/meta";
 import "../globals.css";
 
 const sans = localFont({ src: "../../fonts/inter.woff2", variable: "--font-sans", weight: "100 900", display: "swap" });
@@ -43,14 +43,14 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
       default: `${site.name} · ${titles[lang]}`,
       template: `%s · ${site.name}`,
     },
-    description: text.description,
+    description: text.metaDescription,
     applicationName: site.name,
-    alternates: { canonical: localize(lang, "/"), languages: languageAlternates("/") },
+    // No canonical here: every page names its own, so the sign-in pages and the 404 never claim to be the home page.
     openGraph: {
       type: "website",
       siteName: site.name,
       title: `${site.name} · ${text.tagline}`,
-      description: text.description,
+      description: text.metaDescription,
       url: localize(lang, "/"),
       locale: ogLocale[lang],
       alternateLocale: [ogLocale[lang === "en" ? "id" : "en"]],
@@ -59,7 +59,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
     twitter: {
       card: "summary_large_image",
       title: `${site.name} · ${text.tagline}`,
-      description: text.description,
+      description: text.metaDescription,
       images: shareImages(lang),
     },
     robots: { index: true, follow: true, googleBot: { "max-image-preview": "large" } },

@@ -5,7 +5,7 @@ import { WorkCard } from "@/components/WorkCard";
 import { WorkGrid } from "@/components/WorkGrid";
 import { servicesFor } from "@/content/services";
 import { site } from "@/content/site";
-import { conceptWorkFor } from "@/content/work";
+import { conceptWorkFor, primaryService, WORK_PICKS } from "@/content/work";
 import { getLang } from "@/lib/lang";
 import { pageMeta } from "@/lib/meta";
 
@@ -46,7 +46,7 @@ export default async function WorkPage() {
   const t = text[lang];
   const work = conceptWorkFor(lang);
   const filters = servicesFor(lang)
-    .map((service) => ({ slug: service.slug, label: service.shortName, count: work.filter((item) => item.services.includes(service.slug)).length }))
+    .map((service) => ({ slug: service.slug, label: service.shortName, count: work.filter((item) => primaryService(item) === service.slug).length }))
     .filter((filter) => filter.count > 0);
 
   return (
@@ -74,7 +74,10 @@ export default async function WorkPage() {
             filters={filters}
             cards={work.map((item) => ({
               slug: item.slug,
-              services: item.services,
+              // Filed under its main service, the same way the home page groups the demos.
+              services: [primaryService(item)],
+              // The main project and one of each kind come first; the rest waits behind "show all".
+              pick: Boolean(item.featured) || WORK_PICKS.includes(item.slug),
               node: <WorkCard item={item} detailed lead={item.featured} sizes="(min-width: 720px) 50vw, 100vw" />,
             }))}
           />

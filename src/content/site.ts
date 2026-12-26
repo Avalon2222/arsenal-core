@@ -77,6 +77,8 @@ export const siteText = {
   en: {
     tagline: site.tagline,
     description: site.description,
+    /** What search results show under the title: short enough not to be cut off. */
+    metaDescription: "Websites, AI chatbots, data dashboards and automations for every type of business and company. Published prices, fixed in writing, live in days.",
     base: site.base,
     languages: site.languages,
     deposit: site.terms.deposit,
@@ -88,6 +90,7 @@ export const siteText = {
   id: {
     tagline: "Teknologi digital yang benar-benar menghasilkan.",
     description: `${COMPANY_NAME} (${COMPANY_EXPANSION}) adalah studio dua orang yang membuat website, chatbot AI, dashboard data, dan otomasi untuk semua jenis bisnis dan perusahaan. Scope jelas, harga disepakati di awal, selesai dalam hitungan hari.`,
+    metaDescription: "Website, chatbot AI, dashboard data, dan otomasi untuk semua jenis bisnis dan perusahaan. Harga tertera, dikunci tertulis, tayang dalam hitungan hari.",
     base: "Indonesia",
     languages: "Bahasa Indonesia dan Inggris",
     deposit: "50% di awal, 50% saat launch",

@@ -17,13 +17,23 @@ export function WorkGrid({
   wide = false,
 }: {
   filters: Filter[];
-  cards: { slug: string; services: string[]; node: ReactNode }[];
+  /** `pick` marks the cards shown before "show all"; without any, every card is shown from the start. */
+  cards: { slug: string; services: string[]; pick?: boolean; node: ReactNode }[];
   /** Two large cards per row instead of three. */
   wide?: boolean;
 }) {
   const id = useLang() === "id";
   const [active, setActive] = useState("all");
-  const visible = cards.filter((card) => active === "all" || card.services.includes(active));
+  const [all, setAll] = useState(!cards.some((card) => card.pick));
+  // A long page of cards is hard to get through on a phone: the unfiltered list opens with the picks only.
+  const shown = (card: (typeof cards)[number]) => (active === "all" ? all || Boolean(card.pick) : card.services.includes(active));
+  const visible = cards.filter(shown);
+
+  // A link straight to a card (/work#work-takar) opens the full list when that card is not a pick.
+  useEffect(() => {
+    const target = window.location.hash.slice(1);
+    if (target && cards.some((card) => `work-${card.slug}` === target && !card.pick)) setAll(true);
+  }, [cards]);
 
   // When the search lands on a card that the current filter hides, show every card again.
   useEffect(() => {
@@ -31,7 +41,9 @@ export function WorkGrid({
       const id = (event as CustomEvent<{ id: string }>).detail?.id || "";
       if (!id.startsWith("work-")) return;
       const card = cards.find((item) => `work-${item.slug}` === id);
-      if (card && active !== "all" && !card.services.includes(active)) setActive("all");
+      if (!card) return;
+      if (active !== "all" && !card.services.includes(active)) setActive("all");
+      if (!card.pick) setAll(true);
     };
     window.addEventListener(REVEAL_EVENT, onReveal);
     return () => window.removeEventListener(REVEAL_EVENT, onReveal);
@@ -52,12 +64,21 @@ export function WorkGrid({
         {id ? `${visible.length} proyek ditampilkan` : `${visible.length} ${visible.length === 1 ? "project" : "projects"} shown`}
       </p>
       <div className={wide ? "work-grid two" : "work-grid"}>
-        {visible.map((card) => (
-          <div key={card.slug} style={{ display: "contents" }}>
+        {/* Every card stays in the page, for search engines and for links to a card; the rest is only kept out of sight. */}
+        {cards.map((card) => (
+          <div key={card.slug} style={{ display: shown(card) ? "contents" : "none" }}>
             {card.node}
           </div>
         ))}
       </div>
+      {active === "all" && !all ? (
+        <div className="work-more">
+          <button type="button" className="btn" onClick={() => setAll(true)}>
+            {id ? `Tampilkan semua ${cards.length} proyek` : `Show all ${cards.length} projects`}
+          </button>
+          <p>{id ? `${visible.length} dari ${cards.length} proyek ditampilkan. Pilih layanan di atas untuk menyaring.` : `${visible.length} of ${cards.length} projects shown. Pick a service above to filter.`}</p>
+        </div>
+      ) : null}
     </>
   );
 }

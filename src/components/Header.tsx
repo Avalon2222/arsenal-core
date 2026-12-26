@@ -97,6 +97,11 @@ export function Header() {
             ))}
           </nav>
           <SearchButton />
+          {whatsapp ? (
+            <a className="top-wa" href={whatsapp} target="_blank" rel="noopener" aria-label={t.whatsapp} title={t.whatsapp}>
+              <Icon name="whatsapp" />
+            </a>
+          ) : null}
           <LangSwitch className="top-lang" />
           <AccountNav variant="top" />
           <Link className="btn btn-primary btn-sm top-cta" href={to("/#contact")}>

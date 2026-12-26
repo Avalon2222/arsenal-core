@@ -817,6 +817,40 @@ img.avatar {
   height: 18px;
   color: var(--gold);
 }
+/* WhatsApp, one tap away on every page. Hidden where the bar is full: between the phone menu and a wide desktop. */
+.top-wa {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: var(--text);
+  transition: color 0.2s var(--ease), background 0.2s var(--ease);
+}
+.top-wa:hover {
+  color: var(--gold);
+  background: rgba(255, 255, 255, 0.06);
+}
+.top-wa .ic {
+  width: 21px;
+  height: 21px;
+}
+@media (min-width: 860px) and (max-width: 1279px) {
+  .top-wa {
+    display: none;
+  }
+}
+@media (max-width: 859px) {
+  .top-in {
+    gap: 6px;
+  }
+}
+@media (max-width: 359px) {
+  .brand-name {
+    display: none;
+  }
+}
 .menu-btn {
   display: grid;
   place-items: center;
@@ -907,6 +941,26 @@ img.avatar {
 }
 .sheet[hidden] {
   display: none;
+}
+/* The sheet ends where the screen ends, also while a phone shows its address bar, and on a short
+   screen it scrolls instead of squeezing the buttons at the bottom. */
+@supports (height: 100dvh) {
+  .sheet {
+    bottom: auto;
+    height: calc(100dvh - var(--header));
+  }
+}
+.sheet > * {
+  flex-shrink: 0;
+}
+@media (max-height: 700px) {
+  .sheet {
+    padding-top: 8px;
+  }
+  .sheet a.sheet-link {
+    padding: 12px 2px;
+    font-size: 24px;
+  }
 }
 @keyframes sheet-in {
   from {
@@ -1501,6 +1555,18 @@ a.shot:hover,
   font-size: 11px;
   opacity: 0.7;
 }
+.work-more {
+  margin-top: 28px;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+}
+.work-more p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}
 .work-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1856,6 +1922,38 @@ a.shot:hover,
 .pack-sub:hover {
   color: var(--gold);
 }
+/* the two quiet ways on from a package card: a brief, or a WhatsApp message that already names the package */
+.pack-subs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 18px;
+  margin-top: 12px;
+}
+.pack-subs .pack-sub {
+  margin-top: 0;
+}
+.pack-wa {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pack-wa .ic {
+  width: 15px;
+  height: 15px;
+}
+/* what the package saves against its services bought one by one */
+.pack-vs {
+  margin: 10px 0 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.pack-vs b {
+  color: var(--gold-bright);
+  font-weight: 600;
+  white-space: nowrap;
+}
 @media (min-width: 640px) and (max-width: 899px) {
   .packs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1977,6 +2075,12 @@ a.shot:hover,
   font-size: 13.5px;
   color: var(--muted);
 }
+.field-hint {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--dim);
+}
 .brief-hint {
   margin-top: 10px;
   font-size: 13.5px;
@@ -2081,6 +2185,20 @@ a.shot:hover,
 @media (min-width: 1080px) {
   .features {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/* A last row that is not full would leave empty cells: the last item takes what is left. */
+@media (min-width: 720px) and (max-width: 1079px) {
+  .features > .feature:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 1080px) {
+  .features > .feature:last-child:nth-child(3n + 1) {
+    grid-column: 1 / -1;
+  }
+  .features > .feature:last-child:nth-child(3n + 2) {
+    grid-column: span 2;
   }
 }
 .feature {
@@ -4638,12 +4756,17 @@ h3.is-found {
   font-size: 14px;
   color: var(--muted);
 }
+.auth-forgot {
+  font-size: 13px;
+}
+.auth-forgot a,
 .auth-alt a,
 .brief-privacy a {
   color: var(--text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.auth-forgot a:hover,
 .auth-alt a:hover {
   color: var(--gold);
 }

@@ -7,9 +7,12 @@ export const accountText = {
       title: "Sign in",
       h1: "Welcome",
       h1em: "back.",
-      lead: "Sign in to see the briefs you sent us, or to open the studio dashboard.",
+      lead: "Sign in to see the briefs you sent us and follow where they stand.",
       email: "Email",
       password: "Password",
+      forgot: "Forgot your password?",
+      forgotLink: "Ask for a reset on WhatsApp",
+      forgotMessage: "Hello ADFA STONES, I forgot the password of my adfastones.com account. The email of my account is: ",
       submit: "Sign in",
       busy: "Signing in...",
       deleted: "Your account and everything in it has been deleted.",
@@ -109,9 +112,12 @@ export const accountText = {
       title: "Masuk",
       h1: "Selamat",
       h1em: "datang kembali.",
-      lead: "Masuk untuk melihat brief yang Anda kirim, atau membuka dashboard studio.",
+      lead: "Masuk untuk melihat brief yang Anda kirim dan mengikuti statusnya.",
       email: "Email",
       password: "Kata sandi",
+      forgot: "Lupa kata sandi?",
+      forgotLink: "Minta reset lewat WhatsApp",
+      forgotMessage: "Halo ADFA STONES, saya lupa kata sandi akun adfastones.com saya. Email akun saya: ",
       submit: "Masuk",
       busy: "Sedang masuk...",
       deleted: "Akun Anda beserta semua isinya sudah dihapus.",
@@ -212,4 +218,18 @@ export function errorText(lang: Lang, code: string | undefined): string {
   if (!code) return "";
   const table = accountText[lang].errors as Record<string, string>;
   return table[code] || table.bad!;
+}
+
+/** What a field says when the browser refuses it, in the language of the page instead of the browser's own. */
+const validityText = {
+  en: { missing: "Please fill in this field.", tick: "Please tick this box to continue.", email: "Please write a full email address, such as name@example.com.", short: (n: number) => `Please use at least ${n} characters.`, other: "Please check this field." },
+  id: { missing: "Kolom ini wajib diisi.", tick: "Centang kotak ini untuk melanjutkan.", email: "Tulis alamat email yang lengkap, misalnya nama@contoh.com.", short: (n: number) => `Minimal ${n} karakter.`, other: "Periksa lagi isian ini." },
+} satisfies Record<Lang, unknown>;
+
+export function validityMessage(lang: Lang, field: { type: string; minLength: number; validity: ValidityState }): string {
+  const t = validityText[lang];
+  if (field.validity.valueMissing) return field.type === "checkbox" ? t.tick : t.missing;
+  if (field.validity.typeMismatch && field.type === "email") return t.email;
+  if (field.validity.tooShort) return t.short(field.minLength);
+  return t.other;
 }
