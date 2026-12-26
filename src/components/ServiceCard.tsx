@@ -3,6 +3,7 @@ import type { Service } from "@/content/services";
 import { formatIdr, pricingFor } from "@/content/pricing";
 import { localize } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
+import { CutTag, Was } from "./Deal";
 import { Icon } from "./Icon";
 
 export async function ServiceCard({ service, delay }: { service: Service; delay?: number }) {
@@ -34,6 +35,9 @@ export async function ServiceCard({ service, delay }: { service: Service; delay?
             </>
           ) : priced?.price ? (
             <>
+              <span className="svc-was deal-mini">
+                <Was amount={priced.price.regular} lang={lang} /> <CutTag price={priced.price} />
+              </span>
               {p.from.toLowerCase()} <b>{formatIdr(priced.price.launch, lang)}</b> {period}
             </>
           ) : null}

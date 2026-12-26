@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { BUNDLES, CARE, formatIdr, formatIdrShort, LAUNCH_CLIENTS, normalizeSelection, quote, readQuote, readSelection, REVISIONS, selectionFromParams, selectionLines, selectionTitle, selectionToParams, SINGLE, VIDEO } from "../src/content/pricing.ts";
+import { BUNDLES, CARE, CARE_YEAR_BY_MONTH, discountOf, formatIdr, formatIdrShort, LAUNCH_CLIENTS, normalizeSelection, quote, readQuote, readSelection, REVISIONS, selectionFromParams, selectionLines, selectionTitle, selectionToParams, SINGLE, topPercent, VIDEO } from "../src/content/pricing.ts";
 import { alwaysIncluded, carePlans, projectServices, servicesFor, videoService } from "../src/content/services.ts";
 import { alwaysIncludedId } from "../src/content/services.id.ts";
 import { builderData } from "../src/lib/builder.ts";
@@ -110,4 +111,26 @@ test("the builder gets every choice in both languages", () => {
       assert.ok(item.features.length >= 3, `${lang} ${item.id}`);
     }
   }
+});
+
+test("a discount shows the real saving and never rounds the percentage up", () => {
+  assert.deepEqual(BUNDLES.map((bundle) => discountOf(bundle.price)), [
+    { percent: 78, saved: 3_700_001 },
+    { percent: 74, saved: 8_900_001 },
+    { percent: 74, saved: 14_900_001 },
+  ]);
+  for (const price of [...Object.values(SINGLE), ...BUNDLES.map((bundle) => bundle.price), VIDEO.one, VIDEO.monthly]) {
+    const cut = discountOf(price)!;
+    assert.equal(cut.saved, price.regular - price.launch);
+    assert.ok(cut.percent <= (cut.saved / price.regular) * 100);
+  }
+  assert.deepEqual(discountOf({ regular: CARE_YEAR_BY_MONTH, launch: CARE.yearly.price }), { percent: 30, saved: 1_099_989 });
+  assert.equal(discountOf({ regular: 299_999, launch: 299_999 }), null);
+  assert.equal(topPercent(BUNDLES.map((bundle) => bundle.price)), 78);
+  assert.equal(topPercent([]), 0);
+});
+
+test("nothing on the site claims what other clients chose", () => {
+  const files = readdirSync("src", { recursive: true, encoding: "utf8" }).filter((file) => /\.tsx?$/.test(file) && !file.includes("admin"));
+  for (const file of files) assert.doesNotMatch(readFileSync(`src/${file}`, "utf8"), /most chosen|most popular|paling dipilih|paling populer/i, file);
 });

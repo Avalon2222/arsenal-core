@@ -4,7 +4,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect } from "react";
 
 /**
- * Fades sections in as they scroll into view. Elements opt in with className="reveal".
+ * Fades sections in as they scroll into view. Elements opt in with className="reveal";
+ * discounts (.deal and .deal-mini) use the same signal to draw their stroke and seal.
  * The "js" class is set by an inline script in the layout, so without JavaScript
  * everything is simply visible.
  */
@@ -18,7 +19,7 @@ export function Reveal() {
   }, []);
 
   useEffect(() => {
-    const targets = Array.from(document.querySelectorAll<HTMLElement>(".reveal:not(.in)"));
+    const targets = Array.from(document.querySelectorAll<HTMLElement>(":is(.reveal, .deal, .deal-mini):not(.in)"));
     if (!("IntersectionObserver" in window)) {
       targets.forEach((element) => element.classList.add("in"));
       return;

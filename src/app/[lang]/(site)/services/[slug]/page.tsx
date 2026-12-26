@@ -3,6 +3,7 @@ import { Link } from "@/components/Link";
 import { notFound } from "next/navigation";
 import { ChatLauncher } from "@/components/ChatLauncher";
 import { CtaBand } from "@/components/CtaBand";
+import { CutTag, Was } from "@/components/Deal";
 import { FaqList, FaqSchema } from "@/components/Faq";
 import { Icon } from "@/components/Icon";
 import { PageHero } from "@/components/PageHero";
@@ -11,7 +12,7 @@ import { SectionHead } from "@/components/SectionHead";
 import { ServiceCard } from "@/components/ServiceCard";
 import { Steps } from "@/components/Steps";
 import { WorkCard } from "@/components/WorkCard";
-import { BUNDLES, formatIdr, pricingFor } from "@/content/pricing";
+import { BUNDLES, discountOf, formatIdr, pricingFor } from "@/content/pricing";
 import { getServiceFor, services, servicesFor } from "@/content/services";
 import { site } from "@/content/site";
 import { relatedWork } from "@/content/work";
@@ -238,7 +239,14 @@ export default async function ServicePage({ params }: Props) {
         <dl className="meta-row reveal" data-delay="4">
           <div>
             <dt>{t.pricing}</dt>
-            <dd>{priceLine}</dd>
+            <dd>
+              {base?.price && discountOf(base.price) ? (
+                <span className="meta-was deal-mini">
+                  <Was amount={base.price.regular} lang={lang} /> <CutTag price={base.price} />
+                </span>
+              ) : null}
+              {priceLine}
+            </dd>
           </div>
           <div>
             <dt>{monthly ? t.commitment : t.delivery}</dt>
@@ -355,8 +363,9 @@ export default async function ServicePage({ params }: Props) {
                       {bundles.map((bundle) => (
                         <li key={bundle.id}>
                           <Link href={to(`/pricing#bundle-${bundle.id}`)}>{p.bundles[bundle.id].name}</Link>
-                          <span>
-                            <s>{formatIdr(bundle.price.regular, lang)}</s> {formatIdr(bundle.price.launch, lang)}
+                          <span className="deal-mini">
+                            <Was amount={bundle.price.regular} lang={lang} /> <CutTag price={bundle.price} />
+                            <strong>{formatIdr(bundle.price.launch, lang)}</strong>
                           </span>
                         </li>
                       ))}

@@ -70,11 +70,11 @@ export function openAssistant(question?: string) {
   window.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: { question } }));
 }
 
-/* ---------- a very small Markdown renderer: paragraphs, lists, bold and links ---------- */
+/* ---------- a very small Markdown renderer: paragraphs, lists, bold, strikethrough and links ---------- */
 
 function renderInline(text: string, onNavigate: () => void, lang: Lang): ReactNode[] {
   const nodes: ReactNode[] = [];
-  const pattern = /\*\*\[([^\]]+)\]\(([^)\s]+)\)\*\*|\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*/g;
+  const pattern = /\*\*\[([^\]]+)\]\(([^)\s]+)\)\*\*|\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|~~([^~]+)~~/g;
   let last = 0;
   let key = 0;
   const link = (label: string, href: string, bold: boolean) => {
@@ -100,6 +100,7 @@ function renderInline(text: string, onNavigate: () => void, lang: Lang): ReactNo
     if (match[1] && match[2]) nodes.push(link(match[1], match[2], true));
     else if (match[3] && match[4]) nodes.push(link(match[3], match[4], false));
     else if (match[5]) nodes.push(<strong key={key++}>{match[5]}</strong>);
+    else if (match[6]) nodes.push(<s key={key++}>{match[6]}</s>);
     last = match.index + match[0].length;
   }
   if (last < text.length) nodes.push(text.slice(last));

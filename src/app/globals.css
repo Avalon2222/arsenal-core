@@ -1301,8 +1301,12 @@ img.avatar {
   color: var(--dim);
 }
 .svc-meta b {
-  font-weight: 500;
-  color: var(--text);
+  font-family: var(--sans);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold-bright);
 }
 .svc-meta .go {
   display: grid;
@@ -1828,35 +1832,13 @@ a.shot:hover,
 .pack-price b {
   display: block;
   margin-top: 4px;
-  font-family: var(--serif);
-  font-size: clamp(2rem, 3.2vw, 2.35rem);
-  font-weight: 400;
-  line-height: 1.1;
+  font-family: var(--sans);
+  font-size: 2rem;
+  font-weight: 750;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-}
-.pack-was {
-  display: block;
-  margin-top: 6px;
-  font-size: 14px;
-  color: var(--dim);
-  text-decoration-color: rgba(255, 255, 255, 0.45);
-}
-.pack-was + b {
-  margin-top: 2px;
-}
-.pack-launch {
-  display: inline-block;
-  margin-top: 8px;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: var(--gold-soft);
-  font-family: var(--mono);
-  font-size: 10.5px;
-  font-style: normal;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--gold);
 }
 .pack-free {
   color: var(--gold);
@@ -1894,11 +1876,13 @@ a.shot:hover,
 .packs-4 .pack {
   padding: 24px 20px 20px;
 }
+@media (min-width: 640px) {
+  .packs-4 .pack-for {
+    min-height: 4.35em;
+  }
+}
 .packs-4 .pack h3 {
   font-size: 1.35rem;
-}
-.packs-4 .pack-price b {
-  font-size: clamp(1.6rem, 2vw, 1.85rem);
 }
 .pack-single .pack-tier {
   display: flex;
@@ -1947,11 +1931,12 @@ a.shot:hover,
 }
 .in-bundles ul {
   display: grid;
-  gap: 8px;
+  gap: 14px;
   margin-top: 12px;
 }
 .in-bundles li {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
   font-size: 14.5px;
@@ -1966,11 +1951,6 @@ a.shot:hover,
 .in-bundles li span {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-}
-.in-bundles li s {
-  margin-right: 6px;
-  font-size: 13px;
-  color: var(--dim);
 }
 .in-bundles + .upgrades-note {
   margin-bottom: 18px;
@@ -2008,6 +1988,8 @@ a.shot:hover,
   text-underline-offset: 3px;
 }
 .pack-price b span {
+  font-weight: 400;
+  letter-spacing: 0;
   font-family: var(--sans);
   font-size: 14px;
   color: var(--muted);
