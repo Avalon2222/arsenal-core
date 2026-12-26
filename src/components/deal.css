@@ -101,6 +101,7 @@
   line-height: 1.4;
   text-transform: uppercase;
   color: var(--dim);
+  text-wrap: balance;
 }
 .deal .was {
   margin-top: 5px;

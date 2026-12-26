@@ -16,7 +16,10 @@ export function RollPrice({ from, to, currency, lang }: { from: number; to: numb
 
   useEffect(() => {
     const element = ref.current;
-    if (!element || played.current || !("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!element) return;
+    // The count writes into the element itself, so the figure for this currency is put back here, after React has rendered.
+    element.textContent = formatMoney(to, currency, lang);
+    if (played.current || !("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let frame = 0;
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -41,7 +44,6 @@ export function RollPrice({ from, to, currency, lang }: { from: number; to: numb
     return () => {
       observer.disconnect();
       cancelAnimationFrame(frame);
-      element.textContent = formatMoney(to, currency, lang);
     };
   }, [from, to, currency, lang]);
 
