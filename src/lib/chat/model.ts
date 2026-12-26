@@ -10,6 +10,8 @@ type ModelChoice = { id: string; extra?: Record<string, unknown> };
 const DEFAULT_MODELS: ModelChoice[] = [
   { id: "openai/gpt-oss-120b", extra: { reasoning_effort: "low" } },
   { id: "qwen/qwen3.8-27b", extra: { reasoning_effort: "none" } },
+  { id: "llama-3.3-70b-versatile" },
+  { id: "minimaxai/minimax-m2.7" },
   { id: "openai/gpt-oss-20b", extra: { reasoning_effort: "low" } },
 ];
 

@@ -5,6 +5,7 @@ import type { ChatMessage } from "../chat/model.ts";
 import type { Lang } from "../i18n.ts";
 import type { WaEvent } from "./events.ts";
 import { HANDOVER, toWhatsApp } from "./format.ts";
+import { focusFor } from "../chat/knowledge.ts";
 import { whatsappPrompt } from "./prompt.ts";
 import { sendText, whatsappConfig } from "./send.ts";
 import { botActive, botEnabled, chatById, chatMessages, claimAnswer, recentBotReplies, saveInbound, saveOutbound, saveSent, saveStatus, setNeedsHuman, windowOpen } from "./store.ts";
@@ -67,13 +68,13 @@ export async function compose(history: WaMessage[], name = "", key = process.env
       role: message.author === "customer" ? "user" : "assistant",
       content: `${message.kind === "text" ? "" : `[${message.kind}] `}${message.body}`.slice(0, 1000) || "[file]",
     }));
-    const result = await askModel(key, [{ role: "system", content: whatsappPrompt({ name, first }) }, ...turns]);
+    const result = await askModel(key, [{ role: "system", content: whatsappPrompt({ name, first, focus: focusFor(said) }) }, ...turns]);
     console.info("[whatsapp]", JSON.stringify({ model: result.model || null, attempts: result.attempts }));
     const text = result.reply ? toWhatsApp(result.reply, detectLang(result.reply)) : "";
     if (text) return { text: intro(text), handover: hasFile || result.reply!.includes(HANDOVER), mode: "ai" };
   }
 
-  const quick = quickAnswer(question, said.slice(0, -open.length));
+  const quick = quickAnswer(question, said.slice(0, -open.length), undefined, { onWhatsapp: true });
   if (quick.topic === "greeting" || quick.topic === "identity") return { text: `${words.intro[lang]} ${words.greeting[lang]}`, handover: hasFile, mode: "quick" };
   if (quick.topic === "unknown" || quick.topic === "contact") return { text: intro(words.person[lang]), handover: true, mode: "quick" };
   return { text: intro(toWhatsApp(quick.reply, quick.lang)), handover: hasFile, mode: "quick" };
