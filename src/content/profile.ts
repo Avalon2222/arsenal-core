@@ -292,7 +292,7 @@ const en: ProfileText = {
   site: [
     "The concept projects are written in TypeScript, most of them with Next.js and the rest with React. Scroll-driven scenes use three.js or WebGL, and the AI features use language, vision and speech models served by Groq.[^work]",
     "The studio's own website was designed and built in-house and is hosted on Vercel. It is available in English and Indonesian, and it sets no advertising pixels, analytics or tracking cookies.[^home][^privacy]",
-    "The website has a built-in assistant, the Quartermaster, which answers questions about the services using an AI model run by Groq. Conversations are not saved. Project briefs are sent from the visitor's browser through Web3Forms to the studio's inboxes.[^privacy]",
+    "The website has a built-in assistant, the Quartermaster, which answers questions about the services using an AI model run by Groq. Conversations are kept for 90 days and then deleted. Project briefs are sent from the visitor's browser through Web3Forms to the studio's inboxes.[^privacy]",
     "The privacy policy refers to Indonesia's Personal Data Protection Law (Law No. 27 of 2022), under which visitors can ask to see, correct or delete their data.[^privacy][^pdp]",
   ],
   founders: {
@@ -457,7 +457,7 @@ const id: ProfileText = {
   site: [
     "Proyek-proyek konsep ditulis dengan TypeScript, sebagian besar memakai Next.js dan sisanya React. Adegan yang bergerak mengikuti scroll memakai three.js atau WebGL, sedangkan fitur AI memakai model bahasa, visual, dan suara yang dijalankan Groq.[^work]",
     "Situs studio sendiri didesain dan dibangun secara mandiri, dengan hosting di Vercel. Situs ini tersedia dalam Bahasa Indonesia dan Inggris, tanpa pixel iklan, analytics, maupun cookie pelacak.[^home][^privacy]",
-    "Situs memiliki asisten bawaan bernama Quartermaster yang menjawab pertanyaan seputar layanan dengan model AI yang dijalankan Groq. Percakapannya tidak disimpan. Brief proyek dikirim dari browser pengunjung lewat Web3Forms ke inbox studio.[^privacy]",
+    "Situs memiliki asisten bawaan bernama Quartermaster yang menjawab pertanyaan seputar layanan dengan model AI yang dijalankan Groq. Percakapannya disimpan 90 hari lalu dihapus. Brief proyek dikirim dari browser pengunjung lewat Web3Forms ke inbox studio.[^privacy]",
     "Kebijakan privasinya merujuk pada Undang-Undang Pelindungan Data Pribadi (UU No. 27 Tahun 2022), yang memberi pengunjung hak untuk melihat, memperbaiki, atau menghapus datanya.[^privacy][^pdp]",
   ],
   founders: {

@@ -1,4 +1,4 @@
-import { briefCounts, briefsForEmail } from "@/lib/analytics/queries";
+import { briefCounts, briefsForUser } from "@/lib/analytics/queries";
 import { recordChat, visitorFrom } from "@/lib/analytics/record";
 import { currentUser } from "@/lib/auth/current";
 import { quickAnswer } from "@/lib/chat/answer";
@@ -40,7 +40,7 @@ function log(request: Request, payload: { conversation?: unknown; lang?: unknown
 }
 /** What the assistant may know about the signed-in person: who they are and where their briefs stand. */
 async function personFor(user: NonNullable<Awaited<ReturnType<typeof currentUser>>>): Promise<Person> {
-  const briefs = user.role === "admin" ? [] : await briefsForEmail(user.email).catch(() => []);
+  const briefs = user.role === "admin" ? [] : await briefsForUser(user.id).catch(() => []);
   const newBriefs = user.role === "admin" ? await briefCounts().then((counts) => counts.new).catch(() => 0) : undefined;
   return {
     name: user.name,

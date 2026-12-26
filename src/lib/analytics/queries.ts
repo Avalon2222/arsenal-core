@@ -233,10 +233,20 @@ export async function deleteBrief(id: number): Promise<void> {
   await sql(`delete from briefs where id = $1`, [id]);
 }
 
-/** Briefs a signed-in visitor sent with their own email address. */
-export async function briefsForEmail(email: string): Promise<Brief[]> {
-  const rows = await sql(`select * from briefs where lower(reach) = lower($1) order by at desc limit 20`, [email]);
+/** The briefs that belong to an account. An email address alone is no proof: sign-up does not verify it. */
+export async function briefsForUser(userId: number): Promise<Brief[]> {
+  const rows = await sql(`select * from briefs where user_id = $1 order by at desc limit 20`, [userId]);
   return rows.map(toBrief);
+}
+
+/**
+ * Links briefs sent just before someone signed in. Both must match: the email address in the
+ * brief, and today's visitor code of the browser that sent it. Whoever only knows another
+ * person's address never gets to see that person's briefs.
+ */
+export async function claimBriefs(user: { id: number; email: string }, visitorId: string | undefined): Promise<void> {
+  if (!visitorId) return;
+  await sql(`update briefs set user_id = $1 where user_id is null and lower(reach) = lower($2) and visitor = $3`, [user.id, user.email, visitorId]);
 }
 
 /* ---------- chat ---------- */
@@ -263,11 +273,4 @@ export async function conversationTurns(id: string): Promise<ChatTurn[]> {
 export async function recentQuestions(range: Range, limit = 8): Promise<{ at: string; question: string; lang: string }[]> {
   const rows = await sql(`select at, question, lang from chat_messages ${where} order by at desc limit $3`, [range.from.toISOString(), range.to.toISOString(), limit]);
   return rows.map((row) => ({ at: new Date(row.at as string).toISOString(), question: s(row.question), lang: s(row.lang) }));
-}
-
-/** Removes statistics older than the retention window. Briefs and accounts are kept. */
-export async function pruneOld(days = 400): Promise<void> {
-  await sql(`delete from pageviews where at < now() - make_interval(days => $1)`, [days]);
-  await sql(`delete from events where at < now() - make_interval(days => $1)`, [days]);
-  await sql(`delete from chat_messages where at < now() - make_interval(days => $1)`, [90]);
 }

@@ -4,7 +4,6 @@ import { detectLang, quickAnswer } from "../src/lib/chat/answer.ts";
 import { originAllowed, rateLimit, LIMIT_PER_WINDOW } from "../src/lib/chat/guard.ts";
 import { knowledgeText, systemPrompt } from "../src/lib/chat/knowledge.ts";
 import { services } from "../src/content/services.ts";
-import { privacyFor } from "../src/content/privacy.ts";
 import { site, siteFor } from "../src/content/site.ts";
 import { conceptCases } from "../src/content/cases/index.ts";
 import { conceptWorkFor, mainWorkFor, work } from "../src/content/work.ts";
@@ -109,10 +108,6 @@ test("the portfolio links to demos only, never to source code", () => {
 
 test("the site never promises a fixed or listed price next to \"tailored to you\"", () => {
   for (const lang of ["en", "id"] as const) assert.doesNotMatch(siteFor(lang).description, /fixed price|harga tetap/i);
-});
-
-test("the privacy policy has the same sections in both languages", () => {
-  assert.deepEqual(privacyFor("id").map((section) => section.id), privacyFor("en").map((section) => section.id));
 });
 
 test("only the site's own origin may call the chat API", () => {

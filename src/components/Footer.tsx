@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LEGAL_PAGES, legalDoc } from "@/content/legal";
 import { servicesFor } from "@/content/services";
 import { contactChannels, site, siteFor } from "@/content/site";
 import { localize } from "@/lib/i18n";
@@ -6,6 +7,7 @@ import { getLang } from "@/lib/lang";
 import { AccountLink } from "./AccountLink";
 import { Monogram } from "./Monogram";
 import { SocialLinks } from "./SocialLinks";
+import "./legal/legal.css";
 
 const text = {
   en: {
@@ -18,7 +20,7 @@ const text = {
     about: "About",
     profile: "Studio profile",
     contact: "Contact",
-    privacy: "Privacy policy",
+    legal: "Legal",
     touch: "Get in touch",
     brief: "Send a project brief",
     based: "Based in",
@@ -35,7 +37,7 @@ const text = {
     about: "Tentang",
     profile: "Profil studio",
     contact: "Kontak",
-    privacy: "Kebijakan privasi",
+    legal: "Legal",
     touch: "Hubungi kami",
     brief: "Kirim brief proyek",
     based: "Berbasis di",
@@ -90,9 +92,6 @@ export async function Footer() {
                 <Link href={to("/#contact")}>{t.contact}</Link>
               </li>
               <li>
-                <Link href={to("/privacy")}>{t.privacy}</Link>
-              </li>
-              <li>
                 <AccountLink />
               </li>
             </ul>
@@ -118,6 +117,15 @@ export async function Footer() {
           </div>
         </div>
         <div className="foot-base">
+          <nav aria-label={t.legal}>
+            <ul className="foot-legal">
+              {LEGAL_PAGES.map((page) => (
+                <li key={page.key}>
+                  <Link href={to(page.path)}>{legalDoc(page.key, lang).title}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
           <p>
             © {new Date().getFullYear()} {site.name}. {t.rights}
           </p>

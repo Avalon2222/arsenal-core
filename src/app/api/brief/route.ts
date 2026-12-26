@@ -1,6 +1,8 @@
 import { recordBrief, visitorFrom } from "@/lib/analytics/record";
 import { readBrief } from "@/lib/brief";
 import { BRIEFS_PER_WINDOW, briefAllowed } from "@/lib/brief";
+import { LEGAL_VERSION } from "@/content/legal";
+import { currentUser } from "@/lib/auth/current";
 import { originAllowed } from "@/lib/chat/guard";
 import { hasDatabase } from "@/lib/db";
 
@@ -21,7 +23,7 @@ export async function POST(request: Request) {
   if (!hasDatabase()) return json(503, { error: "unavailable" });
   const ip = (request.headers.get("x-forwarded-for") || "").split(",")[0]!.trim() || "anon";
 
-  let payload: { id?: unknown; brief?: unknown; delivered?: unknown; path?: unknown };
+  let payload: { id?: unknown; brief?: unknown; delivered?: unknown; path?: unknown; consent?: unknown };
   try {
     const raw = await request.text();
     if (raw.length > 12_000) throw new Error("too large");
@@ -38,7 +40,11 @@ export async function POST(request: Request) {
 
   try {
     const visitor = await visitorFrom(request.headers);
-    const stored = await recordBrief(visitor, id, brief, delivered, typeof payload.path === "string" ? payload.path : "/");
+    const user = await currentUser();
+    const stored = await recordBrief(visitor, id, brief, delivered, typeof payload.path === "string" ? payload.path : "/", {
+      userId: user?.role === "member" ? user.id : null,
+      consent: payload.consent === true ? LEGAL_VERSION : null,
+    });
     return json(200, { ok: true, id: stored });
   } catch (error) {
     console.error("[brief]", error instanceof Error ? error.message : error);

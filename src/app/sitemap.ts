@@ -1,11 +1,13 @@
 import type { MetadataRoute } from "next";
+import { LEGAL_PAGES } from "@/content/legal";
 import { services } from "@/content/services";
 import { site } from "@/content/site";
 import { localize } from "@/lib/i18n";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = ["/", "/work", "/pricing", "/profile", "/privacy", ...services.map((service) => `/services/${service.slug}`)];
-  const priority = (path: string) => (path === "/" ? 1 : path === "/privacy" ? 0.3 : path.startsWith("/services/") ? 0.9 : 0.8);
+  const legal = LEGAL_PAGES.map((page) => page.path);
+  const pages = ["/", "/work", "/pricing", "/profile", ...legal, ...services.map((service) => `/services/${service.slug}`)];
+  const priority = (path: string) => (path === "/" ? 1 : legal.includes(path) ? 0.3 : path.startsWith("/services/") ? 0.9 : 0.8);
   const entry = (path: string, lang: "en" | "id") => ({
     url: `${site.url}${localize(lang, path) === "/" ? "" : localize(lang, path)}`,
     changeFrequency: "monthly" as const,

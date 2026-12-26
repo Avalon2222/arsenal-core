@@ -1,4 +1,6 @@
+import { after } from "next/server";
 import { isEventName, recordEvent, recordLeave, recordView, visitorFrom } from "@/lib/analytics/record";
+import { pruneSometimes } from "@/lib/analytics/retention";
 import { utmOf } from "@/lib/analytics/visitor";
 import { currentUser } from "@/lib/auth/current";
 import { originAllowed, rateLimit } from "@/lib/chat/guard";
@@ -58,6 +60,8 @@ export async function POST(request: Request) {
     if (me?.role === "admin") return ok();
 
     if (payload.type === "view") {
+      // Ordinary visits also keep the retention promises of the privacy policy, after the answer is sent.
+      after(() => pruneSometimes().catch((error) => console.error("[retention]", error instanceof Error ? error.message : error)));
       const width = typeof payload.width === "number" ? payload.width : undefined;
       await recordView(visitor, id, {
         path,
