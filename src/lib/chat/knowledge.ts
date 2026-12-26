@@ -17,8 +17,9 @@ export function knowledgeText(): string {
       })
       .join("\n");
     const upgrades = service.upgrades.length ? `\n  Upgrades, priced in the blueprint: ${service.upgrades.join("; ")}.` : "";
-    // The first three questions of each service; the rest is on the page the assistant links.
-    const faqs = service.faqs.slice(0, 3).map((faq) => `  Q: ${faq.q} A: ${faq.a}`).join("\n");
+    // The first questions of each service; the rest is on the page the assistant links. The one about
+    // filming repeats an upgrade, so videos need only two.
+    const faqs = service.faqs.slice(0, service.billing === "unit" ? 2 : 3).map((faq) => `  Q: ${faq.q} A: ${faq.a}`).join("\n");
     return `${service.name} (page: /services/${service.slug})\n  ${service.summary}\n  What you get: ${service.deliverables.map((d) => d.title).join("; ")}.\n${packs}${upgrades}\n${faqs}`;
   });
 
@@ -32,7 +33,7 @@ export function knowledgeText(): string {
 
   return [
     `COMPANY\n${site.name}: ${site.description} Based in ${site.base}, working remotely in ${site.languages}. Founded ${site.founded}.`,
-    `PRICES (published; "start from" prices cover the base scope; the crossed-out regular price applies after the first ${LAUNCH_CLIENTS} clients; the blueprint fixes the final price in writing)\nPackages, one-time:\n${bundles}\nSingle services, start from: ${singles}.\nPromo videos: one video ${formatIdr(VIDEO.one.regular, "en")} → ${formatIdr(VIDEO.one.launch, "en")}; ${VIDEO.monthly.videos} videos a month ${formatIdr(VIDEO.monthly.regular, "en")} → ${formatIdr(VIDEO.monthly.launch, "en")} per month. Add-on to any package or alone.\nCare after launch, never required, first month free for everyone, nothing charged automatically: pay as you go IDR 0 (changes from ${formatIdr(CARE.payg.perChange, "en")} each); monthly ${formatIdr(CARE.monthly.price, "en")} per month, cancel any time; yearly ${formatIdr(CARE.yearly.price, "en")} once, domain and hosting included.\nRevisions: ${REVISIONS.included} rounds included and guaranteed, extra round ${formatIdr(REVISIONS.extra, "en")}. Errors in the studio's work fixed free for ${FIX_DAYS} days after launch. Domain, hosting, WhatsApp fees and AI usage are paid by the client at cost.\nPackage builder with a live total: /build. All prices: /pricing.`,
+    `PRICES (published; "start from" prices cover the base scope; the crossed-out regular price applies after the first ${LAUNCH_CLIENTS} clients; the blueprint fixes the final price in writing)\nPackages, one-time:\n${bundles}\nSingle services, start from: ${singles}.\nAI promo videos: one video ${formatIdr(VIDEO.one.regular, "en")} → ${formatIdr(VIDEO.one.launch, "en")}; ${VIDEO.monthly.videos} videos a month ${formatIdr(VIDEO.monthly.regular, "en")} → ${formatIdr(VIDEO.monthly.launch, "en")} per month. Add-on to any package or alone.\nCare after launch, never required, first month free for everyone, nothing charged automatically: pay as you go IDR 0 (changes from ${formatIdr(CARE.payg.perChange, "en")} each); monthly ${formatIdr(CARE.monthly.price, "en")} per month, cancel any time; yearly ${formatIdr(CARE.yearly.price, "en")} once, domain and hosting included.\nRevisions: ${REVISIONS.included} rounds included and guaranteed, extra round ${formatIdr(REVISIONS.extra, "en")}. Errors in the studio's work fixed free for ${FIX_DAYS} days after launch. Domain, hosting, WhatsApp fees and AI usage are paid by the client at cost.\nPackage builder with a live total: /build. All prices: /pricing.`,
     `SERVICES\n${serviceBlocks.join("\n\n")}`,
     `EVERY PROJECT INCLUDES\n${alwaysIncluded.map((item) => `- ${item.title}: ${item.text}`).join("\n")}`,
     `PROCESS\n${processSteps.map((step) => `${step.step}. ${step.title} (${step.when}): ${step.text}`).join("\n")}`,

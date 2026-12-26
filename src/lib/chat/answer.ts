@@ -199,8 +199,8 @@ function allPricing(lang: Lang): string {
   const bundles = BUNDLES.map((bundle) => `- **${t.bundles[bundle.id].name}** (${t.bundles[bundle.id].tagline.replace(/\.$/, "")}): ~~${money(bundle.price.regular, lang)}~~ **${money(bundle.price.launch, lang)}**`).join("\n");
   const singles = (Object.keys(SINGLE) as SingleId[]).map((id) => `${t.single[id]} ${money(SINGLE[id].launch, lang)}`).join(", ");
   return lang === "id"
-    ? `Tiga paket, sekali bayar:\n\n${bundles}\n\nLayanan satuan mulai dari: ${singles}. Video promosi mulai ${money(VIDEO.one.launch, lang)} per video. Perawatan tidak wajib: bulan pertama gratis, lalu ${money(CARE.payg.perChange, lang)} per perubahan, ${money(CARE.monthly.price, lang)} per bulan, atau ${money(CARE.yearly.price, lang)} setahun. ${priceNote(lang)} [Semua harga](/pricing).`
-    : `Three packages, paid once:\n\n${bundles}\n\nSingle services start from: ${singles}. Promo videos from ${money(VIDEO.one.launch, lang)} per video. Care is optional: the first month is free, then ${money(CARE.payg.perChange, lang)} per change, ${money(CARE.monthly.price, lang)} per month or ${money(CARE.yearly.price, lang)} a year. ${priceNote(lang)} [All prices](/pricing).`;
+    ? `Tiga paket, sekali bayar:\n\n${bundles}\n\nLayanan satuan mulai dari: ${singles}. Video promosi AI mulai ${money(VIDEO.one.launch, lang)} per video. Perawatan tidak wajib: bulan pertama gratis, lalu ${money(CARE.payg.perChange, lang)} per perubahan, ${money(CARE.monthly.price, lang)} per bulan, atau ${money(CARE.yearly.price, lang)} setahun. ${priceNote(lang)} [Semua harga](/pricing).`
+    : `Three packages, paid once:\n\n${bundles}\n\nSingle services start from: ${singles}. AI promo videos from ${money(VIDEO.one.launch, lang)} per video. Care is optional: the first month is free, then ${money(CARE.payg.perChange, lang)} per change, ${money(CARE.monthly.price, lang)} per month or ${money(CARE.yearly.price, lang)} a year. ${priceNote(lang)} [All prices](/pricing).`;
 }
 
 function allTimelines(lang: Lang): string {

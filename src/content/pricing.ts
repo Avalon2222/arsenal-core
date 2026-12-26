@@ -43,7 +43,7 @@ export function getBundle(id: string): Bundle | undefined {
 export const VIDEO_IDS = ["none", "one", "monthly"] as const;
 export type VideoId = (typeof VIDEO_IDS)[number];
 
-/** Promo videos for Reels and TikTok: one at a time, or three every month. */
+/** AI promo videos for Reels and TikTok: one at a time, or three every month. */
 export const VIDEO = {
   one: { regular: 500_000, launch: 299_999 },
   monthly: { regular: 1_250_000, launch: 799_999, videos: 3 },
@@ -276,10 +276,10 @@ const en: PricingText = {
     pillar: { name: "Pillar", tagline: "Foundation plus an AI chatbot.", bestFor: "Everything in Foundation, plus an assistant that answers your customers while you sleep." },
     keystone: { name: "Keystone", tagline: "Everything, website to automation.", bestFor: "The stone that locks it all together: Pillar plus the routine work done by itself." },
   },
-  bundleIncludes: [`${REVISIONS.included} revision rounds, guaranteed`, `${FIX_DAYS} days of free fixes after launch`, "First month of care free", "Promo videos as an optional add-on"],
-  videoAddOn: "Add promo videos to any package",
+  bundleIncludes: [`${REVISIONS.included} revision rounds, guaranteed`, `${FIX_DAYS} days of free fixes after launch`, "First month of care free", "AI promo videos as an optional add-on"],
+  videoAddOn: "Add AI promo videos to any package",
   single: { websites: "Website", "data-dashboards": "Dashboard", "ai-chatbots": "AI chatbot", automation: "Automation" },
-  video: { one: { name: "One video", meta: "3–5 working days" }, monthly: { name: `${VIDEO.monthly.videos} videos a month`, meta: "One video every ten days or so" } },
+  video: { one: { name: "One AI video", meta: "3–5 working days" }, monthly: { name: `${VIDEO.monthly.videos} AI videos a month`, meta: "One video every ten days or so" } },
   videoNone: "No videos",
   care: {
     payg: { name: "Pay as you go", meta: "No subscription" },
@@ -294,7 +294,7 @@ const en: PricingText = {
   summary: {
     pack: "Package",
     services: "Services",
-    video: "Videos",
+    video: "AI videos",
     care: "After launch",
     estimate: "Estimate",
     onceTotal: "One-time total",
@@ -328,10 +328,10 @@ const id: PricingText = {
     pillar: { name: "Pillar", tagline: "Foundation plus chatbot AI.", bestFor: "Semua isi Foundation, plus asisten yang menjawab pelanggan Anda saat Anda tidur." },
     keystone: { name: "Keystone", tagline: "Semuanya, sampai otomasi.", bestFor: "Batu yang mengunci semuanya: Pillar plus pekerjaan rutin yang berjalan sendiri." },
   },
-  bundleIncludes: [`${REVISIONS.included} putaran revisi, dijamin`, `Perbaikan gratis ${FIX_DAYS} hari setelah launch`, "Perawatan bulan pertama gratis", "Video promosi sebagai tambahan opsional"],
-  videoAddOn: "Tambahkan video promosi ke paket mana pun",
+  bundleIncludes: [`${REVISIONS.included} putaran revisi, dijamin`, `Perbaikan gratis ${FIX_DAYS} hari setelah launch`, "Perawatan bulan pertama gratis", "Video promosi AI sebagai tambahan opsional"],
+  videoAddOn: "Tambahkan video promosi AI ke paket mana pun",
   single: { websites: "Website", "data-dashboards": "Dashboard", "ai-chatbots": "Chatbot AI", automation: "Otomasi" },
-  video: { one: { name: "Satu video", meta: "3–5 hari kerja" }, monthly: { name: `${VIDEO.monthly.videos} video per bulan`, meta: "Satu video kira-kira tiap sepuluh hari" } },
+  video: { one: { name: "Satu video AI", meta: "3–5 hari kerja" }, monthly: { name: `${VIDEO.monthly.videos} video AI per bulan`, meta: "Satu video kira-kira tiap sepuluh hari" } },
   videoNone: "Tanpa video",
   care: {
     payg: { name: "Tanpa langganan", meta: "Bayar hanya saat butuh" },
@@ -346,7 +346,7 @@ const id: PricingText = {
   summary: {
     pack: "Paket",
     services: "Layanan",
-    video: "Video",
+    video: "Video AI",
     care: "Setelah launch",
     estimate: "Perkiraan",
     onceTotal: "Total sekali bayar",

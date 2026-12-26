@@ -264,16 +264,16 @@ export const servicesId: Record<string, ServiceText> = {
     ],
   },
   "promo-videos": {
-    name: "Video promosi",
-    shortName: "Video",
-    headline: { lead: "Video pendek yang bikin", em: "jempol berhenti." },
-    tagline: "Reels dan TikTok untuk bisnis Anda, dibuat dari produk, tempat, dan website Anda sendiri.",
+    name: "Video promosi AI",
+    shortName: "Video AI",
+    headline: { lead: "Video AI pendek yang bikin", em: "jempol berhenti." },
+    tagline: "Reels dan TikTok untuk bisnis Anda, dibuat dengan AI dari produk, tempat, dan website Anda sendiri.",
     summary:
-      "Video vertikal untuk Instagram Reels dan TikTok: hook di detik pertama, pesan yang jelas, caption yang terbaca tanpa suara, dan website atau WhatsApp Anda di akhir. Satu video saat Anda butuh, atau tiga per bulan supaya feed tetap hidup.",
+      "Video vertikal untuk Instagram Reels dan TikTok, dibuat dengan AI dan kami yang mengarahkan: hook di detik pertama, pesan yang jelas, caption yang terbaca tanpa suara, dan website atau WhatsApp Anda di akhir. Satu video saat Anda butuh, atau tiga per bulan supaya feed tetap hidup.",
     timeline: "3–5 hari kerja per video",
     deliverables: [
       { title: "Hook yang kena", text: "Detik pertama menentukan apakah orang lanjut menonton. Setiap video dibuka dengan pertanyaan, angka, atau momen yang bikin orang bertahan." },
-      { title: "Bahan Anda, editan kami", text: "Foto, klip, rekaman layar, dan produk Anda, dipotong mengikuti beat dengan motion graphic berwarna brand Anda." },
+      { title: "Bahan Anda, digerakkan AI", text: "AI mengubah foto, klip, dan produk Anda jadi adegan yang bergerak. Kami mengarahkan tiap adegan, memotongnya mengikuti beat dengan warna brand Anda, dan memeriksanya sebelum sampai ke Anda." },
       { title: "Terbaca tanpa suara", text: "Kebanyakan orang menonton dalam mode senyap. Setiap kalimat narasi tampil di layar, cukup besar untuk HP." },
       { title: "Dibuat untuk dua aplikasi", text: "Vertikal 9:16, di bawah satu menit, diekspor untuk Instagram Reels dan TikTok, lengkap dengan gambar cover dan caption." },
       { title: "Langkah berikutnya yang jelas", text: "Setiap video berakhir di website, WhatsApp, atau penawaran Anda, supaya perhatian berubah jadi pertanyaan masuk." },
@@ -287,29 +287,33 @@ export const servicesId: Record<string, ServiceText> = {
     packages: [
       {
         label: "Per video",
-        name: "Satu video",
+        name: "Satu video AI",
         meta: "3–5 hari kerja",
         bestFor: "Untuk launching, promo, atau produk yang layak punya video sendiri.",
-        features: ["Satu video vertikal, 15 sampai 60 detik", "Naskah, edit, caption, dan musik", "Gambar cover dan teks caption", "1 putaran revisi", "Diekspor untuk Reels dan TikTok"],
+        features: ["Satu video vertikal, 15 sampai 60 detik", "Naskah, visual AI, edit, caption, dan musik", "Gambar cover dan teks caption", "1 putaran revisi", "Diekspor untuk Reels dan TikTok"],
       },
       {
         label: "Bulanan",
-        name: `${VIDEO.monthly.videos} video per bulan`,
+        name: `${VIDEO.monthly.videos} video AI per bulan`,
         meta: "Satu video kira-kira tiap sepuluh hari",
         bestFor: "Feed tetap hidup tanpa harus Anda pikirkan.",
         priceNote: "Berhenti kapan saja",
-        features: [`${VIDEO.monthly.videos} video vertikal setiap bulan`, "Rencana konten bulanan yang disepakati bersama", "Naskah, edit, caption, dan musik untuk masing-masing", "Gambar cover dan teks caption", "1 putaran revisi per video"],
+        features: [`${VIDEO.monthly.videos} video vertikal setiap bulan`, "Rencana konten bulanan yang disepakati bersama", "Naskah, visual AI, edit, caption, dan musik untuk masing-masing", "Gambar cover dan teks caption", "1 putaran revisi per video"],
       },
     ],
     upgrades: ["Pengambilan gambar di lokasi Anda", "Voice-over dalam Bahasa Indonesia atau Inggris", "Landing page tujuan penonton"],
     faqs: [
       {
-        q: "Apakah kalian syuting di tempat kami?",
-        a: "Harga dasar bekerja dari bahan yang sudah Anda punya: foto, klip dari HP, rekaman layar website. Syuting di lokasi adalah upgrade yang kami hitung di blueprint, tergantung lokasi Anda.",
+        q: "Apakah videonya dibuat dengan AI?",
+        a: "Ya. AI membuat adegannya dari foto dan produk Anda sendiri; naskah, arahan, editan, dan pemeriksaannya kami yang kerjakan. Instagram dan TikTok meminta label AI untuk video AI yang realistis, dan kami beri tahu kalau video Anda membutuhkannya.",
       },
       {
         q: "Siapa yang mengunggah videonya?",
         a: "Anda, dari akun Anda sendiri, supaya jangkauan dan pengikutnya tetap milik Anda. Anda menerima file, gambar cover, dan caption yang siap tempel. Kalau Anda ikut paket perawatan, kami bisa menjadwalkannya untuk Anda.",
+      },
+      {
+        q: "Apakah kalian syuting di tempat kami?",
+        a: "Harga dasar bekerja dari bahan yang sudah Anda punya: foto, klip dari HP, rekaman layar website. Syuting di lokasi adalah upgrade yang kami hitung di blueprint, tergantung lokasi Anda.",
       },
       {
         q: "Bisa menambahkan video ke paket website?",
