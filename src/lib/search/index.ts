@@ -105,6 +105,8 @@ const text = {
       contact: ["Start a project", "Send a brief, or write to us", ["contact", "kontak", "hubungi", "brief", "mulai proyek", "pesan", "order", "hire", "sewa jasa", "konsultasi", "consultation", "email", "whatsapp", "tanya harga", "get a quote", "book", "booking"]],
       profile: ["Studio profile", "Facts about the studio, with sources", ["profil", "profile", "fakta", "facts", "sejarah", "history", "berdiri", "founded", "legal", "resmi", "official", "wiki", "ensiklopedia"]],
       privacy: ["Privacy policy", "What the brief form and the assistant do with your data", ["privasi", "privacy", "data", "kebijakan", "policy", "cookie", "gdpr", "pdp", "keamanan data"]],
+      terms: ["Terms of service", "Agreement, payment, refunds, ownership and disputes", ["terms", "syarat", "ketentuan", "conditions", "refund", "pengembalian dana", "cancel", "batal", "contract", "kontrak", "perjanjian", "liability", "tos", "legal"]],
+      ip: ["Intellectual property", "What belongs to us, and what we do about copies", ["copyright", "hak cipta", "trademark", "merek", "brand", "copy", "tiru", "plagiat", "copycat", "lisensi", "license", "infringement", "pelanggaran"]],
     },
     groups: { page: "Pages", service: "Services", project: "Projects", package: "Packages", faq: "Questions", person: "Founders", action: "Actions" },
     profileSection: (title: string) => `Studio profile · ${title}`,
@@ -136,6 +138,8 @@ const text = {
       contact: ["Mulai proyek", "Kirim brief, atau tulis ke kami", ["contact", "kontak", "hubungi", "brief", "start a project", "pesan", "order", "hire", "sewa jasa", "konsultasi", "consultation", "email", "whatsapp", "tanya harga", "minta penawaran", "book", "booking"]],
       profile: ["Profil studio", "Fakta tentang studio, lengkap dengan sumbernya", ["profil", "profile", "fakta", "facts", "sejarah", "history", "berdiri", "founded", "legal", "resmi", "official", "wiki", "ensiklopedia"]],
       privacy: ["Kebijakan privasi", "Apa yang dilakukan formulir brief dan asisten dengan data Anda", ["privasi", "privacy", "data", "kebijakan", "policy", "cookie", "gdpr", "pdp", "keamanan data"]],
+      terms: ["Syarat layanan", "Perjanjian, pembayaran, pengembalian dana, kepemilikan, dan sengketa", ["terms", "syarat", "ketentuan", "conditions", "refund", "pengembalian dana", "cancel", "batal", "contract", "kontrak", "perjanjian", "liability", "tos", "legal"]],
+      ip: ["Kekayaan intelektual", "Apa yang menjadi milik kami, dan tindakan kami terhadap tiruan", ["copyright", "hak cipta", "trademark", "merek", "brand", "copy", "tiru", "plagiat", "copycat", "lisensi", "license", "infringement", "pelanggaran"]],
     },
     groups: { page: "Halaman", service: "Layanan", project: "Proyek", package: "Paket", faq: "Pertanyaan", person: "Founder", action: "Aksi" },
     profileSection: (title: string) => `Profil studio · ${title}`,
@@ -173,6 +177,8 @@ const pageHrefs: Record<keyof (typeof text)["en"]["pages"], string> = {
   contact: "/#contact",
   profile: "/profile",
   privacy: "/privacy",
+  terms: "/terms",
+  ip: "/intellectual-property",
 };
 
 const pageIcons: Partial<Record<keyof typeof pageHrefs, IconName>> = {
@@ -188,6 +194,8 @@ const pageIcons: Partial<Record<keyof typeof pageHrefs, IconName>> = {
   contact: "mail",
   profile: "user",
   privacy: "shield",
+  terms: "check",
+  ip: "shield",
 };
 
 const serviceIcons: Record<string, IconName> = { websites: "browser", "ai-chatbots": "chat", "data-dashboards": "chart", automation: "flow", "care-plans": "shield" };

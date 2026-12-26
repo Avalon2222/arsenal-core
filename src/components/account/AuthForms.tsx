@@ -3,13 +3,15 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect } from "react";
-import { changePasswordAction, loginAction, logoutAction, registerAction, updateProfileAction } from "@/lib/auth/actions";
+import { acceptLegalAction, changePasswordAction, deleteAccountAction, loginAction, logoutAction, registerAction, updateProfileAction } from "@/lib/auth/actions";
 import type { FormState } from "@/lib/auth/actions";
 import { PROFILE_EVENT } from "@/lib/auth/events";
 import type { Profile } from "@/lib/auth/profile";
 import { localize } from "@/lib/i18n";
 import { useLang } from "../LangProvider";
 import { Icon } from "../Icon";
+import { LegalText } from "../legal/LegalText";
+import "../legal/legal.css";
 import { AvatarPicker } from "./AvatarPicker";
 import { accountText, errorText } from "./text";
 
@@ -26,6 +28,27 @@ function Message({ state, okText }: { state: FormState; okText?: string }) {
   }
   if (state.ok && okText) return <p className="status">{okText}</p>;
   return <p className="status" aria-live="polite" />;
+}
+
+/** The two boxes someone ticks before an account exists: terms and age, then personal data. Never ticked in advance. */
+function ConsentBoxes() {
+  const t = accountText[useLang()].consent;
+  return (
+    <div className="consent">
+      <label className="consent-row">
+        <input type="checkbox" name="accept_terms" value="1" required />
+        <span>
+          <LegalText text={t.terms} newTab />
+        </span>
+      </label>
+      <label className="consent-row">
+        <input type="checkbox" name="accept_privacy" value="1" required />
+        <span>
+          <LegalText text={t.privacy} newTab />
+        </span>
+      </label>
+    </div>
+  );
 }
 
 export function LoginForm({ next }: { next: string }) {
@@ -108,14 +131,12 @@ export function RegisterForm({ next }: { next: string }) {
         </span>
         <AvatarPicker name="" current={null} />
       </div>
+      <ConsentBoxes />
       <Message state={state} />
       <button className="btn btn-primary btn-block" type="submit" disabled={pending}>
         {pending ? t.busy : t.submit}
         <Icon name="arrow" className="ic-move" />
       </button>
-      <p className="brief-privacy">
-        {t.terms} <Link href={localize(lang, "/privacy")}>{t.privacy}</Link>
-      </p>
       <p className="auth-alt">
         {t.hasAccount} <Link href={localize(lang, `/login${next ? `?next=${encodeURIComponent(next)}` : ""}`)}>{t.login}</Link>
       </p>
@@ -200,6 +221,54 @@ export function PasswordForm() {
         </button>
       </div>
     </form>
+  );
+}
+
+/** For members whose account is older than the current legal texts. */
+export function ConsentForm() {
+  const lang = useLang();
+  const t = accountText[lang].consent;
+  const [state, action, pending] = useActionState(acceptLegalAction, idle);
+  return (
+    <form className="fields" action={action}>
+      <ConsentBoxes />
+      <Message state={state} />
+      <div>
+        <button className="btn btn-sm btn-primary" type="submit" disabled={pending}>
+          {t.submit}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+/** Folded away, asks for the password and a tick: enough to never happen by accident. */
+export function DeleteAccountForm() {
+  const lang = useLang();
+  const t = accountText[lang].account;
+  const [state, action, pending] = useActionState(deleteAccountAction, idle);
+  return (
+    <details className="danger">
+      <summary>{t.danger}</summary>
+      <p className="account-meta">{t.dangerLead}</p>
+      <form className="fields" action={action}>
+        <input type="hidden" name="lang" value={lang} />
+        <div className="field">
+          <label htmlFor="delete-current">{t.dangerPassword}</label>
+          <input id="delete-current" name="current" type="password" autoComplete="current-password" required />
+        </div>
+        <label className="consent-row">
+          <input type="checkbox" required />
+          <span>{t.dangerConfirm}</span>
+        </label>
+        <Message state={state} />
+        <div>
+          <button className="btn btn-sm btn-danger" type="submit" disabled={pending}>
+            {t.dangerButton}
+          </button>
+        </div>
+      </form>
+    </details>
   );
 }
 

@@ -1,7 +1,11 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { LEGAL_VERSION } from "@/content/legal";
+import { claimBriefs } from "@/lib/analytics/queries";
+import { visitorFrom } from "@/lib/analytics/record";
 import { rateLimit } from "@/lib/chat/guard";
 import { hasDatabase } from "@/lib/db";
 import { localize } from "@/lib/i18n";
@@ -9,7 +13,8 @@ import type { Lang } from "@/lib/i18n";
 import { currentToken, currentUser, signIn, signOut } from "./current";
 import { normalizeEmail, passwordProblem, validEmail, verifyPassword } from "./password";
 import { parseAvatar } from "./profile";
-import { authenticate, createUser, deleteUserSessions, findUserByEmail, removeAvatar, setAvatar, setPassword, updateProfile } from "./store";
+import { authenticate, createUser, deleteUser, deleteUserSessions, findUserByEmail, removeAvatar, setAvatar, setConsent, setPassword, updateProfile } from "./store";
+import type { User } from "./store";
 
 export type FormState = { error?: string; ok?: string };
 
@@ -34,6 +39,20 @@ async function tooManyAttempts(prefix: string): Promise<boolean> {
   return rateLimit(`${prefix}:${ip}`, Date.now(), LOGINS_PER_WINDOW).blocked;
 }
 
+/** Briefs this browser sent today, before signing in, move to the account. Never stands in the way of signing in. */
+async function claimTodaysBriefs(user: User): Promise<void> {
+  try {
+    await claimBriefs(user, (await visitorFrom(await headers()))?.id);
+  } catch (error) {
+    console.error("[auth] linking briefs failed", error instanceof Error ? error.message : error);
+  }
+}
+
+/** Both boxes under the sign-up form: the terms with the age rule, and the use of personal data. */
+function accepted(form: FormData): boolean {
+  return field(form, "accept_terms", 4) === "1" && field(form, "accept_privacy", 4) === "1";
+}
+
 export async function loginAction(_previous: FormState, form: FormData): Promise<FormState> {
   const lang = langOf(form);
   if (!hasDatabase()) return { error: "unavailable" };
@@ -44,6 +63,7 @@ export async function loginAction(_previous: FormState, form: FormData): Promise
   const user = await authenticate(email, password);
   if (!user) return { error: "wrong" };
   await signIn(user);
+  await claimTodaysBriefs(user);
   const fallback = localize(lang, user.role === "admin" ? "/admin" : "/account");
   redirect(await safeNext(field(form, "next"), fallback));
 }
@@ -61,12 +81,14 @@ export async function registerAction(_previous: FormState, form: FormData): Prom
   const problem = passwordProblem(password);
   if (problem) return { error: `password_${problem}` };
   if (password !== field(form, "confirm")) return { error: "confirm" };
+  if (!accepted(form)) return { error: "consent" };
   const photo = field(form, "avatar", 400_000);
   const avatar = photo ? parseAvatar(photo) : null;
   if (photo && !avatar) return { error: "photo" };
-  const user = await createUser({ email, name, password, profile: { phone: field(form, "phone"), company: field(form, "company") }, avatar });
+  const user = await createUser({ email, name, password, profile: { phone: field(form, "phone"), company: field(form, "company") }, avatar, consent: LEGAL_VERSION });
   if (!user) return { error: "taken" };
   await signIn(user);
+  await claimTodaysBriefs(user);
   redirect(await safeNext(field(form, "next"), localize(lang, "/account")));
 }
 
@@ -105,4 +127,28 @@ export async function updateProfileAction(_previous: FormState, form: FormData):
   if (avatar) await setAvatar(user.id, avatar);
   else if (field(form, "avatar_remove", 1) === "1") await removeAvatar(user.id);
   return { ok: "profile" };
+}
+
+/** Records that a member accepted the current version of the legal texts. */
+export async function acceptLegalAction(_previous: FormState, form: FormData): Promise<FormState> {
+  const user = await currentUser();
+  if (!user) return { error: "signed_out" };
+  if (!accepted(form)) return { error: "consent" };
+  await setConsent(user.id, LEGAL_VERSION);
+  revalidatePath("/[lang]/(site)/account", "page");
+  return { ok: "accepted" };
+}
+
+/** Deletes the signed-in member's own account after a password check. Admins are removed by another admin. */
+export async function deleteAccountAction(_previous: FormState, form: FormData): Promise<FormState> {
+  const lang = langOf(form);
+  const user = await currentUser();
+  if (!user) return { error: "signed_out" };
+  if (user.role === "admin") return { error: "bad" };
+  if (await tooManyAttempts("delete")) return { error: "too_many" };
+  const stored = await findUserByEmail(user.email);
+  if (!stored || !(await verifyPassword(field(form, "current"), stored.passwordHash))) return { error: "current" };
+  await signOut();
+  await deleteUser(user.id);
+  redirect(localize(lang, "/login?deleted=1"));
 }

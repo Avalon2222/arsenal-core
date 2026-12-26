@@ -553,9 +553,11 @@ img.avatar {
 .avatar-picker-note .is-error {
   color: #f08c8c;
 }
-.avatar-file {
+.field .avatar-file {
   position: absolute;
   width: 1px;
+  min-height: 0;
+  padding: 0;
   height: 1px;
   overflow: hidden;
   clip: rect(0 0 0 0);

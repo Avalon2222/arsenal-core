@@ -1,14 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { ContactChannel } from "@/content/site";
 import { useAccount } from "@/lib/auth/me-client";
 import { briefAllowed, briefRequests, readBrief, SEND_TIMEOUT_MS } from "@/lib/brief";
-import { localize } from "@/lib/i18n";
 import { newId, track } from "@/lib/track";
 import { Icon } from "./Icon";
 import { useLang } from "./LangProvider";
+import { LegalText } from "./legal/LegalText";
+import "./legal/legal.css";
 
 type ServiceOption = { slug: string; name: string };
 
@@ -55,8 +55,9 @@ const TEXT = {
     tooMany: "Too many briefs from this connection. Please wait a few minutes or send it by email.",
     orAlso: "Prefer your own app?",
     honeypot: "Leave this field empty",
-    privacy: "We only use your data to answer this brief.",
-    privacyLink: "Privacy policy",
+    consent: "Use my details to answer this brief, as described in the [Privacy policy](/privacy), including by providers outside Indonesia.",
+    errConsent: "Please tick this box so we may use your details to reply.",
+    legal: "Sending a brief is free and obliges you to nothing. The [Terms of service](/terms) apply.",
   },
   id: {
     unsure: "Belum yakin",
@@ -100,8 +101,9 @@ const TEXT = {
     tooMany: "Terlalu banyak brief dari koneksi ini. Tunggu beberapa menit atau kirim lewat email.",
     orAlso: "Lebih suka lewat aplikasi sendiri?",
     honeypot: "Kosongkan kolom ini",
-    privacy: "Data Anda hanya dipakai untuk membalas brief ini.",
-    privacyLink: "Kebijakan privasi",
+    consent: "Pakai data saya untuk membalas brief ini sesuai [Kebijakan privasi](/privacy), termasuk oleh penyedia di luar Indonesia.",
+    errConsent: "Centang kotak ini supaya kami boleh memakai data Anda untuk membalas.",
+    legal: "Mengirim brief gratis dan tidak mengikat apa pun. [Syarat layanan](/terms) berlaku.",
   },
 };
 
@@ -139,6 +141,7 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
   const [brief, setBrief] = useState("");
   const [status, setStatus] = useState("");
   const [trap, setTrap] = useState("");
+  const [consent, setConsent] = useState(false);
   const [delivery, setDelivery] = useState<"idle" | "sending" | "sent" | "failed">("idle");
   const outRef = useRef<HTMLHeadingElement>(null);
   const briefIdRef = useRef("");
@@ -160,12 +163,13 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
     if (!name.trim()) found.name = t.errName;
     if (!reach.trim()) found.reach = t.errReach;
     if (details.trim().length < 10) found.details = t.errDetails;
+    if (!consent) found.consent = t.errConsent;
     setErrors(found);
     setStatus("");
     setDelivery("idle");
     if (Object.keys(found).length) {
       setBrief("");
-      const first = ["name", "reach", "details"].find((key) => found[key]);
+      const first = ["name", "reach", "details", "consent"].find((key) => found[key]);
       document.getElementById(`brief-${first}`)?.focus();
       return;
     }
@@ -235,7 +239,7 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
       const response = await fetch("/api/brief", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, brief: clean, delivered, path: window.location.pathname }),
+        body: JSON.stringify({ id, brief: clean, consent, delivered, path: window.location.pathname }),
         signal: AbortSignal.timeout(15_000),
         keepalive: true,
       });
@@ -344,6 +348,19 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
           <label htmlFor="brief-website">{t.honeypot}</label>
           <input id="brief-website" name="website" tabIndex={-1} autoComplete="off" value={trap} onChange={(event) => setTrap(event.target.value)} />
         </div>
+        <div className="consent">
+          <label className="consent-row">
+            <input id="brief-consent" type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} aria-invalid={Boolean(errors.consent)} aria-describedby={errors.consent ? "brief-consent-error" : undefined} />
+            <span>
+              <LegalText text={t.consent} newTab />
+            </span>
+          </label>
+          {errors.consent ? (
+            <p className="error" id="brief-consent-error">
+              {errors.consent}
+            </p>
+          ) : null}
+        </div>
         <div className="brief-actions" style={{ marginTop: 0 }}>
           <button type="submit" className="btn btn-primary">
             {t.create}
@@ -351,7 +368,7 @@ export function BriefBuilder({ companyName, services, channels }: { companyName:
           </button>
         </div>
         <p className="brief-privacy">
-          {t.privacy} <Link href={localize(lang, "/privacy")}>{t.privacyLink}</Link>
+          <LegalText text={t.legal} newTab />
         </p>
       </form>
 

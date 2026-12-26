@@ -38,6 +38,11 @@ export default async function LoginPage({ searchParams }: PageProps<"/[lang]/log
       <section className="section section-tight">
         <div className="wrap auth-wrap">
           <div className="brief auth-card">
+            {params.deleted === "1" ? (
+              <p className="status auth-deleted" role="status">
+                {t.deleted}
+              </p>
+            ) : null}
             <LoginForm next={next} />
           </div>
         </div>

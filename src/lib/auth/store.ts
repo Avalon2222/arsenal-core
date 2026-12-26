@@ -15,6 +15,8 @@ export type User = {
   lastLoginAt: string | null;
   /** When the uploaded photo last changed, or null without one. */
   avatarAt: string | null;
+  /** The version of the legal texts this person accepted, or null for accounts from before that was asked. */
+  consentVersion: string | null;
 } & Profile;
 
 export const SESSION_DAYS = 30;
@@ -28,6 +30,7 @@ function toUser(row: Record<string, unknown>): User {
     createdAt: new Date(row.created_at as string).toISOString(),
     lastLoginAt: row.last_login_at ? new Date(row.last_login_at as string).toISOString() : null,
     avatarAt: row.avatar_at ? new Date(row.avatar_at as string).toISOString() : null,
+    consentVersion: row.consent_version ? String(row.consent_version) : null,
     ...cleanProfile(row),
   };
 }
@@ -50,6 +53,7 @@ export async function createUser({
   role = "member",
   profile,
   avatar,
+  consent = null,
 }: {
   email: string;
   name: string;
@@ -57,12 +61,14 @@ export async function createUser({
   role?: Role;
   profile?: Partial<Profile>;
   avatar?: AvatarImage | null;
+  /** The version of the legal texts accepted in the sign-up form. */
+  consent?: string | null;
 }): Promise<User | null> {
   const passwordHash = await hashPassword(password);
   const p = cleanProfile(profile ?? {});
   const rows = await sql(
-    `insert into users (email, name, password_hash, role, phone, company, city, bio) values ($1, $2, $3, $4, $5, $6, $7, $8) on conflict (email) do nothing returning *`,
-    [normalizeEmail(email), name.trim().slice(0, 80), passwordHash, role, p.phone, p.company, p.city, p.bio],
+    `insert into users (email, name, password_hash, role, phone, company, city, bio, consent_version, consent_at) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, case when $9::text is null then null else now() end) on conflict (email) do nothing returning *`,
+    [normalizeEmail(email), name.trim().slice(0, 80), passwordHash, role, p.phone, p.company, p.city, p.bio, consent],
   );
   if (!rows[0]) return null;
   const user = toUser(rows[0]);
@@ -121,7 +127,18 @@ export async function setRole(userId: number, role: Role): Promise<void> {
   await sql(`update users set role = $2 where id = $1`, [userId, role]);
 }
 
+/** Records that someone accepted a version of the legal texts. */
+export async function setConsent(userId: number, version: string): Promise<void> {
+  await sql(`update users set consent_version = $2, consent_at = now() where id = $1`, [userId, version]);
+}
+
+/**
+ * Deletes an account with its profile, photo, sessions and conversations. Briefs are part of
+ * the studio's correspondence and keep their own retention period, without the account.
+ */
 export async function deleteUser(userId: number): Promise<void> {
+  await sql(`delete from chat_messages where user_id = $1`, [userId]);
+  await sql(`update briefs set user_id = null where user_id = $1`, [userId]);
   await sql(`delete from users where id = $1`, [userId]);
 }
 

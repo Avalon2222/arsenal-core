@@ -28,9 +28,11 @@ Deeper pages for when a visitor wants more detail:
 | `/services/[slug]` | One page per service: deliverables, who it fits, three packages, process, related work, FAQ |
 | `/work` | Full portfolio with filters per service |
 | `/pricing` | Package details for every service |
-| `/privacy` | Privacy policy: what the brief form, the assistant and the visit statistics do with data |
+| `/privacy` | Privacy policy: every kind of data the site receives, why, who processes it and how long it is kept |
+| `/terms` | Terms of service: use of the site and the default terms of a project |
+| `/intellectual-property` | What belongs to the studio, when something is too close to it, and how copies are handled |
 | `/profile` | Encyclopedia-style profile of the studio |
-| `/login`, `/register`, `/account` | Client accounts: sign in, create an account, see the briefs sent with that email |
+| `/login`, `/register`, `/account` | Client accounts: sign in, create an account, follow your briefs, delete the account |
 | `/admin` | The studio dashboard, for admins only (see below) |
 
 The old `/about`, `/contact` and `/services` addresses redirect to their sections.
@@ -73,7 +75,7 @@ Everything visitors read lives in `src/content/`. Pages, the package cards, the 
 | Founders | `src/content/team.ts` (portraits in `src/images/team/`, registered in `src/lib/teamImages.ts`) |
 | Process steps and principles | `src/content/process.ts` |
 | General FAQ | `src/content/faq.ts` |
-| Privacy policy | `src/content/privacy.ts` |
+| Privacy policy, terms, intellectual property | `src/content/legal/*.ts` (raise `LEGAL_VERSION` in `index.ts` when the meaning changes; members are then asked to accept again) |
 
 ### Renaming the company
 
@@ -120,7 +122,7 @@ Everything the search knows is built from `src/content/` in `src/lib/search/inde
 
 ## Accounts and the dashboard
 
-Anyone can create an account at `/register`. A plain account only shows, at `/account`, the briefs sent with the same email, and lets the person edit their profile (photo, name, business, WhatsApp number, city, a short note) and password. A profile photo is shrunk to a 320 px square in the browser before it is sent, checked on the server (WebP, JPEG or PNG, under 160 kB) and served from `/api/avatar/<id>`; the two founders' accounts show their portraits from the team section until they upload one. The photo and first name appear in the header once signed in and open a menu, on hover or tap, with the pages for that role and a sign-out button. The Quartermaster assistant greets a signed-in person by name, knows the status of their briefs (admins: how many new briefs are waiting), and the brief form is pre-filled from the account; conversations in the dashboard show which account asked. Passwords are stored as scrypt hashes; a session is an opaque token in an `httpOnly` cookie that lasts 30 days. Login and registration are limited per IP, and every form checks the request origin.
+Anyone can create an account at `/register`. A plain account only shows, at `/account`, the briefs sent while signed in (or earlier the same day from the same browser with the same email), and lets the person edit their profile (photo, name, business, WhatsApp number, city, a short note) and password. A profile photo is shrunk to a 320 px square in the browser before it is sent, checked on the server (WebP, JPEG or PNG, under 160 kB) and served from `/api/avatar/<id>` to that person and the admins only; the two founders' accounts show their portraits from the team section until they upload one. The photo and first name appear in the header once signed in and open a menu, on hover or tap, with the pages for that role and a sign-out button. The Quartermaster assistant greets a signed-in person by name, knows the status of their briefs (admins: how many new briefs are waiting), and the brief form is pre-filled from the account; conversations in the dashboard show which account asked. Signing up needs two ticks, one for the terms and one for the use of personal data, and the accepted version is stored with the account. Members can delete their own account. Passwords are stored as scrypt hashes; a session is an opaque token in an `httpOnly` cookie that lasts 30 days. Login and registration are limited per IP, and every form checks the request origin.
 
 Admins see the dashboard at `/admin`. Registration never grants that role. The first admins come from the `ADMIN_BOOTSTRAP` environment variable, a JSON array of `{ "email", "name", "hash" }` entries applied when the tables are created (make a hash with `hashPassword` in `src/lib/auth/password.ts`; an address that already has an account is left alone). After that, admins promote, demote, reset or remove other accounts from `/admin/users`. The last admin cannot be demoted, and an admin cannot demote themselves.
 
@@ -141,7 +143,7 @@ Each range (today, 7, 30, 90 days, 12 months) is a day in Jakarta time. Charts h
 
 The site counts its own visits without cookies, local storage or fingerprinting, in the spirit of Plausible. A visitor is a hash of the day's secret salt, the IP address and the user agent; the salt changes every day, so a person cannot be followed from one day to the next, and the raw address is never stored. Country and city come from the request headers that Vercel adds. Bots, browsers that send Do Not Track or Global Privacy Control, and signed-in admins are not counted.
 
-The browser sends three kinds of beacon to `/api/track`: a page view, a leave (time on page and scroll depth) and a named event such as `brief_sent`, `chat_message`, `search`, `demo_click`, `cta` or `outbound`. The brief builder also sends a copy of each brief to `/api/brief`, so the dashboard has it even when the email provider does not. Chat questions are kept for 90 days. All of this is described in the privacy policy, `src/content/privacy.ts`.
+The browser sends three kinds of beacon to `/api/track`: a page view, a leave (time on page and scroll depth) and a named event such as `brief_sent`, `chat_message`, `search`, `demo_click`, `cta` or `outbound`. The brief builder also sends a copy of each brief to `/api/brief`, so the dashboard has it even when the email provider does not. Chat questions are kept for 90 days, statistics for 400 days and briefs that did not become a project for 24 months; `src/lib/analytics/retention.ts` removes them, triggered by ordinary visits. All of this is described in the privacy policy, `src/content/legal/privacy.ts`.
 
 ## Environment variables
 
@@ -161,4 +163,4 @@ All optional. See `.env.example`.
 
 ## License
 
-Code is released under the [MIT License](LICENSE). The ADFA STONES name, keystone logo, copy and project screenshots are not covered by it.
+All rights reserved, see [LICENSE](LICENSE). The repository is public to read, not to reuse. Third-party packages, fonts and photos keep their own licences.

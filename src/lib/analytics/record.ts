@@ -99,11 +99,18 @@ export async function recordEvent(visitor: Visitor, name: EventName, path: strin
   ]);
 }
 
-/** Stores a brief, or marks an already stored one as delivered by email. */
-export async function recordBrief(visitor: Visitor | null, clientId: string, brief: BriefInput, delivered: boolean | null, path: string): Promise<number> {
+/** Stores a brief, or marks an already stored one as delivered by email. `owner` says whose account it belongs to and which legal version was accepted. */
+export async function recordBrief(
+  visitor: Visitor | null,
+  clientId: string,
+  brief: BriefInput,
+  delivered: boolean | null,
+  path: string,
+  owner: { userId?: number | null; consent?: string | null } = {},
+): Promise<number> {
   const rows = await sql(
-    `insert into briefs (client_id, visitor, name, business, reach, services, pack, timeline, details, lang, country, source, path, delivered)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+    `insert into briefs (client_id, visitor, name, business, reach, services, pack, timeline, details, lang, country, source, path, delivered, user_id, consent_version)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
      on conflict (client_id) do update set delivered = coalesce(excluded.delivered, briefs.delivered), updated_at = now()
      returning id`,
     [
@@ -121,6 +128,8 @@ export async function recordBrief(visitor: Visitor | null, clientId: string, bri
       visitor ? await lastSource(visitor.id) : null,
       normalizePath(path).slice(0, 200),
       delivered,
+      owner.userId ?? null,
+      owner.consent ?? null,
     ],
   );
   return Number(rows[0]!.id);

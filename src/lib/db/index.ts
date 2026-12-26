@@ -73,7 +73,7 @@ export async function sql(text: string, params: unknown[] = []): Promise<Row[]> 
   return query!(text, params);
 }
 
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 /** Every table, written so that running it twice changes nothing. */
 export const SCHEMA: string[] = [
@@ -92,6 +92,9 @@ export const SCHEMA: string[] = [
   `alter table users add column if not exists city text not null default ''`,
   `alter table users add column if not exists bio text not null default ''`,
   `alter table users add column if not exists avatar_at timestamptz`,
+  // Which version of the legal texts the person accepted, and when.
+  `alter table users add column if not exists consent_version text`,
+  `alter table users add column if not exists consent_at timestamptz`,
   `create table if not exists avatars (
     user_id bigint primary key references users(id) on delete cascade,
     type text not null,
@@ -162,6 +165,10 @@ export const SCHEMA: string[] = [
     updated_at timestamptz not null default now()
   )`,
   `create index if not exists briefs_at on briefs(at)`,
+  `alter table briefs add column if not exists user_id bigint`,
+  `alter table briefs add column if not exists consent_version text`,
+  // Before version 4 an account showed every brief with the same email address. Only accounts and briefs from that time are linked that way.
+  `update briefs b set user_id = u.id from users u where b.user_id is null and lower(b.reach) = u.email and b.at < '2026-12-27' and u.created_at < '2026-12-27'`,
   `create table if not exists chat_messages (
     id bigserial primary key,
     at timestamptz not null default now(),

@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { LogoutButton, PasswordForm, ProfileForm } from "@/components/account/AuthForms";
+import { ConsentForm, DeleteAccountForm, LogoutButton, PasswordForm, ProfileForm } from "@/components/account/AuthForms";
 import { accountText } from "@/components/account/text";
 import { AutoRefresh } from "@/components/admin/AutoRefresh";
 import { Avatar } from "@/components/Avatar";
 import { Icon } from "@/components/Icon";
 import { PageHero } from "@/components/PageHero";
-import { briefsForEmail } from "@/lib/analytics/queries";
+import { LEGAL_VERSION } from "@/content/legal";
+import { briefsForUser } from "@/lib/analytics/queries";
 import { avatarUrl } from "@/lib/auth/avatar";
 import { currentUser } from "@/lib/auth/current";
 import { localize } from "@/lib/i18n";
@@ -26,7 +27,7 @@ export default async function AccountPage() {
   const t = accountText[lang].account;
   const user = await currentUser();
   if (!user) redirect(localize(lang, `/login?next=${encodeURIComponent(localize(lang, "/account"))}`));
-  const briefs = await briefsForEmail(user.email).catch(() => []);
+  const briefs = await briefsForUser(user.id).catch(() => []);
   const avatar = avatarUrl(user);
   const dateOf = (value: string) => new Intl.DateTimeFormat(lang === "id" ? "id-ID" : "en-GB", { dateStyle: "long" }).format(new Date(value));
   return (
@@ -85,6 +86,13 @@ export default async function AccountPage() {
             )}
           </div>
           <div>
+            {user.role === "member" && user.consentVersion !== LEGAL_VERSION ? (
+              <div className="aside-card">
+                <h3>{accountText[lang].consent.title}</h3>
+                <p className="account-meta">{accountText[lang].consent.lead}</p>
+                <ConsentForm />
+              </div>
+            ) : null}
             <div className="aside-card">
               <h3>{t.profile}</h3>
               <p className="account-meta">
@@ -104,6 +112,11 @@ export default async function AccountPage() {
               <h3>{t.security}</h3>
               <PasswordForm />
             </div>
+            {user.role === "member" ? (
+              <div className="aside-card">
+                <DeleteAccountForm />
+              </div>
+            ) : null}
           </div>
         </div>
       </section>

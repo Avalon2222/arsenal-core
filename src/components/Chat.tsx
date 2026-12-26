@@ -9,6 +9,7 @@ import { localize } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n";
 import { newId, track } from "@/lib/track";
 import { Icon } from "./Icon";
+import { LegalText } from "./legal/LegalText";
 import { useLang } from "./LangProvider";
 
 type Message = { role: "user" | "assistant"; content: string; error?: boolean };
@@ -36,7 +37,7 @@ const TEXT = {
     question: "Your question",
     placeholder: "Ask about our services",
     send: "Send",
-    note: "This is a live example of the assistants we build. Please leave out anything private.",
+    note: "This is a live example of the assistants we build. Please leave out anything private. [Privacy](/privacy)",
   },
   id: {
     greeting: `Halo! Saya Quartermaster, asisten ${site.name}. Tanyakan soal layanan, paket, atau lama pengerjaan, dalam Bahasa Indonesia atau Inggris.`,
@@ -57,7 +58,7 @@ const TEXT = {
     question: "Pertanyaan Anda",
     placeholder: "Tanya soal layanan kami",
     send: "Kirim",
-    note: "Ini contoh live asisten yang kami bangun. Mohon jangan tulis data pribadi.",
+    note: "Ini contoh live asisten yang kami bangun. Mohon jangan tulis data pribadi. [Privasi](/privacy)",
   },
 } satisfies Record<Lang, unknown>;
 
@@ -371,7 +372,9 @@ export function Chat() {
             <Icon name="send" />
           </button>
         </form>
-        <p className="chat-note">{t.note}</p>
+        <p className="chat-note">
+          <LegalText text={t.note} />
+        </p>
       </section>
     </>
   );
