@@ -12,6 +12,7 @@ import { currentUser } from "@/lib/auth/current";
 import { hasDatabase } from "@/lib/db";
 import { localize } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
+import { waitingCount } from "@/lib/whatsapp/store";
 import "@/components/admin/admin.css";
 
 /** Rendered per request: it depends on the signed-in user. */
@@ -47,9 +48,9 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     );
   }
   void pruneSometimes().catch(() => undefined);
-  const counts = await briefCounts().catch(() => null);
+  const [counts, waiting] = await Promise.all([briefCounts().catch(() => null), waitingCount().catch(() => 0)]);
   return (
-    <Shell lang={lang} user={{ name: user.name, avatar: avatarUrl(user) }} badges={{ briefs: counts?.new || 0 }}>
+    <Shell lang={lang} user={{ name: user.name, avatar: avatarUrl(user) }} badges={{ briefs: counts?.new || 0, whatsapp: waiting }}>
       {children}
     </Shell>
   );

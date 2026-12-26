@@ -92,6 +92,15 @@ const en: LegalDoc = {
               ],
             },
             {
+              title: "Our WhatsApp number and its assistant",
+              rows: [
+                { term: "Data", text: "Your WhatsApp number or account id, your profile name, what you write to our business number, and the replies. An automatic assistant may answer first. It cannot open photos, voice notes or files; a founder does that. Please never send passwords, codes or card numbers." },
+                { term: "Purpose", text: "To answer you quickly, to let a founder take over, and to see in our dashboard which questions are still open." },
+                { term: "Legal basis", text: "Steps at your request, and our legitimate interest in answering the people who write to us. You can ask for a human in the chat at any time, and the assistant hands over." },
+                { term: "Kept", text: "90 days in our dashboard, then deleted automatically. The chat in the WhatsApp app follows the period for direct messages above." },
+              ],
+            },
+            {
               title: "Clients and their projects",
               rows: [
                 { term: "Data", text: "Contact and billing details, the approved blueprint, invoices and proof of payment, project correspondence, and the access you give us to your accounts." },
@@ -167,7 +176,7 @@ const en: LegalDoc = {
     {
       id: "providers",
       title: "Who helps us process it",
-      gist: "Six services do technical work for us. They receive only what their task needs.",
+      gist: "Seven services do technical work for us. They receive only what their task needs.",
       blocks: [
         {
           cards: [
@@ -175,7 +184,8 @@ const en: LegalDoc = {
             { title: "Neon", rows: [{ term: "Task", text: "Hosts the database" }, { term: "Receives", text: "Accounts, briefs, chat messages and visit statistics, encrypted in transit and at rest" }, { term: "Where", text: "Singapore. United States company" }] },
             { title: "Web3Forms", rows: [{ term: "Task", text: "Delivers your brief to our inboxes" }, { term: "Receives", text: "The contents of the brief. If it is unavailable, FormSubmit may do the same job" }, { term: "Where", text: "Servers outside Indonesia" }] },
             { title: "Google (Gmail and Drive)", rows: [{ term: "Task", text: "Holds our email and working files" }, { term: "Receives", text: "Emails, briefs and project documents" }, { term: "Where", text: "Google's data centres worldwide" }] },
-            { title: "Groq", rows: [{ term: "Task", text: "Runs the AI model behind the assistant and part of the search" }, { term: "Receives", text: "Your question, the recent messages of that conversation and, when you are signed in, the account details named above. By its own documentation it does not keep this content by default, apart from short periods needed for reliability and abuse prevention" }, { term: "Where", text: "United States and its other data centres" }] },
+            { title: "Groq", rows: [{ term: "Task", text: "Runs the AI model behind the assistant and part of the search" }, { term: "Receives", text: "Your question, the recent messages of that conversation, your WhatsApp profile name when you write to our number there and, when you are signed in on the site, the account details named above. By its own documentation it does not keep this content by default, apart from short periods needed for reliability and abuse prevention" }, { term: "Where", text: "United States and its other data centres" }] },
+            { title: "Kapso", rows: [{ term: "Task", text: "Connects our WhatsApp number to the assistant and our dashboard" }, { term: "Receives", text: "The messages to and from that number, with the phone number or account id and the profile name" }, { term: "Where", text: "Servers outside Indonesia. United States company" }] },
             { title: "Meta (WhatsApp and Instagram) and TikTok", rows: [{ term: "Task", text: "Carry the messages you send us there" }, { term: "Receives", text: "Your message and your account or phone number, under their own policies and as controllers in their own right" }, { term: "Where", text: "Worldwide" }] },
           ],
         },
@@ -286,7 +296,7 @@ const en: LegalDoc = {
       id: "automated",
       title: "AI and automated decisions",
       blocks: [
-        "The Quartermaster and part of the search use an AI model. It gives information. It does not decide whether we take a project, what it costs or who you are; people do that.",
+        "The Quartermaster, the assistant on our WhatsApp number and part of the search use an AI model. It gives information. It does not decide whether we take a project, what it costs or who you are; people do that.",
         "No decision with legal or similarly significant effect on you is made by a machine alone.",
       ],
     },
@@ -414,6 +424,15 @@ const id: LegalDoc = {
               ],
             },
             {
+              title: "Nomor WhatsApp kami dan asistennya",
+              rows: [
+                { term: "Data", text: "Nomor WhatsApp atau id akun Anda, nama profil, yang Anda tulis ke nomor bisnis kami, dan balasannya. Asisten otomatis bisa menjawab lebih dulu. Asisten tidak bisa membuka foto, pesan suara, atau file; founder yang membukanya. Mohon jangan pernah mengirim kata sandi, kode, atau nomor kartu." },
+                { term: "Tujuan", text: "Menjawab Anda dengan cepat, memungkinkan founder mengambil alih, dan melihat di dashboard kami pertanyaan mana yang belum selesai." },
+                { term: "Dasar hukum", text: "Langkah atas permintaan Anda, dan kepentingan yang sah untuk menjawab orang yang menghubungi kami. Anda bisa meminta bicara dengan manusia kapan saja di chat itu, dan asisten akan menyerahkannya." },
+                { term: "Disimpan", text: "90 hari di dashboard kami, lalu dihapus otomatis. Chat di aplikasi WhatsApp mengikuti jangka waktu pesan langsung di atas." },
+              ],
+            },
+            {
               title: "Klien dan proyeknya",
               rows: [
                 { term: "Data", text: "Data kontak dan penagihan, blueprint yang disetujui, invoice dan bukti pembayaran, korespondensi proyek, dan akses yang Anda berikan ke akun-akun Anda." },
@@ -489,7 +508,7 @@ const id: LegalDoc = {
     {
       id: "providers",
       title: "Siapa yang membantu memprosesnya",
-      gist: "Enam layanan mengerjakan urusan teknis untuk kami. Mereka hanya menerima data yang diperlukan untuk tugasnya.",
+      gist: "Tujuh layanan mengerjakan urusan teknis untuk kami. Mereka hanya menerima data yang diperlukan untuk tugasnya.",
       blocks: [
         {
           cards: [
@@ -497,7 +516,8 @@ const id: LegalDoc = {
             { title: "Neon", rows: [{ term: "Tugas", text: "Hosting database" }, { term: "Menerima", text: "Akun, brief, pesan chat, dan statistik kunjungan, terenkripsi saat dikirim dan saat disimpan" }, { term: "Lokasi", text: "Singapura. Perusahaan Amerika Serikat" }] },
             { title: "Web3Forms", rows: [{ term: "Tugas", text: "Mengantar brief Anda ke inbox kami" }, { term: "Menerima", text: "Isi brief. Kalau sedang tidak tersedia, FormSubmit dapat mengerjakan tugas yang sama" }, { term: "Lokasi", text: "Server di luar Indonesia" }] },
             { title: "Google (Gmail dan Drive)", rows: [{ term: "Tugas", text: "Menyimpan email dan file kerja kami" }, { term: "Menerima", text: "Email, brief, dan dokumen proyek" }, { term: "Lokasi", text: "Pusat data Google di seluruh dunia" }] },
-            { title: "Groq", rows: [{ term: "Tugas", text: "Menjalankan model AI di balik asisten dan sebagian pencarian" }, { term: "Menerima", text: "Pertanyaan Anda, pesan-pesan terakhir di percakapan itu, dan data akun yang disebut di atas kalau Anda sedang masuk. Menurut dokumentasinya, isi ini secara bawaan tidak disimpan, kecuali dalam jangka pendek untuk keandalan layanan dan pencegahan penyalahgunaan" }, { term: "Lokasi", text: "Amerika Serikat dan pusat datanya yang lain" }] },
+            { title: "Groq", rows: [{ term: "Tugas", text: "Menjalankan model AI di balik asisten dan sebagian pencarian" }, { term: "Menerima", text: "Pertanyaan Anda, pesan-pesan terakhir di percakapan itu, nama profil WhatsApp Anda kalau Anda menulis ke nomor kami di sana, dan data akun yang disebut di atas kalau Anda sedang masuk di situs. Menurut dokumentasinya, isi ini secara bawaan tidak disimpan, kecuali dalam jangka pendek untuk keandalan layanan dan pencegahan penyalahgunaan" }, { term: "Lokasi", text: "Amerika Serikat dan pusat datanya yang lain" }] },
+            { title: "Kapso", rows: [{ term: "Tugas", text: "Menghubungkan nomor WhatsApp kami dengan asisten dan dashboard kami" }, { term: "Menerima", text: "Pesan ke dan dari nomor itu, beserta nomor telepon atau id akun dan nama profilnya" }, { term: "Lokasi", text: "Server di luar Indonesia. Perusahaan Amerika Serikat" }] },
             { title: "Meta (WhatsApp dan Instagram) dan TikTok", rows: [{ term: "Tugas", text: "Membawa pesan yang Anda kirim ke kami di sana" }, { term: "Menerima", text: "Pesan serta akun atau nomor telepon Anda, menurut kebijakan mereka sendiri dan sebagai pengendali data yang berdiri sendiri" }, { term: "Lokasi", text: "Seluruh dunia" }] },
           ],
         },
@@ -608,7 +628,7 @@ const id: LegalDoc = {
       id: "automated",
       title: "AI dan keputusan otomatis",
       blocks: [
-        "Quartermaster dan sebagian pencarian memakai model AI. Tugasnya memberi informasi. Ia tidak memutuskan apakah sebuah proyek kami terima, berapa harganya, atau siapa Anda; manusia yang memutuskan.",
+        "Quartermaster, asisten di nomor WhatsApp kami, dan sebagian pencarian memakai model AI. Tugasnya memberi informasi. Ia tidak memutuskan apakah sebuah proyek kami terima, berapa harganya, atau siapa Anda; manusia yang memutuskan.",
         "Tidak ada keputusan yang berakibat hukum atau berdampak signifikan bagi Anda yang dibuat oleh mesin saja.",
       ],
     },

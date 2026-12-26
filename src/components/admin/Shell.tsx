@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import { Avatar } from "@/components/Avatar";
 import { AutoRefresh } from "@/components/admin/AutoRefresh";
@@ -19,6 +20,7 @@ const NAV: { key: keyof (typeof adminText)["en"]["nav"]; href: string; icon: str
   { key: "visitors", href: "/admin/visitors", icon: "globe" },
   { key: "briefs", href: "/admin/briefs", icon: "inbox" },
   { key: "chat", href: "/admin/chat", icon: "chat" },
+  { key: "whatsapp", href: "/admin/whatsapp", icon: "whatsapp" },
   { key: "users", href: "/admin/users", icon: "users" },
   { key: "settings", href: "/admin/settings", icon: "settings" },
 ];
@@ -28,6 +30,13 @@ export function Shell({ lang, user, children, badges }: { lang: Lang; user: { na
   const t = adminText[lang];
   const pathname = stripLang(usePathname() || "/admin");
   const isActive = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));
+  // On a phone the tabs scroll sideways; the open one is brought into view.
+  const nav = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const row = nav.current;
+    const tab = row?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (row && tab) row.scrollLeft = tab.offsetLeft - row.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
+  }, [pathname]);
   return (
     <div className="dash">
       <aside className="dash-side">
@@ -36,7 +45,7 @@ export function Shell({ lang, user, children, badges }: { lang: Lang; user: { na
           <span className="brand-name">{site.name}</span>
         </Link>
         <p className="dash-kicker">{t.brand}</p>
-        <nav className="dash-nav" aria-label={t.brand}>
+        <nav ref={nav} className="dash-nav" aria-label={t.brand}>
           {NAV.map((item) => (
             <Link key={item.key} href={localize(lang, item.href)} aria-current={isActive(item.href) ? "page" : undefined}>
               <Icon name={item.icon} />
