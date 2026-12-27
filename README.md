@@ -26,6 +26,7 @@ Deeper pages for when a visitor wants more detail:
 | Page | What it does |
 | --- | --- |
 | `/services/[slug]` | One page per service: deliverables, who it fits, the base package and its price, upgrades, process, related work, FAQ |
+| `/cirebon`, `/cirebon/[page]` | Pages for businesses in and around Cirebon, where the studio is based (`src/content/local.ts`) |
 | `/work` | Full portfolio with filters per service |
 | `/pricing` | Every price: packages, single services, AI promo videos, care after launch |
 | `/build` | Package builder: pick a package or single services, videos and care, see the total, send it as a brief |

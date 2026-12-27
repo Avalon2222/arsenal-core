@@ -33,7 +33,7 @@ const en: LegalDoc = {
       id: "acceptance",
       title: "About these terms",
       blocks: [
-        `These terms apply between you and ${site.name} (“we”, “us”), the digital studio founded and run by Adam Mucoffa and Alfarez Prajantoro in ${site.base}.`,
+        `These terms apply between you and ${site.name} (“we”, “us”), the digital studio founded and run by Adam Mucoffa and Alfarez Prajantoro in ${site.country}.`,
         "**Part A** (sections 3 to 7) applies to everyone who uses this site. By using it, you agree to Part A. **Part B** (sections 8 to 18) applies when we carry out a project or a care plan for you, and becomes binding when you approve a blueprint that refers to these terms. The remaining sections apply to both.",
         "If you act for a company, you confirm that you are allowed to bind it. You must be at least 18 and legally capable, or have the consent of a parent or guardian.",
         "The [Privacy policy](/privacy) explains how we handle personal data. The [Intellectual property](/intellectual-property) page forms part of these terms.",
@@ -355,7 +355,7 @@ const id: LegalDoc = {
       id: "acceptance",
       title: "Tentang syarat ini",
       blocks: [
-        `Syarat ini berlaku antara Anda dan ${site.name} (“kami”), studio digital yang didirikan dan dijalankan oleh Adam Mucoffa dan Alfarez Prajantoro di ${site.base}.`,
+        `Syarat ini berlaku antara Anda dan ${site.name} (“kami”), studio digital yang didirikan dan dijalankan oleh Adam Mucoffa dan Alfarez Prajantoro di ${site.country}.`,
         "**Bagian A** (pasal 3 sampai 7) berlaku untuk setiap orang yang memakai situs ini. Dengan memakainya, Anda menyetujui Bagian A. **Bagian B** (pasal 8 sampai 18) berlaku saat kami mengerjakan proyek atau paket perawatan untuk Anda, dan mengikat sejak Anda menyetujui blueprint yang merujuk ke syarat ini. Pasal-pasal lainnya berlaku untuk keduanya.",
         "Kalau Anda bertindak untuk perusahaan, Anda menyatakan berwenang mengikat perusahaan itu. Anda harus berusia minimal 18 tahun dan cakap hukum, atau memiliki persetujuan orang tua atau wali.",
         "[Kebijakan privasi](/privacy) menjelaskan cara kami memperlakukan data pribadi. Halaman [Kekayaan intelektual](/intellectual-property) adalah bagian dari syarat ini.",

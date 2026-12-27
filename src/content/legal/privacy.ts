@@ -33,7 +33,7 @@ const en: LegalDoc = {
       id: "who",
       title: "Who is responsible",
       blocks: [
-        `This policy is published by ${site.name} (“we”, “us”), the digital studio founded and run by Adam Mucoffa and Alfarez Prajantoro, based in ${site.base}. We decide why and how the personal data described here is used, which makes us its **controller** under Law No. 27 of 2022 on Personal Data Protection (the “PDP Law”).`,
+        `This policy is published by ${site.name} (“we”, “us”), the digital studio founded and run by Adam Mucoffa and Alfarez Prajantoro, based in ${site.country}. We decide why and how the personal data described here is used, which makes us its **controller** under Law No. 27 of 2022 on Personal Data Protection (the “PDP Law”).`,
         `It covers adfastones.com, our email, our WhatsApp, Instagram and TikTok accounts, and the contact we have with prospective clients, clients and partners.`,
         `For anything about personal data, write to ${email} with the subject “Personal data”. One of the founders reads and answers it.`,
       ],
@@ -366,7 +366,7 @@ const id: LegalDoc = {
       id: "who",
       title: "Siapa yang bertanggung jawab",
       blocks: [
-        `Kebijakan ini diterbitkan oleh ${site.name} (“kami”), studio digital yang didirikan dan dijalankan oleh Adam Mucoffa dan Alfarez Prajantoro, berbasis di ${site.base}. Kami yang menentukan tujuan dan cara data pribadi di halaman ini digunakan, sehingga kami bertindak sebagai **Pengendali Data Pribadi** menurut Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (“UU PDP”).`,
+        `Kebijakan ini diterbitkan oleh ${site.name} (“kami”), studio digital yang didirikan dan dijalankan oleh Adam Mucoffa dan Alfarez Prajantoro, berbasis di ${site.country}. Kami yang menentukan tujuan dan cara data pribadi di halaman ini digunakan, sehingga kami bertindak sebagai **Pengendali Data Pribadi** menurut Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (“UU PDP”).`,
         "Kebijakan ini berlaku untuk adfastones.com, email kami, akun WhatsApp, Instagram, dan TikTok kami, serta hubungan kami dengan calon klien, klien, dan mitra.",
         `Untuk segala hal tentang data pribadi, kirim email ke ${email} dengan subjek “Data pribadi”. Salah satu founder akan membaca dan menjawabnya.`,
       ],
