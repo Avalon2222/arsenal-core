@@ -441,10 +441,10 @@ button.text-link {
     gap: 10px;
   }
 }
-/* Small phones: the name keeps all its letters, set a little tighter. */
-@media (max-width: 389px) {
-  .top-in {
-    gap: 4px;
+/* Phones: four icons share the bar with the name, so the name is set tighter and keeps all its letters. */
+@media (max-width: 439px) {
+  .brand {
+    gap: 9px;
   }
   .brand-name {
     font-size: 15px;
@@ -452,7 +452,7 @@ button.text-link {
     margin-right: -0.12em;
   }
 }
-@media (max-width: 343px) {
+@media (max-width: 389px) {
   .brand {
     gap: 8px;
   }
@@ -460,6 +460,12 @@ button.text-link {
     font-size: 14px;
     letter-spacing: 0.08em;
     margin-right: -0.08em;
+  }
+}
+@media (max-width: 374px) {
+  .brand-name {
+    letter-spacing: 0.05em;
+    margin-right: -0.05em;
   }
 }
 @media (min-width: 540px) {
@@ -852,6 +858,11 @@ img.avatar {
 @media (max-width: 859px) {
   .top-in {
     gap: 6px;
+  }
+}
+@media (max-width: 389px) {
+  .top-in {
+    gap: 4px;
   }
 }
 @media (max-width: 359px) {
