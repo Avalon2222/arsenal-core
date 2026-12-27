@@ -38,6 +38,8 @@ function clean(text: unknown): string {
   return String(text || "")
     .replace(/<think>[\s\S]*?<\/think>/g, "")
     .replace(/<think>[\s\S]*$/, "")
+    // A space between the two halves of a link would show the address as plain text.
+    .replace(/\]\s+\((?=https?:|mailto:|\/)/g, "](")
     .trim();
 }
 
