@@ -1,6 +1,8 @@
 import { Link } from "./Link";
 import { LEGAL_PAGES, legalDoc } from "@/content/legal";
 import { localPages, localPath, localText } from "@/content/local";
+import { ARTICLES_ROOT } from "@/content/articles";
+import { nichePath, nicheText } from "@/content/niche";
 import { servicesFor } from "@/content/services";
 import { contactChannels, site, siteFor } from "@/content/site";
 import { localize } from "@/lib/i18n";
@@ -23,6 +25,7 @@ const text = {
     contact: "Contact",
     legal: "Legal",
     local: "Cirebon and nearby",
+    articles: "Articles",
     localAll: "Web developer in Cirebon",
     touch: "Get in touch",
     brief: "Send a project brief",
@@ -42,6 +45,7 @@ const text = {
     contact: "Kontak",
     legal: "Legal",
     local: "Cirebon dan sekitarnya",
+    articles: "Artikel",
     localAll: "Web developer Cirebon",
     touch: "Hubungi kami",
     brief: "Kirim brief proyek",
@@ -129,6 +133,14 @@ export async function Footer() {
                   <Link href={to(localPath(page.slug))}>{page.slug ? localText(lang, page.slug).crumb : t.localAll}</Link>
                 </li>
               ))}
+              {["", "biaya"].map((slug) => (
+                <li key={slug}>
+                  <Link href={to(nichePath(slug))}>{nicheText(lang, slug).crumb}</Link>
+                </li>
+              ))}
+              <li>
+                <Link href={to(ARTICLES_ROOT)}>{t.articles}</Link>
+              </li>
             </ul>
           </nav>
           <nav aria-label={t.legal}>

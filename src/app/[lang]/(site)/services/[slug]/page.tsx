@@ -14,6 +14,8 @@ import { ServiceCard } from "@/components/ServiceCard";
 import { Steps } from "@/components/Steps";
 import { WorkCard } from "@/components/WorkCard";
 import { BUNDLES, currencyOf, discountOf, launchOf, NOTHING, pricingFor, regularOf } from "@/content/pricing";
+import { articlePath, articles } from "@/content/articles";
+import { nichePages, nichePath, nicheText } from "@/content/niche";
 import { getServiceFor, services, servicesFor } from "@/content/services";
 import { site } from "@/content/site";
 import { relatedWork } from "@/content/work";
@@ -91,6 +93,10 @@ const text = {
     builtSub: "Concept projects for businesses like yours. All live, so you can try them right now.",
     questions: "Questions",
     finePrint: (name: string) => `${name}: the fine print.`,
+    readLabel: "Articles",
+    readTitle: "Read first, decide later.",
+    nicheLabel: "By business",
+    nicheTitle: "What your kind of business needs.",
     also: "Also from the studio",
     pairs: "Pairs well with.",
     bandTitle: "Ready when you are.",
@@ -158,6 +164,10 @@ const text = {
     builtSub: "Proyek konsep untuk bisnis seperti milik Anda. Semuanya live, jadi bisa langsung dicoba.",
     questions: "Pertanyaan",
     finePrint: (name: string) => `${name}: detail kecilnya.`,
+    readLabel: "Artikel",
+    readTitle: "Baca dulu, putuskan nanti.",
+    nicheLabel: "Per jenis usaha",
+    nicheTitle: "Yang dibutuhkan jenis usaha Anda.",
     also: "Juga dari studio kami",
     pairs: "Cocok dipadukan dengan.",
     bandTitle: "Siap kapan pun Anda siap.",
@@ -201,6 +211,7 @@ export default async function ServicePage({ params }: Props) {
   const p = pricingFor(lang);
   const related = relatedWork(lang, service.slug, service.work).slice(0, 3);
   const others = servicesFor(lang).filter((other) => other.slug !== service.slug);
+  const reading = articles.filter((article) => article.service === service.slug).slice(0, 6);
   const base = service.packages.find((pack) => pack.price);
   const bundles = project ? BUNDLES.filter((bundle) => (bundle.services as string[]).includes(service.slug)) : [];
   const buildHref = monthly ? "/build?care=monthly" : unit ? "/build?video=one" : `/build?services=${service.slug}`;
@@ -456,6 +467,50 @@ export default async function ServicePage({ params }: Props) {
           <FaqList items={service.faqs} />
         </div>
       </section>
+
+      {service.slug === "websites" ? (
+        <section className="section section-tight" aria-labelledby="niche-title">
+          <div className="wrap">
+            <SectionHead label={t.nicheLabel} id="niche-title" title={t.nicheTitle} />
+            <div className="features reveal">
+              {nichePages
+                .filter((page) => page.slug)
+                .map((page) => {
+                  const words = nicheText(lang, page.slug);
+                  return (
+                    <div key={page.slug} className="feature">
+                      <h3>
+                        <Link className="text-link" href={to(nichePath(page.slug))}>
+                          {words.crumb}
+                          <Icon name="arrow" />
+                        </Link>
+                      </h3>
+                      <p>{words.card}</p>
+                    </div>
+                  );
+                })}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {reading.length ? (
+        <section className="section section-tight" aria-labelledby="read-title">
+          <div className="wrap">
+            <SectionHead label={t.readLabel} id="read-title" title={t.readTitle} />
+            <div className="features reveal">
+              {reading.map((article) => (
+                <div key={article.slug} className="feature">
+                  <h3 className="article-name">
+                    <Link href={to(articlePath(article.slug))}>{article[lang].title}</Link>
+                  </h3>
+                  <p>{article[lang].description}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       <section className="section section-tight" aria-labelledby="others-title">
         <div className="wrap">

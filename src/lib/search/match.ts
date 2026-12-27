@@ -123,7 +123,9 @@ export function scoreEntry(entry: SearchEntry, query: string): Match | null {
   if (!complete) total *= 0.45;
   const phrase = words.join(" ");
   const title = entryFields[0]!.phrase;
-  if (phrase.length >= 3 && title.startsWith(phrase)) total *= 1.35;
+  // A page to read about a subject gives way to the demo or service that carries it.
+  if (entry.reading) total *= 0.56;
+  else if (phrase.length >= 3 && title.startsWith(phrase)) total *= 1.35;
   else if (phrase.length >= 4 && title.includes(phrase)) total *= 1.15;
   else if (phrase.length >= 4 && words.length > 1 && entryFields[1]!.phrase.includes(phrase)) total *= 1.15;
   total *= groupWeight[entry.group];

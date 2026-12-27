@@ -1110,6 +1110,10 @@
   .gate-copy > * {
     animation: gate-rise 0.8s var(--ease) backwards;
   }
+  /* The heading and the line under it can be read from the first paint, so they only slide. */
+  .gate-copy > :is(h1, .gate-lead) {
+    animation-name: hero-rise;
+  }
   .gate-copy > h1 {
     animation-delay: 0.12s;
   }

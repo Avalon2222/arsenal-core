@@ -19,6 +19,12 @@ const WAIT_MS = 10_000;
 const OPEN_MS = 950;
 const SWITCH_MS = 640;
 
+/**
+ * Pages that people open from a search result, already in the language they searched in. A dialog
+ * in front of the answer sends them back, and search engines count it against the page.
+ */
+const READING = /^\/(artikel|cirebon|website)(\/|$)/;
+
 const DOORS: { lang: Lang; code: string; name: string; hello: string; enter: string }[] = [
   { lang: "en", code: "EN", name: "English", hello: "Welcome", enter: "Enter in English" },
   { lang: "id", code: "ID", name: "Indonesia", hello: "Selamat datang", enter: "Masuk dalam Bahasa Indonesia" },
@@ -86,7 +92,7 @@ export function LangPicker() {
   }, [choose]);
 
   useEffect(() => {
-    if (!pickerNeeded()) return;
+    if (!pickerNeeded() || READING.test(stripLang(window.location.pathname))) return;
     const timer = window.setTimeout(() => {
       if (pickerNeeded()) setMounted(true);
     }, DELAY_MS);

@@ -13,6 +13,9 @@ import { ServiceCard } from "@/components/ServiceCard";
 import { Steps } from "@/components/Steps";
 import { Team } from "@/components/Team";
 import { generalFaqsFor } from "@/content/faq";
+import { ARTICLES_ROOT } from "@/content/articles";
+import { LOCAL_ROOT } from "@/content/local";
+import { nichePath } from "@/content/niche";
 import { principlesFor } from "@/content/process";
 import { servicesFor } from "@/content/services";
 import { site } from "@/content/site";
@@ -43,6 +46,10 @@ const text = {
     ],
     toolsLabel: "Tools we build with",
     builtWith: "Built with",
+    byBusiness: "Websites by kind of business",
+    cost: "What a website costs",
+    cirebon: "Web developer in Cirebon",
+    articles: "Articles for business owners",
     servicesLabel: "Services",
     servicesTitle: "Six things we do, and do properly.",
     servicesSub: "Take one on its own, or a package that combines several. The prices are in the pricing section below, and yours is fixed in writing, with the delivery date, before work starts.",
@@ -82,6 +89,10 @@ const text = {
     ],
     toolsLabel: "Tools yang kami pakai",
     builtWith: "Dibuat dengan",
+    byBusiness: "Website per jenis usaha",
+    cost: "Biaya pembuatan website",
+    cirebon: "Web developer di Cirebon",
+    articles: "Artikel untuk pemilik usaha",
     servicesLabel: "Layanan",
     servicesTitle: "Enam hal yang kami kerjakan, dan kerjakan dengan benar.",
     servicesSub: "Ambil satu layanan saja, atau paket yang menggabungkan beberapa. Harganya ada di bagian harga di bawah, dan dikunci tertulis bersama tanggal selesai sebelum pekerjaan dimulai.",
@@ -163,6 +174,21 @@ export default async function HomePage() {
               <ServiceCard key={service.slug} service={service} delay={index % 3} />
             ))}
           </div>
+          <ul className="more-links reveal">
+            {[
+              { href: nichePath(""), label: t.byBusiness },
+              { href: nichePath("biaya"), label: t.cost },
+              { href: LOCAL_ROOT, label: t.cirebon },
+              { href: ARTICLES_ROOT, label: t.articles },
+            ].map((link) => (
+              <li key={link.href}>
+                <Link className="text-link" href={to(link.href)}>
+                  {link.label}
+                  <Icon name="arrow" />
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

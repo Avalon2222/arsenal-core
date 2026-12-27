@@ -54,6 +54,7 @@ const expectFirst: [string, "en" | "id", string][] = [
   ["notaris", "id", "project:notaris-wiradipta"],
   ["showroom mobil", "id", "project:arka-motor-gallery"],
   ["web buat wedding", "id", "project:sekar-janji"],
+  ["syarat domain co.id", "id", "article:syarat-domain-id-co-id-sch-id"],
   ["bukti transfer palsu", "id", "project:tilik-transfer"],
   ["absensi karyawan", "id", "project:tepat-shift"],
   ["cara bayar", "id", "faq:general:1"],
@@ -67,6 +68,8 @@ const expectFirst: [string, "en" | "id", string][] = [
   ["kontak", "id", "page:contact"],
   ["web developer cirebon", "id", "local:cirebon"],
   ["cirebon", "en", "local:cirebon"],
+  ["sekolah", "id", "niche:sekolah"],
+  ["biaya pembuatan website", "id", "niche:biaya"],
   ["nomor wa", "id", "action:whatsapp"],
   ["phone number", "en", "action:whatsapp"],
 ];

@@ -132,7 +132,7 @@ export const servicesId: Record<string, ServiceText> = {
       },
       {
         q: "Berapa biaya jalannya tiap bulan?",
-        a: "Ada dua biaya pemakaian di luar fee kami: model AI dan, untuk WhatsApp, biaya percakapan dari Meta. Keduanya kami perkirakan di blueprint sebelum Anda setuju, dan ditagih sesuai biaya asli tanpa markup.",
+        a: "Ada dua biaya pemakaian di luar fee kami: model AI dan, untuk WhatsApp, biaya pesan dari Meta. Keduanya kami perkirakan di blueprint sebelum Anda setuju, dan ditagih sesuai biaya asli tanpa markup.",
       },
       {
         q: "Perlu nomor WhatsApp baru?",

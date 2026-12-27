@@ -1171,6 +1171,14 @@ img.avatar {
   text-align: center;
 }
 
+.more-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 32px;
+  margin-top: clamp(28px, 4vw, 44px);
+}
+
 /* ---------- page hero (inner pages) ---------- */
 .page-hero {
   position: relative;
@@ -2246,6 +2254,18 @@ a.shot:hover,
 .feature h3 {
   margin-top: 14px;
   font-size: 1.4rem;
+}
+.feature .article-name {
+  margin-top: 0;
+  font-size: 1.3rem;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.article-name a {
+  transition: color 0.2s var(--ease);
+}
+.article-name a:hover {
+  color: var(--gold);
 }
 .feature p {
   margin-top: 8px;
@@ -3515,8 +3535,21 @@ fieldset.field {
 .js .reveal[data-delay="4"] {
   transition-delay: 0.24s;
 }
+/* The top of an inner page is on screen at once: it slides in without waiting for the scripts, and is readable from the first paint. */
+.js .page-hero .reveal {
+  opacity: 1;
+  transform: none;
+  transition: none;
+  animation: hero-rise 0.7s var(--ease) backwards;
+}
+@keyframes hero-rise {
+  from {
+    transform: translateY(16px);
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
+  .js .page-hero .reveal,
   .fab,
   .msg,
   .chat,
