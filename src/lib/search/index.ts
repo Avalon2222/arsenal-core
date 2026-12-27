@@ -9,6 +9,7 @@ import { generalFaqsFor } from "../../content/faq.ts";
 import { industries } from "../../content/industries.ts";
 import { PROFILE_SECTIONS, profileFor } from "../../content/profile.ts";
 import { localPages, localPath, localText } from "../../content/local.ts";
+import { articlePath, articles } from "../../content/articles/index.ts";
 import { nichePages, nichePath, nicheText } from "../../content/niche.ts";
 import { servicesFor } from "../../content/services.ts";
 import { BUNDLES, currencyOf, formatMoney, NOTHING, pricingFor } from "../../content/pricing.ts";
@@ -273,6 +274,21 @@ export function searchIndex(lang: Lang, currency: Currency = currencyOf(lang)): 
     });
   }
 
+  for (const article of articles) {
+    const words_ = article[lang];
+    entries.push({
+      id: `article:${article.slug}`,
+      group: "page",
+      title: words_.title,
+      subtitle: words_.description,
+      keywords: article.words,
+      brief: words_.description,
+      href: articlePath(article.slug),
+      icon: "arrow",
+      reading: true,
+    });
+  }
+
   const profile = profileFor(lang);
   for (const section of PROFILE_SECTIONS) {
     if (section === "references") continue;
@@ -422,7 +438,7 @@ export const QUICK_PICKS = ["page:services", "page:work", "page:packages", "page
  */
 export function catalogText(lang: Lang): string {
   return searchIndex(lang)
-    .filter((entry) => entry.group !== "package" && !(entry.id.startsWith("local:") && entry.id !== "local:cirebon") && !entry.id.startsWith("niche:") && !(entry.group === "faq" && !entry.id.startsWith("faq:general:")) && !entry.external && entry.action !== "lang")
+    .filter((entry) => entry.group !== "package" && !(entry.id.startsWith("local:") && entry.id !== "local:cirebon") && !entry.id.startsWith("niche:") && !entry.id.startsWith("article:") && !(entry.group === "faq" && !entry.id.startsWith("faq:general:")) && !entry.external && entry.action !== "lang")
     .map((entry) => `${entry.id} | ${entry.title} | ${entry.brief.slice(0, 110)}`)
     .join("\n");
 }

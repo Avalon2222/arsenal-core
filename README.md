@@ -28,6 +28,7 @@ Deeper pages for when a visitor wants more detail:
 | `/services/[slug]` | One page per service: deliverables, who it fits, the base package and its price, upgrades, process, related work, FAQ |
 | `/cirebon`, `/cirebon/[page]` | Pages for businesses in and around Cirebon, where the studio is based (`src/content/local.ts`) |
 | `/website`, `/website/[page]` | A page per kind of business, plus what a website costs (`src/content/niche.ts`) |
+| `/artikel`, `/artikel/[slug]` | Practical answers to questions business owners search for (`src/content/articles/`, one file per article) |
 | `/work` | Full portfolio with filters per service |
 | `/pricing` | Every price: packages, single services, AI promo videos, care after launch |
 | `/build` | Package builder: pick a package or single services, videos and care, see the total, send it as a brief |

@@ -203,6 +203,37 @@
   }
 }
 
+/* ---------- articles ---------- */
+.article-body .lg-section:first-child {
+  margin-top: 0;
+}
+.article-body .lg-section > p {
+  margin-top: 16px;
+  overflow-wrap: anywhere;
+}
+.article-body .lg-section > ul {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  padding-left: 1.2em;
+  list-style: disc;
+}
+.article-body li::marker {
+  color: var(--gold);
+}
+.article-service {
+  margin-top: 52px;
+}
+.pf-article .article-service p {
+  font-size: 15.5px;
+  color: inherit;
+}
+.lg-meta a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* ---------- footer ---------- */
 .foot .foot-legal {
   display: flex;
