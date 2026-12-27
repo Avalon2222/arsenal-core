@@ -9,6 +9,7 @@ import { generalFaqsFor } from "../../content/faq.ts";
 import { industries } from "../../content/industries.ts";
 import { PROFILE_SECTIONS, profileFor } from "../../content/profile.ts";
 import { localPages, localPath, localText } from "../../content/local.ts";
+import { nichePages, nichePath, nicheText } from "../../content/niche.ts";
 import { servicesFor } from "../../content/services.ts";
 import { BUNDLES, currencyOf, formatMoney, NOTHING, pricingFor } from "../../content/pricing.ts";
 import type { Currency } from "../../content/pricing.ts";
@@ -40,6 +41,8 @@ export type SearchEntry = {
   /** Special actions handled by the palette itself. */
   action?: "chat" | "lang";
   icon: IconName;
+  /** A page to read about a subject. It gives way to the demo or service with the same name. */
+  reading?: boolean;
 };
 
 /** The number of home questions shown on the home page (the rest are only in the assistant's knowledge). */
@@ -255,6 +258,21 @@ export function searchIndex(lang: Lang, currency: Currency = currencyOf(lang)): 
     });
   }
 
+  for (const page of nichePages) {
+    const words_ = nicheText(lang, page.slug);
+    entries.push({
+      id: `niche:${page.slug || "all"}`,
+      group: "page",
+      title: page.slug && page.slug !== "biaya" ? `Website · ${words_.crumb}` : words_.crumb,
+      subtitle: words_.card,
+      keywords: page.words,
+      brief: words_.card,
+      href: nichePath(page.slug),
+      icon: "arrow",
+      reading: true,
+    });
+  }
+
   const profile = profileFor(lang);
   for (const section of PROFILE_SECTIONS) {
     if (section === "references") continue;
@@ -404,7 +422,7 @@ export const QUICK_PICKS = ["page:services", "page:work", "page:packages", "page
  */
 export function catalogText(lang: Lang): string {
   return searchIndex(lang)
-    .filter((entry) => entry.group !== "package" && !(entry.id.startsWith("local:") && entry.id !== "local:cirebon") && !(entry.group === "faq" && !entry.id.startsWith("faq:general:")) && !entry.external && entry.action !== "lang")
+    .filter((entry) => entry.group !== "package" && !(entry.id.startsWith("local:") && entry.id !== "local:cirebon") && !entry.id.startsWith("niche:") && !(entry.group === "faq" && !entry.id.startsWith("faq:general:")) && !entry.external && entry.action !== "lang")
     .map((entry) => `${entry.id} | ${entry.title} | ${entry.brief.slice(0, 110)}`)
     .join("\n");
 }

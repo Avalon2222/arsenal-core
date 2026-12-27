@@ -1,6 +1,7 @@
 import { Link } from "./Link";
 import { LEGAL_PAGES, legalDoc } from "@/content/legal";
 import { localPages, localPath, localText } from "@/content/local";
+import { nichePath, nicheText } from "@/content/niche";
 import { servicesFor } from "@/content/services";
 import { contactChannels, site, siteFor } from "@/content/site";
 import { localize } from "@/lib/i18n";
@@ -127,6 +128,11 @@ export async function Footer() {
               {localPages.map((page) => (
                 <li key={page.slug}>
                   <Link href={to(localPath(page.slug))}>{page.slug ? localText(lang, page.slug).crumb : t.localAll}</Link>
+                </li>
+              ))}
+              {["", "biaya"].map((slug) => (
+                <li key={slug}>
+                  <Link href={to(nichePath(slug))}>{nicheText(lang, slug).crumb}</Link>
                 </li>
               ))}
             </ul>

@@ -67,6 +67,8 @@ const expectFirst: [string, "en" | "id", string][] = [
   ["kontak", "id", "page:contact"],
   ["web developer cirebon", "id", "local:cirebon"],
   ["cirebon", "en", "local:cirebon"],
+  ["sekolah", "id", "niche:sekolah"],
+  ["biaya pembuatan website", "id", "niche:biaya"],
   ["nomor wa", "id", "action:whatsapp"],
   ["phone number", "en", "action:whatsapp"],
 ];

@@ -170,7 +170,7 @@ const id: Record<string, LocalText> = {
       sub: "Bagian yang sering tidak disebutkan di awal.",
       items: [
         "Harga dasar mencakup asisten di website. Nomor WhatsApp dengan otak yang sama adalah upgrade yang dihitung di blueprint.",
-        "WhatsApp otomatis yang resmi berjalan lewat WhatsApp Business Platform milik Meta, dan Meta mengenakan biaya percakapan. Perkiraannya kami tulis sebelum Anda setuju.",
+        "WhatsApp otomatis yang resmi berjalan lewat WhatsApp Business Platform milik Meta, dan Meta mengenakan biaya per pesan. Perkiraannya kami tulis sebelum Anda setuju.",
         "Hindari bot yang memakai aplikasi WhatsApp tidak resmi. Lebih murah di awal, tetapi nomor usaha Anda bisa diblokir.",
         "Siapkan daftar harga, jam buka, aturan retur, dan 20 pertanyaan yang paling sering masuk. Itu sudah cukup untuk memulai.",
         "Tentukan kapan manusia mengambil alih: komplain, tawar-menawar, dan pesanan besar sebaiknya tetap ditangani orang.",
@@ -180,7 +180,7 @@ const id: Record<string, LocalText> = {
     workSub: "Tiga demo untuk bisnis fiktif: toko hijab di WhatsApp, kafe, dan toko sayur yang menerima pesanan lewat voice note. Asisten di pojok layar ini juga buatan kami.",
     faqs: [
       { q: "Apakah chatbot bisa memakai bahasa sehari-hari?", a: "Bisa. Asisten memahami bahasa Indonesia santai, singkatan, dan salah ketik. Untuk campuran bahasa daerah seperti bahasa Cirebon, kami uji dulu dengan contoh chat Anda, karena hasilnya tidak selalu sama." },
-      { q: "Berapa biaya chatbot WhatsApp per bulan?", a: "Kami tidak mewajibkan langganan. Yang berjalan setiap bulan adalah pemakaian model AI dan biaya percakapan dari Meta, tergantung jumlah chat Anda. Keduanya ditagih sesuai biaya asli dan diperkirakan di blueprint." },
+      { q: "Berapa biaya chatbot WhatsApp per bulan?", a: "Kami tidak mewajibkan langganan. Yang berjalan setiap bulan adalah pemakaian model AI dan biaya pesan WhatsApp dari Meta, tergantung jumlah chat Anda. Keduanya ditagih sesuai biaya asli dan diperkirakan di blueprint." },
       { q: "Apakah nomor WhatsApp yang sekarang bisa dipakai?", a: "Tergantung cara nomor itu dipakai saat ini. Kami cek bersama Anda, lalu memilih antara menyambungkan nomor lama atau memakai nomor khusus untuk bot." },
       { q: "Bagaimana kalau jawabannya salah?", a: `Asisten hanya menjawab dari bahan yang Anda setujui dan diminta mengaku kalau tidak tahu. Selama ${FIX_DAYS} hari setelah launch, kami membaca percakapannya dan memperbaiki jawaban yang meleset tanpa biaya.` },
     ],
@@ -421,7 +421,7 @@ const en: Record<string, LocalText> = {
       sub: "The parts that are often left out at the start.",
       items: [
         "The base price covers an assistant on your website. A WhatsApp number with the same brain is an upgrade, priced in the blueprint.",
-        "Official WhatsApp automation runs on Meta's WhatsApp Business Platform, and Meta charges for conversations. You see the estimate before you agree.",
+        "Official WhatsApp automation runs on Meta's WhatsApp Business Platform, and Meta charges per message. You see the estimate before you agree.",
         "Avoid bots that rely on unofficial WhatsApp apps. They are cheaper at first, but your business number can be blocked.",
         "Prepare your price list, opening hours, return policy and the 20 questions you hear most. That is enough to begin.",
         "Decide when a person takes over: complaints, haggling and large orders are better handled by people.",
@@ -431,7 +431,7 @@ const en: Record<string, LocalText> = {
     workSub: "Three demos for fictional businesses: a hijab shop on WhatsApp, a cafe, and a grocer who takes orders by voice note. The assistant in the corner of this screen is ours too.",
     faqs: [
       { q: "Does the chatbot understand everyday Indonesian?", a: "Yes. It handles casual Indonesian, abbreviations and typos. For a mix with regional languages such as Cirebonese we test with your own chats first, because results vary." },
-      { q: "What does a WhatsApp chatbot cost per month?", a: "We require no subscription. What runs monthly is the use of the AI model and Meta's conversation charges, depending on how many chats you get. Both are billed at cost and estimated in the blueprint." },
+      { q: "What does a WhatsApp chatbot cost per month?", a: "We require no subscription. What runs monthly is the use of the AI model and Meta's message charges, depending on how many chats you get. Both are billed at cost and estimated in the blueprint." },
       { q: "Can I keep my current WhatsApp number?", a: "It depends on how the number is used today. We check it with you, then either connect the existing number or set up one for the bot." },
       { q: "What if an answer is wrong?", a: `The assistant only answers from material you approved and is told to admit when it does not know. For ${FIX_DAYS} days after launch we read the conversations and correct answers that miss, free of charge.` },
     ],

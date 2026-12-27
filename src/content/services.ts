@@ -205,7 +205,7 @@ export const services: Service[] = [
       },
       {
         q: "What does it cost to run each month?",
-        a: "Two usage costs sit outside our fee: the AI model and, for WhatsApp, Meta's conversation charges. We estimate both in your blueprint before you commit, and both are billed at cost with no markup.",
+        a: "Two usage costs sit outside our fee: the AI model and, for WhatsApp, Meta's message charges. We estimate both in your blueprint before you commit, and both are billed at cost with no markup.",
       },
       {
         q: "Do I need a new WhatsApp number?",

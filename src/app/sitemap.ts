@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { LEGAL_PAGES } from "@/content/legal";
 import { localPages, localPath, LOCAL_UPDATED } from "@/content/local";
+import { nichePages, nichePath, NICHE_UPDATED } from "@/content/niche";
 import { services } from "@/content/services";
 import { site } from "@/content/site";
 import { localize } from "@/lib/i18n";
@@ -8,11 +9,12 @@ import { localize } from "@/lib/i18n";
 export default function sitemap(): MetadataRoute.Sitemap {
   const legal = LEGAL_PAGES.map((page) => page.path);
   const local = localPages.map((page) => localPath(page.slug));
-  const pages = ["/", "/work", "/pricing", "/build", "/profile", ...local, ...legal, ...services.map((service) => `/services/${service.slug}`)];
-  const priority = (path: string) => (path === "/" ? 1 : legal.includes(path) ? 0.3 : path.startsWith("/services/") || path === "/build" || local.includes(path) ? 0.9 : 0.8);
+  const niche = nichePages.map((page) => nichePath(page.slug));
+  const pages = ["/", "/work", "/pricing", "/build", "/profile", ...local, ...niche, ...legal, ...services.map((service) => `/services/${service.slug}`)];
+  const priority = (path: string) => (path === "/" ? 1 : legal.includes(path) ? 0.3 : path.startsWith("/services/") || path === "/build" || local.includes(path) || niche.includes(path) ? 0.9 : 0.8);
   const entry = (path: string, lang: "en" | "id") => ({
     url: `${site.url}${localize(lang, path) === "/" ? "" : localize(lang, path)}`,
-    ...(local.includes(path) ? { lastModified: LOCAL_UPDATED } : {}),
+    ...(local.includes(path) ? { lastModified: LOCAL_UPDATED } : niche.includes(path) ? { lastModified: NICHE_UPDATED } : {}),
     changeFrequency: "monthly" as const,
     priority: lang === "en" ? priority(path) : priority(path) - 0.1,
     alternates: { languages: { en: `${site.url}${path === "/" ? "" : path}`, id: `${site.url}${localize("id", path)}` } },

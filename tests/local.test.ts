@@ -1,11 +1,20 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { getLocalPage, localFrom, localPages, localText } from "../src/content/local.ts";
+import { getLocalPage, localFrom, localPages, localPath, localText } from "../src/content/local.ts";
+import type { LocalText } from "../src/content/local.ts";
+import { getNichePage, nicheFrom, nichePages, nichePath, nicheText } from "../src/content/niche.ts";
 import { currencyOf } from "../src/content/pricing.ts";
 import { getService } from "../src/content/services.ts";
 import { conceptWork } from "../src/content/work.ts";
 
+type Lang = "en" | "id";
 const langs = ["en", "id"] as const;
+
+/** Every landing page of both families: Cirebon and nearby, and per kind of business. */
+const landings = [
+  ...localPages.map((page) => ({ path: localPath(page.slug), work: page.work, service: page.service, text: (lang: Lang) => localText(lang, page.slug), from: (lang: Lang) => localFrom(page, lang, currencyOf(lang)) })),
+  ...nichePages.map((page) => ({ path: nichePath(page.slug), work: page.work, service: page.service, text: (lang: Lang) => nicheText(lang, page.slug), from: (lang: Lang) => nicheFrom(lang, currencyOf(lang)) })),
+];
 
 /** The outline of a text: its keys and list lengths, without the words. */
 function shape(value: unknown): unknown {
@@ -14,49 +23,54 @@ function shape(value: unknown): unknown {
   return typeof value;
 }
 
-test("every local page exists in both languages, with real projects and services", () => {
-  for (const page of localPages) {
-    assert.equal(getLocalPage(page.slug), page);
-    assert.deepEqual(shape(localText("id", page.slug)), shape(localText("en", page.slug)), page.slug);
+const paragraphsOf = (words: LocalText) => [words.intro, words.card, ...words.uses.items.map((item) => item.text), ...words.guide.items, ...words.faqs.map((faq) => faq.a)];
+
+test("every landing page exists in both languages, with real projects and services", () => {
+  for (const page of localPages) assert.equal(getLocalPage(page.slug), page);
+  for (const page of nichePages) assert.equal(getNichePage(page.slug), page);
+  for (const page of landings) {
+    assert.deepEqual(shape(page.text("id")), shape(page.text("en")), page.path);
     for (const slug of page.work) assert.ok(conceptWork.some((item) => item.slug === slug), slug);
     if (page.service) assert.ok(getService(page.service), page.service);
+    for (const lang of langs) assert.equal(Boolean(page.text(lang).workTitle), page.work.length > 0, page.path);
   }
 });
 
 test("titles and descriptions fit a search result and are never shared by two pages", () => {
   for (const lang of langs) {
     const titles = new Set<string>();
-    for (const page of localPages) {
-      const words = localText(lang, page.slug);
-      const from = localFrom(page, lang, currencyOf(lang));
-      const title = words.title.replace("{from}", from);
-      const description = words.description.replace("{from}", from);
+    const descriptions = new Set<string>();
+    for (const page of landings) {
+      const words = page.text(lang);
+      const title = words.title.replace("{from}", page.from(lang));
+      const description = words.description.replace("{from}", page.from(lang));
       assert.ok(title.length <= 62, `${title.length}: ${title}`);
       assert.ok(description.length <= 158, `${description.length}: ${description}`);
       assert.ok(!titles.has(title), title);
+      assert.ok(!descriptions.has(description), description);
       titles.add(title);
+      descriptions.add(description);
     }
   }
 });
 
-test("no two local pages repeat a paragraph: near copies per town are doorway pages", () => {
+test("no two landing pages repeat a paragraph: near copies are doorway pages", () => {
   for (const lang of langs) {
     const seen = new Map<string, string>();
-    for (const page of localPages) {
-      const words = localText(lang, page.slug);
-      const paragraphs = [words.intro, ...words.uses.items.map((item) => item.text), ...words.guide.items, ...words.faqs.map((faq) => faq.a)];
-      for (const paragraph of paragraphs) {
-        assert.ok(!seen.has(paragraph), `${page.slug} repeats ${seen.get(paragraph)}: ${paragraph}`);
-        seen.set(paragraph, page.slug);
+    for (const page of landings) {
+      for (const paragraph of paragraphsOf(page.text(lang))) {
+        assert.ok(!seen.has(paragraph), `${page.path} repeats ${seen.get(paragraph)}: ${paragraph}`);
+        seen.set(paragraph, page.path);
       }
     }
   }
 });
 
-test("local pages promise no ranking, name no clients and give no street address", () => {
+test("landing pages promise no ranking, name no clients and give no street address", () => {
   for (const lang of langs) {
-    const text = JSON.stringify(localPages.map((page) => localText(lang, page.slug)));
-    assert.doesNotMatch(text, /\bJl\.|\bJalan [A-Z]|klien kami di|our clients in|dijamin (nomor|halaman) (satu|1)|guaranteed first/i);
+    const text = JSON.stringify(landings.map((page) => page.text(lang)));
+    assert.doesNotMatch(text, /\bJl\.|klien kami di|our clients in|dijamin (nomor|halaman) (satu|1)|guaranteed first/i);
+    assert.doesNotMatch(text, /\bJalan [A-Z]/);
     assert.doesNotMatch(text, /\b(gw|lu|bikin|cuma|gampang|banget|nggak)\b/i);
   }
 });

@@ -14,6 +14,7 @@ import { ServiceCard } from "@/components/ServiceCard";
 import { Steps } from "@/components/Steps";
 import { WorkCard } from "@/components/WorkCard";
 import { BUNDLES, currencyOf, discountOf, launchOf, NOTHING, pricingFor, regularOf } from "@/content/pricing";
+import { nichePages, nichePath, nicheText } from "@/content/niche";
 import { getServiceFor, services, servicesFor } from "@/content/services";
 import { site } from "@/content/site";
 import { relatedWork } from "@/content/work";
@@ -91,6 +92,8 @@ const text = {
     builtSub: "Concept projects for businesses like yours. All live, so you can try them right now.",
     questions: "Questions",
     finePrint: (name: string) => `${name}: the fine print.`,
+    nicheLabel: "By business",
+    nicheTitle: "What your kind of business needs.",
     also: "Also from the studio",
     pairs: "Pairs well with.",
     bandTitle: "Ready when you are.",
@@ -158,6 +161,8 @@ const text = {
     builtSub: "Proyek konsep untuk bisnis seperti milik Anda. Semuanya live, jadi bisa langsung dicoba.",
     questions: "Pertanyaan",
     finePrint: (name: string) => `${name}: detail kecilnya.`,
+    nicheLabel: "Per jenis usaha",
+    nicheTitle: "Yang dibutuhkan jenis usaha Anda.",
     also: "Juga dari studio kami",
     pairs: "Cocok dipadukan dengan.",
     bandTitle: "Siap kapan pun Anda siap.",
@@ -456,6 +461,32 @@ export default async function ServicePage({ params }: Props) {
           <FaqList items={service.faqs} />
         </div>
       </section>
+
+      {service.slug === "websites" ? (
+        <section className="section section-tight" aria-labelledby="niche-title">
+          <div className="wrap">
+            <SectionHead label={t.nicheLabel} id="niche-title" title={t.nicheTitle} />
+            <div className="features reveal">
+              {nichePages
+                .filter((page) => page.slug)
+                .map((page) => {
+                  const words = nicheText(lang, page.slug);
+                  return (
+                    <div key={page.slug} className="feature">
+                      <h3>
+                        <Link className="text-link" href={to(nichePath(page.slug))}>
+                          {words.crumb}
+                          <Icon name="arrow" />
+                        </Link>
+                      </h3>
+                      <p>{words.card}</p>
+                    </div>
+                  );
+                })}
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       <section className="section section-tight" aria-labelledby="others-title">
         <div className="wrap">
