@@ -41,7 +41,7 @@ export const industries: Industry[] = [
       en: "the website carries the menu, location and reservations, the chatbot answers menu and booking questions around the clock, and the dashboard shows which items sell",
       id: "website memuat menu, lokasi, dan reservasi, chatbot menjawab pertanyaan menu dan pemesanan 24 jam, dan dashboard menunjukkan menu mana yang paling laku",
     },
-    work: ["sela-coffee", "tepi-kala", "dulang-laras", "ketuk-pos"],
+    work: ["adfa-cafe", "sela-coffee", "tepi-kala", "dulang-laras", "ketuk-pos"],
   },
   {
     id: "retail",

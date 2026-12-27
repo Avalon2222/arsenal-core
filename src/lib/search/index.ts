@@ -57,6 +57,7 @@ const serviceWords: Record<string, string[]> = {
 /** Words that should find each concept project, beyond its title and summary. */
 const projectWords: Record<string, string[]> = {
   "sangga-wastu": ["kontraktor", "contractor", "konstruksi", "construction", "bangunan", "renovasi", "estimasi biaya", "scroll scene", "3d", "arsitek"],
+  "adfa-cafe": ["cafe", "kafe", "kopi", "coffee", "coffee shop", "kedai kopi", "kasir", "pos", "layar dapur", "kitchen display", "pesan dari meja", "qr", "reservasi meja", "denah meja", "member", "scroll film"],
   "adfa-kos": ["kos", "kosan", "kost", "indekos", "boarding house", "kamar", "room", "sewa", "rent", "penghuni", "tenant", "tur rumah"],
   "dwara-properti": ["properti", "property", "real estate", "rumah", "house", "agen", "agent", "jual rumah", "listing", "house tour", "perumahan"],
   "sekar-janji": ["wedding", "pernikahan", "nikah", "wo", "wedding organizer", "pengantin", "bride", "venue", "resepsi"],
