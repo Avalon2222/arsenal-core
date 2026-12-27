@@ -52,7 +52,7 @@ const workIdList: WorkItem[] = work.map((item) => ({ ...item, ...(conceptId[item
  * A short selection across the services: three websites, then a chatbot, a dashboard and an automation.
  * The home page shows these below the main project, and /work shows them first, before "show all".
  */
-export const WORK_PICKS = ["sekar-janji", "arka-motor-gallery", "kafilah-zamrud", "tepi-kala", "laris-board", "ops-autopilot"];
+export const WORK_PICKS = ["adfa-cafe", "arka-motor-gallery", "kafilah-zamrud", "tepi-kala", "laris-board", "ops-autopilot"];
 
 /**
  * The one service a project is filed under: the first in its list. The home page and /work
