@@ -317,7 +317,7 @@ function workAnswer(lang: Lang, industry?: Industry): string {
 function teamAnswer(lang: Lang): string {
   const names = founders.map((founder) => `**${founder.name}** (${founder.focus.toLowerCase()})`).join(lang === "id" ? " dan " : " and ");
   return lang === "id"
-    ? `${site.name} adalah studio dua orang yang berbasis di ${site.base}. Tidak ada account manager: Anda bicara langsung dengan yang mengerjakan. Di tim: ${names}. [Tentang kami](/#about).`
+    ? `${site.name} adalah studio dua orang yang berbasis di ${siteText.id.base}. Tidak ada account manager: Anda bicara langsung dengan yang mengerjakan. Di tim: ${names}. [Tentang kami](/#about).`
     : `${site.name} is a two-person studio based in ${site.base}. There are no account managers: you talk directly to the people doing the work. On the team: ${names}. [More about us](/#about).`;
 }
 
@@ -357,8 +357,8 @@ function techAnswer(lang: Lang): string {
 
 function locationAnswer(lang: Lang, onWhatsapp: boolean): string {
   return lang === "id"
-    ? `Kami berbasis di ${site.base} dan bekerja sepenuhnya remote, jadi semuanya berjalan online tanpa perlu datang ke kantor: brief, pratinjau, revisi, sampai serah terima lewat WhatsApp, email, dan video call, dengan klien di kota mana pun, dalam Bahasa Indonesia maupun Inggris. Mau ngobrol dulu? ${capital(askHuman(lang, onWhatsapp))}.`
-    : `We are based in ${site.base} and work fully remotely, so everything happens online and there is no office to come to: brief, preview, revisions and handover run over WhatsApp, email and video calls, with clients in any city, in ${site.languages}. Want to talk first? ${capital(askHuman(lang, onWhatsapp))}.`;
+    ? `Kami berbasis di ${siteText.id.base}. Untuk usaha di Cirebon dan sekitarnya, kita bisa bertemu langsung dengan janji; [ini halamannya](/cirebon). Dengan klien di kota lain kami bekerja remote: brief, pratinjau, revisi, sampai serah terima lewat WhatsApp, email, dan video call. Tidak ada kantor untuk kunjungan tanpa janji. Mau ngobrol dulu? ${capital(askHuman(lang, onWhatsapp))}.`
+    : `We are based in ${site.base}. We meet businesses in and around Cirebon in person by appointment; [here is the page](/cirebon). With everyone else we work remotely: brief, preview, revisions and handover run over WhatsApp, email and video calls, in ${site.languages}. There is no walk-in office. Want to talk first? ${capital(askHuman(lang, onWhatsapp))}.`;
 }
 
 function capital(text: string): string {

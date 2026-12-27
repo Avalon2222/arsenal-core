@@ -1,5 +1,6 @@
 import { Link } from "./Link";
 import { LEGAL_PAGES, legalDoc } from "@/content/legal";
+import { localPages, localPath, localText } from "@/content/local";
 import { servicesFor } from "@/content/services";
 import { contactChannels, site, siteFor } from "@/content/site";
 import { localize } from "@/lib/i18n";
@@ -21,6 +22,8 @@ const text = {
     profile: "Studio profile",
     contact: "Contact",
     legal: "Legal",
+    local: "Cirebon and nearby",
+    localAll: "Web developer in Cirebon",
     touch: "Get in touch",
     brief: "Send a project brief",
     based: "Based in",
@@ -38,6 +41,8 @@ const text = {
     profile: "Profil studio",
     contact: "Kontak",
     legal: "Legal",
+    local: "Cirebon dan sekitarnya",
+    localAll: "Web developer Cirebon",
     touch: "Hubungi kami",
     brief: "Kirim brief proyek",
     based: "Berbasis di",
@@ -117,6 +122,15 @@ export async function Footer() {
           </div>
         </div>
         <div className="foot-base">
+          <nav aria-label={t.local}>
+            <ul className="foot-legal">
+              {localPages.map((page) => (
+                <li key={page.slug}>
+                  <Link href={to(localPath(page.slug))}>{page.slug ? localText(lang, page.slug).crumb : t.localAll}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
           <nav aria-label={t.legal}>
             <ul className="foot-legal">
               {LEGAL_PAGES.map((page) => (

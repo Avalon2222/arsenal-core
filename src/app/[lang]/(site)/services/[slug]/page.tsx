@@ -18,6 +18,7 @@ import { getServiceFor, services, servicesFor } from "@/content/services";
 import { site } from "@/content/site";
 import { relatedWork } from "@/content/work";
 import { localize } from "@/lib/i18n";
+import type { Lang } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
 import { pageMeta } from "@/lib/meta";
 
@@ -166,12 +167,24 @@ const text = {
   },
 };
 
+/** Page titles for search results, in the words people type. Without an entry the service name is used. */
+const searchTitles: Partial<Record<Lang, Record<string, string>>> = {
+  id: {
+    websites: "Jasa Pembuatan Website & Landing Page",
+    "ai-chatbots": "Jasa Chatbot AI & WhatsApp untuk Bisnis",
+    "data-dashboards": "Jasa Pembuatan Dashboard Data & Excel",
+    automation: "Jasa Otomasi Bisnis: Laporan, Invoice & Rekap",
+    "promo-videos": "Jasa Video AI untuk Reels & TikTok",
+    "care-plans": "Jasa Maintenance Website, Bulanan atau Tahunan",
+  },
+};
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const lang = await getLang();
   const service = getServiceFor(lang, slug);
   if (!service) return {};
-  return pageMeta({ title: service.name, description: `${service.tagline} ${service.summary}`, path: `/services/${service.slug}`, lang });
+  return pageMeta({ title: searchTitles[lang]?.[service.slug] ?? service.name, description: `${service.tagline} ${service.summary}`, path: `/services/${service.slug}`, lang });
 }
 
 export default async function ServicePage({ params }: Props) {

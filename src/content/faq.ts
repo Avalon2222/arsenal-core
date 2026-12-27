@@ -43,7 +43,7 @@ export const generalFaqs: Faq[] = [
   },
   {
     q: "Where are you based?",
-    a: `In ${site.base}. We work remotely with clients anywhere, in ${site.languages}.`,
+    a: `In ${site.base}. We meet clients in and around Cirebon in person by appointment, and work remotely with everyone else, in ${site.languages}.`,
   },
 ];
 
@@ -86,7 +86,7 @@ export const generalFaqsId: Faq[] = [
   },
   {
     q: "Kalian berbasis di mana?",
-    a: `Di ${site.base}. Kami bekerja remote dengan klien di mana saja, dalam Bahasa Indonesia dan Inggris.`,
+    a: `Di ${siteText.id.base}. Dengan klien di Cirebon dan sekitarnya kami bisa bertemu langsung dengan janji, dan dengan klien di kota lain kami bekerja remote, dalam Bahasa Indonesia dan Inggris.`,
   },
 ];
 

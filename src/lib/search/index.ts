@@ -8,6 +8,7 @@
 import { generalFaqsFor } from "../../content/faq.ts";
 import { industries } from "../../content/industries.ts";
 import { PROFILE_SECTIONS, profileFor } from "../../content/profile.ts";
+import { localPages, localPath, localText } from "../../content/local.ts";
 import { servicesFor } from "../../content/services.ts";
 import { BUNDLES, currencyOf, formatMoney, NOTHING, pricingFor } from "../../content/pricing.ts";
 import type { Currency } from "../../content/pricing.ts";
@@ -117,6 +118,7 @@ const text = {
       ip: ["Intellectual property", "What belongs to us, and what we do about copies", ["copyright", "hak cipta", "trademark", "merek", "brand", "copy", "tiru", "plagiat", "copycat", "lisensi", "license", "infringement", "pelanggaran"]],
     },
     groups: { page: "Pages", service: "Services", project: "Projects", package: "Packages", faq: "Questions", person: "Founders", action: "Actions" },
+    localTitle: "Web developer in Cirebon",
     profileSection: (title: string) => `Studio profile · ${title}`,
     profileSub: "A section of the studio profile",
     servicePage: "Service",
@@ -152,6 +154,7 @@ const text = {
       ip: ["Kekayaan intelektual", "Apa yang menjadi milik kami, dan tindakan kami terhadap tiruan", ["copyright", "hak cipta", "trademark", "merek", "brand", "copy", "tiru", "plagiat", "copycat", "lisensi", "license", "infringement", "pelanggaran"]],
     },
     groups: { page: "Halaman", service: "Layanan", project: "Proyek", package: "Paket", faq: "Pertanyaan", person: "Founder", action: "Aksi" },
+    localTitle: "Web developer Cirebon",
     profileSection: (title: string) => `Profil studio · ${title}`,
     profileSub: "Bagian dari profil studio",
     servicePage: "Layanan",
@@ -236,6 +239,20 @@ export function searchIndex(lang: Lang, currency: Currency = currencyOf(lang)): 
 
   for (const [key, line] of Object.entries(t.pages) as unknown as [keyof typeof pageHrefs, PageLine][]) {
     entries.push({ id: `page:${key}`, group: "page", title: line[0], subtitle: line[1], keywords: line[2], brief: line[1], href: pageHrefs[key], icon: pageIcons[key] || "arrow" });
+  }
+
+  for (const page of localPages) {
+    const words_ = localText(lang, page.slug);
+    entries.push({
+      id: `local:${page.slug || "cirebon"}`,
+      group: "page",
+      title: page.slug ? `${words_.crumb} · Cirebon` : t.localTitle,
+      subtitle: words_.card,
+      keywords: ["cirebon", "ciayumajakuning", ...(page.slug ? [] : ["terdekat", "nearby", "lokal", "local", "jawa barat", "west java", "software house", "agency"]), ...page.slug.split("-").filter((word) => ["kuningan", "indramayu", "majalengka"].includes(word))],
+      brief: words_.card,
+      href: localPath(page.slug),
+      icon: "arrow",
+    });
   }
 
   const profile = profileFor(lang);
@@ -387,7 +404,7 @@ export const QUICK_PICKS = ["page:services", "page:work", "page:packages", "page
  */
 export function catalogText(lang: Lang): string {
   return searchIndex(lang)
-    .filter((entry) => entry.group !== "package" && !(entry.group === "faq" && !entry.id.startsWith("faq:general:")) && !entry.external && entry.action !== "lang")
+    .filter((entry) => entry.group !== "package" && !(entry.id.startsWith("local:") && entry.id !== "local:cirebon") && !(entry.group === "faq" && !entry.id.startsWith("faq:general:")) && !entry.external && entry.action !== "lang")
     .map((entry) => `${entry.id} | ${entry.title} | ${entry.brief.slice(0, 110)}`)
     .join("\n");
 }

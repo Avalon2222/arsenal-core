@@ -11,7 +11,7 @@ import { COMPANY_EXPANSION, COMPANY_NAME, site } from "./site.ts";
 type Lang = "en" | "id";
 
 /** ISO date of the last check of the facts below. Shown on the page and used as the access date. */
-export const PROFILE_UPDATED = "2026-12-26";
+export const PROFILE_UPDATED = "2026-12-28";
 
 export type ProfileRef = {
   key: string;
@@ -183,8 +183,8 @@ const en: ProfileText = {
     references: "References",
   },
   lead: [
-    `(short for ${COMPANY_EXPANSION}) is an independent digital services studio based in Indonesia. It designs and builds websites, AI chatbots, data dashboards and workflow automations for every type of business and company, and offers monthly care plans for what it builds.[^home]`,
-    "The studio was officially founded on 22 December 2026 by Adam Mucoffa and Alfarez Prajantoro, and the two founders are its whole team.[^about][^records] It works remotely, in English and Bahasa Indonesia.[^faq]",
+    `(short for ${COMPANY_EXPANSION}) is an independent digital services studio based in Cirebon, West Java, Indonesia. It designs and builds websites, AI chatbots, data dashboards and workflow automations for every type of business and company, and offers monthly care plans for what it builds.[^home]`,
+    "The studio was officially founded on 22 December 2026 by Adam Mucoffa and Alfarez Prajantoro, and the two founders are its whole team.[^about][^records] It meets clients around Cirebon by appointment and works remotely with others, in English and Bahasa Indonesia.[^faq]",
     `${COMPANY_NAME} is a new studio and has not published client work yet. Its portfolio consists of {count} concept projects: working demos, open to anyone, built for fictional businesses.[^work][^faq]`,
   ],
   facts: {
@@ -197,7 +197,7 @@ const en: ProfileText = {
     founders: "Founders",
     base: "Based in",
     area: "Clients",
-    areaValue: "Every type of business and company, served remotely",
+    areaValue: "Every type of business and company, in person around Cirebon and remotely elsewhere",
     team: "Team",
     teamValue: "2 people",
     languages: "Languages",
@@ -352,8 +352,8 @@ const id: ProfileText = {
     references: "Referensi",
   },
   lead: [
-    `(singkatan dari ${COMPANY_EXPANSION}) adalah studio layanan digital independen yang berbasis di Indonesia. Studio ini merancang dan membangun website, chatbot AI, dashboard data, dan otomasi workflow untuk semua jenis bisnis dan perusahaan, serta menyediakan paket perawatan bulanan untuk hasil kerjanya.[^home]`,
-    "Studio ini resmi didirikan pada 22 Desember 2026 oleh Adam Mucoffa dan Alfarez Prajantoro, dan kedua pendiri itu adalah seluruh timnya.[^about][^records] Pekerjaannya dilakukan secara remote, dalam Bahasa Indonesia dan Inggris.[^faq]",
+    `(singkatan dari ${COMPANY_EXPANSION}) adalah studio layanan digital independen yang berbasis di Cirebon, Jawa Barat, Indonesia. Studio ini merancang dan membangun website, chatbot AI, dashboard data, dan otomasi workflow untuk semua jenis bisnis dan perusahaan, serta menyediakan paket perawatan bulanan untuk hasil kerjanya.[^home]`,
+    "Studio ini resmi didirikan pada 22 Desember 2026 oleh Adam Mucoffa dan Alfarez Prajantoro, dan kedua pendiri itu adalah seluruh timnya.[^about][^records] Klien di sekitar Cirebon dapat ditemui dengan janji, sedangkan klien lain dilayani secara remote, dalam Bahasa Indonesia dan Inggris.[^faq]",
     `${COMPANY_NAME} adalah studio baru dan belum memublikasikan karya klien. Portofolionya berisi {count} proyek konsep: demo yang benar-benar berjalan, bisa dibuka siapa saja, dan dibuat untuk bisnis fiktif.[^work][^faq]`,
   ],
   facts: {
@@ -366,7 +366,7 @@ const id: ProfileText = {
     founders: "Pendiri",
     base: "Berbasis di",
     area: "Klien",
-    areaValue: "Semua jenis bisnis dan perusahaan, dilayani secara remote",
+    areaValue: "Semua jenis bisnis dan perusahaan, langsung di sekitar Cirebon dan remote di tempat lain",
     team: "Tim",
     teamValue: "2 orang",
     languages: "Bahasa",
