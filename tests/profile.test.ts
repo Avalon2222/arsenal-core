@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { citedKeys, PROFILE_SECTIONS, profileFor, profileRefs } from "../src/content/profile.ts";
 import { services } from "../src/content/services.ts";
 import { founders } from "../src/content/team.ts";
+import { visionFor } from "../src/content/vision.ts";
 import { mainWorkFor } from "../src/content/work.ts";
 
 const langs = ["en", "id"] as const;
@@ -45,4 +46,10 @@ test("the profile states no prices, links no source code and does not pose as an
     assert.doesNotMatch(text, /github\.com/);
     assert.doesNotMatch(text, /wikipedia/i);
   }
+});
+
+test("the vision covers every size of business and reads the same in both languages", () => {
+  assert.deepEqual(shape(visionFor("id")), shape(visionFor("en")));
+  assert.match(visionFor("id").vision, /semua jenis bisnis.*bisnis kecil sampai bisnis besar/);
+  assert.match(visionFor("en").vision, /every type of business.*smallest shop to the largest company/);
 });

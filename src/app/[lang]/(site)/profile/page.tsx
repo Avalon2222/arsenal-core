@@ -10,6 +10,7 @@ import type { ProfileSectionId } from "@/content/profile";
 import { servicesFor } from "@/content/services";
 import { site, siteFor, whatsappDisplay, whatsappLink } from "@/content/site";
 import { foundersFor } from "@/content/team";
+import { visionFor } from "@/content/vision";
 import { demoLink, workList } from "@/content/work";
 import { localize } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n";
@@ -53,6 +54,7 @@ export default async function ProfilePage() {
   const founders = foundersFor(lang);
   const projects = workList(lang);
   const siteText = siteFor(lang);
+  const vision = visionFor(lang);
   const whatsapp = whatsappLink(lang);
 
   const longDate = new Intl.DateTimeFormat(lang === "id" ? "id-ID" : "en-GB", { dateStyle: "long", timeZone: "UTC" }).format(new Date(PROFILE_UPDATED));
@@ -205,6 +207,19 @@ export default async function ProfilePage() {
               {t.name.map((paragraph) => (
                 <p key={paragraph}>{cited(paragraph)}</p>
               ))}
+            </Section>
+
+            <Section id="vision">
+              <p>{cited(t.vision.intro)}</p>
+              <blockquote className="pf-quote">{vision.vision}</blockquote>
+              <p>{cited(t.vision.missionIntro)}</p>
+              <ol className="pf-list">
+                {vision.mission.map((item) => (
+                  <li key={item.title}>
+                    <strong>{item.title}.</strong> {item.text}
+                  </li>
+                ))}
+              </ol>
             </Section>
 
             <Section id="history">

@@ -14,6 +14,7 @@ import { contactChannels, site, siteText, whatsappLink } from "../../content/sit
 import { firstNameOf, statusWord } from "./person.ts";
 import type { Person } from "./person.ts";
 import { founders } from "../../content/team.ts";
+import { visionFor } from "../../content/vision.ts";
 import { conceptWorkFor, demoLink } from "../../content/work.ts";
 
 export type Lang = "en" | "id";
@@ -60,6 +61,7 @@ const TOPIC_WORDS: Record<string, string[]> = {
   contact: ["contact", "reach", "call", "email", "mail", "talk", "meet", "meeting", "book", "hire", "hubungi", "kontak", "nomor", "telepon", "telp", "konsultasi", "consult", "consultation", "phone", "number"],
   work: ["portfolio", "portofolio", "examples", "example", "projects", "case", "cases", "clients", "client", "sample", "samples", "contoh", "hasil", "karya", "proyek", "klien", "references", "reference", "testimonials"],
   team: ["who", "team", "founder", "founders", "people", "company", "studio", "siapa", "tim", "pendiri", "adam", "alfarez", "owner", "behind"],
+  vision: ["visi", "misi", "vision", "mission"],
   ownership: ["own", "owns", "ownership", "source", "lock", "milik", "kepemilikan", "rights", "copyright"],
   extras: ["hidden", "additional", "extra", "tambahan", "included", "include", "includes", "termasuk"],
   changes: ["revision", "revisions", "revisi", "revise", "revised", "changes", "change", "ubah", "perubahan", "guarantee", "warranty", "garansi", "bug", "bugs", "fix", "fixes", "jaminan"],
@@ -319,6 +321,12 @@ function teamAnswer(lang: Lang): string {
   return lang === "id"
     ? `${site.name} adalah studio dua orang yang berbasis di ${siteText.id.base}. Tidak ada account manager: Anda bicara langsung dengan yang mengerjakan. Di tim: ${names}. [Tentang kami](/#about).`
     : `${site.name} is a two-person studio based in ${site.base}. There are no account managers: you talk directly to the people doing the work. On the team: ${names}. [More about us](/#about).`;
+}
+
+function visionAnswer(lang: Lang): string {
+  const t = visionFor(lang);
+  const mission = t.mission.map((item) => `- **${item.title}**: ${item.text}`).join("\n");
+  return `**${t.visionLabel}**: ${t.vision}\n\n**${t.missionLabel}**:\n\n${mission}\n\n${lang === "id" ? "[Tentang kami](/#about)" : "[More about us](/#about)"}.`;
 }
 
 function ownershipAnswer(lang: Lang): string {
@@ -598,6 +606,9 @@ export function quickAnswer(question: string, earlier: string[] = [], person?: P
   if (/\bare you (a |an )?(bot|robot|ai|human|real)|\b(kamu|anda|ini) (bot|robot|ai|manusia|orang)\b/.test(raw) || /who are you|siapa kamu|kamu siapa/.test(raw)) {
     return done("identity", identityAnswer(lang));
   }
+
+  // "Apa visi misinya?" is about the studio, but "AI vision" is about a model that reads pictures.
+  if (topics.has("vision") && !/\b(ai|computer) vision\b|\bvision (ai|models?)\b/.test(raw)) return done("vision", visionAnswer(lang));
 
   // "Berapa lama?" and "how long?" are about time even though "berapa" also signals price.
   if (topics.has("time") && /how (long|fast|soon)|berapa (lama|hari|minggu)|kapan/.test(raw)) topics.delete("price");

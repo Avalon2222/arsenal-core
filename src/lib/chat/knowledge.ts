@@ -8,6 +8,7 @@ import { generalFaqs } from "../../content/faq.ts";
 import { processSteps } from "../../content/process.ts";
 import { contactChannels, foundedDate, site } from "../../content/site.ts";
 import { founders } from "../../content/team.ts";
+import { visionFor } from "../../content/vision.ts";
 import { work } from "../../content/work.ts";
 import { servicesIn, tokenize } from "./answer.ts";
 
@@ -35,14 +36,14 @@ export type Focus = {
   services: string[];
   /** Tell what each of the closest concept projects shows, not only its name and address. */
   work: boolean;
-  /** The founders' backgrounds. */
+  /** The founders' backgrounds, with the vision and mission. */
   team: boolean;
   /** The kind of business the visitor named, with the package that suits it. */
   industry?: Industry;
 };
 
 const WORK_WORDS = new Set(["portfolio", "portofolio", "example", "examples", "contoh", "demo", "demos", "karya", "proyek", "projects", "project", "case", "cases", "hasil", "sample", "samples", "work"]);
-const TEAM_WORDS = new Set(["who", "team", "founder", "founders", "siapa", "tim", "pendiri", "adam", "alfarez", "owner", "background", "experience", "pengalaman"]);
+const TEAM_WORDS = new Set(["who", "team", "founder", "founders", "siapa", "tim", "pendiri", "adam", "alfarez", "owner", "background", "experience", "pengalaman", "visi", "misi", "vision", "mission"]);
 
 /** Reads the visitor's last messages (newest last) and decides which parts of the knowledge to spell out. */
 export function focusFor(messages: string[]): Focus {
@@ -115,7 +116,7 @@ export function knowledgeText(focus?: Focus): string {
   ];
 
   const team = !focus || focus.team
-    ? `TEAM\n${founders.map((founder) => `- ${founder.name}, ${founder.role} (${founder.focus}): ${founder.bio}`).join("\n")}\nThe studio has two founders.`
+    ? `TEAM\n${founders.map((founder) => `- ${founder.name}, ${founder.role} (${founder.focus}): ${founder.bio}`).join("\n")}\nThe studio has two founders. Vision: ${visionFor("en").vision} Mission: ${visionFor("en").mission.map((item) => item.title.toLowerCase()).join("; ")}.`
     : `TEAM\nTwo founders, who do the work themselves: ${founders.map((founder) => `${founder.name} (${founder.focus})`).join(" and ")}. More: /#about`;
 
   const serviceText = [

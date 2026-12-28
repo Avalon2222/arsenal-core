@@ -8,6 +8,7 @@ import { services } from "../src/content/services.ts";
 import { foundedDate, site, siteFor } from "../src/content/site.ts";
 import { conceptCases } from "../src/content/cases/index.ts";
 import { BUNDLES, CARE, CARE_YEAR, CURRENCIES, formatMoney, REVISIONS, SINGLE, VIDEO } from "../src/content/pricing.ts";
+import { visionFor } from "../src/content/vision.ts";
 import { conceptWorkFor, demoLink, mainWorkFor, work } from "../src/content/work.ts";
 
 const cases: [string, string][] = [
@@ -27,6 +28,9 @@ const cases: [string, string][] = [
   ["Can I see your portfolio?", "work"],
   ["Who is behind this studio?", "team"],
   ["Where are you based?", "location"],
+  ["What is your vision and mission?", "vision"],
+  ["apa visi misi adfa stones?", "vision"],
+  ["visinya apa kak?", "vision"],
   ["How do I contact you?", "contact"],
   ["Can I WhatsApp you? What's your number?", "contact"],
   ["Are you a bot?", "identity"],
@@ -358,4 +362,9 @@ test("there is exactly one main project, and it comes first", () => {
     assert.equal(main?.slug, work[0]?.slug);
     assert.ok(main?.image && main.imageAlt);
   }
+});
+
+test("the assistant gets the vision when someone asks for it, and not otherwise", () => {
+  assert.ok(knowledgeText(focusFor(["apa visi misi kalian?"])).includes(visionFor("en").vision));
+  assert.ok(!knowledgeText(focusFor(["berapa harga website?"])).includes(visionFor("en").vision));
 });
