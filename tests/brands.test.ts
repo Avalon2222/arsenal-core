@@ -26,6 +26,16 @@ test("each brand links its own accounts, by the name in its address", () => {
   }
 });
 
+test("a brand with its own website names it in both languages", () => {
+  for (const brand of brands.filter((item) => item.site)) {
+    for (const lang of langs) {
+      const url = new URL(brand.site![lang]);
+      assert.equal(url.protocol, "https:");
+      assert.ok(JSON.stringify(brand[lang]).includes(url.host), `${brand.slug} ${lang}`);
+    }
+  }
+});
+
 test("the parent brand says plainly that it takes no outside money", () => {
   const parent = brands.find((brand) => brand.slug === "adfa-main-capital")!;
   assert.match(JSON.stringify(parent.en), /do not raise or manage outside funds/);
