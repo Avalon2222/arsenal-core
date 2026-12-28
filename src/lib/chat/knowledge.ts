@@ -6,7 +6,7 @@ import { bundleSaving, BUNDLES, CARE, FIX_DAYS, formatMoney, getBundle, LAUNCH_C
 import type { Amount, Currency, Price, SingleId } from "../../content/pricing.ts";
 import { generalFaqs } from "../../content/faq.ts";
 import { processSteps } from "../../content/process.ts";
-import { contactChannels, site } from "../../content/site.ts";
+import { contactChannels, foundedDate, site } from "../../content/site.ts";
 import { founders } from "../../content/team.ts";
 import { work } from "../../content/work.ts";
 import { servicesIn, tokenize } from "./answer.ts";
@@ -104,7 +104,7 @@ export function knowledgeText(focus?: Focus): string {
   const listed = work.filter((item) => !told.includes(item));
 
   const fixed = [
-    `COMPANY\n${site.name}: ${site.description} Based in ${site.base}: meets clients in and around Bekasi and Cirebon in person by appointment, works remotely with everyone else (calls, WhatsApp and email). There is no office to visit, so never invite anyone to "our office": meetings take place at the client's own business or another place both agree on. For businesses there: /bekasi and /cirebon. Works in ${site.languages}. Founded ${site.founded}.`,
+    `COMPANY\n${site.name}: ${site.description} Based in ${site.base}: meets clients in and around Bekasi and Cirebon in person by appointment, works remotely with everyone else (calls, WhatsApp and email). There is no office to visit, so never invite anyone to "our office": meetings take place at the client's own business or another place both agree on. For businesses there: /bekasi and /cirebon. Works in ${site.languages}. Officially founded on ${foundedDate()} by Adam Mucoffa and Alfarez Prajantoro.`,
     `PRICES (published, for the base scope; the launch price is what the first ${LAUNCH_CLIENTS} clients pay; the regular price is the crossed-out one and applies from client ${LAUNCH_CLIENTS + 1} onwards; the blueprint fixes the final price in writing)\nPackages, one-time:\n${bundles}\nSingle services, start from: ${singles}.\nAI promo videos: one video ${cut(VIDEO.one.price)}; ${VIDEO.monthly.videos} videos a month ${cut(VIDEO.monthly.price)} per month. Up to ${VIDEO_SECONDS} seconds each, AI cost included. Add-on to any package or alone.\nCare after launch, never required, first month free for everyone, nothing charged automatically: pay as you go, no subscription (changes from ${both(CARE.payg.perChange)} each); monthly ${both(CARE.monthly.price)} per month, cancel any time; yearly ${both(CARE.yearly.price)} once, domain and hosting included.\nRevisions: ${REVISIONS.included} rounds included and guaranteed in website, chatbot, dashboard and automation projects, 1 round per AI promo video; extra round ${both(REVISIONS.extra)}. Errors in the studio's work fixed free for ${FIX_DAYS} days after launch. Domain, hosting, WhatsApp fees and chatbot AI usage are paid by the client at cost.\nPackage builder with a live total: /build. It sells a choice as the package that covers it whenever that costs the same or less. All prices: /pricing.`,
     `EVERY PROJECT INCLUDES\n${alwaysIncluded.map((item) => `- ${item.title}: ${item.text}`).join("\n")}`,
     `PROCESS\n${processSteps.map((step) => `${step.step}. ${step.title} (${step.when}): ${step.text}`).join("\n")}`,

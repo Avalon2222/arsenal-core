@@ -5,7 +5,7 @@ import { originAllowed, rateLimit, LIMIT_PER_WINDOW } from "../src/lib/chat/guar
 import { focusFor, knowledgeText, systemPrompt } from "../src/lib/chat/knowledge.ts";
 import { detectIndustry, industries } from "../src/content/industries.ts";
 import { services } from "../src/content/services.ts";
-import { site, siteFor } from "../src/content/site.ts";
+import { foundedDate, site, siteFor } from "../src/content/site.ts";
 import { conceptCases } from "../src/content/cases/index.ts";
 import { BUNDLES, CARE, CARE_YEAR, CURRENCIES, formatMoney, REVISIONS, SINGLE, VIDEO } from "../src/content/pricing.ts";
 import { conceptWorkFor, demoLink, mainWorkFor, work } from "../src/content/work.ts";
@@ -277,6 +277,12 @@ test("the knowledge block covers every service and package", () => {
     for (const pack of service.packages) assert.ok(text.includes(pack.name), pack.name);
   }
   assert.ok(systemPrompt().length < 24_000);
+});
+
+test("the founding date reads the same everywhere", () => {
+  assert.equal(foundedDate("en"), "22 December 2026");
+  assert.equal(foundedDate("id"), "22 Desember 2026");
+  assert.ok(knowledgeText().includes("Officially founded on 22 December 2026"));
 });
 
 test("share links and search engines get the current address", () => {

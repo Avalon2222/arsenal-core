@@ -5,7 +5,7 @@ import { localPages, localPath, localText } from "@/content/local";
 import { ARTICLES_ROOT } from "@/content/articles";
 import { nichePath, nicheText } from "@/content/niche";
 import { servicesFor } from "@/content/services";
-import { contactChannels, site, siteFor } from "@/content/site";
+import { contactChannels, foundedDate, site, siteFor } from "@/content/site";
 import { localize } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
 import { AccountLink } from "./AccountLink";
@@ -32,6 +32,7 @@ const text = {
     touch: "Get in touch",
     brief: "Send a project brief",
     based: "Based in",
+    founded: "Founded",
     rights: "All rights reserved.",
     built: "Designed and built in-house. No third-party trackers, no advertising cookies.",
   },
@@ -53,6 +54,7 @@ const text = {
     touch: "Hubungi kami",
     brief: "Kirim brief proyek",
     based: "Berbasis di",
+    founded: "Berdiri sejak",
     rights: "Hak cipta dilindungi.",
     built: "Didesain dan dibangun sendiri. Tanpa tracker pihak ketiga, tanpa cookie iklan.",
   },
@@ -165,7 +167,7 @@ export async function Footer() {
             </ul>
           </nav>
           <p>
-            © {new Date().getFullYear()} {site.name}. {t.rights}
+            © {new Date().getFullYear()} {site.name}. {t.founded} <time dateTime={site.foundedOn}>{foundedDate(lang)}</time>. {t.rights}
           </p>
           <p>{t.built}</p>
         </div>

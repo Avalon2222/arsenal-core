@@ -7,6 +7,7 @@ export function SectionHead({
   children,
   id,
   aside,
+  after,
 }: {
   number?: string;
   label: string;
@@ -14,6 +15,8 @@ export function SectionHead({
   children?: ReactNode;
   id?: string;
   aside?: ReactNode;
+  /** Extra content under the heading that is not a paragraph. */
+  after?: ReactNode;
 }) {
   const head = (
     <>
@@ -23,6 +26,7 @@ export function SectionHead({
       </p>
       <h2 id={id}>{title}</h2>
       {children ? <p className="sub">{children}</p> : null}
+      {after}
     </>
   );
   if (aside) {
