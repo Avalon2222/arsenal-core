@@ -14,8 +14,8 @@ import { PageHero } from "./PageHero";
 import "./brand.css";
 
 const text = {
-  en: { eyebrow: "The ADFA group", accounts: "Official accounts", family: "The rest of the group", studio: "Digital studio for websites, AI and automation", faq: "Short answers" },
-  id: { eyebrow: "Grup ADFA", accounts: "Akun resmi", family: "Brand lain di grup ini", studio: "Studio digital untuk website, AI, dan otomasi", faq: "Jawaban singkat" },
+  en: { eyebrow: "The ADFA group", accounts: "Official accounts", site: "Website", visit: "Open the library", family: "The rest of the group", studio: "Digital studio for websites, AI and automation", faq: "Short answers" },
+  id: { eyebrow: "Grup ADFA", accounts: "Akun resmi", site: "Situs", visit: "Buka perpustakaannya", family: "Brand lain di grup ini", studio: "Studio digital untuk website, AI, dan otomasi", faq: "Jawaban singkat" },
 };
 
 const cardImage = (slug: BrandSlug, name: string) => [{ url: `/brands/${slug}-card.png`, width: 1200, height: 630, type: "image/png", alt: name }];
@@ -54,7 +54,7 @@ function schema(slug: BrandSlug, lang: Lang) {
         "@id": organizationId(slug),
         name: brand.name,
         alternateName: brand.accounts[0]!.handle.slice(1),
-        url: `${site.url}${brandPath(slug)}`,
+        url: brand.site?.en ?? `${site.url}${brandPath(slug)}`,
         description: brand[lang].description,
         logo: `${site.url}/brands/${slug}.svg`,
         founder: foundersFor(lang).map((founder) => ({ "@type": "Person", name: founder.name })),
@@ -91,6 +91,12 @@ export async function BrandPage({ slug }: { slug: BrandSlug }) {
         lead={words.lead}
       >
         <div className="cta-row reveal" data-delay="3">
+          {brand.site ? (
+            <a className="btn btn-primary" href={brand.site[lang]}>
+              {t.visit}
+              <Icon name="arrow" />
+            </a>
+          ) : null}
           {brand.accounts.map((account) => (
             <a key={account.kind} className="btn" href={account.href} target="_blank" rel="noopener">
               <Icon name={account.kind} />
@@ -110,6 +116,11 @@ export async function BrandPage({ slug }: { slug: BrandSlug }) {
             ))}
             <h3>{t.accounts}</h3>
             <ul>
+              {brand.site ? (
+                <li>
+                  {t.site}: <a href={brand.site[lang]}>{brand.site[lang].replace("https://", "")}</a>
+                </li>
+              ) : null}
               {brand.accounts.map((account) => (
                 <li key={account.kind}>
                   {account.label}:{" "}

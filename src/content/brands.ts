@@ -2,9 +2,9 @@ import type { Faq } from "./faq.ts";
 import { COMPANY_EXPANSION, COMPANY_NAME } from "./site.ts";
 
 /**
- * The other brands of the ADFA group. Neither has a website of its own yet, so each gets one page here
- * that says what it is and links its official accounts, which is also how search engines find those.
- * A brand that gets its own site only needs its address added to `accounts`.
+ * The other brands of the ADFA group. Each gets one page here that says what it is and links its official
+ * accounts, which is also how search engines find those. A brand with a website of its own has it in `site`,
+ * and the page then leads there first.
  */
 type Lang = "en" | "id";
 
@@ -26,7 +26,7 @@ type BrandText = {
   faqs: Faq[];
 };
 
-export type Brand = { slug: BrandSlug; name: string; accounts: BrandAccount[]; en: BrandText; id: BrandText };
+export type Brand = { slug: BrandSlug; name: string; accounts: BrandAccount[]; site?: Record<Lang, string>; en: BrandText; id: BrandText };
 
 const accounts = (handle: string): BrandAccount[] => [
   { kind: "instagram", label: "Instagram", handle: `@${handle}`, href: `https://www.instagram.com/${handle}/` },
@@ -79,39 +79,40 @@ export const brands: Brand[] = [
     slug: "adfa-letters",
     name: "ADFA Letters",
     accounts: accounts("adfaletters"),
+    site: { en: "https://letters.adfastones.com", id: "https://letters.adfastones.com/id" },
     en: {
       title: "ADFA Letters, the ebook house of the ADFA group",
-      description: "ADFA Letters is the ebook house of the ADFA group: ideas worth keeping, put into words. Follow the official Instagram and X for the first title.",
+      description: "ADFA Letters is the ebook house of the ADFA group. Read thirteen classics free at letters.adfastones.com while we write our first original.",
       short: "Ebook house of the ADFA group",
       h1em: "ideas worth keeping, put into words.",
-      lead: "The ebook house of the ADFA group. We are just getting started, and our first title is still to come.",
+      lead: "The ebook house of the ADFA group. Thirteen classics are free to read on its site, while we write our first original.",
       aboutTitle: "Written down properly",
       about: [
         "We believe a good idea deserves to be written down properly: clear words, careful design and pages people want to finish.",
-        "The first ebook is still to come. It will be announced on the accounts on this page.",
+        "The library opened with thirteen classics whose copyright has ended, from Marcus Aurelius to Kartini. Read them in the browser or take the EPUB and PDF, all free. Three of them are in Indonesian too.",
         `ADFA Letters is part of ADFA Main Capital, alongside the digital studio ${COMPANY_NAME}. All three are founded by Adam Mucoffa and Alfarez Prajantoro.`,
       ],
       faqs: [
         { q: "What is ADFA Letters?", a: "An ebook house from Indonesia, founded by Adam Mucoffa and Alfarez Prajantoro as part of the ADFA group." },
-        { q: "Where can I read the ebooks?", a: "Nothing is out yet. Follow @adfaletters on Instagram or X to hear about the first title." },
+        { q: "Where can I read the ebooks?", a: "At letters.adfastones.com. Thirteen classics are free there. Our first original is not out yet, and you can leave your email on the site to hear when it is." },
         { q: "Is it related to the Australian Defence Force Academy?", a: `No. Our ADFA stands for ${COMPANY_EXPANSION}. We have no connection with the academy or its letters of offer.` },
       ],
     },
     id: {
       title: "ADFA Letters, rumah ebook dari grup ADFA",
-      description: "ADFA Letters adalah rumah ebook dari grup ADFA: ide yang layak disimpan, dituangkan jadi tulisan. Ikuti Instagram dan X resminya untuk judul pertama.",
+      description: "ADFA Letters adalah rumah ebook dari grup ADFA. Baca tiga belas buku klasik gratis di letters.adfastones.com sambil menunggu buku pertama kami.",
       short: "Rumah ebook grup ADFA",
       h1em: "ide yang layak disimpan, jadi tulisan.",
-      lead: "Rumah ebook dari grup ADFA. Kami baru mulai, dan judul pertamanya masih dalam perjalanan.",
+      lead: "Rumah ebook dari grup ADFA. Tiga belas buku klasik bisa dibaca gratis di situsnya, sambil kami menulis buku pertama.",
       aboutTitle: "Ditulis dengan sungguh-sungguh",
       about: [
         "Ide yang bagus layak ditulis dengan baik: kata yang jelas, desain yang rapi, dan halaman yang ingin dibaca sampai selesai.",
-        "Ebook pertama belum terbit. Pengumumannya akan muncul di akun yang ada di halaman ini.",
+        "Perpustakaannya dibuka dengan tiga belas buku klasik yang hak ciptanya sudah habis, dari Marcus Aurelius sampai Kartini. Bisa dibaca di browser atau diunduh sebagai EPUB dan PDF, semuanya gratis. Tiga di antaranya juga dalam bahasa Indonesia.",
         `ADFA Letters adalah bagian dari ADFA Main Capital, bersama studio digital ${COMPANY_NAME}. Ketiganya didirikan oleh Adam Mucoffa dan Alfarez Prajantoro.`,
       ],
       faqs: [
         { q: "Apa itu ADFA Letters?", a: "Rumah ebook dari Indonesia, didirikan oleh Adam Mucoffa dan Alfarez Prajantoro sebagai bagian dari grup ADFA." },
-        { q: "Di mana ebooknya bisa dibaca?", a: "Belum ada yang terbit. Ikuti @adfaletters di Instagram atau X untuk kabar judul pertamanya." },
+        { q: "Di mana ebooknya bisa dibaca?", a: "Di letters.adfastones.com. Ada tiga belas buku klasik gratis di sana. Buku asli pertama kami belum terbit, dan kamu bisa menitipkan email di situsnya supaya dikabari." },
         { q: "Apakah ada hubungannya dengan Australian Defence Force Academy?", a: `Tidak ada. ADFA kami singkatan dari ${COMPANY_EXPANSION}, dan tidak terkait dengan akademi tersebut.` },
       ],
     },
