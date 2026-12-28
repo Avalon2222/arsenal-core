@@ -12,6 +12,7 @@ import { bekasiPages, bekasiPath, bekasiText } from "../../content/bekasi.ts";
 import { localPages, localPath, localText } from "../../content/local.ts";
 import { articlePath, articles } from "../../content/articles/index.ts";
 import { nichePages, nichePath, nicheText } from "../../content/niche.ts";
+import { brandPath, brands } from "../../content/brands.ts";
 import { servicesFor } from "../../content/services.ts";
 import { BUNDLES, currencyOf, formatMoney, NOTHING, pricingFor } from "../../content/pricing.ts";
 import type { Currency } from "../../content/pricing.ts";
@@ -304,6 +305,19 @@ export function searchIndex(lang: Lang, currency: Currency = currencyOf(lang)): 
       href: articlePath(article.slug),
       icon: "arrow",
       reading: true,
+    });
+  }
+
+  for (const brand of brands) {
+    entries.push({
+      id: `brand:${brand.slug}`,
+      group: "page",
+      title: brand.name,
+      subtitle: brand[lang].short,
+      keywords: [brand.accounts[0]!.handle.slice(1), "adfa group", "grup adfa", ...(brand.slug === "adfa-letters" ? ["ebook", "buku"] : ["parent brand", "brand induk"])],
+      brief: brand[lang].short,
+      href: brandPath(brand.slug),
+      icon: "arrow",
     });
   }
 
