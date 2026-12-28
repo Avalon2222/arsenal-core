@@ -84,10 +84,10 @@ export function profileRefs(lang: Lang): ProfileRef[] {
   ];
 }
 
-export type ProfileSectionId = "name" | "history" | "services" | "process" | "principles" | "projects" | "site" | "founders" | "status" | "channels" | "references";
+export type ProfileSectionId = "name" | "vision" | "history" | "services" | "process" | "principles" | "projects" | "site" | "founders" | "status" | "channels" | "references";
 
 /** Section order on the page and in the table of contents. */
-export const PROFILE_SECTIONS: ProfileSectionId[] = ["name", "history", "services", "process", "principles", "projects", "site", "founders", "status", "channels", "references"];
+export const PROFILE_SECTIONS: ProfileSectionId[] = ["name", "vision", "history", "services", "process", "principles", "projects", "site", "founders", "status", "channels", "references"];
 
 type ProfileText = {
   title: string;
@@ -126,6 +126,8 @@ type ProfileText = {
     social: string;
   };
   name: string[];
+  /** The sentences around the vision and mission themselves, which live in content/vision.ts. */
+  vision: { intro: string; missionIntro: string };
   history: { intro: string; events: { date: string; iso: string; text: string }[] };
   services: {
     intro: string;
@@ -160,7 +162,7 @@ const en: ProfileText = {
   description: `Reference profile of ${COMPANY_NAME}: who founded the studio, what it offers, how it works, its concept projects and the sources behind every statement.`,
   eyebrow: "Studio profile",
   h1em: "on the record.",
-  heroLead: "A reference page about the studio: name, history, services, working terms, projects and founders. Every statement points at a source you can open.",
+  heroLead: "A reference page about the studio: name, vision, history, services, working terms, projects and founders. Every statement points at a source you can open.",
   notice: {
     label: "About this page",
     text: `Written and maintained by ${COMPANY_NAME} about itself. It is the studio's own profile, not an entry in an independent encyclopedia. The numbered notes lead to the sources under References.`,
@@ -171,6 +173,7 @@ const en: ProfileText = {
   noteLabel: "Reference",
   sections: {
     name: "Name and identity",
+    vision: "Vision and mission",
     history: "History",
     services: "Services",
     process: "How it works",
@@ -212,6 +215,10 @@ const en: ProfileText = {
     `ADFA is an abbreviation of ${COMPANY_EXPANSION}. The name is written in capitals: ${COMPANY_NAME}.[^home]`,
     "The logo is a keystone, the wedge-shaped stone at the top of an arch that locks the other stones in place, with a serif letter A cut into it. It is drawn in gold on dark navy, the two colours used throughout the website.[^home]",
   ],
+  vision: {
+    intro: "The studio states its vision in one sentence:[^about]",
+    missionIntro: "Its mission has four parts:[^about]",
+  },
   history: {
     intro: "The website and the first concept projects were built in the days before the official founding date, 22 December 2026. Dates follow Western Indonesia Time (WIB).[^records]",
     events: [
@@ -329,7 +336,7 @@ const id: ProfileText = {
   description: `Profil rujukan ${COMPANY_NAME}: siapa pendirinya, apa layanannya, bagaimana cara kerjanya, proyek konsepnya, dan sumber di balik setiap pernyataan.`,
   eyebrow: "Profil studio",
   h1em: "sesuai catatan.",
-  heroLead: "Halaman rujukan tentang studio ini: nama, sejarah, layanan, ketentuan kerja, proyek, dan pendiri. Setiap pernyataan menunjuk ke sumber yang bisa Anda buka.",
+  heroLead: "Halaman rujukan tentang studio ini: nama, visi, sejarah, layanan, ketentuan kerja, proyek, dan pendiri. Setiap pernyataan menunjuk ke sumber yang bisa Anda buka.",
   notice: {
     label: "Tentang halaman ini",
     text: `Ditulis dan dikelola oleh ${COMPANY_NAME} tentang dirinya sendiri. Ini profil milik studio, bukan entri di ensiklopedia independen. Catatan bernomor mengarah ke sumber di bagian Referensi.`,
@@ -340,6 +347,7 @@ const id: ProfileText = {
   noteLabel: "Referensi",
   sections: {
     name: "Nama dan identitas",
+    vision: "Visi dan misi",
     history: "Sejarah",
     services: "Layanan",
     process: "Cara kerja",
@@ -381,6 +389,10 @@ const id: ProfileText = {
     `ADFA adalah singkatan dari ${COMPANY_EXPANSION}. Namanya ditulis dengan huruf kapital: ${COMPANY_NAME}.[^home]`,
     "Logonya berupa keystone, yaitu batu kunci berbentuk baji di puncak lengkungan yang mengunci batu-batu lain, dengan huruf A bergaya serif yang dipotong di dalamnya. Logo ini digambar dengan warna emas di atas biru navy gelap, dua warna yang dipakai di seluruh situs.[^home]",
   ],
+  vision: {
+    intro: "Studio ini merumuskan visinya dalam satu kalimat:[^about]",
+    missionIntro: "Misinya terdiri dari empat bagian:[^about]",
+  },
   history: {
     intro: "Situs dan proyek konsep pertama dibangun pada hari-hari sebelum tanggal resmi pendirian, 22 Desember 2026. Tanggal mengikuti Waktu Indonesia Barat (WIB).[^records]",
     events: [

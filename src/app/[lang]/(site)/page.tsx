@@ -6,6 +6,7 @@ import { Flagship } from "@/components/Flagship";
 import { Founded } from "@/components/Founded";
 import { FaqList } from "@/components/Faq";
 import { Gate } from "@/components/Gate";
+import { VisionMission } from "@/components/VisionMission";
 import { Testimonials } from "@/components/Testimonials";
 import { Icon } from "@/components/Icon";
 import { Bundles } from "@/components/Pricing";
@@ -268,6 +269,7 @@ export default async function HomePage() {
               </p>
             </div>
           </div>
+          <VisionMission />
           <header className="sub-head reveal">
             <h3 id="team-title">{t.teamTitle}</h3>
             <p>{t.teamSub}</p>
