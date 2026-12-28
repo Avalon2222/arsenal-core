@@ -109,6 +109,7 @@ const paths: Record<string, ReactNode> = {
       <path d="M16.4 7.6h.01" />
     </>
   ),
+  x: <path d="M5 4.5 19 19.5M18.6 4.5 5.4 19.5" />,
   tiktok: <path d="M13.2 4v11.1a3.6 3.6 0 1 1-3.6-3.6M13.2 4c.3 2.9 2.2 4.8 5 5" />,
   search: (
     <>

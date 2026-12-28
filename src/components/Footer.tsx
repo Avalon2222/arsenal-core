@@ -3,6 +3,7 @@ import { LEGAL_PAGES, legalDoc } from "@/content/legal";
 import { bekasiPages, bekasiPath, bekasiText } from "@/content/bekasi";
 import { localPages, localPath, localText } from "@/content/local";
 import { ARTICLES_ROOT } from "@/content/articles";
+import { brandPath, brands } from "@/content/brands";
 import { nichePath, nicheText } from "@/content/niche";
 import { servicesFor } from "@/content/services";
 import { contactChannels, foundedDate, site, siteFor } from "@/content/site";
@@ -29,6 +30,7 @@ const text = {
     articles: "Articles",
     bekasi: "Web developer in Bekasi",
     localAll: "Web developer in Cirebon",
+    group: "The ADFA group",
     touch: "Get in touch",
     brief: "Send a project brief",
     based: "Based in",
@@ -51,6 +53,7 @@ const text = {
     articles: "Artikel",
     bekasi: "Website developer Bekasi",
     localAll: "Web developer Cirebon",
+    group: "Grup ADFA",
     touch: "Hubungi kami",
     brief: "Kirim brief proyek",
     based: "Berbasis di",
@@ -155,6 +158,15 @@ export async function Footer() {
               <li>
                 <Link href={to(ARTICLES_ROOT)}>{t.articles}</Link>
               </li>
+            </ul>
+          </nav>
+          <nav aria-label={t.group}>
+            <ul className="foot-legal">
+              {brands.map((brand) => (
+                <li key={brand.slug}>
+                  <Link href={to(brandPath(brand.slug))}>{brand.name}</Link>
+                </li>
+              ))}
             </ul>
           </nav>
           <nav aria-label={t.legal}>

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { articlePath, articles, ARTICLES_ROOT } from "@/content/articles";
 import { bekasiPages, bekasiPath, BEKASI_UPDATED } from "@/content/bekasi";
+import { brandPath, brands, BRANDS_UPDATED } from "@/content/brands";
 import { LEGAL_PAGES } from "@/content/legal";
 import { localPages, localPath, LOCAL_UPDATED } from "@/content/local";
 import { nichePages, nichePath, NICHE_UPDATED } from "@/content/niche";
@@ -13,12 +14,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const local = localPages.map((page) => localPath(page.slug));
   const bekasi = bekasiPages.map((page) => bekasiPath(page.slug));
   const niche = nichePages.map((page) => nichePath(page.slug));
+  const family = brands.map((brand) => brandPath(brand.slug));
   const written = new Map(articles.map((article) => [articlePath(article.slug), article.updated]));
-  const pages = ["/", "/work", "/pricing", "/build", "/profile", ...bekasi, ...local, ...niche, ARTICLES_ROOT, ...written.keys(), ...legal, ...services.map((service) => `/services/${service.slug}`)];
+  const pages = ["/", "/work", "/pricing", "/build", "/profile", ...family, ...bekasi, ...local, ...niche, ARTICLES_ROOT, ...written.keys(), ...legal, ...services.map((service) => `/services/${service.slug}`)];
   const priority = (path: string) => (path === "/" ? 1 : legal.includes(path) ? 0.3 : path.startsWith("/services/") || path === "/build" || bekasi.includes(path) || local.includes(path) || niche.includes(path) ? 0.9 : 0.8);
   const entry = (path: string, lang: "en" | "id") => ({
     url: `${site.url}${localize(lang, path) === "/" ? "" : localize(lang, path)}`,
-    ...(bekasi.includes(path) ? { lastModified: BEKASI_UPDATED } : local.includes(path) ? { lastModified: LOCAL_UPDATED } : niche.includes(path) ? { lastModified: NICHE_UPDATED } : written.has(path) ? { lastModified: written.get(path) } : {}),
+    ...(bekasi.includes(path) ? { lastModified: BEKASI_UPDATED } : local.includes(path) ? { lastModified: LOCAL_UPDATED } : niche.includes(path) ? { lastModified: NICHE_UPDATED } : family.includes(path) ? { lastModified: BRANDS_UPDATED } : written.has(path) ? { lastModified: written.get(path) } : {}),
     changeFrequency: "monthly" as const,
     priority: lang === "en" ? priority(path) : priority(path) - 0.1,
     alternates: { languages: { en: `${site.url}${path === "/" ? "" : path}`, id: `${site.url}${localize("id", path)}` } },

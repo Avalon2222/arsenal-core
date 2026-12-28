@@ -1,0 +1,38 @@
+.brand-page {
+  display: grid;
+  gap: 40px;
+  align-items: start;
+}
+.brand-page-mark {
+  width: min(220px, 60vw);
+  height: auto;
+}
+.brand-page-text {
+  max-width: 62ch;
+}
+.brand-page-text p,
+.brand-page-text ul {
+  margin-top: 16px;
+}
+.brand-page-text h3 {
+  margin-top: 32px;
+}
+.brand-page-text li + li {
+  margin-top: 8px;
+}
+.brand-page-text a {
+  color: var(--gold);
+  overflow-wrap: anywhere;
+}
+.brand-page-faq {
+  margin-bottom: 24px;
+}
+@media (min-width: 860px) {
+  .brand-page {
+    grid-template-columns: 320px 1fr;
+    gap: 72px;
+  }
+  .brand-page-mark {
+    width: 320px;
+  }
+}
