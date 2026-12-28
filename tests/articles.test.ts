@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { test } from "node:test";
 import { articlePath, articles, ARTICLES_ROOT, getArticle } from "../src/content/articles/index.ts";
 import type { ArticleText } from "../src/content/articles/index.ts";
+import { bekasiPages, bekasiPath, bekasiText } from "../src/content/bekasi.ts";
 import { localPages, localPath, localText } from "../src/content/local.ts";
 import { nichePages, nichePath, nicheText } from "../src/content/niche.ts";
 import { getService, services } from "../src/content/services.ts";
@@ -29,7 +31,7 @@ test("every article exists in both languages with the same outline", () => {
 
 test("titles and descriptions fit a search result and repeat no other page", () => {
   for (const lang of langs) {
-    const seen = new Set([...localPages.map((page) => localText(lang, page.slug)), ...nichePages.map((page) => nicheText(lang, page.slug))].flatMap((words) => [words.title, words.description]));
+    const seen = new Set([...bekasiPages.map((page) => bekasiText(lang, page.slug)), ...localPages.map((page) => localText(lang, page.slug)), ...nichePages.map((page) => nicheText(lang, page.slug))].flatMap((words) => [words.title, words.description]));
     for (const article of articles) {
       const { title, description } = article[lang];
       assert.ok(title.length <= 62, `${title.length}: ${title}`);
@@ -43,12 +45,13 @@ test("titles and descriptions fit a search result and repeat no other page", () 
 });
 
 test("links inside the articles lead to pages that exist", () => {
-  const known = new Set(["/", "/work", "/pricing", "/build", "/profile", ARTICLES_ROOT, ...articles.map((article) => articlePath(article.slug)), ...localPages.map((page) => localPath(page.slug)), ...nichePages.map((page) => nichePath(page.slug)), ...services.map((service) => `/services/${service.slug}`)]);
+  const known = new Set(["/", "/work", "/pricing", "/build", "/profile", ARTICLES_ROOT, ...articles.map((article) => articlePath(article.slug)), ...bekasiPages.map((page) => bekasiPath(page.slug)), ...localPages.map((page) => localPath(page.slug)), ...nichePages.map((page) => nichePath(page.slug)), ...services.map((service) => `/services/${service.slug}`)]);
   for (const article of articles) {
     for (const lang of langs) {
       for (const value of strings(article[lang])) {
         for (const [, href] of value.matchAll(/\]\(([^)\s]+)\)/g)) {
-          if (href!.startsWith("/")) assert.ok(known.has(href!.split("#")[0]!), `${article.slug}: ${href}`);
+          if (href!.startsWith("/unduh/")) assert.ok(existsSync(new URL(`../public${href}`, import.meta.url)), `${article.slug}: ${href}`);
+          else if (href!.startsWith("/")) assert.ok(known.has(href!.split("#")[0]!), `${article.slug}: ${href}`);
           else assert.match(href!, /^https:\/\//);
         }
       }

@@ -357,8 +357,8 @@ function techAnswer(lang: Lang): string {
 
 function locationAnswer(lang: Lang, onWhatsapp: boolean): string {
   return lang === "id"
-    ? `Kami berbasis di ${siteText.id.base}. Untuk usaha di Cirebon dan sekitarnya, kita bisa bertemu langsung dengan janji; [ini halamannya](/cirebon). Dengan klien di kota lain kami bekerja remote: brief, pratinjau, revisi, sampai serah terima lewat WhatsApp, email, dan video call. Tidak ada kantor untuk kunjungan tanpa janji. Mau ngobrol dulu? ${capital(askHuman(lang, onWhatsapp))}.`
-    : `We are based in ${site.base}. We meet businesses in and around Cirebon in person by appointment; [here is the page](/cirebon). With everyone else we work remotely: brief, preview, revisions and handover run over WhatsApp, email and video calls, in ${site.languages}. There is no walk-in office. Want to talk first? ${capital(askHuman(lang, onWhatsapp))}.`;
+    ? `Kami berbasis di ${siteText.id.base}. Untuk usaha di [Bekasi dan sekitarnya](/bekasi) atau [Cirebon dan sekitarnya](/cirebon), kita bisa bertemu langsung dengan janji. Dengan klien di kota lain kami bekerja remote: brief, pratinjau, revisi, sampai serah terima lewat WhatsApp, email, dan video call. Tidak ada kantor untuk kunjungan tanpa janji. Mau ngobrol dulu? ${capital(askHuman(lang, onWhatsapp))}.`
+    : `We are based in ${site.base}. We meet businesses in and around [Bekasi](/bekasi) and [Cirebon](/cirebon) in person by appointment. With everyone else we work remotely: brief, preview, revisions and handover run over WhatsApp, email and video calls, in ${site.languages}. There is no walk-in office. Want to talk first? ${capital(askHuman(lang, onWhatsapp))}.`;
 }
 
 function capital(text: string): string {

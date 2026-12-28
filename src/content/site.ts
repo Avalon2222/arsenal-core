@@ -30,7 +30,7 @@ export const site = {
   tagline: "Digital tools that earn their keep.",
   description: `${COMPANY_NAME} (${COMPANY_EXPANSION}) is a two-person studio that builds websites, AI chatbots, data dashboards, automations and AI videos for every type of business and company. Clear scope, a price agreed upfront, delivered in days.`,
   /** The home town of the studio. There is no walk-in office, so no street address anywhere. */
-  base: "Cirebon, West Java, Indonesia",
+  base: "Bekasi, West Java, Indonesia",
   country: "Indonesia",
   languages: "English and Bahasa Indonesia",
   founded: 2026,
@@ -92,8 +92,8 @@ export const siteText = {
   id: {
     tagline: "Teknologi digital yang benar-benar menghasilkan.",
     description: `${COMPANY_NAME} (${COMPANY_EXPANSION}) adalah studio dua orang yang membuat website, chatbot AI, dashboard data, otomasi, dan video AI untuk semua jenis bisnis dan perusahaan. Scope jelas, harga disepakati di awal, selesai dalam hitungan hari.`,
-    metaDescription: "Studio di Cirebon untuk website, chatbot AI, dashboard, otomasi, dan video AI. Untuk semua jenis bisnis dan perusahaan, dengan harga yang tertera.",
-    base: "Cirebon, Jawa Barat, Indonesia",
+    metaDescription: "Studio di Bekasi untuk website, chatbot AI, dashboard, otomasi, dan video AI. Untuk semua jenis bisnis dan perusahaan, dengan harga yang tertera.",
+    base: "Bekasi, Jawa Barat, Indonesia",
     languages: "Bahasa Indonesia dan Inggris",
     deposit: "50% di awal, 50% saat launch",
     payment: "transfer bank dalam rupiah untuk klien di Indonesia, atau dalam dolar AS sesuai invoice untuk klien di luar negeri",

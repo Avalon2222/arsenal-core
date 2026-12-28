@@ -30,7 +30,7 @@ export function generateStaticParams() {
 
 const titles: Record<Lang, string> = {
   en: "Websites, AI chatbots and dashboards for every type of business and company",
-  id: "Jasa website, chatbot AI & dashboard di Cirebon",
+  id: "Jasa website, aplikasi & chatbot AI di Bekasi dan Cirebon",
 };
 
 export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
@@ -95,12 +95,12 @@ function organization(lang: Lang) {
         slogan: text.tagline,
         foundingDate: site.foundedOn,
         areaServed: [
-          { "@type": "City", name: "Cirebon" },
+          ...["Bekasi", "Jakarta", "Karawang", "Depok", "Bogor", "Cirebon"].map((name) => ({ "@type": "City", name })),
           { "@type": "AdministrativeArea", name: lang === "id" ? "Jawa Barat" : "West Java" },
           { "@type": "Country", name: "Indonesia" },
           "Worldwide",
         ],
-        address: { "@type": "PostalAddress", addressLocality: "Cirebon", addressRegion: "Jawa Barat", addressCountry: "ID" },
+        address: { "@type": "PostalAddress", addressLocality: "Bekasi", addressRegion: "Jawa Barat", addressCountry: "ID" },
         knowsLanguage: ["en", "id"],
         ...(site.contact.email ? { email: site.contact.email } : {}),
         ...(site.contact.whatsapp

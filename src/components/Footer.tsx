@@ -1,5 +1,6 @@
 import { Link } from "./Link";
 import { LEGAL_PAGES, legalDoc } from "@/content/legal";
+import { bekasiPages, bekasiPath, bekasiText } from "@/content/bekasi";
 import { localPages, localPath, localText } from "@/content/local";
 import { ARTICLES_ROOT } from "@/content/articles";
 import { nichePath, nicheText } from "@/content/niche";
@@ -26,6 +27,7 @@ const text = {
     legal: "Legal",
     local: "Cirebon and nearby",
     articles: "Articles",
+    bekasi: "Web developer in Bekasi",
     localAll: "Web developer in Cirebon",
     touch: "Get in touch",
     brief: "Send a project brief",
@@ -46,6 +48,7 @@ const text = {
     legal: "Legal",
     local: "Cirebon dan sekitarnya",
     articles: "Artikel",
+    bekasi: "Website developer Bekasi",
     localAll: "Web developer Cirebon",
     touch: "Hubungi kami",
     brief: "Kirim brief proyek",
@@ -126,11 +129,20 @@ export async function Footer() {
           </div>
         </div>
         <div className="foot-base">
+          <nav aria-label="Bekasi">
+            <ul className="foot-legal">
+              {bekasiPages.map((page) => (
+                <li key={page.slug}>
+                  <Link href={to(bekasiPath(page.slug))}>{page.slug ? `${bekasiText(lang, page.slug).crumb}${page.service && page.areas.includes("Kota Bekasi") ? " Bekasi" : ""}` : t.bekasi}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
           <nav aria-label={t.local}>
             <ul className="foot-legal">
               {localPages.map((page) => (
                 <li key={page.slug}>
-                  <Link href={to(localPath(page.slug))}>{page.slug ? localText(lang, page.slug).crumb : t.localAll}</Link>
+                  <Link href={to(localPath(page.slug))}>{page.slug ? `${localText(lang, page.slug).crumb}${page.service ? " Cirebon" : ""}` : t.localAll}</Link>
                 </li>
               ))}
               {["", "biaya"].map((slug) => (
