@@ -8,6 +8,7 @@
 import { generalFaqsFor } from "../../content/faq.ts";
 import { industries } from "../../content/industries.ts";
 import { PROFILE_SECTIONS, profileFor } from "../../content/profile.ts";
+import { bekasiPages, bekasiPath, bekasiText } from "../../content/bekasi.ts";
 import { localPages, localPath, localText } from "../../content/local.ts";
 import { articlePath, articles } from "../../content/articles/index.ts";
 import { nichePages, nichePath, nicheText } from "../../content/niche.ts";
@@ -122,6 +123,7 @@ const text = {
       ip: ["Intellectual property", "What belongs to us, and what we do about copies", ["copyright", "hak cipta", "trademark", "merek", "brand", "copy", "tiru", "plagiat", "copycat", "lisensi", "license", "infringement", "pelanggaran"]],
     },
     groups: { page: "Pages", service: "Services", project: "Projects", package: "Packages", faq: "Questions", person: "Founders", action: "Actions" },
+    bekasiTitle: "Web developer in Bekasi",
     localTitle: "Web developer in Cirebon",
     profileSection: (title: string) => `Studio profile · ${title}`,
     profileSub: "A section of the studio profile",
@@ -158,6 +160,7 @@ const text = {
       ip: ["Kekayaan intelektual", "Apa yang menjadi milik kami, dan tindakan kami terhadap tiruan", ["copyright", "hak cipta", "trademark", "merek", "brand", "copy", "tiru", "plagiat", "copycat", "lisensi", "license", "infringement", "pelanggaran"]],
     },
     groups: { page: "Halaman", service: "Layanan", project: "Proyek", package: "Paket", faq: "Pertanyaan", person: "Founder", action: "Aksi" },
+    bekasiTitle: "Website developer Bekasi",
     localTitle: "Web developer Cirebon",
     profileSection: (title: string) => `Profil studio · ${title}`,
     profileSub: "Bagian dari profil studio",
@@ -245,6 +248,21 @@ export function searchIndex(lang: Lang, currency: Currency = currencyOf(lang)): 
     entries.push({ id: `page:${key}`, group: "page", title: line[0], subtitle: line[1], keywords: line[2], brief: line[1], href: pageHrefs[key], icon: pageIcons[key] || "arrow" });
   }
 
+  for (const page of bekasiPages) {
+    const words_ = bekasiText(lang, page.slug);
+    entries.push({
+      id: `bekasi:${page.slug || "bekasi"}`,
+      group: "page",
+      title: page.slug ? `${words_.crumb} · Bekasi` : t.bekasiTitle,
+      subtitle: words_.card,
+      keywords: ["bekasi", ...(page.slug ? [] : ["terdekat", "nearby", "lokal", "local", "jawa barat", "west java"]), ...page.words],
+      brief: words_.card,
+      href: bekasiPath(page.slug),
+      icon: "arrow",
+      ...(page.slug ? { reading: true } : {}),
+    });
+  }
+
   for (const page of localPages) {
     const words_ = localText(lang, page.slug);
     entries.push({
@@ -252,7 +270,7 @@ export function searchIndex(lang: Lang, currency: Currency = currencyOf(lang)): 
       group: "page",
       title: page.slug ? `${words_.crumb} · Cirebon` : t.localTitle,
       subtitle: words_.card,
-      keywords: ["cirebon", "ciayumajakuning", ...(page.slug ? [] : ["terdekat", "nearby", "lokal", "local", "jawa barat", "west java", "software house", "agency"]), ...page.slug.split("-").filter((word) => ["kuningan", "indramayu", "majalengka"].includes(word))],
+      keywords: ["cirebon", "ciayumajakuning", ...(page.slug ? [] : ["jawa barat", "west java"]), ...page.slug.split("-").filter((word) => ["kuningan", "indramayu", "majalengka"].includes(word))],
       brief: words_.card,
       href: localPath(page.slug),
       icon: "arrow",
@@ -438,7 +456,7 @@ export const QUICK_PICKS = ["page:services", "page:work", "page:packages", "page
  */
 export function catalogText(lang: Lang): string {
   return searchIndex(lang)
-    .filter((entry) => entry.group !== "package" && !(entry.id.startsWith("local:") && entry.id !== "local:cirebon") && !entry.id.startsWith("niche:") && !entry.id.startsWith("article:") && !(entry.group === "faq" && !entry.id.startsWith("faq:general:")) && !entry.external && entry.action !== "lang")
+    .filter((entry) => entry.group !== "package" && !(entry.id.startsWith("local:") && entry.id !== "local:cirebon") && !(entry.id.startsWith("bekasi:") && entry.id !== "bekasi:bekasi") && !entry.id.startsWith("niche:") && !entry.id.startsWith("article:") && !(entry.group === "faq" && !entry.id.startsWith("faq:general:")) && !entry.external && entry.action !== "lang")
     .map((entry) => `${entry.id} | ${entry.title} | ${entry.brief.slice(0, 110)}`)
     .join("\n");
 }

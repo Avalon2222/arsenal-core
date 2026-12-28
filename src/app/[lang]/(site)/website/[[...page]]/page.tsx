@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Landing } from "@/components/Landing";
-import { LOCAL_ROOT } from "@/content/local";
+import { BEKASI_ROOT } from "@/content/bekasi";
 import { getNichePage, nicheFrom, nichePages, nichePath, nicheText } from "@/content/niche";
 import { currencyOf } from "@/content/pricing";
 import { getLang } from "@/lib/lang";
@@ -16,8 +16,8 @@ export function generateStaticParams() {
 }
 
 const others = {
-  en: { label: "By business", title: "Websites for other kinds of business.", link: "The studio in Cirebon" },
-  id: { label: "Per jenis usaha", title: "Website untuk jenis usaha lain.", link: "Web developer di Cirebon" },
+  en: { label: "By business", title: "Websites for other kinds of business.", link: "The studio in Bekasi" },
+  id: { label: "Per jenis usaha", title: "Website untuk jenis usaha lain.", link: "Website developer di Bekasi" },
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -47,7 +47,7 @@ export default async function NichePage({ params }: Props) {
       areaServed={{ "@type": "Country", name: "Indonesia" }}
       othersLabel={others[lang].label}
       othersTitle={others[lang].title}
-      othersLink={{ href: LOCAL_ROOT, label: others[lang].link }}
+      othersLink={{ href: BEKASI_ROOT, label: others[lang].link }}
     />
   );
 }

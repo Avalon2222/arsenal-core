@@ -23,7 +23,7 @@ const SWITCH_MS = 640;
  * Pages that people open from a search result, already in the language they searched in. A dialog
  * in front of the answer sends them back, and search engines count it against the page.
  */
-const READING = /^\/(artikel|cirebon|website)(\/|$)/;
+const READING = /^\/(artikel|bekasi|cirebon|website)(\/|$)/;
 
 const DOORS: { lang: Lang; code: string; name: string; hello: string; enter: string }[] = [
   { lang: "en", code: "EN", name: "English", hello: "Welcome", enter: "Enter in English" },

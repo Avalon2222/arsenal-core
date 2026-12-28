@@ -30,6 +30,14 @@ export function legalInline(text: string, lang: Lang, newTab = false): ReactNode
         </a>
       );
     }
+    // Files in public/ have one address in every language.
+    if (/\.[a-z]+$/.test(href)) {
+      return (
+        <a key={index} href={href} download>
+          {label}
+        </a>
+      );
+    }
     // A form keeps what was typed when the document opens in its own tab.
     return (
       <Link key={index} href={localize(lang, href)} {...(newTab ? { target: "_blank" } : {})}>

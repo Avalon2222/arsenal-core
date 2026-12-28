@@ -14,6 +14,7 @@ import { Steps } from "@/components/Steps";
 import { Team } from "@/components/Team";
 import { generalFaqsFor } from "@/content/faq";
 import { ARTICLES_ROOT } from "@/content/articles";
+import { BEKASI_ROOT } from "@/content/bekasi";
 import { LOCAL_ROOT } from "@/content/local";
 import { nichePath } from "@/content/niche";
 import { principlesFor } from "@/content/process";
@@ -48,6 +49,7 @@ const text = {
     builtWith: "Built with",
     byBusiness: "Websites by kind of business",
     cost: "What a website costs",
+    bekasi: "Web developer in Bekasi",
     cirebon: "Web developer in Cirebon",
     articles: "Articles for business owners",
     servicesLabel: "Services",
@@ -73,7 +75,7 @@ const text = {
     aboutP1: "A corner shop with a clear website, an assistant that answers at midnight and a dashboard that shows yesterday's sales competes differently. So does a company of fifty whose reports finally write themselves.",
     aboutP1strong: "None of that needs a large budget any more. It needs someone who knows how to build it properly.",
     aboutP2: `That is the whole idea behind ${site.name}, short for ${site.expansion}: well-made digital tools for every type of business and company, sized and priced to fit a shop run by five people as well as a company of several hundred. We keep the studio small on purpose, so the people you brief are the people who build.`,
-    aboutP3: "We are based in Cirebon, West Java, and work in English and Bahasa Indonesia. Every demo on this site was designed, built and is still run by the two of us, so what you see is exactly what you would get.",
+    aboutP3: "We are based in Bekasi, West Java, and work in English and Bahasa Indonesia. Every demo on this site was designed, built and is still run by the two of us, so what you see is exactly what you would get.",
     aboutProfile: "Read the studio profile",
     teamTitle: founders.length > 1 ? "Two founders. No middlemen." : "Founder-led. No middlemen.",
     teamSub: "No sales team, no account managers and no juniors learning on your project. You work with the founders from the first message to launch day.",
@@ -91,6 +93,7 @@ const text = {
     builtWith: "Dibuat dengan",
     byBusiness: "Website per jenis usaha",
     cost: "Biaya pembuatan website",
+    bekasi: "Website developer di Bekasi",
     cirebon: "Web developer di Cirebon",
     articles: "Artikel untuk pemilik usaha",
     servicesLabel: "Layanan",
@@ -116,7 +119,7 @@ const text = {
     aboutP1: "Toko di ujung jalan yang punya website jelas, asisten yang menjawab tengah malam, dan dashboard berisi penjualan kemarin akan bersaing dengan cara yang berbeda. Begitu juga perusahaan berisi lima puluh orang yang laporannya akhirnya tersusun sendiri.",
     aboutP1strong: "Semua itu tidak lagi butuh anggaran besar. Yang dibutuhkan adalah orang yang tahu cara membangunnya dengan benar.",
     aboutP2: `Itulah ide di balik ${site.name}, singkatan dari ${site.expansion}: tools digital yang dibuat dengan baik untuk semua jenis bisnis dan perusahaan, dengan ukuran dan harga yang pas untuk toko berisi lima orang maupun perusahaan berisi ratusan orang. Studio ini sengaja kami jaga tetap kecil, supaya orang yang Anda briefing adalah orang yang membangunnya.`,
-    aboutP3: "Kami berbasis di Cirebon, Jawa Barat, dan bekerja dalam Bahasa Indonesia dan Inggris. Setiap demo di situs ini didesain, dibangun, dan masih dijalankan oleh kami berdua, jadi yang Anda lihat adalah persis yang akan Anda dapat.",
+    aboutP3: "Kami berbasis di Bekasi, Jawa Barat, dan bekerja dalam Bahasa Indonesia dan Inggris. Setiap demo di situs ini didesain, dibangun, dan masih dijalankan oleh kami berdua, jadi yang Anda lihat adalah persis yang akan Anda dapat.",
     aboutProfile: "Baca profil studio",
     teamTitle: founders.length > 1 ? "Dua founder. Tanpa perantara." : "Dipimpin founder. Tanpa perantara.",
     teamSub: "Tidak ada tim sales, account manager, atau junior yang belajar di proyek Anda. Anda bekerja dengan para founder dari pesan pertama sampai hari launch.",
@@ -178,6 +181,7 @@ export default async function HomePage() {
             {[
               { href: nichePath(""), label: t.byBusiness },
               { href: nichePath("biaya"), label: t.cost },
+              { href: BEKASI_ROOT, label: t.bekasi },
               { href: LOCAL_ROOT, label: t.cirebon },
               { href: ARTICLES_ROOT, label: t.articles },
             ].map((link) => (

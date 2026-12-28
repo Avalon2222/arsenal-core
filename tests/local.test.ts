@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { bekasiPages, bekasiPath, bekasiText, getBekasiPage } from "../src/content/bekasi.ts";
 import { getLocalPage, localFrom, localPages, localPath, localText } from "../src/content/local.ts";
 import type { LocalText } from "../src/content/local.ts";
 import { getNichePage, nicheFrom, nichePages, nichePath, nicheText } from "../src/content/niche.ts";
@@ -10,8 +11,9 @@ import { conceptWork } from "../src/content/work.ts";
 type Lang = "en" | "id";
 const langs = ["en", "id"] as const;
 
-/** Every landing page of both families: Cirebon and nearby, and per kind of business. */
+/** Every landing page of the three families: Bekasi, Cirebon and per kind of business. */
 const landings = [
+  ...bekasiPages.map((page) => ({ path: bekasiPath(page.slug), work: page.work, service: page.service, text: (lang: Lang) => bekasiText(lang, page.slug), from: (lang: Lang) => localFrom(page, lang, currencyOf(lang)) })),
   ...localPages.map((page) => ({ path: localPath(page.slug), work: page.work, service: page.service, text: (lang: Lang) => localText(lang, page.slug), from: (lang: Lang) => localFrom(page, lang, currencyOf(lang)) })),
   ...nichePages.map((page) => ({ path: nichePath(page.slug), work: page.work, service: page.service, text: (lang: Lang) => nicheText(lang, page.slug), from: (lang: Lang) => nicheFrom(lang, currencyOf(lang)) })),
 ];
@@ -26,6 +28,7 @@ function shape(value: unknown): unknown {
 const paragraphsOf = (words: LocalText) => [words.intro, words.card, ...words.uses.items.map((item) => item.text), ...words.guide.items, ...words.faqs.map((faq) => faq.a)];
 
 test("every landing page exists in both languages, with real projects and services", () => {
+  for (const page of bekasiPages) assert.equal(getBekasiPage(page.slug), page);
   for (const page of localPages) assert.equal(getLocalPage(page.slug), page);
   for (const page of nichePages) assert.equal(getNichePage(page.slug), page);
   for (const page of landings) {

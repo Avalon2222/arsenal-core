@@ -16,7 +16,7 @@ import { workList } from "@/content/work";
 import { localize } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n";
 
-/** One of a family of landing pages: the Cirebon pages and the pages per kind of business. */
+/** One of a family of landing pages: the Bekasi pages, the Cirebon pages and the pages per kind of business. */
 type Props = {
   lang: Lang;
   slug: string;
@@ -27,6 +27,8 @@ type Props = {
   work: string[];
   prices: LocalPage["prices"];
   service?: string;
+  /** Where and how we meet, when it differs from the usual. */
+  meet?: string;
   /** Places served, for structured data. */
   areaServed: object | object[];
   /** Heading of the block that links to the other pages. */
@@ -42,7 +44,7 @@ const text = {
     prices: "See the prices",
     hello: (topic: string) => `Hello ${site.name}, I found your page about ${topic} and would like to ask about a project.`,
     based: "Studio",
-    basedValue: "Cirebon",
+    basedValue: "Bekasi",
     from: "Launch price",
     fromValue: "From",
     meet: "Meetings",
@@ -68,7 +70,7 @@ const text = {
     prices: "Lihat harganya",
     hello: (topic: string) => `Halo ${site.name}, saya dari halaman ${topic} dan mau tanya soal proyek.`,
     based: "Studio",
-    basedValue: "Cirebon",
+    basedValue: "Bekasi",
     from: "Harga launching",
     fromValue: "Mulai",
     meet: "Bertemu",
@@ -91,7 +93,7 @@ const text = {
   },
 };
 
-export function Landing({ lang, slug, textOf, pathOf, slugs, work, prices, service: serviceSlug, areaServed, othersLabel, othersTitle, othersLink }: Props) {
+export function Landing({ lang, slug, textOf, pathOf, slugs, work, prices, service: serviceSlug, meet, areaServed, othersLabel, othersTitle, othersLink }: Props) {
   const t = text[lang];
   const words = textOf(slug);
   const to = (path: string) => localize(lang, path);
@@ -163,7 +165,7 @@ export function Landing({ lang, slug, textOf, pathOf, slugs, work, prices, servi
           </div>
           <div>
             <dt>{t.meet}</dt>
-            <dd>{t.meetValue}</dd>
+            <dd>{meet ?? t.meetValue}</dd>
           </div>
           <div>
             <dt>{t.reply}</dt>

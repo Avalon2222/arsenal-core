@@ -46,6 +46,7 @@ export default async function LocalPage({ params }: Props) {
       prices={page.prices}
       service={page.service}
       areaServed={page.areas.map((name) => ({ "@type": "AdministrativeArea", name, containedInPlace: { "@type": "AdministrativeArea", name: "Jawa Barat" } }))}
+      meet={lang === "id" ? "Di Cirebon, dengan janji" : "In Cirebon, by appointment"}
       othersLabel={others[lang].label}
       othersTitle={others[lang].title}
       othersLink={{ href: NICHE_ROOT, label: others[lang].link }}

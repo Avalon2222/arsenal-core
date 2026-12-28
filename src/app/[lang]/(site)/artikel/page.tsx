@@ -4,7 +4,7 @@ import { Icon } from "@/components/Icon";
 import { Link } from "@/components/Link";
 import { PageHero } from "@/components/PageHero";
 import { articlePath, articles, ARTICLES_ROOT } from "@/content/articles";
-import { LOCAL_ROOT } from "@/content/local";
+import { BEKASI_ROOT } from "@/content/bekasi";
 import { nichePath } from "@/content/niche";
 import { site } from "@/content/site";
 import { localize } from "@/lib/i18n";
@@ -21,7 +21,7 @@ const text = {
     intro: "Every article can be followed without hiring anyone. Where something is easier with help, we say so, and link to the price.",
     list: "All articles",
     cost: "What a website costs",
-    local: "The studio in Cirebon",
+    local: "The studio in Bekasi",
     band: "Did not find your question?",
     bandEm: "Ask us directly.",
     bandSub: "Describe the problem in your own words. A founder answers within one working day.",
@@ -36,7 +36,7 @@ const text = {
     intro: "Semua artikel bisa diikuti tanpa menyewa siapa pun. Kalau ada bagian yang lebih mudah dengan bantuan, kami sebutkan dan arahkan ke harganya.",
     list: "Semua artikel",
     cost: "Rincian biaya website",
-    local: "Web developer di Cirebon",
+    local: "Website developer di Bekasi",
     band: "Pertanyaan Anda belum ada?",
     bandEm: "Tanyakan langsung.",
     bandSub: "Ceritakan masalahnya dengan kata-kata Anda sendiri. Founder membalas dalam satu hari kerja.",
@@ -84,7 +84,7 @@ export default async function ArticlesPage() {
             {t.cost}
             <Icon name="arrow" />
           </Link>
-          <Link className="btn" href={to(LOCAL_ROOT)}>
+          <Link className="btn" href={to(BEKASI_ROOT)}>
             {t.local}
             <Icon name="arrow" />
           </Link>

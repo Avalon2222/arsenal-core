@@ -4,7 +4,8 @@ import type { Faq } from "./faq.ts";
 import { site } from "./site.ts";
 
 /**
- * Pages for businesses in and around Cirebon, where the studio is based.
+ * Pages for businesses in and around Cirebon. The studio has its address in Bekasi (bekasi.ts)
+ * and meets clients in Cirebon by appointment.
  * Each page answers its own question and holds advice that stands nowhere else on the site.
  * Do not add a page per town with the same text: Google treats those as doorway pages.
  * No clients, office address or local references unless they exist.
@@ -61,11 +62,11 @@ export const localPath = (slug: string) => (slug ? `${LOCAL_ROOT}/${slug}` : LOC
 const id: Record<string, LocalText> = {
   "": {
     title: "Web Developer Cirebon: Website, Chatbot AI & Dashboard",
-    description: "Studio web developer di Cirebon untuk website, chatbot WhatsApp, dashboard, dan video promosi. Harga tertera mulai {from}, bisa bertemu langsung.",
+    description: "Web developer untuk usaha di Cirebon: website, chatbot WhatsApp, dashboard, dan video promosi. Harga tertera mulai {from}, bisa bertemu langsung.",
     crumb: "Cirebon",
     card: "Semua layanan kami untuk usaha di Cirebon, dan cara bertemu langsung.",
     headline: { lead: "Web developer di Cirebon,", em: "dengan harga yang terbuka." },
-    intro: `${site.name} adalah studio digital dua orang yang berbasis di Cirebon. Kami membuat website, chatbot AI, dashboard, otomasi, dan video promosi. Anda bisa bertemu langsung dengan orang yang mengerjakannya, melihat harganya sebelum bertanya, dan mencoba demonya sekarang juga.`,
+    intro: `${site.name} adalah studio digital dua orang yang melayani usaha di Cirebon. Kami membuat website, chatbot AI, dashboard, otomasi, dan video promosi. Anda bisa bertemu di Cirebon dengan orang yang mengerjakannya, dengan janji, melihat harganya sebelum bertanya, dan mencoba demonya sekarang juga.`,
     uses: {
       label: "Untuk siapa",
       title: "Dibuat untuk cara usaha Cirebon berjalan.",
@@ -94,11 +95,11 @@ const id: Record<string, LocalText> = {
     workTitle: "Coba dulu, baru percaya.",
     workSub: "Kami studio baru, jadi yang kami tunjukkan adalah proyek konsep: demo yang benar-benar berjalan, dibuat untuk bisnis fiktif yang mirip dengan usaha di sini.",
     faqs: [
-      { q: `Apakah ${site.name} benar-benar ada di Cirebon?`, a: "Ya, studio kami berbasis di Cirebon. Kami tidak membuka kantor untuk kunjungan tanpa janji; pertemuan diatur lewat WhatsApp, di tempat usaha Anda atau tempat lain yang disepakati." },
+      { q: `Apakah ${site.name} bisa ditemui di Cirebon?`, a: "Alamat studio kami di Bekasi. Di Cirebon kami bertemu klien langsung dengan janji, di tempat usaha Anda atau tempat lain yang disepakati, dan jadwalnya diatur lewat WhatsApp. Tidak ada kantor untuk kunjungan tanpa janji." },
       { q: "Berapa biaya jasa web developer di Cirebon?", a: `Setiap studio berbeda, dan banyak yang baru menyebut harga setelah Anda bertanya. Harga kami tertera di halaman ini. Harga launching berlaku untuk ${LAUNCH_CLIENTS} klien pertama, setelah itu harga normal yang berlaku. Domain dan hosting ditagih sesuai biaya asli, tanpa markup.` },
       { q: "Apakah kalian software house atau digital agency?", a: "Di antara keduanya. Seperti software house, kami menulis sendiri website, chatbot, dan dashboard-nya. Seperti digital agency, kami juga memikirkan teks, tampilan, dan video promosinya. Yang tidak kami kerjakan adalah mengelola iklan berbayar atau akun media sosial harian." },
       { q: "Usaha saya masih kecil. Apakah cocok?", a: "Cocok, dan sering kali justru paling terasa manfaatnya. Satu landing page yang jelas dengan tombol WhatsApp sudah cukup untuk memulai. Kalau menurut kami Anda belum membutuhkannya, kami akan mengatakannya." },
-      { q: "Apakah melayani di luar Cirebon?", a: "Ya. Kuningan, Indramayu, dan Majalengka masih mudah dijangkau untuk bertemu dengan janji. Untuk kota lain di Indonesia dan luar negeri, semuanya berjalan online." },
+      { q: "Apakah melayani di luar Cirebon?", a: "Ya. Di Kuningan, Indramayu, dan Majalengka kami juga bisa bertemu dengan janji, begitu pula di Bekasi dan sekitarnya. Untuk kota lain di Indonesia dan luar negeri, semuanya berjalan online." },
     ],
   },
   "jasa-pembuatan-website": {
@@ -187,7 +188,7 @@ const id: Record<string, LocalText> = {
   },
   "aplikasi-dashboard-otomasi": {
     title: "Software House Cirebon: Aplikasi Web, Dashboard & Otomasi",
-    description: "Studio software di Cirebon untuk dashboard penjualan, aplikasi web internal, dan otomasi laporan dari Excel atau Google Sheets. Harga mulai {from}.",
+    description: "Jasa software di Cirebon untuk dashboard penjualan, aplikasi web internal, dan otomasi laporan dari Excel atau Google Sheets. Harga mulai {from}.",
     crumb: "Aplikasi, dashboard, otomasi",
     card: "Dashboard penjualan, aplikasi web internal, dan laporan yang berjalan sendiri.",
     headline: { lead: "Software untuk usaha di Cirebon", em: "yang sudah kewalahan dengan Excel." },
@@ -262,18 +263,18 @@ const id: Record<string, LocalText> = {
     workSub: "",
     faqs: [
       { q: "Berapa harga jasa video promosi di Cirebon?", a: `Di kami, harga per video dan paket ${VIDEO.monthly.videos} video per bulan tertera di atas, sudah termasuk biaya AI, naskah, edit, caption, dan gambar cover. Model AI premium ada biaya tambahannya, dan Anda melihat harganya sebelum setuju.` },
-      { q: "Bisa syuting langsung di tempat kami?", a: "Bisa sebagai upgrade, dan untuk usaha di Cirebon jaraknya memudahkan. Harganya ditulis di blueprint. Banyak video tidak membutuhkannya, jadi mulailah dari foto yang sudah ada." },
+      { q: "Bisa syuting langsung di tempat kami?", a: "Bisa sebagai upgrade dengan jadwal yang disepakati. Harganya, termasuk perjalanan ke Cirebon, ditulis di blueprint. Banyak video tidak membutuhkannya, jadi mulailah dari foto yang sudah ada." },
       { q: "Apakah kalian juga mengurus digital marketing?", a: "Kami membuat bahannya: video, landing page tujuan penonton, dan chatbot yang membalas mereka. Mengunggah, membalas komentar, dan menjalankan iklan berbayar tetap dari akun Anda sendiri, supaya pengikut dan datanya milik Anda." },
       { q: "Apakah penonton tahu videonya dibuat dengan AI?", a: "Instagram dan TikTok meminta label AI untuk video AI yang terlihat realistis, dan kami memberi tahu kapan video Anda membutuhkannya. Produk Anda tidak kami ubah, supaya pembeli menerima barang yang sama dengan yang mereka lihat." },
     ],
   },
   "kuningan-indramayu-majalengka": {
     title: "Jasa Pembuatan Website Kuningan, Indramayu & Majalengka",
-    description: "Jasa pembuatan website, chatbot, dan dashboard untuk usaha di Kuningan, Indramayu, dan Majalengka, dari studio di Cirebon. Harga paket mulai {from}.",
+    description: "Jasa pembuatan website, chatbot, dan dashboard untuk usaha di Kuningan, Indramayu, dan Majalengka. Bisa bertemu dengan janji, harga paket mulai {from}.",
     crumb: "Kuningan, Indramayu, Majalengka",
     card: "Untuk usaha di tiga kabupaten tetangga, dengan contoh kebutuhan masing-masing.",
     headline: { lead: "Website untuk usaha di Kuningan, Indramayu,", em: "dan Majalengka." },
-    intro: "Studio kami berada di Cirebon, cukup dekat untuk bertemu dengan janji saat memang diperlukan. Selebihnya, proyek berjalan lewat WhatsApp dan link preview, dengan harga yang sama seperti untuk usaha di Cirebon.",
+    intro: "Kami bisa bertemu di Cirebon atau di tempat Anda dengan janji, saat memang diperlukan. Selebihnya, proyek berjalan lewat WhatsApp dan link preview, dengan harga yang sama seperti untuk usaha di Cirebon.",
     uses: {
       label: "Tiga daerah",
       title: "Kebutuhannya tidak sama, jadi sarannya juga berbeda.",
@@ -302,7 +303,7 @@ const id: Record<string, LocalText> = {
     workSub: "Tiga proyek konsep untuk bisnis fiktif: agen properti, dapur yang memprediksi stok bahan, dan travel umrah.",
     faqs: [
       { q: "Apakah harganya berbeda dengan Cirebon?", a: "Tidak. Harga paket dan layanan sama untuk semua daerah. Yang bisa bertambah hanya biaya perjalanan kalau Anda meminta kunjungan, dan itu ditulis di blueprint sebelum Anda setuju." },
-      { q: "Apakah kalian punya kantor di Kuningan, Indramayu, atau Majalengka?", a: "Tidak. Studio kami hanya di Cirebon. Kami lebih suka mengatakannya sejak awal daripada menampilkan alamat yang tidak ada." },
+      { q: "Apakah kalian punya kantor di Kuningan, Indramayu, atau Majalengka?", a: "Tidak. Alamat studio kami di Bekasi, dan pertemuan di daerah ini diatur dengan janji. Kami lebih suka mengatakannya sejak awal daripada menampilkan alamat yang tidak ada." },
       { q: "Usaha saya belum ada di Google Maps. Bisa sekalian?", a: "Bisa, sebagai upgrade dari paket website. Kami bantu menyiapkan Google Business Profile atas nama Anda; verifikasinya tetap Anda yang melakukan karena Google meminta bukti dari pemilik usaha." },
       { q: "Bagaimana kalau internet di tempat saya lambat?", a: "Justru itu alasan kami menjaga website tetap ringan: gambar diperkecil tanpa terlihat pecah, dan tidak ada plugin yang ikut dimuat padahal tidak dipakai." },
     ],
@@ -312,11 +313,11 @@ const id: Record<string, LocalText> = {
 const en: Record<string, LocalText> = {
   "": {
     title: "Web Developer in Cirebon: Websites, AI Chatbots & Dashboards",
-    description: "A web developer studio in Cirebon, West Java for websites, WhatsApp chatbots, dashboards and promo videos. Published prices from {from}, meetings in person.",
+    description: "A web developer for businesses in Cirebon: websites, WhatsApp chatbots, dashboards and promo videos. Published prices from {from}, meetings in person.",
     crumb: "Cirebon",
     card: "Everything we do for businesses in Cirebon, and how to meet us.",
     headline: { lead: "A web developer in Cirebon", em: "with prices in the open." },
-    intro: `${site.name} is a two-person digital studio based in Cirebon, West Java. We build websites, AI chatbots, dashboards, automations and promo videos. You can meet the people who do the work, see the price before you ask, and try the demos right now.`,
+    intro: `${site.name} is a two-person digital studio that works for businesses in Cirebon, West Java. We build websites, AI chatbots, dashboards, automations and promo videos. You can meet the people who do the work in Cirebon by appointment, see the price before you ask, and try the demos right now.`,
     uses: {
       label: "Who it is for",
       title: "Built around how Cirebon does business.",
@@ -345,11 +346,11 @@ const en: Record<string, LocalText> = {
     workTitle: "Try it before you trust it.",
     workSub: "We are a new studio, so what we show are concept projects: working demos built for fictional businesses that resemble the ones here.",
     faqs: [
-      { q: `Is ${site.name} really in Cirebon?`, a: "Yes, the studio is based in Cirebon. There is no walk-in office; meetings are arranged on WhatsApp, at your place or anywhere we agree on." },
+      { q: `Can I meet ${site.name} in Cirebon?`, a: "The studio's address is in Bekasi. In Cirebon we meet clients in person by appointment, at your place or anywhere we agree on, arranged on WhatsApp. There is no walk-in office." },
       { q: "What does a web developer in Cirebon cost?", a: `Every studio is different, and many only name a price once you ask. Ours is on this page. The launch price is for our first ${LAUNCH_CLIENTS} clients; after that the regular price applies. Domain and hosting are billed at cost, with no markup.` },
       { q: "Are you a software house or a digital agency?", a: "Somewhere in between. Like a software house, we write the websites, chatbots and dashboards ourselves. Like a digital agency, we also think about the words, the look and the promo video. What we do not do is manage paid ads or run daily social media accounts." },
       { q: "My business is small. Is this for me?", a: "Yes, and small businesses often feel the difference most. One clear landing page with a WhatsApp button is enough to start. If we think you do not need it yet, we will say so." },
-      { q: "Do you work outside Cirebon?", a: "Yes. Kuningan, Indramayu and Majalengka are close enough to meet by appointment. For the rest of Indonesia and abroad, everything runs online." },
+      { q: "Do you work outside Cirebon?", a: "Yes. We can also meet by appointment in Kuningan, Indramayu and Majalengka, and in and around Bekasi. For the rest of Indonesia and abroad, everything runs online." },
     ],
   },
   "jasa-pembuatan-website": {
@@ -438,7 +439,7 @@ const en: Record<string, LocalText> = {
   },
   "aplikasi-dashboard-otomasi": {
     title: "Software House in Cirebon: Web Apps, Dashboards & Automation",
-    description: "A software studio in Cirebon for sales dashboards, internal web apps and automated reports from Excel or Google Sheets. Published prices from {from}.",
+    description: "Software for businesses in Cirebon: sales dashboards, internal web apps and automated reports from Excel or Google Sheets. Published prices from {from}.",
     crumb: "Apps, dashboards, automation",
     card: "Sales dashboards, internal web apps and reports that run themselves.",
     headline: { lead: "Software for Cirebon businesses", em: "that have outgrown Excel." },
@@ -513,18 +514,18 @@ const en: Record<string, LocalText> = {
     workSub: "",
     faqs: [
       { q: "What does a promo video cost in Cirebon?", a: `With us, the price per video and for ${VIDEO.monthly.videos} videos a month is shown above, with AI cost, script, edit, captions and cover image included. A premium AI model costs extra, and you see that price before you agree.` },
-      { q: "Can you film at our place?", a: "Yes, as an upgrade, and in Cirebon the distance makes it easy. The price goes in the blueprint. Many videos do not need it, so start with the photos you have." },
+      { q: "Can you film at our place?", a: "Yes, as an upgrade on a date we agree on. The price, including the trip to Cirebon, goes in the blueprint. Many videos do not need it, so start with the photos you have." },
       { q: "Do you also do digital marketing?", a: "We make the material: the video, the landing page viewers go to, and the chatbot that replies to them. Posting, answering comments and running paid ads stay in your own accounts, so the followers and the data are yours." },
       { q: "Will viewers know the video was made with AI?", a: "Instagram and TikTok ask for an AI label on AI videos that look realistic, and we tell you when yours needs one. We do not alter your product, so buyers receive what they saw." },
     ],
   },
   "kuningan-indramayu-majalengka": {
     title: "Website Design in Kuningan, Indramayu & Majalengka",
-    description: "Websites, chatbots and dashboards for businesses in Kuningan, Indramayu and Majalengka, from a studio in nearby Cirebon. Packages from {from}.",
+    description: "Websites, chatbots and dashboards for businesses in Kuningan, Indramayu and Majalengka. Meetings by appointment, packages from {from}.",
     crumb: "Kuningan, Indramayu, Majalengka",
     card: "For businesses in the three neighbouring regencies, with examples for each.",
     headline: { lead: "Websites for businesses in Kuningan, Indramayu", em: "and Majalengka." },
-    intro: "Our studio is in Cirebon, close enough to meet by appointment when it is needed. The rest of the project runs on WhatsApp and a preview link, at the same prices as for businesses in Cirebon.",
+    intro: "We can meet in Cirebon or at your place by appointment when it is needed. The rest of the project runs on WhatsApp and a preview link, at the same prices as for businesses in Cirebon.",
     uses: {
       label: "Three regencies",
       title: "Different needs, so different advice.",
@@ -553,7 +554,7 @@ const en: Record<string, LocalText> = {
     workSub: "Three concept projects for fictional businesses: a property agent, a kitchen that forecasts its ingredients, and an umrah travel agency.",
     faqs: [
       { q: "Are prices different from Cirebon?", a: "No. Packages and services cost the same everywhere. Only travel can be added when you ask for a visit, and it is written in the blueprint before you agree." },
-      { q: "Do you have an office in Kuningan, Indramayu or Majalengka?", a: "No. The studio is only in Cirebon. We would rather say so than show an address that does not exist." },
+      { q: "Do you have an office in Kuningan, Indramayu or Majalengka?", a: "No. The studio's address is in Bekasi, and meetings in this region are by appointment. We would rather say so than show an address that does not exist." },
       { q: "My business is not on Google Maps yet. Can you help?", a: "Yes, as an upgrade to a website package. We help prepare a Google Business Profile in your name; you do the verification yourself, because Google asks for proof from the owner." },
       { q: "What if the internet here is slow?", a: "That is exactly why we keep websites light: images are made smaller without looking worse, and no plugins load that nobody uses." },
     ],
