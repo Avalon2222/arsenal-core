@@ -113,6 +113,11 @@ export function siteFor(lang: Lang) {
   return siteText[lang];
 }
 
+/** The founding date the way people write it: "22 December 2026" or "22 Desember 2026". */
+export function foundedDate(lang: Lang = "en"): string {
+  return new Intl.DateTimeFormat(lang === "id" ? "id-ID" : "en-GB", { dateStyle: "long", timeZone: "UTC" }).format(new Date(site.foundedOn));
+}
+
 export type ContactChannel = {
   kind: "email" | "whatsapp" | "fallback";
   label: string;

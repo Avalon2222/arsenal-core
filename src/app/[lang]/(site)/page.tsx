@@ -3,6 +3,7 @@ import { Link } from "@/components/Link";
 import { ConceptWork } from "@/components/ConceptWork";
 import { ContactSection } from "@/components/ContactSection";
 import { Flagship } from "@/components/Flagship";
+import { Founded } from "@/components/Founded";
 import { FaqList } from "@/components/Faq";
 import { Gate } from "@/components/Gate";
 import { Testimonials } from "@/components/Testimonials";
@@ -252,7 +253,7 @@ export default async function HomePage() {
       <section className="section" id="about" aria-labelledby="about-title">
         <div className="wrap">
           <div className="split">
-            <SectionHead number="06" label={t.aboutLabel} id="about-title" title={t.aboutTitle} />
+            <SectionHead number="06" label={t.aboutLabel} id="about-title" title={t.aboutTitle} after={<Founded />} />
             <div className="prose reveal">
               <p>
                 {t.aboutP1} <strong>{t.aboutP1strong}</strong>
