@@ -3,6 +3,7 @@ import { CtaBand } from "@/components/CtaBand";
 import { PageHero } from "@/components/PageHero";
 import { WorkCard } from "@/components/WorkCard";
 import { WorkGrid } from "@/components/WorkGrid";
+import { PROJECT_COUNT } from "@/content/count";
 import { servicesFor } from "@/content/services";
 import { site } from "@/content/site";
 import { conceptWorkFor, primaryService, WORK_PICKS } from "@/content/work";
@@ -12,10 +13,10 @@ import { pageMeta } from "@/lib/meta";
 const text = {
   en: {
     title: "Work",
-    description: `Concept projects by ${site.name}: websites, AI chatbots, dashboards and automations built for fictional businesses. Every one is a live product you can try.`,
+    description: `${PROJECT_COUNT} concept projects by ${site.name}: websites, AI chatbots, dashboards and automations built for fictional businesses. Every one is a live product you can try.`,
     h1: "Proof,",
     h1em: "not promises.",
-    lead: `${site.name} is a new studio, so there are no client logos to show yet. What we can show is better evidence: concept projects built for businesses like yours. The businesses are invented, the products are real and live, so you can try each one before asking for a quote.`,
+    lead: `${site.name} is a new studio, so there are no client logos to show yet. What we can show is better evidence: ${PROJECT_COUNT} concept projects built for businesses like yours. The businesses are invented, the products are real and live, so you can try each one before asking for a quote.`,
     label: "Concept projects",
     listTitle: "Built for businesses like yours.",
     bandTitle: "Yours could be",
@@ -24,10 +25,10 @@ const text = {
   },
   id: {
     title: "Karya",
-    description: `Proyek konsep ${site.name}: website, chatbot AI, dashboard, dan otomasi yang dibuat untuk bisnis fiktif. Semuanya produk live yang bisa langsung dicoba.`,
+    description: `${PROJECT_COUNT} proyek konsep ${site.name}: website, chatbot AI, dashboard, dan otomasi yang dibuat untuk bisnis fiktif. Semuanya produk live yang bisa langsung dicoba.`,
     h1: "Bukti,",
     h1em: "bukan janji.",
-    lead: `${site.name} adalah studio baru, jadi belum ada logo klien yang bisa ditampilkan. Yang bisa kami tunjukkan justru bukti yang lebih baik: proyek konsep untuk bisnis seperti milik Anda. Bisnisnya rekaan, produknya nyata dan live, jadi Anda bisa mencoba masing-masing sebelum meminta penawaran.`,
+    lead: `${site.name} adalah studio baru, jadi belum ada logo klien yang bisa ditampilkan. Yang bisa kami tunjukkan justru bukti yang lebih baik: ${PROJECT_COUNT} proyek konsep untuk bisnis seperti milik Anda. Bisnisnya rekaan, produknya nyata dan live, jadi Anda bisa mencoba masing-masing sebelum meminta penawaran.`,
     label: "Proyek konsep",
     listTitle: "Dibuat untuk bisnis seperti milik Anda.",
     bandTitle: "Proyek Anda bisa jadi",

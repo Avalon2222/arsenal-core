@@ -14,6 +14,7 @@ import { SectionHead } from "@/components/SectionHead";
 import { ServiceCard } from "@/components/ServiceCard";
 import { Steps } from "@/components/Steps";
 import { Team } from "@/components/Team";
+import { PROJECT_COUNT } from "@/content/count";
 import { generalFaqsFor } from "@/content/faq";
 import { ARTICLES_ROOT } from "@/content/articles";
 import { BEKASI_ROOT } from "@/content/bekasi";
@@ -23,14 +24,12 @@ import { principlesFor } from "@/content/process";
 import { servicesFor } from "@/content/services";
 import { site } from "@/content/site";
 import { founders } from "@/content/team";
-import { conceptWorkFor, mainWorkFor, WORK_PICKS } from "@/content/work";
+import { mainWorkFor, WORK_PICKS } from "@/content/work";
 import { GATE_FOCUS, GATE_LEAD, GATE_STONES } from "@/content/gate";
 import { gateDemos, gateGroups } from "@/lib/gateDemos";
 import { localize } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
 import { languageAlternates } from "@/lib/meta";
-
-const conceptCount = conceptWorkFor("en").length;
 
 /**
  * Concept projects on the home page, below the main one. Every demo can already be tried in the room behind
@@ -43,7 +42,7 @@ const tools = ["Next.js", "TypeScript", "Python", "WhatsApp Business Platform", 
 const text = {
   en: {
     facts: [
-      [`${conceptCount}`, "live demos built for businesses like yours"],
+      [PROJECT_COUNT, "concept projects, live and ready to try"],
       ["3–5 days", "from approved brief to a live landing page"],
       ["100%", "of the code and accounts are yours at handover"],
     ],
@@ -60,7 +59,7 @@ const text = {
     workLabel: "Selected work",
     workTitle: "Proof, not promises.",
     workSub: "We are a new studio, so instead of client logos you get the real thing: working demos you can open and try right now.",
-    seeAll: (count: number) => `See all ${count} projects`,
+    seeAll: `See all ${PROJECT_COUNT} projects`,
     processLabel: "Process",
     processTitle: "From first message to launch in four steps.",
     processSub: "No discovery phases that last a quarter. You know the price and the date before we write a line of code.",
@@ -87,7 +86,7 @@ const text = {
   },
   id: {
     facts: [
-      [`${conceptCount}`, "demo live untuk bisnis seperti milik Anda"],
+      [PROJECT_COUNT, "proyek konsep, live dan siap dicoba"],
       ["3–5 hari", "dari brief disetujui sampai landing page tayang"],
       ["100%", "kode dan akunnya milik Anda saat serah terima"],
     ],
@@ -104,7 +103,7 @@ const text = {
     workLabel: "Karya pilihan",
     workTitle: "Bukti, bukan janji.",
     workSub: "Kami studio baru, jadi alih-alih logo klien, Anda bisa langsung mencoba hasil nyatanya: demo yang benar-benar jalan dan bisa dibuka sekarang juga.",
-    seeAll: (count: number) => `Lihat semua ${count} proyek`,
+    seeAll: `Lihat semua ${PROJECT_COUNT} proyek`,
     processLabel: "Proses",
     processTitle: "Dari pesan pertama sampai launch dalam empat langkah.",
     processSub: "Tidak ada fase discovery yang makan waktu tiga bulan. Anda tahu harga dan tanggalnya sebelum kami menulis satu baris kode.",
@@ -209,7 +208,7 @@ export default async function HomePage() {
           <ConceptWork headingId="concepts-title" picks={homePicks} rail />
           <p className="section-foot reveal">
             <Link className="text-link" href={to("/work")}>
-              {t.seeAll(conceptCount)}
+              {t.seeAll}
               <Icon name="arrow" />
             </Link>
           </p>
