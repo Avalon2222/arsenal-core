@@ -347,8 +347,6 @@ type PricingText = {
   paidMonthly: string;
   paidOnce: string;
   ticket: { upTo: string; title: string; text: string; perk: string };
-  /** "7 of 10 launch places left", from the number of clients so far. */
-  placesLeft: (left: number) => string;
   /** On a package card: what it saves against buying its services one by one. */
   vsSingles: string;
   /** The first words of a WhatsApp message sent from a package card. */
@@ -388,7 +386,6 @@ const en: PricingText = {
   paidMonthly: "Paid monthly for a year",
   paidOnce: "Paid once a year",
   ticket: { upTo: "Save up to", title: `Launch prices for our first ${LAUNCH_CLIENTS} clients`, text: `From client ${LAUNCH_CLIENTS + 1} onwards, the crossed-out price is the price.`, perk: "First month of care free" },
-  placesLeft: (left) => `${left} of ${LAUNCH_CLIENTS} launch places left`,
   vsSingles: "less than the same services bought one by one",
   askPack: (name, price) => `Hello ADFA STONES, I am interested in the ${name} package (${price}) on adfastones.com. My business:`,
   perMonth: "per month",
@@ -445,7 +442,6 @@ const id: PricingText = {
   paidMonthly: "Kalau bayar bulanan setahun",
   paidOnce: "Bayar sekali setahun",
   ticket: { upTo: "Hemat sampai", title: `Harga launching untuk ${LAUNCH_CLIENTS} klien pertama`, text: `Mulai klien ke-${LAUNCH_CLIENTS + 1}, harga yang dicoret yang berlaku.`, perk: "Perawatan bulan pertama gratis" },
-  placesLeft: (left) => `Tersisa ${left} dari ${LAUNCH_CLIENTS} slot launching`,
   vsSingles: "lebih hemat dibanding beli layanannya satu per satu",
   askPack: (name, price) => `Halo ADFA STONES, saya tertarik paket ${name} (${price}) di adfastones.com. Bisnis saya:`,
   perMonth: "per bulan",

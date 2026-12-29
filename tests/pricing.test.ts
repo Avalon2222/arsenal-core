@@ -7,6 +7,8 @@ import { generalFaqsFor } from "../src/content/faq.ts";
 import { alwaysIncluded, carePlans, projectServices, servicesFor, videoService } from "../src/content/services.ts";
 import { alwaysIncludedId } from "../src/content/services.id.ts";
 import { builderData } from "../src/lib/builder.ts";
+import { systemPrompt } from "../src/lib/chat/knowledge.ts";
+import { whatsappPrompt } from "../src/lib/whatsapp/prompt.ts";
 
 test("the approved price list", () => {
   const list = (price: Price) => [price.IDR.regular, price.IDR.launch, price.USD.regular, price.USD.launch];
@@ -257,4 +259,14 @@ test("a discount shows the real saving and never rounds the percentage up", () =
 test("nothing on the site claims what other clients chose", () => {
   const files = readdirSync("src", { recursive: true, encoding: "utf8" }).filter((file) => /\.tsx?$/.test(file) && !file.includes("admin"));
   for (const file of files) assert.doesNotMatch(readFileSync(`src/${file}`, "utf8"), /most chosen|most popular|the usual pick|paling dipilih|paling sering dipilih|paling populer/i, file);
+});
+
+test("the promo names its limit, never how many clients there are or how many places are left", () => {
+  for (const lang of ["en", "id"] as const) {
+    const text = pricingFor(lang);
+    const words = Object.values({ ...text, ...text.ticket }).filter((value) => typeof value === "string").join("\n");
+    assert.match(words, lang === "id" ? /10 klien pertama/ : /first 10 clients/);
+    assert.doesNotMatch(words, /\b\d+ (of|out of|dari) 10\b|places? left|slots? left|tersisa|\bsisa\b/i);
+  }
+  for (const prompt of [systemPrompt(), whatsappPrompt({ name: "", first: true, currency: "IDR" })]) assert.match(prompt, /Never state or guess the number of clients/);
 });
