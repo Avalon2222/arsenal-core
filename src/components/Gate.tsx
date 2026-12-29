@@ -1,5 +1,6 @@
 "use client";
 
+import { PROJECT_COUNT } from "@/content/count";
 import { Link } from "./Link";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from "react";
@@ -30,7 +31,7 @@ const TEXT = {
     cue: "Scroll to walk through",
     roomLabel: "Live demos",
     roomTitle: "Which one looks most like your business?",
-    roomSub: (count: number) => `${count} demos you can open right now. The businesses are invented, the products are real.`,
+    roomSub: `${PROJECT_COUNT} projects you can open right now. The businesses are invented, the products are real.`,
     groups: "Kind of demo",
     demos: "Demos",
     previous: "Previous demo",
@@ -54,7 +55,7 @@ const TEXT = {
     cue: "Scroll untuk masuk",
     roomLabel: "Demo live",
     roomTitle: "Mana yang paling mirip bisnis Anda?",
-    roomSub: (count: number) => `${count} demo yang bisa dibuka sekarang juga. Bisnisnya rekaan, produknya nyata.`,
+    roomSub: `${PROJECT_COUNT} proyek yang bisa dibuka sekarang juga. Bisnisnya rekaan, produknya nyata.`,
     groups: "Jenis demo",
     demos: "Demo",
     previous: "Demo sebelumnya",
@@ -623,7 +624,7 @@ export function Gate({ demos, stones, lead, focus, groups }: { demos: GateDemo[]
                 {t.roomLabel}
               </p>
               <h2>{t.roomTitle}</h2>
-              <p className="sub">{t.roomSub(demos.length)}</p>
+              <p className="sub">{t.roomSub}</p>
             </header>
 
             <div className="room-pick">

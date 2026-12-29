@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
+import { PROJECT_COUNT } from "@/content/count";
 import { useLang } from "./LangProvider";
 import { REVEAL_EVENT } from "@/lib/search/land";
 
@@ -52,7 +53,7 @@ export function WorkGrid({
     <>
       <div className="filters" role="group" aria-label={id ? "Filter karya berdasarkan layanan" : "Filter work by service"}>
         <button type="button" className="chip" aria-pressed={active === "all"} onClick={() => setActive("all")}>
-          {id ? "Semua" : "All"} <small>{cards.length}</small>
+          {id ? "Semua" : "All"} <small>{PROJECT_COUNT}</small>
         </button>
         {filters.map((filter) => (
           <button key={filter.slug} type="button" className="chip" aria-pressed={active === filter.slug} onClick={() => setActive(filter.slug)}>
@@ -74,9 +75,9 @@ export function WorkGrid({
       {active === "all" && !all ? (
         <div className="work-more">
           <button type="button" className="btn" onClick={() => setAll(true)}>
-            {id ? `Tampilkan semua ${cards.length} proyek` : `Show all ${cards.length} projects`}
+            {id ? `Tampilkan semua ${PROJECT_COUNT} proyek` : `Show all ${PROJECT_COUNT} projects`}
           </button>
-          <p>{id ? `${visible.length} dari ${cards.length} proyek ditampilkan. Pilih layanan di atas untuk menyaring.` : `${visible.length} of ${cards.length} projects shown. Pick a service above to filter.`}</p>
+          <p>{id ? `${visible.length} dari ${PROJECT_COUNT} proyek ditampilkan. Pilih layanan di atas untuk menyaring.` : `${visible.length} of ${PROJECT_COUNT} projects shown. Pick a service above to filter.`}</p>
         </div>
       ) : null}
     </>

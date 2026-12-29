@@ -102,7 +102,7 @@ type ProfileText = {
   toc: string;
   noteLabel: string;
   sections: Record<ProfileSectionId, string>;
-  /** In any text, `{count}` becomes the number of concept projects and `{date}` the date of the last check. */
+  /** In any text, `{count}` becomes the public project count (content/count.ts) and `{date}` the date of the last check. */
   lead: string[];
   facts: {
     caption: string;
@@ -296,7 +296,7 @@ const en: ProfileText = {
   projects: {
     paragraphs: [
       "Because the studio is new, its portfolio shows concept projects in place of client work: complete, working products built for fictional businesses. Each one carries a “Concept project” label on the website and can be opened and tried by anyone.[^work][^faq]",
-      "The portfolio currently holds {count} of them. The main project is Sangga Wastu, a website for a design and build contractor whose opening scene turns a working drawing into a finished house as the visitor scrolls.[^work]",
+      "The portfolio currently holds {count} projects. The main project is Sangga Wastu, a website for a design and build contractor whose opening scene turns a working drawing into a finished house as the visitor scrolls.[^work]",
     ],
     columns: { project: "Project", type: "Type", stack: "Built with", demo: "Demo" },
     main: "Main project",
@@ -470,7 +470,7 @@ const id: ProfileText = {
   projects: {
     paragraphs: [
       "Karena studio ini baru, portofolionya menampilkan proyek konsep sebagai pengganti karya klien: produk utuh yang benar-benar berjalan, dibuat untuk bisnis fiktif. Di situs, setiap proyek diberi label “Proyek konsep” dan bisa dibuka serta dicoba siapa saja.[^work][^faq]",
-      "Saat ini jumlahnya {count}. Proyek utamanya adalah Sangga Wastu, website kontraktor design & build yang adegan pembukanya mengubah gambar kerja menjadi rumah jadi selama pengunjung melakukan scroll.[^work]",
+      "Saat ini jumlahnya {count} proyek. Proyek utamanya adalah Sangga Wastu, website kontraktor design & build yang adegan pembukanya mengubah gambar kerja menjadi rumah jadi selama pengunjung melakukan scroll.[^work]",
     ],
     columns: { project: "Proyek", type: "Jenis", stack: "Dibuat dengan", demo: "Demo" },
     main: "Proyek utama",

@@ -5,6 +5,7 @@ import { Icon } from "@/components/Icon";
 import { KeystoneMark } from "@/components/Monogram";
 import { PageHero } from "@/components/PageHero";
 import { ProfileToc } from "@/components/ProfileToc";
+import { PROJECT_COUNT } from "@/content/count";
 import { PROFILE_SECTIONS, PROFILE_UPDATED, profileFor, profileRefs } from "@/content/profile";
 import type { ProfileSectionId } from "@/content/profile";
 import { servicesFor } from "@/content/services";
@@ -58,7 +59,7 @@ export default async function ProfilePage() {
   const whatsapp = whatsappLink(lang);
 
   const longDate = new Intl.DateTimeFormat(lang === "id" ? "id-ID" : "en-GB", { dateStyle: "long", timeZone: "UTC" }).format(new Date(PROFILE_UPDATED));
-  const fill = (value: string) => value.replaceAll("{count}", String(projects.length)).replaceAll("{date}", longDate);
+  const fill = (value: string) => value.replaceAll("{count}", PROJECT_COUNT).replaceAll("{date}", longDate);
 
   /** Text with its `[^key]` marks turned into numbered links to the reference list. */
   const cited = (value: string): ReactNode =>
