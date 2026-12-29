@@ -82,37 +82,39 @@ export const brands: Brand[] = [
     site: { en: "https://letters.adfastones.com", id: "https://letters.adfastones.com/id" },
     en: {
       title: "ADFA Letters, the ebook house of the ADFA group",
-      description: "ADFA Letters is the ebook house of the ADFA group. Read thirteen classics free at letters.adfastones.com while we write our first original.",
+      description: "ADFA Letters is the ebook house of the ADFA group. Read thirteen classics for free, or our own short books: Afloat and Zigzag.",
       short: "Ebook house of the ADFA group",
       h1em: "ideas worth keeping, put into words.",
-      lead: "The ebook house of the ADFA group. Thirteen classics are free to read on its site, while we write our first original.",
+      lead: "The ebook house of the ADFA group. Thirteen classics are free to read on its site, next to our own first books, Afloat and Zigzag.",
       aboutTitle: "Written down properly",
       about: [
         "We believe a good idea deserves to be written down properly: clear words, careful design and pages people want to finish.",
         "The library opened with thirteen classics whose copyright has ended, from Marcus Aurelius to Kartini. Read them in the browser or take the EPUB and PDF, all free. Three of them are in Indonesian too.",
+        "Our own books are short and illustrated, 33 pages each. Afloat is about money, Zigzag is about staying consistent, and one purchase includes both English and Indonesian.",
         `ADFA Letters is part of ADFA Main Capital, alongside the digital studio ${COMPANY_NAME}. All three are founded by Adam Mucoffa and Alfarez Prajantoro.`,
       ],
       faqs: [
         { q: "What is ADFA Letters?", a: "An ebook house from Indonesia, founded by Adam Mucoffa and Alfarez Prajantoro as part of the ADFA group." },
-        { q: "Where can I read the ebooks?", a: "At letters.adfastones.com. Thirteen classics are free there. Our first original is not out yet, and you can leave your email on the site to hear when it is." },
+        { q: "Where can I read the ebooks?", a: "At letters.adfastones.com. Thirteen classics are free there. Our own books, Afloat and Zigzag, are sold there too. For now you pay with an Indonesian bank or e-wallet app, and you can leave your email on the site to hear when card payment opens." },
         { q: "Is it related to the Australian Defence Force Academy?", a: `No. Our ADFA stands for ${COMPANY_EXPANSION}. We have no connection with the academy or its letters of offer.` },
       ],
     },
     id: {
       title: "ADFA Letters, rumah ebook dari grup ADFA",
-      description: "ADFA Letters adalah rumah ebook dari grup ADFA. Baca tiga belas buku klasik gratis di letters.adfastones.com sambil menunggu buku pertama kami.",
+      description: "ADFA Letters adalah rumah ebook dari grup ADFA. Baca tiga belas buku klasik gratis, atau buku pendek tulisan kami: Arus dan Zigzag.",
       short: "Rumah ebook grup ADFA",
       h1em: "ide yang layak disimpan, jadi tulisan.",
-      lead: "Rumah ebook dari grup ADFA. Tiga belas buku klasik bisa dibaca gratis di situsnya, sambil kami menulis buku pertama.",
+      lead: "Rumah ebook dari grup ADFA. Tiga belas buku klasik bisa dibaca gratis di situsnya, bersama buku pertama tulisan kami, Arus dan Zigzag.",
       aboutTitle: "Ditulis dengan sungguh-sungguh",
       about: [
         "Ide yang bagus layak ditulis dengan baik: kata yang jelas, desain yang rapi, dan halaman yang ingin dibaca sampai selesai.",
         "Perpustakaannya dibuka dengan tiga belas buku klasik yang hak ciptanya sudah habis, dari Marcus Aurelius sampai Kartini. Bisa dibaca di browser atau diunduh sebagai EPUB dan PDF, semuanya gratis. Tiga di antaranya juga dalam bahasa Indonesia.",
+        "Buku tulisan kami pendek dan bergambar, masing-masing 33 halaman. Arus tentang uang, Zigzag tentang konsisten, dan sekali beli dapat bahasa Indonesia dan Inggris.",
         `ADFA Letters adalah bagian dari ADFA Main Capital, bersama studio digital ${COMPANY_NAME}. Ketiganya didirikan oleh Adam Mucoffa dan Alfarez Prajantoro.`,
       ],
       faqs: [
         { q: "Apa itu ADFA Letters?", a: "Rumah ebook dari Indonesia, didirikan oleh Adam Mucoffa dan Alfarez Prajantoro sebagai bagian dari grup ADFA." },
-        { q: "Di mana ebooknya bisa dibaca?", a: "Di letters.adfastones.com. Ada tiga belas buku klasik gratis di sana. Buku asli pertama kami belum terbit, dan kamu bisa menitipkan email di situsnya supaya dikabari." },
+        { q: "Di mana ebooknya bisa dibaca?", a: "Di letters.adfastones.com. Ada tiga belas buku klasik gratis di sana. Buku tulisan kami, Arus dan Zigzag, dijual di situs yang sama dan bisa dibayar pakai QRIS." },
         { q: "Apakah ada hubungannya dengan Australian Defence Force Academy?", a: `Tidak ada. ADFA kami singkatan dari ${COMPANY_EXPANSION}, dan tidak terkait dengan akademi tersebut.` },
       ],
     },
@@ -120,7 +122,7 @@ export const brands: Brand[] = [
 ];
 
 /** The last time the texts above were checked, as an ISO date. */
-export const BRANDS_UPDATED = "2026-12-28";
+export const BRANDS_UPDATED = "2026-12-29";
 
 export const brandPath = (slug: BrandSlug) => `/${slug}`;
 
