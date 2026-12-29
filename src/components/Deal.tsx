@@ -6,7 +6,6 @@ import type { Lang } from "@/lib/i18n";
 import { KEYSTONE_PATH } from "@/lib/keystone";
 import { Price, useCurrency } from "./Currency";
 import { Icon } from "./Icon";
-import { LaunchPlaces } from "./LaunchPlaces";
 import { RollPrice } from "./RollPrice";
 import "./deal.css";
 
@@ -115,7 +114,6 @@ export function LaunchTicket({ lang }: { lang: Lang }) {
           <Icon name="check" />
           {ticket.perk}
         </p>
-        <LaunchPlaces lang={lang} />
       </div>
       <p className="ticket-count" aria-hidden="true">
         <b>{LAUNCH_CLIENTS}</b>
