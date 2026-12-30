@@ -79,6 +79,7 @@ const projectWords: Record<string, string[]> = {
   "sigap-wa": ["whatsapp", "wa", "chatbot whatsapp", "hijab", "toko baju", "fashion", "order", "pesanan", "balas otomatis", "cs"],
   telusur: ["dokumen", "document", "sop", "pdf", "klinik", "clinic", "tanya dokumen", "knowledge base", "arsip", "cari di dokumen", "rag"],
   "laris-board": ["dashboard penjualan", "sales dashboard", "omzet", "revenue", "laporan", "report", "grafik", "chart", "toko", "retail"],
+  timbang: ["review karyawan", "kinerja", "performance review", "penilaian", "appraisal", "kpi", "hr", "hrd", "sdm", "karyawan", "employee", "kenaikan gaji", "raise", "bonus", "promosi", "rekap otomatis"],
   takar: ["stok", "stock", "forecast", "prediksi", "ramalan", "food waste", "sisa makanan", "dapur", "bahan baku", "inventory", "inventaris"],
   "ops-autopilot": ["otomasi", "automation", "google sheets", "spreadsheet", "rekap otomatis", "laporan harian", "daily report", "reminder", "kopi", "autopilot"],
   "tilik-transfer": ["bukti transfer", "transfer palsu", "fake transfer", "penipuan", "fraud", "scam", "cek bukti", "pembayaran", "payment proof", "m-banking"],

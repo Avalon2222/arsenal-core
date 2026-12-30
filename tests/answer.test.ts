@@ -175,7 +175,8 @@ test("the prompt carries what the conversation needs, at half the size", () => {
   for (const messages of [["halo"], ["berapa harga website?"], ["gua punya laundry di depok, enaknya ambil paket apa?"], ["how much are videos?", "and care?", "and a website?"]]) {
     const focus = focusFor(messages);
     const prompt = systemPrompt("", focus);
-    assert.ok(prompt.length < 16_000, `${messages.at(-1)}: ${prompt.length}`);
+    // Each project adds about 70 characters to the list of demos; the limit follows the portfolio, with a little room.
+    assert.ok(prompt.length < 16_300, `${messages.at(-1)}: ${prompt.length}`);
     assert.ok(prompt.length < full * 0.72, `${messages.at(-1)}: ${prompt.length} of ${full}`);
     // Whatever is left out, the prices, every service and every project are still named.
     for (const bundle of BUNDLES) assert.ok(prompt.includes(formatMoney(bundle.price.IDR.launch, "IDR", "en")));

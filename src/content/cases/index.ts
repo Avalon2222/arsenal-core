@@ -23,10 +23,11 @@ import tutur from "./tutur.ts";
 import telusur from "./telusur.ts";
 import tepatShift from "./tepat-shift.ts";
 import tilikTransfer from "./tilik-transfer.ts";
+import timbang from "./timbang.ts";
 
 /**
  * Concept projects: demos built for fictional businesses, one per service.
  * To add one, create content/cases/<slug>.ts (see the ConceptCase type), import it
  * here and add it to the list. The order here is the order on the site.
  */
-export const conceptCases: ConceptCase[] = [sanggaWastu, adfaCafe, adfaKos, dwaraProperti, sekarJanji, arkaMotorGallery, kafilahZamrud, adfaSaos, notarisWiradipta, sela, dulangLaras, garisBarber, tepiKala, sigapWa, telusur, larisBoard, takar, opsAutopilot, tilikTransfer, pindaiNota, sahutReview, ketukPos, tepatShift, tutur];
+export const conceptCases: ConceptCase[] = [sanggaWastu, adfaCafe, adfaKos, dwaraProperti, sekarJanji, arkaMotorGallery, kafilahZamrud, adfaSaos, notarisWiradipta, sela, dulangLaras, garisBarber, tepiKala, sigapWa, telusur, timbang, larisBoard, takar, opsAutopilot, tilikTransfer, pindaiNota, sahutReview, ketukPos, tepatShift, tutur];

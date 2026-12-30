@@ -125,7 +125,7 @@ export function knowledgeText(focus?: Focus): string {
   ];
 
   const workText = [
-    "WORK (concept projects, not client work: each is a live demo built for a fictional business)",
+    "WORK (concept projects, not client work: demos for fictional businesses)",
     // Without a focus every project is told, so each keeps to its one-line pitch.
     ...told.map((item) => `- ${item.title} (${item.kind}): ${item.hook}${focus ? ` ${item.proves}` : ""} Live: ${item.live}`),
     ...(listed.length ? [`${told.length ? "Also: " : ""}${listed.map((item) => `${item.title} (${item.kind}) ${item.live}`).join("; ")}.`] : []),
