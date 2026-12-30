@@ -22,6 +22,7 @@ import telusur from "@/images/work/telusur.webp";
 import tepatShift from "@/images/work/tepat-shift.webp";
 import tepiKala from "@/images/work/tepi-kala.webp";
 import tilikTransfer from "@/images/work/tilik-transfer.webp";
+import timbang from "@/images/work/timbang.webp";
 import tutur from "@/images/work/tutur.webp";
 
 /** Screenshots by the `image` key used in content/work.ts. All are 16:10. */
@@ -49,5 +50,6 @@ export const workImages: Record<string, StaticImageData> = {
   "tepat-shift": tepatShift,
   "tepi-kala": tepiKala,
   "tilik-transfer": tilikTransfer,
+  timbang,
   tutur,
 };
