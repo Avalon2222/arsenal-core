@@ -61,7 +61,7 @@ export default async function BuildPage({ searchParams }: PageProps<"/[lang]/bui
         initialCurrency={isCurrency(currency) ? currency : undefined}
         data={builderData(lang)}
         companyName={site.name}
-        services={servicesFor(lang).map((service) => ({ slug: service.slug, name: service.name }))}
+        services={servicesFor(lang).map((service) => ({ slug: service.slug, name: service.name, icon: service.icon }))}
         channels={contactChannels(lang)}
       />
     </>

@@ -611,7 +611,7 @@
   }
 }
 .bo-brief {
-  max-width: 760px;
+  max-width: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .bo-total-figure,

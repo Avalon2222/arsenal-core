@@ -98,7 +98,7 @@ export function Analytics() {
         else track("outbound", host, { from: pathname });
         return;
       }
-      if (/#contact\b/.test(href) || /#contact$/.test(href)) {
+      if (/#contact\b/.test(href) || /#contact$/.test(href) || /(^|\/)brief(\?|$)/.test(href)) {
         const params = new URLSearchParams(href.split("?")[1]?.split("#")[0] || "");
         const pack = params.get("package");
         const service = params.get("service");
