@@ -837,3 +837,144 @@
     display: none;
   }
 }
+
+/* ---------- the short film on /how-it-works ---------- */
+.jv {
+  display: grid;
+  gap: 28px;
+  justify-items: center;
+}
+.jv-frame {
+  position: relative;
+  width: min(100%, 340px);
+  aspect-ratio: 9 / 16;
+  border: 1px solid var(--gold-line);
+  border-radius: 26px;
+  background: #05070d;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 6px rgba(242, 198, 109, 0.06),
+    0 30px 80px rgba(0, 0, 0, 0.5);
+}
+.jv-frame video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.jv-play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 0;
+  background: linear-gradient(180deg, rgba(5, 7, 13, 0.1), rgba(5, 7, 13, 0.62));
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.jv-play span {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  padding-left: 4px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+  color: var(--ink);
+  box-shadow: 0 0 0 10px rgba(242, 198, 109, 0.18);
+  transition: transform 0.25s var(--ease);
+}
+.jv-play:hover span,
+.jv-play:focus-visible span {
+  transform: scale(1.07);
+}
+.jv-play small {
+  color: rgba(255, 255, 255, 0.78);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.jv-side {
+  width: min(100%, 420px);
+}
+.jv-cap {
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.jv-marks {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+}
+.jv-marks button {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+.jv-marks button:hover,
+.jv-marks button.is-on {
+  border-color: var(--gold-line);
+  background: var(--gold-soft);
+}
+.jv-marks b {
+  color: var(--gold);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.jv-marks i {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-style: normal;
+}
+.jv-marks svg {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+  transition: transform 0.2s var(--ease);
+}
+.jv-marks button:hover svg,
+.jv-marks button.is-on svg {
+  color: var(--gold);
+  transform: translateX(3px);
+}
+.jv-note {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+@media (min-width: 860px) {
+  .jv {
+    grid-template-columns: auto minmax(0, 420px);
+    justify-content: center;
+    align-items: center;
+    gap: clamp(36px, 6vw, 84px);
+  }
+}
