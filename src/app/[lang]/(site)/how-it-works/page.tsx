@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { CtaBand } from "@/components/CtaBand";
 import { Icon } from "@/components/Icon";
+import { JourneyFilm } from "@/components/journey/JourneyFilm";
 import { JourneyFlow } from "@/components/journey/JourneyFlow";
 import { Prepare } from "@/components/journey/Prepare";
 import { Link } from "@/components/Link";
 import { PageHero } from "@/components/PageHero";
 import { SectionHead } from "@/components/SectionHead";
+import { FILMS } from "@/content/film";
 import { PROMISES, STAGES } from "@/content/journey";
 import { servicesFor } from "@/content/services";
 import { site } from "@/content/site";
@@ -22,6 +24,9 @@ const text = {
     lead: "You fill in one form. We answer within a working day with a price that does not move, build it where you can watch, and stay after launch. Here is the whole road, stage by stage.",
     start: "Start your brief",
     packages: "See packages",
+    filmLabel: "The short version",
+    filmTitle: "The whole road in under a minute.",
+    filmSub: "The six stages from your side as the client, from filling in the brief to a live product.",
     flowLabel: "The flow",
     flowTitle: "What happens, and whose turn it is.",
     flowSub: "Each stage shows your part, our part and what you hold when it ends.",
@@ -43,6 +48,9 @@ const text = {
     lead: "Anda mengisi satu form. Kami membalas dalam satu hari kerja dengan harga yang tidak berubah, membangunnya di tempat yang bisa Anda pantau, dan tetap ada setelah launch. Ini seluruh jalannya, tahap demi tahap.",
     start: "Mulai brief Anda",
     packages: "Lihat paket",
+    filmLabel: "Versi singkat",
+    filmTitle: "Seluruh alurnya dalam 57 detik.",
+    filmSub: "Enam tahap dari sisi Anda sebagai klien, dari mengisi brief sampai produk live.",
     flowLabel: "Alurnya",
     flowTitle: "Apa yang terjadi, dan giliran siapa.",
     flowSub: "Tiap tahap memperlihatkan bagian Anda, bagian kami, dan apa yang Anda pegang saat tahap itu selesai.",
@@ -90,6 +98,17 @@ export default async function HowItWorksPage() {
           </Link>
         </div>
       </PageHero>
+
+      {FILMS[lang] ? (
+        <section className="section section-tight section-alt" id="film" aria-labelledby="film-title">
+          <div className="wrap">
+            <SectionHead label={t.filmLabel} id="film-title" title={t.filmTitle}>
+              {t.filmSub}
+            </SectionHead>
+            <JourneyFilm />
+          </div>
+        </section>
+      ) : null}
 
       <section className="section section-tight" id="flow" aria-labelledby="flow-title">
         <div className="wrap">
