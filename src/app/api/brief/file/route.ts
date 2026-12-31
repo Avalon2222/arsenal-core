@@ -1,9 +1,8 @@
 import { clientIp } from "@/lib/analytics/visitor";
 import { allow, FILE_PER_IP, FILE_TOTAL_DAY } from "@/lib/auth/limits";
-import { isFileSlot } from "@/content/intake";
 import { saveBriefFile } from "@/lib/brief-files";
 import { originAllowed } from "@/lib/chat/guard";
-import { FILE_LIMITS } from "@/content/intake";
+import { FILE_LIMITS, isFileSlot } from "@/content/intake";
 import { hasDatabase } from "@/lib/db";
 
 export const runtime = "nodejs";
