@@ -83,7 +83,7 @@ export async function recordLeave(visitor: Visitor, clientId: string, duration: 
   await sql(`update pageviews set duration = greatest(coalesce(duration, 0), $3), scroll = greatest(coalesce(scroll, 0), $4) where client_id = $1 and visitor = $2`, [clientId, visitor.id, seconds, depth]);
 }
 
-export const EVENT_NAMES = ["chat_open", "chat_message", "search", "search_empty", "brief_built", "brief_sent", "contact_view", "cta", "demo_click", "outbound", "lang_switch", "package_click", "service_click"] as const;
+export const EVENT_NAMES = ["chat_open", "chat_message", "search", "search_empty", "brief_start", "brief_step", "brief_built", "brief_sent", "contact_view", "cta", "demo_click", "outbound", "lang_switch", "package_click", "service_click"] as const;
 export type EventName = (typeof EVENT_NAMES)[number];
 
 export function isEventName(value: unknown): value is EventName {
@@ -113,8 +113,8 @@ export async function recordBrief(
   const selection = brief.selection ? cheapestFor(brief.selection) : null;
   const estimate = selection ? quote(selection, brief.currency) : null;
   const rows = await sql(
-    `insert into briefs (client_id, visitor, name, business, reach, services, pack, timeline, details, lang, country, source, path, delivered, user_id, consent_version, selection, estimate)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
+    `insert into briefs (client_id, visitor, name, business, reach, services, pack, timeline, details, lang, country, source, path, delivered, user_id, consent_version, selection, estimate, intake)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)
      on conflict (client_id) do update set delivered = coalesce(excluded.delivered, briefs.delivered), updated_at = now()
      returning id`,
     [
@@ -136,6 +136,7 @@ export async function recordBrief(
       owner.consent ?? null,
       selection ? JSON.stringify(selection) : null,
       estimate ? JSON.stringify(estimate) : null,
+      brief.intake ? JSON.stringify(brief.intake) : null,
     ],
   );
   return Number(rows[0]!.id);

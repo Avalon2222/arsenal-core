@@ -69,7 +69,8 @@ export default async function AccountPage() {
                     </div>
                     <p>{brief.details}</p>
                     <small>
-                      {brief.selection ? selectionTitle(brief.selection, lang) : brief.services.join(", ") || "-"}
+                      {brief.code} · {brief.selection ? selectionTitle(brief.selection, lang) : brief.services.join(", ") || "-"}
+                      {brief.files.length ? ` · ${brief.files.length} ${lang === "id" ? "file" : brief.files.length === 1 ? "file" : "files"}` : ""}
                       {brief.estimate ? ` · ${quoteTotals(brief.estimate, lang)}` : ""} · {t.status}: <em>{accountText[lang].status[brief.status]}</em>
                     </small>
                   </li>
@@ -79,7 +80,7 @@ export default async function AccountPage() {
               <>
                 <p>{t.noBriefs}</p>
                 <div className="brief-actions">
-                  <Link className="btn" href={localize(lang, "/#contact")}>
+                  <Link className="btn" href={localize(lang, "/brief")}>
                     {t.sendOne}
                     <Icon name="arrow" className="ic-move" />
                   </Link>

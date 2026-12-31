@@ -12,7 +12,7 @@ import { Icon } from "@/components/Icon";
 import { Bundles } from "@/components/Pricing";
 import { SectionHead } from "@/components/SectionHead";
 import { ServiceCard } from "@/components/ServiceCard";
-import { Steps } from "@/components/Steps";
+import { Journey } from "@/components/journey/Journey";
 import { Team } from "@/components/Team";
 import { PROJECT_COUNT } from "@/content/count";
 import { generalFaqsFor } from "@/content/faq";
@@ -61,7 +61,7 @@ const text = {
     workSub: "We are a new studio, so instead of client logos you get the real thing: working demos you can open and try right now.",
     seeAll: `See all ${PROJECT_COUNT} projects`,
     processLabel: "Process",
-    processTitle: "From first message to launch in four steps.",
+    processTitle: "From your first brief to a live product, in six stages.",
     processSub: "No discovery phases that last a quarter. You know the price and the date before we write a line of code.",
     pricingLabel: "Packages",
     pricingTitle: "Three packages. Every price in the open.",
@@ -105,7 +105,7 @@ const text = {
     workSub: "Kami studio baru, jadi alih-alih logo klien, Anda bisa langsung mencoba hasil nyatanya: demo yang benar-benar jalan dan bisa dibuka sekarang juga.",
     seeAll: `Lihat semua ${PROJECT_COUNT} proyek`,
     processLabel: "Proses",
-    processTitle: "Dari pesan pertama sampai launch dalam empat langkah.",
+    processTitle: "Dari brief pertama sampai produk live, dalam enam tahap.",
     processSub: "Tidak ada fase discovery yang makan waktu tiga bulan. Anda tahu harga dan tanggalnya sebelum kami menulis satu baris kode.",
     pricingLabel: "Paket",
     pricingTitle: "Tiga paket. Semua harga terbuka.",
@@ -220,7 +220,7 @@ export default async function HomePage() {
           <SectionHead number="04" label={t.processLabel} id="process-title" title={t.processTitle}>
             {t.processSub}
           </SectionHead>
-          <Steps />
+          <Journey />
         </div>
       </section>
 

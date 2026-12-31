@@ -24,6 +24,10 @@ export const BRIEF_PER_IP_DAY: Limit = { name: "brief-ip-day", max: 20, minutes:
 /** Everyone together. The email copy leaves the visitor's browser and does not depend on this. */
 export const BRIEF_TOTAL_DAY: Limit = { name: "brief-total-day", max: 300, minutes: 24 * 60 };
 
+/** Files attached to briefs: eight per brief, a few briefs per connection. */
+export const FILE_PER_IP: Limit = { name: "file-ip", max: 48, minutes: 60 };
+export const FILE_TOTAL_DAY: Limit = { name: "file-total-day", max: 600, minutes: 24 * 60 };
+
 /** Addresses never reach the table: only a hash with the salt of the day. */
 async function keyOf(limit: Limit, who: string): Promise<string> {
   return `${limit.name}:${createHash("sha256").update(`${await saltForToday()}|${limit.name}|${who}`).digest("base64url").slice(0, 24)}`;

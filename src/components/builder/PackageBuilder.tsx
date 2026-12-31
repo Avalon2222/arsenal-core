@@ -9,7 +9,8 @@ import type { BuilderData } from "@/lib/builder";
 import type { Lang } from "@/lib/i18n";
 import { pickCurrency } from "@/lib/currency";
 import { track } from "@/lib/track";
-import { BriefBuilder } from "../BriefBuilder";
+import { BriefWizard } from "../brief/BriefWizard";
+import type { ServiceOption } from "../brief/BriefWizard";
 import { CurrencySwitch, Price as Figure, useCurrency } from "../Currency";
 import { CutTag, Deal, Was } from "../Deal";
 import { Icon } from "../Icon";
@@ -99,7 +100,7 @@ type Props = {
   initialCurrency?: Currency;
   data: BuilderData;
   companyName: string;
-  services: { slug: string; name: string }[];
+  services: ServiceOption[];
   channels: ContactChannel[];
 };
 
@@ -544,7 +545,7 @@ export function PackageBuilder({ initial, initialCurrency, data, companyName, se
             {t.briefSub}
           </SectionHead>
           <div className="bo-brief">
-            <BriefBuilder companyName={companyName} services={services} channels={channels} selection={empty ? null : selection} changeHref="#builder" />
+            <BriefWizard companyName={companyName} services={services} channels={channels} selection={empty ? null : selection} changeHref="#builder" />
           </div>
         </div>
       </section>

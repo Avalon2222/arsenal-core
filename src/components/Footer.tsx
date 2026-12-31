@@ -22,6 +22,7 @@ const text = {
     studio: "Studio",
     work: "Work",
     pricing: "Packages",
+    flow: "How it works",
     about: "About",
     profile: "Studio profile",
     contact: "Contact",
@@ -45,6 +46,7 @@ const text = {
     studio: "Studio",
     work: "Karya",
     pricing: "Paket",
+    flow: "Cara kerja",
     about: "Tentang",
     profile: "Profil studio",
     contact: "Kontak",
@@ -100,6 +102,9 @@ export async function Footer() {
                 <Link href={to("/#pricing")}>{t.pricing}</Link>
               </li>
               <li>
+                <Link href={to("/how-it-works")}>{t.flow}</Link>
+              </li>
+              <li>
                 <Link href={to("/#about")}>{t.about}</Link>
               </li>
               <li>
@@ -117,7 +122,7 @@ export async function Footer() {
             <h2>{t.touch}</h2>
             <ul>
               <li>
-                <Link href={to("/#contact")}>{t.brief}</Link>
+                <Link href={to("/brief")}>{t.brief}</Link>
               </li>
               {channels.map((channel) => (
                 <li key={channel.kind}>

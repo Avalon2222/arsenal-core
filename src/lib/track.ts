@@ -8,6 +8,8 @@ export type TrackEvent =
   | "chat_message"
   | "search"
   | "search_empty"
+  | "brief_start"
+  | "brief_step"
   | "brief_built"
   | "brief_sent"
   | "contact_view"

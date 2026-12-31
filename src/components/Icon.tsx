@@ -32,6 +32,19 @@ const paths: Record<string, ReactNode> = {
       <path d="m9.2 12.1 2 2 3.7-4" />
     </>
   ),
+  upload: <path d="M12 15.5V5M7.5 9.5 12 5l4.5 4.5M5 15.5v2A1.5 1.5 0 0 0 6.5 19h11a1.5 1.5 0 0 0 1.5-1.5v-2" />,
+  lock: (
+    <>
+      <rect x="5" y="10.5" width="14" height="9.5" rx="2.2" />
+      <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5M12 14.5v2" />
+    </>
+  ),
+  file: (
+    <>
+      <path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9.5A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z" />
+      <path d="M14 3.5V8h4M8.5 12.5h7M8.5 16h5" />
+    </>
+  ),
   arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
   "arrow-up": <path d="M7 17 17 7M8 7h9v9" />,
   "arrow-down": <path d="M12 5v14M6 13l6 6 6-6" />,

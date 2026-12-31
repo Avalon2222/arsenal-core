@@ -8,6 +8,8 @@ import type { Brief } from "@/lib/analytics/queries";
 import { formatMoney, lineName, quoteTotalLines, selectionTitle } from "@/content/pricing";
 import { looksLikeEmail, readReach, whatsappNumber } from "@/lib/brief";
 import { formatDateTime, timeAgo } from "@/lib/format";
+import { formatBytes, intakeLines, intakeSections, isHexColor } from "@/lib/intake";
+import { SLOT_TEXT, isFileSlot } from "@/content/intake";
 import type { Lang } from "@/lib/i18n";
 import { Icon } from "../Icon";
 import { adminText } from "./text";
@@ -34,6 +36,19 @@ export function BriefRow({ brief, lang, open = false }: { brief: Brief; lang: La
   const digits = reach ? whatsappNumber(reach.phone) : email ? "" : brief.reach.replace(/\D/g, "").replace(/^0/, "62");
   const whatsapp = digits.length >= 9 ? `https://wa.me/${digits}` : "";
   const delivery = brief.delivered === true ? "ok" : brief.delivered === false ? "failed" : "pending";
+  // Briefs sent before the long form have no answers and no files: nothing extra is drawn for them.
+  const usd = estimate?.currency === "USD";
+  const sections = intakeSections(brief.intake, lang, usd);
+  const [copied, setCopied] = useState(false);
+  const fullText = () =>
+    [
+      `${brief.code} · ${brief.name}${brief.business ? ` (${brief.business})` : ""}`,
+      brief.reach,
+      "",
+      brief.details,
+      ...intakeLines(brief.intake, lang, usd),
+      ...(brief.files.length ? ["", `[ ${t.files} ]`, ...brief.files.map((file) => `${file.name} (${formatBytes(file.size)})`)] : []),
+    ].join("\n");
   return (
     <details className="brief-row" id={`brief-${brief.id}`} open={isOpen} onToggle={(event) => setIsOpen(event.currentTarget.open)}>
       <summary>
@@ -42,6 +57,12 @@ export function BriefRow({ brief, lang, open = false }: { brief: Brief; lang: La
           {brief.business ? <span>{brief.business}</span> : null}
           <span className={`pill pill-${brief.status}`}>{t.status[brief.status]}</span>
           {brief.estimate?.once ? <span className="brief-estimate">{formatMoney(brief.estimate.once, brief.estimate.currency, lang)}</span> : null}
+          {brief.files.length ? (
+            <span className="brief-clip" title={t.files}>
+              <Icon name="file" />
+              {brief.files.length}
+            </span>
+          ) : null}
         </span>
         <span className="brief-when">
           {brief.source ? <span>{brief.source}</span> : null}
@@ -54,7 +75,73 @@ export function BriefRow({ brief, lang, open = false }: { brief: Brief; lang: La
       <div className="brief-body">
         <div>
           <p className="brief-text">{brief.details}</p>
+          {sections.length ? (
+            <div className="brief-intake">
+              {sections.map((section) => (
+                <section key={section.id}>
+                  <h4>{section.title}</h4>
+                  <dl>
+                    {section.rows.map((row) => (
+                      <div key={row.id}>
+                        <dt>{row.label}</dt>
+                        <dd>
+                          {row.kind === "colors" && Array.isArray(row.raw)
+                            ? row.raw.filter(isHexColor).map((color) => (
+                                <span className="brief-color" key={color}>
+                                  <i style={{ background: color }} />
+                                  {color}
+                                </span>
+                              ))
+                            : row.value}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+              ))}
+            </div>
+          ) : null}
+          {brief.files.length ? (
+            <div className="brief-files">
+              <h4>
+                {t.files} <span>{brief.files.length}</span>
+              </h4>
+              <ul>
+                {brief.files.map((file) => {
+                  const image = /^image\/(png|jpeg|webp)$/.test(file.type);
+                  const href = `/api/brief/file/${file.id}`;
+                  return (
+                    <li key={file.id}>
+                      {image ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={`${href}?view=1`} alt="" loading="lazy" />
+                      ) : (
+                        <span className="brief-file-ext">{file.name.split(".").pop()?.slice(0, 4)}</span>
+                      )}
+                      <span className="brief-file-name">
+                        <b>{file.name}</b>
+                        <small>
+                          {isFileSlot(file.slot) ? SLOT_TEXT[file.slot].label[lang] : file.slot} · {formatBytes(file.size)}
+                        </small>
+                      </span>
+                      {image ? (
+                        <a className="btn btn-sm" href={`${href}?view=1`} target="_blank" rel="noopener noreferrer">
+                          {t.view}
+                        </a>
+                      ) : null}
+                      <a className="btn btn-sm" href={href} download={file.name}>
+                        {t.download}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p>{t.filesHint}</p>
+            </div>
+          ) : null}
           <dl className="brief-facts">
+            <dt>{t.code}</dt>
+            <dd>{brief.code}</dd>
             <dt>{lang === "id" ? "Kontak" : "Contact"}</dt>
             <dd>{brief.reach}</dd>
             <dt>{t.services}</dt>
@@ -122,6 +209,18 @@ export function BriefRow({ brief, lang, open = false }: { brief: Brief; lang: La
             <button className="btn btn-sm" type="button" onClick={() => navigator.clipboard?.writeText(brief.reach)}>
               <Icon name="copy" />
               {t.copy}
+            </button>
+            <button
+              className="btn btn-sm"
+              type="button"
+              onClick={() => {
+                navigator.clipboard?.writeText(fullText());
+                setCopied(true);
+                window.setTimeout(() => setCopied(false), 1800);
+              }}
+            >
+              <Icon name="copy" />
+              {copied ? t.copied : t.copyAll}
             </button>
           </div>
         </div>
