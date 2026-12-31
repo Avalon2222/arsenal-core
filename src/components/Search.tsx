@@ -46,10 +46,9 @@ export function SearchButton() {
     if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) setKey(isMac() ? "⌘K" : "Ctrl K");
   }, []);
   return (
-    <button type="button" className="top-search" aria-label={t.open} onPointerEnter={warm} onFocus={warm} onClick={openSearch}>
+    <button type="button" className="top-search" aria-label={t.open} title={key ? `${t.open} (${key})` : undefined} onPointerEnter={warm} onFocus={warm} onClick={openSearch}>
       <Icon name="search" />
       <span className="top-search-label">{t.button}</span>
-      {key ? <kbd aria-hidden="true">{key}</kbd> : null}
     </button>
   );
 }

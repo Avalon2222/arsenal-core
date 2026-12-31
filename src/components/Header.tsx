@@ -13,8 +13,8 @@ import { Monogram } from "./Monogram";
 import { SearchButton } from "./Search";
 
 const text = {
-  en: { home: "home", primary: "Primary", start: "Start a project", close: "Close menu", open: "Open menu", menu: "Menu", flow: "How it works", contact: "Contact", whatsapp: "Chat on WhatsApp" },
-  id: { home: "beranda", primary: "Utama", start: "Mulai proyek", close: "Tutup menu", open: "Buka menu", menu: "Menu", flow: "Cara kerja", contact: "Kontak", whatsapp: "Chat di WhatsApp" },
+  en: { home: "home", primary: "Primary", start: "Start a project", close: "Close menu", open: "Open menu", menu: "Menu", contact: "Contact", whatsapp: "Chat on WhatsApp" },
+  id: { home: "beranda", primary: "Utama", start: "Mulai proyek", close: "Tutup menu", open: "Buka menu", menu: "Menu", contact: "Kontak", whatsapp: "Chat di WhatsApp" },
 };
 
 export function Header() {
@@ -59,7 +59,7 @@ export function Header() {
   // On the home page, light up the menu item of the section that is crossing the middle of the screen.
   useEffect(() => {
     if (!isHome) return;
-    const ids = [...sectionIds.split(","), "process", "why", "contact"];
+    const ids = [...sectionIds.split(","), "why", "contact"];
     const targets = ids.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => Boolean(el));
     if (!targets.length) return;
     const visible = new Map<string, boolean>();
@@ -75,8 +75,8 @@ export function Header() {
     return () => observer.disconnect();
   }, [isHome, sectionIds]);
 
-  // Deeper pages keep their section lit: /work belongs to Work, /pricing to Pricing, /services/... to Services.
-  const deepSection = pathname.startsWith("/services/") ? "services" : pathname === "/work" ? "work" : pathname === "/pricing" ? "pricing" : "";
+  // Deeper pages keep their section lit: /work belongs to Work, /pricing to Packages, /how-it-works to Process, /services/... to Services.
+  const deepSection = pathname.startsWith("/services/") ? "services" : pathname === "/work" ? "work" : pathname === "/pricing" ? "pricing" : pathname === "/how-it-works" ? "process" : "";
   const current = isHome ? active : deepSection;
   const markFor = (href: string) => (sectionOf(href) && sectionOf(href) === current ? (isHome ? "location" : "page") : undefined);
   const close = () => setOpen(false);
@@ -126,10 +126,6 @@ export function Header() {
             <Icon name="arrow" />
           </Link>
         ))}
-        <Link className="sheet-link" href={to("/how-it-works")} aria-current={pathname === "/how-it-works" ? "page" : undefined} onClick={close}>
-          {t.flow}
-          <Icon name="arrow" />
-        </Link>
         <Link className="sheet-link" href={to("/#contact")} aria-current={current === "contact" ? "location" : undefined} onClick={close}>
           {t.contact}
           <Icon name="arrow" />
