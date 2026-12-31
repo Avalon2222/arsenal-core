@@ -13,8 +13,8 @@ import { Monogram } from "./Monogram";
 import { SearchButton } from "./Search";
 
 const text = {
-  en: { home: "home", primary: "Primary", start: "Start a project", close: "Close menu", open: "Open menu", menu: "Menu", contact: "Contact", whatsapp: "Chat on WhatsApp" },
-  id: { home: "beranda", primary: "Utama", start: "Mulai proyek", close: "Tutup menu", open: "Buka menu", menu: "Menu", contact: "Kontak", whatsapp: "Chat di WhatsApp" },
+  en: { home: "home", primary: "Primary", start: "Start a project", close: "Close menu", open: "Open menu", menu: "Menu", flow: "How it works", contact: "Contact", whatsapp: "Chat on WhatsApp" },
+  id: { home: "beranda", primary: "Utama", start: "Mulai proyek", close: "Tutup menu", open: "Buka menu", menu: "Menu", flow: "Cara kerja", contact: "Kontak", whatsapp: "Chat di WhatsApp" },
 };
 
 export function Header() {
@@ -126,6 +126,10 @@ export function Header() {
             <Icon name="arrow" />
           </Link>
         ))}
+        <Link className="sheet-link" href={to("/how-it-works")} aria-current={pathname === "/how-it-works" ? "page" : undefined} onClick={close}>
+          {t.flow}
+          <Icon name="arrow" />
+        </Link>
         <Link className="sheet-link" href={to("/#contact")} aria-current={current === "contact" ? "location" : undefined} onClick={close}>
           {t.contact}
           <Icon name="arrow" />
