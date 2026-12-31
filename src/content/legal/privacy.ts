@@ -49,10 +49,12 @@ const en: LegalDoc = {
             {
               title: "A project brief",
               rows: [
-                { term: "Data", text: "Your name, your email address or WhatsApp number, the services, package, options and timeline you pick, the estimate the package builder shows for them, what you write about the project and, if you add it, your business name. We also store the language, the country, the page you sent it from the site that led you here, and, if you were signed in, a link to your account. Nothing leaves your browser until you press Send." },
+                { term: "Data", text: "Your name, your email address or WhatsApp number, the services, package, options and timeline you pick, the estimate shown for them, and what you write about the project. Depending on the services you choose, the form also asks about your business (name, city, line of business, buyers and goals), about the product itself (for example the pages you need, products and prices, the questions your customers ask, the data and apps you work with), about your brand (colours, font, examples you like), which accounts you already have, your role, a budget range and a target date and, if you wish, the name and address for the contract and invoice. Only your name, one way to reach you and a short description are required. We also store the language, the country, the page you sent it from, the site that led you here, and, if you were signed in, a link to your account. Nothing you type leaves your browser until you press Send." },
+                { term: "Files", text: "You may attach up to eight files: a logo, photos, and price lists, sample data or chat screenshots. They are stored with the brief in our database and are not sent by email. Only the two founders can open them, and you can from your own account if you were signed in when you sent them. Please cover your customers' names and phone numbers in sample data first." },
+                { term: "Never asked", text: "Passwords. Where we need access to one of your accounts for a project, you invite us as an admin or sign in yourself, and that access is removed at handover." },
                 { term: "Purpose", text: "To reply, to understand what you need, and to prepare a proposal." },
                 { term: "Legal basis", text: "Steps taken at your request before a contract, and your consent on the form." },
-                { term: "Kept", text: "Until 24 months after the last change, if it does not become a project. If it does, it becomes part of the project records below." },
+                { term: "Kept", text: "Until 24 months after the last change, if it does not become a project. If it does, it becomes part of the project records below. Attached files are deleted together with the brief." },
               ],
             },
             {
@@ -168,6 +170,7 @@ const en: LegalDoc = {
             { title: "adfa_role", rows: [{ term: "Type", text: "Cookie, set only when you sign in" }, { term: "Used for", text: "Lets the menu show the right links. It gives no access by itself." }, { term: "Lasts", text: "30 days, or until you sign out" }] },
             { title: "adfa.language, adfa.languageAsked", rows: [{ term: "Type", text: "Local storage in your browser" }, { term: "Used for", text: "Remembers the language you chose and that you were asked." }, { term: "Lasts", text: "Until you clear your browser" }] },
             { title: "adfa.currency", rows: [{ term: "Type", text: "Local storage in your browser" }, { term: "Used for", text: "Remembers whether you want to see prices in US dollars or rupiah." }, { term: "Lasts", text: "Until you clear your browser" }] },
+            { title: "adfa.brief.draft", rows: [{ term: "Type", text: "Local storage in your browser" }, { term: "Used for", text: "Keeps the brief you are writing, so a closed tab does not cost you your answers. Files are not kept, and it is not sent to us." }, { term: "Lasts", text: "Until you send the brief. A draft left untouched for 30 days is deleted the next time the form opens" }] },
             { title: "adfa.search.recent, adfa.search.land", rows: [{ term: "Type", text: "Storage in your browser" }, { term: "Used for", text: "Shows your recent search results and scrolls to the one you picked. It is not sent to us." }, { term: "Lasts", text: "Until you clear your browser; the second only until the tab closes" }] },
           ],
         },
@@ -182,8 +185,8 @@ const en: LegalDoc = {
         {
           cards: [
             { title: "Vercel", rows: [{ term: "Task", text: "Hosts the site and runs its server functions" }, { term: "Receives", text: "Requests, IP addresses and everything that passes through the site" }, { term: "Where", text: "Our functions run in Singapore; pages are delivered from its worldwide network. United States company" }] },
-            { title: "Neon", rows: [{ term: "Task", text: "Hosts the database" }, { term: "Receives", text: "Accounts, briefs, chat messages and visit statistics, encrypted in transit and at rest" }, { term: "Where", text: "Singapore. United States company" }] },
-            { title: "Web3Forms", rows: [{ term: "Task", text: "Delivers your brief to our inboxes" }, { term: "Receives", text: "The contents of the brief. If it is unavailable, the brief still reaches us through our own database" }, { term: "Where", text: "Servers outside Indonesia" }] },
+            { title: "Neon", rows: [{ term: "Task", text: "Hosts the database" }, { term: "Receives", text: "Accounts, briefs and the files attached to them, chat messages and visit statistics, encrypted in transit and at rest" }, { term: "Where", text: "Singapore. United States company" }] },
+            { title: "Web3Forms", rows: [{ term: "Task", text: "Delivers your brief to our inboxes" }, { term: "Receives", text: "The text of the brief, without the attached files. If it is unavailable, the brief still reaches us through our own database" }, { term: "Where", text: "Servers outside Indonesia" }] },
             { title: "Google (Gmail and Drive)", rows: [{ term: "Task", text: "Holds our email and working files" }, { term: "Receives", text: "Emails, briefs and project documents" }, { term: "Where", text: "Google's data centres worldwide" }] },
             { title: "Groq", rows: [{ term: "Task", text: "Runs the AI model behind the assistant and part of the search" }, { term: "Receives", text: "Your question, the recent messages of that conversation, your WhatsApp profile name when you write to our number there and, when you are signed in on the site, the account details named above. By its own documentation it does not keep this content by default, apart from short periods needed for reliability and abuse prevention" }, { term: "Where", text: "United States and its other data centres" }] },
             { title: "Kapso", rows: [{ term: "Task", text: "Connects our WhatsApp number to the assistant and our dashboard" }, { term: "Receives", text: "The messages to and from that number, with the phone number or account id and the profile name" }, { term: "Where", text: "Servers outside Indonesia. United States company" }] },
@@ -245,6 +248,7 @@ const en: LegalDoc = {
             "Passwords are stored as salted scrypt hashes. Nobody can read them, us included.",
             "Session codes are stored as hashes, in a cookie that scripts cannot read.",
             "Only the two founders have access to the dashboard with briefs, accounts and chats.",
+            "Files attached to a brief are checked for their type before they are stored, and are served only to the two founders and to the account that sent them.",
             "Forms, sign-in and the assistant are limited in how often they can be used, to slow down abuse.",
             "We collect little and delete on schedule, because data that is not there cannot leak.",
           ],
@@ -382,10 +386,12 @@ const id: LegalDoc = {
             {
               title: "Brief proyek",
               rows: [
-                { term: "Data", text: "Nama, alamat email atau nomor WhatsApp, layanan, paket, pilihan, dan waktu yang Anda pilih, perkiraan harga yang ditampilkan penyusun paket untuk pilihan itu, cerita tentang proyeknya, dan nama bisnis kalau Anda isi. Kami juga menyimpan bahasa, negara, halaman tempat brief dikirim, situs yang membawa Anda ke sini, dan kaitan ke akun Anda kalau Anda sedang masuk. Tidak ada yang keluar dari browser sebelum Anda menekan Kirim." },
+                { term: "Data", text: "Nama, alamat email atau nomor WhatsApp, layanan, paket, pilihan, dan waktu yang Anda pilih, perkiraan harga yang ditampilkan untuk pilihan itu, dan cerita tentang proyeknya. Sesuai layanan yang dipilih, formulir juga menanyakan bisnis Anda (nama, kota, bidang usaha, pembeli, dan tujuan), produknya sendiri (misalnya halaman yang dibutuhkan, produk dan harga, pertanyaan yang sering masuk dari pelanggan, data dan aplikasi yang dipakai), brand Anda (warna, font, contoh yang disukai), akun apa saja yang sudah Anda punya, peran Anda, kisaran budget dan tanggal yang dikejar, serta, kalau Anda mau, nama dan alamat untuk kontrak dan invoice. Yang wajib hanya nama, satu cara menghubungi Anda, dan cerita singkat. Kami juga menyimpan bahasa, negara, halaman tempat brief dikirim, situs yang membawa Anda ke sini, dan kaitan ke akun Anda kalau Anda sedang masuk. Tidak ada yang Anda ketik keluar dari browser sebelum Anda menekan Kirim." },
+                { term: "File", text: "Anda boleh melampirkan sampai delapan file: logo, foto, serta daftar harga, contoh data, atau screenshot chat. File disimpan bersama brief di database kami dan tidak dikirim lewat email. Hanya kedua founder yang bisa membukanya, dan Anda sendiri dari akun Anda kalau saat mengirim Anda sedang masuk. Mohon tutup dulu nama dan nomor HP pelanggan Anda di contoh data." },
+                { term: "Tidak pernah diminta", text: "Kata sandi. Kalau proyek memerlukan akses ke salah satu akun Anda, Anda mengundang kami sebagai admin atau masuk sendiri, dan akses itu dicabut saat serah terima." },
                 { term: "Tujuan", text: "Membalas Anda, memahami kebutuhannya, dan menyiapkan penawaran." },
                 { term: "Dasar hukum", text: "Langkah sebelum perjanjian atas permintaan Anda, dan persetujuan Anda di formulir." },
-                { term: "Disimpan", text: "Sampai 24 bulan setelah perubahan terakhir, kalau tidak menjadi proyek. Kalau menjadi proyek, brief masuk ke catatan proyek di bawah." },
+                { term: "Disimpan", text: "Sampai 24 bulan setelah perubahan terakhir, kalau tidak menjadi proyek. Kalau menjadi proyek, brief masuk ke catatan proyek di bawah. File lampiran ikut terhapus bersama brief." },
               ],
             },
             {
@@ -501,6 +507,7 @@ const id: LegalDoc = {
             { title: "adfa_role", rows: [{ term: "Jenis", text: "Cookie, hanya dipasang saat Anda masuk ke akun" }, { term: "Kegunaan", text: "Membantu menu menampilkan tautan yang sesuai. Cookie ini tidak memberi akses apa pun." }, { term: "Berlaku", text: "30 hari, atau sampai Anda keluar" }] },
             { title: "adfa.language, adfa.languageAsked", rows: [{ term: "Jenis", text: "Penyimpanan lokal di browser Anda" }, { term: "Kegunaan", text: "Mengingat bahasa yang Anda pilih dan bahwa pertanyaannya sudah pernah tampil." }, { term: "Berlaku", text: "Sampai Anda membersihkan browser" }] },
             { title: "adfa.currency", rows: [{ term: "Jenis", text: "Penyimpanan lokal di browser Anda" }, { term: "Kegunaan", text: "Mengingat apakah Anda ingin melihat harga dalam rupiah atau dolar AS." }, { term: "Berlaku", text: "Sampai Anda membersihkan browser" }] },
+            { title: "adfa.brief.draft", rows: [{ term: "Jenis", text: "Penyimpanan lokal di browser Anda" }, { term: "Kegunaan", text: "Menyimpan brief yang sedang Anda tulis, supaya jawaban Anda tidak hilang kalau tab tertutup. File tidak ikut disimpan, dan tidak dikirim ke kami." }, { term: "Berlaku", text: "Sampai brief dikirim. Draf yang tidak disentuh selama 30 hari dihapus saat formulir dibuka lagi" }] },
             { title: "adfa.search.recent, adfa.search.land", rows: [{ term: "Jenis", text: "Penyimpanan di browser Anda" }, { term: "Kegunaan", text: "Menampilkan hasil pencarian terakhir dan menggulir ke hasil yang Anda pilih. Tidak dikirim ke kami." }, { term: "Berlaku", text: "Sampai Anda membersihkan browser; yang kedua hanya sampai tab ditutup" }] },
           ],
         },
@@ -515,8 +522,8 @@ const id: LegalDoc = {
         {
           cards: [
             { title: "Vercel", rows: [{ term: "Tugas", text: "Hosting situs dan menjalankan fungsi servernya" }, { term: "Menerima", text: "Permintaan, alamat IP, dan semua yang melewati situs" }, { term: "Lokasi", text: "Fungsi kami berjalan di Singapura; halaman dikirim dari jaringannya di seluruh dunia. Perusahaan Amerika Serikat" }] },
-            { title: "Neon", rows: [{ term: "Tugas", text: "Hosting database" }, { term: "Menerima", text: "Akun, brief, pesan chat, dan statistik kunjungan, terenkripsi saat dikirim dan saat disimpan" }, { term: "Lokasi", text: "Singapura. Perusahaan Amerika Serikat" }] },
-            { title: "Web3Forms", rows: [{ term: "Tugas", text: "Mengantar brief Anda ke inbox kami" }, { term: "Menerima", text: "Isi brief. Kalau sedang tidak tersedia, brief tetap sampai ke kami lewat database kami sendiri" }, { term: "Lokasi", text: "Server di luar Indonesia" }] },
+            { title: "Neon", rows: [{ term: "Tugas", text: "Hosting database" }, { term: "Menerima", text: "Akun, brief beserta file lampirannya, pesan chat, dan statistik kunjungan, terenkripsi saat dikirim dan saat disimpan" }, { term: "Lokasi", text: "Singapura. Perusahaan Amerika Serikat" }] },
+            { title: "Web3Forms", rows: [{ term: "Tugas", text: "Mengantar brief Anda ke inbox kami" }, { term: "Menerima", text: "Teks brief, tanpa file lampirannya. Kalau sedang tidak tersedia, brief tetap sampai ke kami lewat database kami sendiri" }, { term: "Lokasi", text: "Server di luar Indonesia" }] },
             { title: "Google (Gmail dan Drive)", rows: [{ term: "Tugas", text: "Menyimpan email dan file kerja kami" }, { term: "Menerima", text: "Email, brief, dan dokumen proyek" }, { term: "Lokasi", text: "Pusat data Google di seluruh dunia" }] },
             { title: "Groq", rows: [{ term: "Tugas", text: "Menjalankan model AI di balik asisten dan sebagian pencarian" }, { term: "Menerima", text: "Pertanyaan Anda, pesan-pesan terakhir di percakapan itu, nama profil WhatsApp Anda kalau Anda menulis ke nomor kami di sana, dan data akun yang disebut di atas kalau Anda sedang masuk di situs. Menurut dokumentasinya, isi ini secara bawaan tidak disimpan, kecuali dalam jangka pendek untuk keandalan layanan dan pencegahan penyalahgunaan" }, { term: "Lokasi", text: "Amerika Serikat dan pusat datanya yang lain" }] },
             { title: "Kapso", rows: [{ term: "Tugas", text: "Menghubungkan nomor WhatsApp kami dengan asisten dan dashboard kami" }, { term: "Menerima", text: "Pesan ke dan dari nomor itu, beserta nomor telepon atau id akun dan nama profilnya" }, { term: "Lokasi", text: "Server di luar Indonesia. Perusahaan Amerika Serikat" }] },
@@ -578,6 +585,7 @@ const id: LegalDoc = {
             "Kata sandi disimpan sebagai hash scrypt dengan salt. Tidak ada yang bisa membacanya, termasuk kami.",
             "Kode sesi disimpan sebagai hash, dengan cookie yang tidak bisa dibaca skrip.",
             "Hanya kedua founder yang bisa membuka dashboard berisi brief, akun, dan chat.",
+            "File yang dilampirkan ke brief diperiksa jenisnya sebelum disimpan, dan hanya bisa dibuka oleh kedua founder serta akun yang mengirimnya.",
             "Formulir, halaman masuk, dan asisten dibatasi frekuensi pemakaiannya untuk menahan penyalahgunaan.",
             "Kami mengumpulkan sedikit dan menghapus sesuai jadwal, karena data yang tidak ada tidak bisa bocor.",
           ],
