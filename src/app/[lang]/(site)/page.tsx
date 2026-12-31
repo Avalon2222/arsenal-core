@@ -104,7 +104,7 @@ const text = {
     workTitle: "Bukti, bukan janji.",
     workSub: "Kami studio baru, jadi alih-alih logo klien, Anda bisa langsung mencoba hasil nyatanya: demo yang benar-benar jalan dan bisa dibuka sekarang juga.",
     seeAll: `Lihat semua ${PROJECT_COUNT} proyek`,
-    processLabel: "Proses",
+    processLabel: "Alur kerja",
     processTitle: "Dari brief pertama sampai produk live, dalam enam tahap.",
     processSub: "Tidak ada fase discovery yang makan waktu tiga bulan. Anda tahu harga dan tanggalnya sebelum kami menulis satu baris kode.",
     pricingLabel: "Paket",

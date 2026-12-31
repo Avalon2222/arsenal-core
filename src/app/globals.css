@@ -367,6 +367,7 @@ button.text-link {
 .nav a {
   position: relative;
   padding: 8px 0;
+  white-space: nowrap;
   transition: color 0.2s;
 }
 .nav a:hover,
@@ -902,16 +903,13 @@ img.avatar {
   }
 }
 /* Between the phone menu and a wide desktop the bar is full: the mark stands for the name,
-   the search loses its shortcut badge, and everything sits a little closer. */
+   and everything sits a little closer. */
 @media (min-width: 860px) and (max-width: 1199px) {
   .top-in {
     gap: 12px;
   }
   .nav {
     gap: 18px;
-  }
-  .top-search kbd {
-    display: none;
   }
   .top-account-link {
     padding: 0 6px;
@@ -921,33 +919,22 @@ img.avatar {
     padding: 0 14px;
   }
 }
-@media (min-width: 860px) and (max-width: 1099px) {
+@media (min-width: 860px) and (max-width: 1139px) {
   .brand-name {
     display: none;
   }
 }
 /* English labels are longer and the bar stops growing at the page width, so every desktop keeps
-   the closer spacing; the shortcut badge joins once the bar has its full width. */
+   the closer spacing. */
 @media (min-width: 1200px) {
   .top-in {
-    gap: 14px;
+    gap: 12px;
   }
   .nav {
-    gap: 22px;
+    gap: 18px;
   }
   .top-cta {
     margin-left: 4px;
-  }
-}
-@media (min-width: 1200px) and (max-width: 1439px) {
-  .top-search kbd {
-    display: none;
-  }
-}
-/* English labels run longer: there the shortcut hint gives its room to the WhatsApp button. */
-@media (min-width: 1440px) {
-  :lang(en) .top-search kbd {
-    display: none;
   }
 }
 
@@ -4410,17 +4397,6 @@ fieldset.field {
   flex: none;
   color: var(--gold);
 }
-.top-search kbd {
-  margin-left: 2px;
-  padding: 2px 6px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.04);
-  font-family: var(--mono);
-  font-size: 10.5px;
-  letter-spacing: 0.04em;
-  color: var(--dim);
-}
 @media (max-width: 859px) {
   .top-search {
     width: 40px;
@@ -4436,8 +4412,7 @@ fieldset.field {
     height: 21px;
     color: var(--text);
   }
-  .top-search-label,
-  .top-search kbd {
+  .top-search-label {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -4448,7 +4423,7 @@ fieldset.field {
 }
 /* Where the full menu has just appeared, the English labels need the room: the search is its icon alone
    and the menu sits closer, so it never slides under the logo. */
-@media (min-width: 860px) and (max-width: 939px) {
+@media (min-width: 860px) and (max-width: 979px) {
   .nav {
     gap: 14px;
   }
@@ -4459,6 +4434,18 @@ fieldset.field {
   }
   .top-search-label {
     display: none;
+  }
+}
+@media (min-width: 860px) and (max-width: 899px) {
+  .top-in {
+    gap: 10px;
+  }
+  .nav {
+    gap: 11px;
+    font-size: 13.5px;
+  }
+  .top-cta {
+    padding: 0 12px;
   }
 }
 

@@ -67,6 +67,7 @@ export const site = {
 export const nav = [
   { href: "/#services", label: "Services" },
   { href: "/#work", label: "Work" },
+  { href: "/#process", label: "Process" },
   { href: "/#pricing", label: "Packages" },
   { href: "/#about", label: "About" },
   { href: "/#faq", label: "FAQ" },
@@ -102,6 +103,7 @@ export const siteText = {
     nav: [
       { href: "/#services", label: "Layanan" },
       { href: "/#work", label: "Karya" },
+      { href: "/#process", label: "Alur kerja" },
       { href: "/#pricing", label: "Paket" },
       { href: "/#about", label: "Tentang" },
       { href: "/#faq", label: "FAQ" },
