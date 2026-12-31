@@ -11,8 +11,10 @@
  * emailed and the brief is only stored.
  */
 
-import { isCurrency, quote, quoteTotals, readSelection, selectionLines, selectionTitle } from "../content/pricing.ts";
+import { isCurrency, pricingFor, quote, quoteTotals, readSelection, selectionLines, selectionTitle } from "../content/pricing.ts";
 import type { Currency, Selection } from "../content/pricing.ts";
+import { hasAnswers, intakeLines, intakeSections, readIntake } from "./intake.ts";
+import type { Intake } from "./intake.ts";
 
 /** How long one inbox may take to answer before the brief counts as not delivered there. */
 export const SEND_TIMEOUT_MS = 30_000;
@@ -36,8 +38,8 @@ export function web3formsKeys(value = process.env.NEXT_PUBLIC_WEB3FORMS_KEY, ext
 }
 
 /** One request per inbox. Empty when no key is set: the brief is then only stored in the database. */
-export function briefRequests(brief: BriefInput, companyName: string, keys = web3formsKeys()): BriefRequest[] {
-  const { _subject, _replyto, ...rest } = briefFields(brief, companyName);
+export function briefRequests(brief: BriefInput, companyName: string, keys = web3formsKeys(), extra: BriefExtra = {}): BriefRequest[] {
+  const { _subject, _replyto, ...rest } = briefFields(brief, companyName, extra);
   return keys.map((key) => ({
     url: "https://api.web3forms.com/submit",
     body: { access_key: key, subject: _subject!, from_name: `${companyName} website`, ...(_replyto ? { replyto: _replyto } : {}), ...rest },
@@ -57,7 +59,18 @@ export type BriefInput = {
   selection: Selection | null;
   /** The currency the prices were shown in. */
   currency: Currency;
+  /** The answers of the longer form: business, per-service details, brand, budget. Absent on briefs from the short form. */
+  intake?: Intake | null;
 };
+
+/** What travels beside a brief without being part of it. */
+export type BriefExtra = { /** The reference shown to the visitor after sending. */ code?: string; /** Where the studio opens the brief and its files. */ dashboard?: string };
+
+/** "9f3a7c21b0…" → "AS-9F3A7C": short enough to say on the phone, and it tells nobody how many briefs came before. */
+export function briefCode(clientId: string): string {
+  const letters = clientId.replace(/[^a-z0-9]/gi, "").slice(0, 6).toUpperCase();
+  return letters ? `AS-${letters}` : "";
+}
 
 const LIMITS = { name: 120, business: 160, reach: 160, service: 80, pack: 40, timeline: 80, details: 4000 };
 
@@ -81,6 +94,7 @@ export function readBrief(payload: unknown): BriefInput | null {
     lang: raw.lang === "id" ? "id" : "en",
     selection: readSelection(raw.selection),
     currency: isCurrency(raw.currency) ? raw.currency : "IDR",
+    intake: readIntake(raw.intake),
   };
   if (!brief.name || !readReach(brief.reach) || brief.details.length < 10) return null;
   return brief;
@@ -126,9 +140,10 @@ export function whatsappNumber(value: string): string {
 }
 
 /** The brief as the rows of the email. `_subject` and `_replyto` are taken out by `briefRequests`. */
-export function briefFields(brief: BriefInput, companyName: string): Record<string, string> {
+export function briefFields(brief: BriefInput, companyName: string, extra: BriefExtra = {}): Record<string, string> {
   const fields: Record<string, string> = {
-    _subject: `${companyName}: new project brief from ${brief.name}`,
+    _subject: `${companyName}: new project brief from ${brief.name}${brief.business ? ` (${brief.business})` : ""}`,
+    ...(extra.code ? { Reference: extra.code } : {}),
     Name: brief.name,
     Business: brief.business || "-",
     Contact: brief.reach,
@@ -145,7 +160,40 @@ export function briefFields(brief: BriefInput, companyName: string): Record<stri
   const reach = readReach(brief.reach);
   if (reach?.email) fields._replyto = reach.email;
   if (reach?.phone && whatsappNumber(reach.phone)) fields.WhatsApp = `https://wa.me/${whatsappNumber(reach.phone)}`;
+  // The longer form: one row per part of the brief, read in the visitor's language.
+  const usd = brief.currency === "USD";
+  for (const section of intakeSections(brief.intake, brief.lang, usd)) {
+    fields[section.title] = section.rows.map((row) => `${row.label}: ${row.value}`).join("\n");
+  }
+  if (brief.intake?.files) fields.Files = `${brief.intake.files} attached${extra.dashboard ? `, open them at ${extra.dashboard}` : " (in the dashboard)"}`;
   return fields;
+}
+
+const TEXT = {
+  en: { briefFor: "Project brief for", ref: "Reference", name: "Name", business: "Business", reach: "Reach me at", services: "Services", pack: "Package", estimate: "Estimate", timeline: "Timeline", need: "What I need:", unsure: "Not sure yet", files: "Files attached" },
+  id: { briefFor: "Brief proyek untuk", ref: "Kode", name: "Nama", business: "Bisnis", reach: "Hubungi saya di", services: "Layanan", pack: "Paket", estimate: "Perkiraan", timeline: "Waktu", need: "Yang saya butuhkan:", unsure: "Belum yakin", files: "File terlampir" },
+};
+
+/** The whole brief as text, in the visitor's language: what they can copy, or send through their own email or WhatsApp. */
+export function briefText(brief: BriefInput, companyName: string, extra: BriefExtra = {}): string {
+  const t = TEXT[brief.lang];
+  const p = pricingFor(brief.lang);
+  const facts = [
+    extra.code ? `${t.ref}: ${extra.code}` : "",
+    `${t.name}: ${brief.name}`,
+    brief.business ? `${t.business}: ${brief.business}` : "",
+    `${t.reach}: ${brief.reach}`,
+    `${t.services}: ${brief.services.length ? brief.services.join(", ") : t.unsure}`,
+    brief.selection ? `${t.pack}: ${selectionTitle(brief.selection, brief.lang)}` : brief.pack ? `${t.pack}: ${brief.pack}` : "",
+    // Videos and care are only priced when they were chosen in the package builder.
+    brief.selection && brief.selection.video !== "none" ? `${p.summary.video}: ${p.video[brief.selection.video].name}` : "",
+    brief.selection && brief.selection.care !== "payg" ? `${p.summary.care}: ${p.care[brief.selection.care].name}` : "",
+    brief.selection ? `${t.estimate}: ${quoteTotals(quote(brief.selection, brief.currency), brief.lang)}` : "",
+    brief.timeline ? `${t.timeline}: ${brief.timeline}` : "",
+  ].filter(Boolean);
+  const more = hasAnswers(brief.intake) ? intakeLines(brief.intake, brief.lang, brief.currency === "USD") : [];
+  const files = brief.intake?.files ? ["", `${t.files}: ${brief.intake.files}`] : [];
+  return [`${t.briefFor} ${companyName}`, "", ...facts, "", t.need, brief.details, ...more, ...files].join("\n");
 }
 
 const WINDOW_MS = 10 * 60 * 1000;

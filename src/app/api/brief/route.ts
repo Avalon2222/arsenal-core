@@ -1,6 +1,6 @@
 import { markDelivered, recordBrief, visitorFrom } from "@/lib/analytics/record";
 import { clientIp } from "@/lib/analytics/visitor";
-import { readBrief } from "@/lib/brief";
+import { briefCode, readBrief } from "@/lib/brief";
 import { LEGAL_VERSION } from "@/content/legal";
 import { currentUser } from "@/lib/auth/current";
 import { allow, BRIEF_PER_IP, BRIEF_PER_IP_DAY, BRIEF_TOTAL_DAY } from "@/lib/auth/limits";
@@ -26,7 +26,7 @@ export async function POST(request: Request) {
   let payload: { id?: unknown; brief?: unknown; delivered?: unknown; path?: unknown; consent?: unknown };
   try {
     const raw = await request.text();
-    if (raw.length > 12_000) throw new Error("too large");
+    if (raw.length > 60_000) throw new Error("too large");
     payload = JSON.parse(raw || "{}");
   } catch {
     return json(400, { error: "bad_request" });
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
   try {
     // News about a brief that is already here is free. Anything else is a new brief and counts,
     // also when it arrives as delivery news because the first call got lost.
-    if (delivered !== null && (await markDelivered(id, delivered))) return json(200, { ok: true });
+    if (delivered !== null && (await markDelivered(id, delivered))) return json(200, { ok: true, code: briefCode(id) });
     const ip = clientIp(request.headers);
     if (!(await allow(BRIEF_PER_IP, ip)) || !(await allow(BRIEF_PER_IP_DAY, ip)) || !(await allow(BRIEF_TOTAL_DAY, "all"))) return json(429, { error: "rate_limit" });
     const visitor = await visitorFrom(request.headers);
@@ -48,7 +48,7 @@ export async function POST(request: Request) {
       userId: user?.role === "member" ? user.id : null,
       consent: payload.consent === true ? LEGAL_VERSION : null,
     });
-    return json(200, { ok: true });
+    return json(200, { ok: true, code: briefCode(id) });
   } catch (error) {
     console.error("[brief]", error instanceof Error ? error.message : error);
     return json(500, { error: "failed" });

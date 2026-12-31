@@ -73,7 +73,7 @@ export async function sql(text: string, params: unknown[] = []): Promise<Row[]> 
   return query!(text, params);
 }
 
-export const SCHEMA_VERSION = 7;
+export const SCHEMA_VERSION = 8;
 
 /** Every table, written so that running it twice changes nothing. */
 export const SCHEMA: string[] = [
@@ -226,6 +226,19 @@ export const SCHEMA: string[] = [
     expires_at timestamptz not null
   )`,
   `create table if not exists rate_limits (key text primary key, hits integer not null, until timestamptz not null)`,
+  // Version 8: the longer brief form. Its answers travel as one document, and files sit beside the brief they belong to.
+  `alter table briefs add column if not exists intake jsonb`,
+  `create table if not exists brief_files (
+    id bigserial primary key,
+    brief_id bigint not null references briefs(id) on delete cascade,
+    at timestamptz not null default now(),
+    slot text not null,
+    name text not null,
+    type text not null,
+    size integer not null,
+    data text not null
+  )`,
+  `create index if not exists brief_files_brief on brief_files(brief_id)`,
 ];
 
 let schemaReady: Promise<void> | null = null;

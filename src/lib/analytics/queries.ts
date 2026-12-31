@@ -2,6 +2,9 @@ import { sql } from "../db/index.ts";
 import { readQuote, readSelection } from "../../content/pricing.ts";
 import type { Quote, Selection } from "../../content/pricing.ts";
 import type { Row } from "../db/index.ts";
+import { briefCode } from "../brief.ts";
+import { readIntake } from "../intake.ts";
+import type { Intake } from "../intake.ts";
 import type { Range } from "./range.ts";
 
 /**
@@ -183,7 +186,15 @@ export type Brief = {
   /** The package chosen in the builder or on the form, and what it came to at the published prices. */
   selection: Selection | null;
   estimate: Quote | null;
+  /** The reference the visitor saw after sending, such as AS-9F3A7C. */
+  code: string;
+  /** The answers of the longer form. Null on briefs from the short form. */
+  intake: Intake | null;
+  files: BriefFile[];
 };
+
+/** A file sent with a brief, without its contents. */
+export type BriefFile = { id: number; slot: string; name: string; type: string; size: number };
 
 function jsonOf(value: unknown): unknown {
   if (typeof value === "string") {
@@ -216,7 +227,23 @@ function toBrief(row: Row): Brief {
     updatedAt: new Date(row.updated_at as string).toISOString(),
     selection: readSelection(jsonOf(row.selection)),
     estimate: readQuote(jsonOf(row.estimate)),
+    code: briefCode(s(row.client_id)),
+    intake: readIntake(jsonOf(row.intake)),
+    files: [],
   };
+}
+
+/** Adds the list of attached files to each brief, in one query for all of them. */
+async function withFiles(briefs: Brief[]): Promise<Brief[]> {
+  if (!briefs.length) return briefs;
+  const rows = await sql(`select id, brief_id, slot, name, type, size from brief_files where brief_id = any($1::bigint[]) order by id`, [briefs.map((brief) => brief.id)]);
+  const byBrief = new Map<number, BriefFile[]>();
+  for (const row of rows) {
+    const list = byBrief.get(n(row.brief_id)) ?? [];
+    list.push({ id: n(row.id), slot: s(row.slot), name: s(row.name), type: s(row.type), size: n(row.size) });
+    byBrief.set(n(row.brief_id), list);
+  }
+  return briefs.map((brief) => ({ ...brief, files: byBrief.get(brief.id) ?? [] }));
 }
 
 export async function listBriefs({ status, limit = 100 }: { status?: BriefStatus | "all"; limit?: number } = {}): Promise<Brief[]> {
@@ -224,7 +251,7 @@ export async function listBriefs({ status, limit = 100 }: { status?: BriefStatus
     status && status !== "all"
       ? await sql(`select * from briefs where status = $1 order by at desc limit $2`, [status, limit])
       : await sql(`select * from briefs order by at desc limit $1`, [limit]);
-  return rows.map(toBrief);
+  return withFiles(rows.map(toBrief));
 }
 
 export async function briefCounts(): Promise<Record<BriefStatus | "all", number>> {
@@ -239,7 +266,7 @@ export async function briefCounts(): Promise<Record<BriefStatus | "all", number>
 
 export async function getBrief(id: number): Promise<Brief | null> {
   const rows = await sql(`select * from briefs where id = $1`, [id]);
-  return rows[0] ? toBrief(rows[0]) : null;
+  return rows[0] ? (await withFiles([toBrief(rows[0])]))[0]! : null;
 }
 
 export async function updateBrief(id: number, patch: { status?: BriefStatus; notes?: string }): Promise<void> {
@@ -254,7 +281,7 @@ export async function deleteBrief(id: number): Promise<void> {
 /** The briefs that belong to an account. An email address alone is no proof: sign-up does not verify it. */
 export async function briefsForUser(userId: number): Promise<Brief[]> {
   const rows = await sql(`select * from briefs where user_id = $1 order by at desc limit 20`, [userId]);
-  return rows.map(toBrief);
+  return withFiles(rows.map(toBrief));
 }
 
 /**
@@ -264,7 +291,12 @@ export async function briefsForUser(userId: number): Promise<Brief[]> {
  */
 export async function claimBriefs(user: { id: number; email: string }, visitorId: string | undefined): Promise<void> {
   if (!visitorId) return;
-  await sql(`update briefs set user_id = $1 where user_id is null and lower(reach) = lower($2) and visitor = $3`, [user.id, user.email, visitorId]);
+  // The contact field holds an email address, a number, or "address / number" from the longer form.
+  await sql(
+    `update briefs set user_id = $1 where user_id is null and visitor = $3
+     and (lower(reach) = lower($2) or split_part(lower(reach), ' / ', 1) = lower($2) or split_part(lower(reach), ' / ', 2) = lower($2))`,
+    [user.id, user.email, visitorId],
+  );
 }
 
 /* ---------- chat ---------- */
