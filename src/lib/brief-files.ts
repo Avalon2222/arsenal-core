@@ -11,8 +11,12 @@ import { fileKind, safeFileName } from "./intake.ts";
 
 /** A brief takes files for this long after it was sent; the form uploads them right away. */
 export const UPLOAD_WINDOW_MINUTES = 60;
-/** Everything stored for all briefs together. Past this, new files are refused and the form points to a folder link instead. */
-export const STORAGE_BUDGET_BYTES = 200 * 1024 * 1024;
+/**
+ * Everything stored for all briefs together. Past this, new files are refused and the form points to a
+ * folder link instead. Files are kept as base64, which takes a third more room than the files themselves,
+ * so this stays well under what the database plan holds.
+ */
+export const STORAGE_BUDGET_BYTES = 150 * 1024 * 1024;
 
 export type SaveResult = { ok: true; id: number; name: string; size: number } | { ok: false; reason: "no_brief" | "type" | "size" | "count" | "full" };
 
