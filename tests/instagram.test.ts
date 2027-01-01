@@ -182,6 +182,16 @@ test("a founder's own reply in the app keeps the assistant out, and a deleted me
   assert.equal((await chatMessages(next!.contactId)).length, before - 1);
 });
 
+test("a post or a heart that a founder sends along does not silence the assistant", async () => {
+  const [first] = await receive("41", { text: "halo", minutesAgo: 10 });
+  await answer(first!, { settleMs: 0 });
+  await receive("41", { mine: true, minutesAgo: 5, extra: { attachments: [{ type: "ig_post" }] } });
+  await receive("41", { mine: true, minutesAgo: 4, extra: { attachments: [{ type: "like_heart" }] } });
+  const [next] = await receive("41", { text: "berapa harganya?" });
+  assert.deepEqual((await chatMessages(next!.contactId)).filter((message) => message.author === "founder").map((message) => message.kind), ["share", "sticker"]);
+  assert.equal(await answer(next!, { settleMs: 0 }), "sent");
+});
+
 test("each channel has its own switch, list and count", async () => {
   await setBotEnabled(false, "instagram");
   assert.equal(await botEnabled("whatsapp"), true);
