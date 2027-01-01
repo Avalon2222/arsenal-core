@@ -25,6 +25,7 @@ export function GET(request: Request) {
  * follow after the response.
  */
 export async function POST(request: Request) {
+  const since = Date.now();
   if (!instagramReady() || !hasDatabase()) return status(503);
   const raw = await request.text();
   if (raw.length > MAX_BYTES) return status(413);
@@ -37,10 +38,11 @@ export async function POST(request: Request) {
   }
   const pending = await ingest(readInstagram(payload));
   after(async () => {
-    await introduceStrangers().catch((error) => console.error("[instagram] introduction failed", error instanceof Error ? error.message : error));
-    for (const result of await Promise.allSettled(pending.map((item) => answer(item)))) {
+    const introduced = introduceStrangers().catch((error) => console.error("[instagram] introduction failed", error instanceof Error ? error.message : error));
+    for (const result of await Promise.allSettled(pending.map((item) => answer(item, { ready: introduced, since })))) {
       if (result.status === "rejected") console.error("[instagram] answer failed", result.reason instanceof Error ? result.reason.message : result.reason);
     }
+    await introduced;
   });
   return status(200);
 }

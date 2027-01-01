@@ -190,13 +190,16 @@ export async function saveHistory(contactId: number, messages: PastMessage[]): P
   const oldest = iso((await sql(`select min(at) as at from wa_messages where contact_id = $1`, [contactId]))[0]?.at);
   // The history gives whole seconds and the webhook milliseconds, hence the margin of one second.
   const before = oldest ? Date.parse(oldest) - 1000 : Infinity;
-  for (const message of messages) {
-    if (message.at.getTime() >= before) continue;
-    await sql(
-      `insert into wa_messages (contact_id, wamid, at, author, origin, kind, body, status) values ($1, $2, $3, $4, 'app', $5, $6, $7) on conflict (wamid) do nothing`,
-      [contactId, message.id, message.at.toISOString(), message.mine ? "founder" : "customer", message.body ? "text" : "other", message.body.slice(0, 4000), message.mine ? "sent" : null],
-    );
-  }
+  const older = messages.filter((message) => message.at.getTime() < before);
+  if (!older.length) return;
+  // One query for all of them: the person is waiting for an answer meanwhile.
+  await sql(
+    `insert into wa_messages (contact_id, wamid, at, author, origin, kind, body, status)
+     select $1, h.id, h.at, case when h.mine then 'founder' else 'customer' end, 'app', case when h.body = '' then 'other' else 'text' end, h.body, case when h.mine then 'sent' end
+     from jsonb_to_recordset($2::jsonb) as h(id text, at timestamptz, mine boolean, body text)
+     on conflict (wamid) do nothing`,
+    [contactId, JSON.stringify(older.map((message) => ({ ...message, body: message.body.slice(0, 4000).replaceAll("\0", "") })))],
+  );
   await markGreetings(contactId);
 }
 

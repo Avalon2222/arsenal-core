@@ -3,6 +3,7 @@ import { detectLang, quickAnswer } from "../chat/answer.ts";
 import { askModel } from "../chat/model.ts";
 import type { ChatMessage } from "../chat/model.ts";
 import type { Lang } from "../i18n.ts";
+import { showTyping } from "../instagram/api.ts";
 import { deliver } from "./deliver.ts";
 import type { Channel, WaEvent } from "./events.ts";
 import { HANDOVER, toInstagram, toWhatsApp } from "./format.ts";
@@ -12,8 +13,8 @@ import { whatsappConfig } from "./send.ts";
 import { botActive, botEnabled, chatById, chatMessages, claimAnswer, deleteMessage, recentBotReplies, saveInbound, saveOutbound, saveStatus, setNeedsHuman, windowOpen } from "./store.ts";
 import type { WaMessage } from "./store.ts";
 
-/** People often send one thought in three messages. Waiting this long lets one answer cover them all. */
-const SETTLE_MS = 4000;
+/** People often send one thought in three messages. This short wait catches the quick ones, and a check before sending the slower ones. */
+const SETTLE_MS = 1500;
 const HISTORY = 10;
 /** Enough for any real conversation, and the end of one with another machine. */
 export const MAX_REPLIES_PER_HOUR = 20;
@@ -21,7 +22,7 @@ export const MAX_REPLIES_PER_HOUR = 20;
 /** Kinds of message that ask for an answer. Stickers, hearts and a mention in someone's story do not. */
 const ANSWERABLE = new Set(["share", "text", "button", "interactive", "image", "video", "document", "audio", "voice", "location", "contacts", "order"]);
 
-export type Pending = { contactId: number; messageId: number };
+export type Pending = { contactId: number; messageId: number; channel: Channel };
 
 /** Stores webhook events and returns the customers' messages that still need an answer. */
 export async function ingest(events: WaEvent[]): Promise<Pending[]> {
@@ -35,7 +36,7 @@ export async function ingest(events: WaEvent[]): Promise<Pending[]> {
     else if (!event.inbound) await saveOutbound(event);
     else {
       const saved = await saveInbound(event);
-      if (saved && ANSWERABLE.has(event.kind)) pending.set(saved.contactId, saved);
+      if (saved && ANSWERABLE.has(event.kind)) pending.set(saved.contactId, { ...saved, channel: event.channel });
     }
   }
   return [...pending.values()];
@@ -43,10 +44,21 @@ export async function ingest(events: WaEvent[]): Promise<Pending[]> {
 
 const words = {
   intro: { en: `Hello, this is ${site.name}'s automatic assistant.`, id: `Halo, ini asisten otomatis ${site.name}.` },
-  greeting: { en: "Ask me about our services, packages, prices or timelines, or tell me what your business needs.", id: "Silakan tanya soal layanan, paket, harga, atau lama pengerjaan, atau ceritakan kebutuhan bisnis Anda." },
+  greeting: { en: "We build websites, AI chatbots, dashboards, automation and promo videos. What kind of business do you run? I will point you to what fits, with the price.", id: "Kami bikin website, chatbot AI, dashboard, otomasi, dan video promo. Bisnisnya bergerak di bidang apa? Nanti saya bantu pilihkan yang cocok, lengkap dengan harganya." },
   person: { en: "I do not have the answer to that, so a founder will reply in this chat. What kind of business is it for?", id: "Untuk yang satu ini, founder kami akan membalas langsung di chat ini. Boleh tahu bisnisnya bergerak di bidang apa?" },
   file: { en: "Thank you, we received it. I can only read text, so a founder will look at it and reply here. Feel free to write a short note about it.", id: "Terima kasih, sudah kami terima. Saya hanya bisa membaca teks, jadi founder kami yang akan melihat dan membalas di sini. Boleh juga ditulis singkat isinya tentang apa." },
 } satisfies Record<string, Record<Lang, string>>;
+
+const GREETINGS = new Set("hi hai hello hallo halo helo hey hei yo p ping test tes permisi punten salam assalamualaikum assalamu'alaikum assalamu alaikum waalaikumsalam wr wb selamat pagi siang sore malam good morning afternoon evening".split(" "));
+const ADDRESSES = new Set("kak kakak ka min admin bro bang mas mbak pak bu gan sis there team guys all adfa stones adfastones".split(" "));
+
+/** Nothing but a hello, so there is no question for the model to think about. */
+export function isGreeting(text: string): boolean {
+  const tokens = text.toLowerCase().replace(/[^\p{L}\p{N}\s']/gu, " ").split(/\s+/).filter(Boolean);
+  // "haloooo" is a halo.
+  const known = (set: Set<string>, token: string) => set.has(token) || set.has(token.replace(/([a-z])\1+$/, "$1"));
+  return tokens.some((token) => known(GREETINGS, token)) && tokens.every((token) => known(GREETINGS, token) || known(ADDRESSES, token));
+}
 
 export type Answer = { text: string; handover: boolean; mode: "ai" | "quick" };
 
@@ -68,6 +80,13 @@ export async function compose(history: WaMessage[], name = "", phone = "", chann
   const hasFile = open.some((message) => message.kind !== "text" && message.kind !== "button" && message.kind !== "interactive");
   if (!question) return { text: intro(words.file[lang]), handover: true, mode: "quick" };
 
+  const greeting = !hasFile && open.every((message) => isGreeting(message.body));
+  // The very first hello gets its answer at once. A hello later on goes to the model, which knows what was said before.
+  if (greeting && seen.length === open.length) {
+    const hello = /assalam/i.test(question) ? `Waalaikumsalam, ini asisten otomatis ${site.name}.` : words.intro[lang];
+    return { text: `${hello} ${words.greeting[lang]}`, handover: false, mode: "quick" };
+  }
+
   if (key) {
     const ordered = [...seen.slice(0, lastOurs + 1), ...tail.filter((message) => message.author === "auto"), ...open];
     const turns: ChatMessage[] = ordered.slice(-HISTORY).map((message) => ({
@@ -77,7 +96,7 @@ export async function compose(history: WaMessage[], name = "", phone = "", chann
     const result = await askModel(key, [{ role: "system", content: whatsappPrompt({ channel, name, first, focus: focusFor(said), currency }) }, ...turns]);
     console.info(`[${channel}]`, JSON.stringify({ model: result.model || null, attempts: result.attempts }));
     const text = result.reply ? format(result.reply, detectLang(result.reply)) : "";
-    if (text) return { text: intro(text), handover: hasFile || result.reply!.includes(HANDOVER), mode: "ai" };
+    if (text) return { text: intro(text), handover: !greeting && (hasFile || result.reply!.includes(HANDOVER)), mode: "ai" };
   }
 
   const quick = quickAnswer(question, said.slice(0, -open.length), undefined, { onWhatsapp: true, currency });
@@ -86,28 +105,42 @@ export async function compose(history: WaMessage[], name = "", phone = "", chann
   return { text: intro(format(quick.reply, quick.lang)), handover: hasFile, mode: "quick" };
 }
 
+type Timing = {
+  settleMs?: number;
+  /** Work that has to end before the chat is read, such as fetching what was said earlier. Runs during the wait. */
+  ready?: Promise<unknown>;
+  /** When the webhook call came in, for the log. */
+  since?: number;
+};
+
 /** Answers one customer, unless a founder is on it, a newer message arrived, or the assistant is switched off. */
-export async function answer({ contactId, messageId }: Pending, settleMs = SETTLE_MS): Promise<"sent" | "failed" | "skipped"> {
-  if (settleMs) await new Promise((resolve) => setTimeout(resolve, settleMs));
-  const mayAnswer = async () => {
-    const chat = await chatById(contactId);
-    return chat && windowOpen(chat) && botActive(chat, await botEnabled(chat.channel)) ? chat : null;
+export async function answer({ contactId, messageId, channel }: Pending, { settleMs = SETTLE_MS, ready, since = Date.now() }: Timing = {}): Promise<"sent" | "failed" | "skipped"> {
+  await Promise.all([settleMs ? new Promise((resolve) => setTimeout(resolve, settleMs)) : null, ready]);
+  /** The chat as it is now, or null when the assistant has to stay out of it. */
+  const look = async () => {
+    const [chat, history, on] = await Promise.all([chatById(contactId), chatMessages(contactId, 30), botEnabled(channel)]);
+    if (!chat || !windowOpen(chat) || !botActive(chat, on)) return null;
+    const asked = Date.parse(history.find((message) => message.id === messageId)?.at ?? "");
+    // Earlier Instagram messages are copied in after the new one, so a higher id alone does not make a message newer.
+    const overtaken = history.some((message) => message.id > messageId && message.author === "customer" && ANSWERABLE.has(message.kind) && !(Date.parse(message.at) < asked - 60_000));
+    return overtaken ? null : { chat, history };
   };
-  const chat = await mayAnswer();
-  if (!chat) return "skipped";
-  const history = await chatMessages(contactId, 30);
-  const asked = Date.parse(history.find((message) => message.id === messageId)?.at ?? "");
-  // Earlier Instagram messages are copied in after the new one, so a higher id alone does not make a message newer.
-  const overtaken = history.some((message) => message.id > messageId && message.author === "customer" && ANSWERABLE.has(message.kind) && !(Date.parse(message.at) < asked - 60_000));
-  if (overtaken || !(await claimAnswer(contactId, messageId))) return "skipped";
-  if ((await recentBotReplies(contactId)) >= MAX_REPLIES_PER_HOUR) {
+  const [now, replies] = await Promise.all([look(), recentBotReplies(contactId)]);
+  if (!now || !(await claimAnswer(contactId, messageId))) return "skipped";
+  const { chat, history } = now;
+  if (replies >= MAX_REPLIES_PER_HOUR) {
     await setNeedsHuman(contactId, true);
     return "skipped";
   }
+  const typing = channel === "instagram" ? showTyping(chat.waId) : null;
+  const started = Date.now();
   const reply = await compose(history, chat.name, chat.phone, chat.channel);
-  // Composing takes seconds. A founder who answered meanwhile has the last word.
-  if (!(await mayAnswer())) return "skipped";
+  const composed = Date.now();
+  // Composing takes seconds. A founder who answered meanwhile has the last word, and a newer message gets an answer that covers this one too.
+  const [still] = await Promise.all([look(), typing]);
+  if (!still) return "skipped";
   const result = await deliver(chat, reply.text, "bot");
+  console.info(`[${chat.channel}]`, JSON.stringify({ mode: reply.mode, beforeMs: started - since, composeMs: composed - started, sendMs: Date.now() - composed, totalMs: Date.now() - since }));
   if (reply.handover || result.error) await setNeedsHuman(contactId, true);
   if (result.error) console.error(`[${chat.channel}] send failed`, result.error);
   return result.error ? "failed" : "sent";

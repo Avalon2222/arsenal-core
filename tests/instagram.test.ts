@@ -3,8 +3,9 @@ import { createHmac } from "node:crypto";
 import { after, afterEach, before, test } from "node:test";
 import { ensureSchema, openLocal, resetDatabase, sql, useDatabase } from "../src/lib/db/index.ts";
 import { INSTAGRAM_MAX_BYTES, instagramProblem, introduceStrangers } from "../src/lib/instagram/api.ts";
+import { OPENERS } from "../src/lib/instagram/account.ts";
 import { instagramSignatureValid, readInstagram } from "../src/lib/instagram/events.ts";
-import { answer, ingest } from "../src/lib/whatsapp/bot.ts";
+import { answer, compose, ingest, isGreeting } from "../src/lib/whatsapp/bot.ts";
 import { deliver } from "../src/lib/whatsapp/deliver.ts";
 import { HANDOVER, splitBytes, toInstagram } from "../src/lib/whatsapp/format.ts";
 import { whatsappPrompt } from "../src/lib/whatsapp/prompt.ts";
@@ -17,6 +18,7 @@ let calls: { url: string; body?: { recipient: { id: string }; message: { text: s
 let past: Record<string, { username: string; messages: unknown[] }> = {};
 let fails = false;
 let subscribed = 0;
+let openers: { ice_breakers: { call_to_actions: { question: string }[]; locale: string }[] }[] = [];
 let outgoing = 0;
 
 const json = (value: unknown, status = 200) => new Response(JSON.stringify(value), { status });
@@ -35,6 +37,10 @@ before(async () => {
     if (fails) return json({ error: { code: 190, message: "Token expired" } }, 400);
     if (url.pathname.endsWith("/me/assigned_instagram_accounts")) return json({ data: [{ id: US, username: "adfastones" }] });
     if (url.pathname.endsWith(`/${US}/subscribed_apps`)) return json({ success: Boolean(++subscribed) });
+    if (url.pathname.endsWith(`/${US}/messenger_profile`)) {
+      openers.push(JSON.parse(String(init!.body)));
+      return json({ result: "success" });
+    }
     if (url.pathname.endsWith(`/${US}/messages`)) return json({ recipient_id: "x", message_id: `mid.out-${++outgoing}` });
     if (url.pathname.endsWith(`/${US}/conversations`)) {
       const found = past[url.searchParams.get("user_id")!];
@@ -64,7 +70,7 @@ const item = (id: string, { text, mine = false, minutesAgo = 0, mid, extra = {} 
 });
 const payload = (...messaging: unknown[]) => ({ object: "instagram", entry: [{ id: US, time: Date.now(), messaging }] });
 const receive = (id: string, dm: Dm) => ingest(readInstagram(payload(item(id, dm))));
-const sent = () => calls.filter((call) => call.url.endsWith("/messages")).map((call) => call.body!);
+const sent = () => calls.filter((call) => call.url.endsWith("/messages") && call.body && "message" in call.body).map((call) => call.body!);
 const chatOf = async (id: string) => (await listChats(200, "instagram")).find((chat) => chat.waId === id)!;
 
 test("only calls signed with the app secret are accepted", () => {
@@ -94,9 +100,9 @@ test("webhook calls become events, and what needs no answer gets none", async ()
 
 test("the first message and the ones after it are answered, and the second answer does not introduce itself again", async () => {
   const [hi] = await receive("20", { text: "hi" });
-  assert.equal(await answer(hi!, 0), "sent");
+  assert.equal(await answer(hi!, { settleMs: 0 }), "sent");
   const [next] = await receive("20", { text: "berapa harga website?" });
-  assert.equal(await answer(next!, 0), "sent");
+  assert.equal(await answer(next!, { settleMs: 0 }), "sent");
   const [first, second] = sent();
   assert.equal(first!.recipient.id, "20");
   assert.match(first!.message.text, /assistant|asisten/i);
@@ -110,7 +116,7 @@ test("the first message and the ones after it are answered, and the second answe
 
 test("the echo of our own answer changes nothing, whichever comes first", async () => {
   const [pending] = await receive("21", { text: "halo", minutesAgo: 1 });
-  await answer(pending!, 0);
+  await answer(pending!, { settleMs: 0 });
   const own = (await chatMessages(pending!.contactId)).at(-1)!;
   assert.equal(own.author, "bot");
   const mid = String((await sql(`select wamid from wa_messages where id = $1`, [own.id]))[0]!.wamid);
@@ -134,7 +140,7 @@ test("someone a founder wrote to before the webhook existed is left to the found
   const chat = await chatOf("30");
   assert.deepEqual([chat.name, chat.handle], ["Rina", "rina.catering"]);
   assert.deepEqual((await chatMessages(chat.id)).map((message) => message.author), ["founder", "customer", "customer"]);
-  assert.equal(await answer(pending!, 0), "skipped");
+  assert.equal(await answer(pending!, { settleMs: 0 }), "skipped");
   assert.equal(isWaiting(await chatOf("30"), true), true, "it waits for the founder");
 });
 
@@ -143,22 +149,22 @@ test("an older conversation is known but does not block the answer", async () =>
   past["31"] = { username: "bayu", messages: [{ id: "o1", created_time: old, from: { id: "31", username: "bayu" }, message: "punya laundry kak" }] };
   const [pending] = await receive("31", { text: "berapa harga website?" });
   await introduceStrangers();
-  assert.equal(await answer(pending!, 0), "sent");
+  assert.equal(await answer(pending!, { settleMs: 0 }), "sent");
   assert.equal((await chatMessages(pending!.contactId)).length, 3);
 });
 
 test("an unknown person is still answered when Instagram tells nothing about them", async () => {
   const [pending] = await receive("32", { text: "halo" });
   await introduceStrangers();
-  assert.equal(await answer(pending!, 0), "sent");
+  assert.equal(await answer(pending!, { settleMs: 0 }), "sent");
 });
 
 test("a founder's own reply in the app keeps the assistant out, and a deleted message disappears", async () => {
   const [first] = await receive("40", { text: "halo", minutesAgo: 10 });
-  await answer(first!, 0);
+  await answer(first!, { settleMs: 0 });
   await receive("40", { text: "Halo, saya Adam.", mine: true, minutesAgo: 5 });
   const [next] = await receive("40", { text: "berapa harganya?", mid: "gone" });
-  assert.equal(await answer(next!, 0), "skipped");
+  assert.equal(await answer(next!, { settleMs: 0 }), "skipped");
   const before = (await chatMessages(next!.contactId)).length;
   await receive("40", { mid: "gone", extra: { is_deleted: true } });
   assert.equal((await chatMessages(next!.contactId)).length, before - 1);
@@ -168,7 +174,7 @@ test("each channel has its own switch, list and count", async () => {
   await setBotEnabled(false, "instagram");
   assert.equal(await botEnabled("whatsapp"), true);
   const [pending] = await receive("50", { text: "halo" });
-  assert.equal(await answer(pending!, 0), "skipped");
+  assert.equal(await answer(pending!, { settleMs: 0 }), "skipped");
   assert.ok((await waitingCount("instagram")) > 0);
   assert.equal(await waitingCount("whatsapp"), 0);
   assert.equal((await listChats(200, "whatsapp")).length, 0);
@@ -209,4 +215,46 @@ test("a new token connects the account once, and a refusal is shown with Meta's 
   process.env.INSTAGRAM_TOKEN = "token-3";
   assert.equal(await instagramProblem(), "");
   assert.equal(subscribed, 2);
+  assert.equal(openers.length, 2, "the opening questions are put on the account once per token");
+  assert.deepEqual(openers[0]!.ice_breakers.map(({ call_to_actions: actions, locale }) => [actions.map(({ question }) => question), locale]), [[OPENERS, "default"]]);
+  assert.ok(OPENERS.length <= 4 && OPENERS.every((question) => question.length <= 80));
+});
+
+test("a bare hello is recognised, and a question that starts with one is not", () => {
+  for (const text of ["hi", "Halo kak", "halooo", "Assalamu'alaikum wr wb", "P", "selamat pagi min 👋", "good morning all"]) assert.equal(isGreeting(text), true, text);
+  for (const text of ["halo, berapa harganya?", "kak", "", "hi saya punya laundry", "pagi ini bisa meeting?"]) assert.equal(isGreeting(text), false, text);
+});
+
+test("the first hello is answered at once, without the model and without calling a founder", async () => {
+  const [hello] = await receive("60", { text: "Halo min" });
+  assert.equal(await answer(hello!, { settleMs: 0 }), "sent");
+  const chat = await chatOf("60");
+  assert.equal(chat.needsHuman, false);
+  assert.match(sent()[0]!.message.text, /^Halo, ini asisten otomatis ADFA STONES\. Kami bikin/);
+  assert.ok(calls.some((call) => (call.body as { sender_action?: string } | undefined)?.sender_action === "typing_on"));
+  calls = [];
+  const salam = await compose([{ id: 1, at: new Date().toISOString(), author: "customer", origin: "app", kind: "text", body: "Assalamualaikum", status: null, error: "" }], "", "", "instagram", "a key that must not be used");
+  assert.match(salam.text, /^Waalaikumsalam/);
+  assert.equal(calls.length, 0);
+});
+
+test("a message that arrives while the answer is written gets one answer for both", async () => {
+  const [first] = await receive("61", { text: "saya punya laundry" });
+  let second: Awaited<ReturnType<typeof receive>> = [];
+  const during = globalThis.fetch;
+  globalThis.fetch = (async (...args: Parameters<typeof fetch>) => {
+    if (!String(args[0]).includes("groq")) return during(...args);
+    second = await receive("61", { text: "berapa harga website?" });
+    return json({ choices: [{ message: { content: "Laundry, menarik." } }] });
+  }) as typeof fetch;
+  process.env.GROQ_API_KEY = "k";
+  try {
+    assert.equal(await answer(first!, { settleMs: 0 }), "skipped");
+  } finally {
+    globalThis.fetch = during;
+    delete process.env.GROQ_API_KEY;
+  }
+  assert.equal(sent().length, 0);
+  assert.equal(await answer(second[0]!, { settleMs: 0 }), "sent");
+  assert.match(sent()[0]!.message.text, /699\.999/);
 });
