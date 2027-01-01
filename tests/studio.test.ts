@@ -55,6 +55,8 @@ test("visitors who did nothing can be left out, and nobody else is", async () =>
 
 test("a client moves through the board, and every change is in the history", async () => {
   const id = await recordBrief(person("reader"), "9f3a7c21b0", wish, true, "/");
+  const steps = await funnel(rangeFor("7d"));
+  assert.ok(steps.contact >= steps.built && steps.built >= steps.sent && steps.sent === 1, "a sent brief counts as written too");
   const answered = await updateBrief(id, { status: "contacted", ownerId: admin, value: 3_500_000, followAt: "2027-01-05" }, admin);
   assert.equal(answered!.followAt, "2027-01-05");
   assert.ok(answered!.answeredAt);

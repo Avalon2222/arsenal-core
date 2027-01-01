@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { adminTitle } from "@/components/admin/title";
 import { PageHead } from "@/components/admin/PageHead";
 import { Projects } from "@/components/admin/Projects";
 import { adminText } from "@/components/admin/text";
@@ -8,7 +8,7 @@ import { currentUser, isAdmin } from "@/lib/auth/current";
 import { founders } from "@/lib/auth/founders";
 import { getLang } from "@/lib/lang";
 
-export const metadata: Metadata = { title: "Projects" };
+export const generateMetadata = adminTitle("projects");
 
 export default async function ProjectsPage() {
   if (!(await isAdmin())) return null;

@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
+import { adminTitle } from "@/components/admin/title";
 import { Inbox } from "@/components/admin/Inbox";
 import { isAdmin } from "@/lib/auth/current";
 
-export const metadata: Metadata = { title: "WhatsApp" };
+export const generateMetadata = adminTitle("whatsapp");
 
 export default async function WhatsappPage({ searchParams }: PageProps<"/[lang]/admin/whatsapp">) {
   if (!(await isAdmin())) return null;

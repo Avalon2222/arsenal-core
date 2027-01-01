@@ -111,7 +111,9 @@ export function Shell({ lang, user, children, badges = {} }: { lang: Lang; user:
     </div>
   );
   const elsewhere = items.filter((item) => !TABS.includes(item.key));
-  const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent);
+  // Only the browser knows the keyboard, so the shortcut appears once the page is there.
+  const [shortcut, setShortcut] = useState("");
+  useEffect(() => setShortcut(/Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘K" : "Ctrl K"), []);
   return (
     <div className="dash">
       <aside className="dash-side">
@@ -122,7 +124,7 @@ export function Shell({ lang, user, children, badges = {} }: { lang: Lang; user:
         <button type="button" className="dash-search" onClick={() => setPalette(true)} aria-label={t.palette.button}>
           <Icon name="search" />
           <span>{t.palette.button}</span>
-          <kbd suppressHydrationWarning>{isMac ? "⌘K" : "Ctrl K"}</kbd>
+          {shortcut ? <kbd>{shortcut}</kbd> : null}
         </button>
         <nav className="dash-nav" aria-label={t.brand}>
           {groups}
