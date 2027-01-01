@@ -1,10 +1,8 @@
 import { Link } from "./Link";
 import { LEGAL_PAGES, legalDoc } from "@/content/legal";
-import { bekasiPages, bekasiPath, bekasiText } from "@/content/bekasi";
-import { localPages, localPath, localText } from "@/content/local";
+import { AREAS_ROOT } from "@/content/areas";
 import { ARTICLES_ROOT } from "@/content/articles";
 import { brandPath, brands } from "@/content/brands";
-import { nichePath, nicheText } from "@/content/niche";
 import { servicesFor } from "@/content/services";
 import { contactChannels, foundedDate, site, siteFor } from "@/content/site";
 import { localize } from "@/lib/i18n";
@@ -25,12 +23,9 @@ const text = {
     flow: "How it works",
     about: "About",
     profile: "Studio profile",
-    contact: "Contact",
     legal: "Legal",
-    local: "Cirebon and nearby",
+    areas: "Service area",
     articles: "Articles",
-    bekasi: "Web developer in Bekasi",
-    localAll: "Web developer in Cirebon",
     group: "The ADFA group",
     touch: "Get in touch",
     brief: "Send a project brief",
@@ -49,12 +44,9 @@ const text = {
     flow: "Cara kerja",
     about: "Tentang",
     profile: "Profil studio",
-    contact: "Kontak",
     legal: "Legal",
-    local: "Cirebon dan sekitarnya",
+    areas: "Area layanan",
     articles: "Artikel",
-    bekasi: "Website developer Bekasi",
-    localAll: "Web developer Cirebon",
     group: "Grup ADFA",
     touch: "Hubungi kami",
     brief: "Kirim brief proyek",
@@ -111,7 +103,10 @@ export async function Footer() {
                 <Link href={to("/profile")}>{t.profile}</Link>
               </li>
               <li>
-                <Link href={to("/#contact")}>{t.contact}</Link>
+                <Link href={to(ARTICLES_ROOT)}>{t.articles}</Link>
+              </li>
+              <li>
+                <Link href={to(AREAS_ROOT)}>{t.areas}</Link>
               </li>
               <li>
                 <AccountLink />
@@ -139,30 +134,13 @@ export async function Footer() {
           </div>
         </div>
         <div className="foot-base">
-          <nav aria-label="Bekasi">
+          <nav aria-label={t.legal}>
             <ul className="foot-legal">
-              {bekasiPages.map((page) => (
-                <li key={page.slug}>
-                  <Link href={to(bekasiPath(page.slug))}>{page.slug ? `${bekasiText(lang, page.slug).crumb}${page.service && page.areas.includes("Kota Bekasi") ? " Bekasi" : ""}` : t.bekasi}</Link>
+              {LEGAL_PAGES.map((page) => (
+                <li key={page.key}>
+                  <Link href={to(page.path)}>{legalDoc(page.key, lang).title}</Link>
                 </li>
               ))}
-            </ul>
-          </nav>
-          <nav aria-label={t.local}>
-            <ul className="foot-legal">
-              {localPages.map((page) => (
-                <li key={page.slug}>
-                  <Link href={to(localPath(page.slug))}>{page.slug ? `${localText(lang, page.slug).crumb}${page.service ? " Cirebon" : ""}` : t.localAll}</Link>
-                </li>
-              ))}
-              {["", "biaya"].map((slug) => (
-                <li key={slug}>
-                  <Link href={to(nichePath(slug))}>{nicheText(lang, slug).crumb}</Link>
-                </li>
-              ))}
-              <li>
-                <Link href={to(ARTICLES_ROOT)}>{t.articles}</Link>
-              </li>
             </ul>
           </nav>
           <nav aria-label={t.group}>
@@ -170,15 +148,6 @@ export async function Footer() {
               {brands.map((brand) => (
                 <li key={brand.slug}>
                   <Link href={to(brandPath(brand.slug))}>{brand.name}</Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <nav aria-label={t.legal}>
-            <ul className="foot-legal">
-              {LEGAL_PAGES.map((page) => (
-                <li key={page.key}>
-                  <Link href={to(page.path)}>{legalDoc(page.key, lang).title}</Link>
                 </li>
               ))}
             </ul>
