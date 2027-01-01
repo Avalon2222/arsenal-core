@@ -36,3 +36,31 @@ export function toWhatsApp(markdown: string, lang: Lang): string {
     .trim()
     .slice(0, 4000);
 }
+
+/** The same answer for Instagram, which shows no formatting. A struck-through old price would read as the price, so it goes. */
+export function toInstagram(markdown: string, lang: Lang): string {
+  return toWhatsApp(markdown, lang)
+    .replace(/(?<![\p{L}\p{N}])~[^~\n]+~(?![\p{L}\p{N}])[ \t]*/gu, "")
+    .replace(/(?<![\p{L}\p{N}])\*([^*\n]+)\*(?![\p{L}\p{N}])/gu, "$1")
+    .trim();
+}
+
+/** Cuts a text into parts of at most `max` UTF-8 bytes, between paragraphs, lines or words where possible. */
+export function splitBytes(body: string, max: number): string[] {
+  const size = (value: string) => Buffer.byteLength(value, "utf8");
+  const parts: string[] = [];
+  let rest = body.trim();
+  while (size(rest) > max) {
+    let head = "";
+    for (const char of rest) {
+      if (size(head) + size(char) > max) break;
+      head += char;
+    }
+    // The next character may be the very space or line break to cut at.
+    const reach = rest.slice(0, head.length + 1);
+    const cut = ["\n\n", "\n", " "].map((mark) => reach.lastIndexOf(mark)).find((at) => at > head.length / 3) ?? head.length;
+    parts.push(rest.slice(0, cut).trim());
+    rest = rest.slice(cut).trim();
+  }
+  return rest ? [...parts, rest] : parts;
+}

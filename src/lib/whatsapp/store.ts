@@ -1,8 +1,8 @@
 import { sql } from "../db/index.ts";
 import type { Row } from "../db/index.ts";
-import type { WaEvent, WaStatus } from "./events.ts";
+import type { Channel, WaEvent, WaStatus } from "./events.ts";
 
-/** The chats on the WhatsApp number: who writes, who answered, and whether the assistant may answer. */
+/** The chats on the WhatsApp number and in the Instagram inbox: who writes, who answered, and whether the assistant may answer. */
 
 export type WaAuthor = "customer" | "bot" | "founder" | "auto";
 
@@ -20,9 +20,13 @@ export type WaMessage = {
 
 export type WaChat = {
   id: number;
+  channel: Channel;
   phone: string;
+  /** The person's WhatsApp id, or their Instagram-scoped id. */
   waId: string;
   name: string;
+  /** The Instagram username, once known. */
+  handle: string;
   lastAt: string;
   lastInAt: string | null;
   lastBody: string;
@@ -39,7 +43,7 @@ export type WaChat = {
 
 /** After a founder answers in person the assistant leaves that chat alone for this many days. */
 export const PAUSE_DAYS = 7;
-/** WhatsApp lets a business write freely for 24 hours after the customer's last message. */
+/** WhatsApp and Instagram let a business write freely for 24 hours after the customer's last message. */
 export const REPLY_WINDOW_MS = 24 * 3600_000;
 /** The app sends its own greeting within seconds of a first message. That is not a founder taking over. */
 const GREETING_SECONDS = 8;
@@ -51,11 +55,11 @@ const str = (value: unknown): string => (value === null || value === undefined ?
 /* ---------- writing ---------- */
 
 /** The contact behind a phone number or WhatsApp id. Fills in whichever of the two was missing. */
-export async function contactFor(event: Pick<WaEvent, "phone" | "waId" | "name">): Promise<number> {
+export async function contactFor(event: Pick<WaEvent, "channel" | "phone" | "waId" | "name">): Promise<number> {
   const find = () => sql(`select id, phone, wa_id, name from wa_contacts where ($1 <> '' and phone = $1) or ($2 <> '' and wa_id = $2) order by (phone = $1) desc nulls last limit 1`, [event.phone, event.waId]);
   let [row] = await find();
   if (!row) {
-    await sql(`insert into wa_contacts (phone, wa_id, name) values (nullif($1, ''), nullif($2, ''), $3) on conflict do nothing`, [event.phone, event.waId, event.name]);
+    await sql(`insert into wa_contacts (phone, wa_id, name, channel) values (nullif($1, ''), nullif($2, ''), $3, $4) on conflict do nothing`, [event.phone, event.waId, event.name, event.channel]);
     [row] = await find();
   }
   const id = Number(row!.id);
@@ -160,14 +164,52 @@ export async function deleteChat(contactId: number): Promise<void> {
   await sql(`delete from wa_contacts where id = $1`, [contactId]);
 }
 
-/* ---------- the switch for every chat ---------- */
-
-export async function botEnabled(): Promise<boolean> {
-  return (await sql(`select value from meta where key = 'wa_bot'`))[0]?.value !== "off";
+/** Removes one message that its writer took back. */
+export async function deleteMessage(wamid: string): Promise<void> {
+  await sql(`delete from wa_messages where wamid = $1`, [wamid]);
 }
 
-export async function setBotEnabled(on: boolean): Promise<void> {
-  await sql(`insert into meta (key, value) values ('wa_bot', $1) on conflict (key) do update set value = excluded.value`, [on ? "on" : "off"]);
+/* ---------- Instagram: who someone is, and what was said before ---------- */
+
+export type PastMessage = { id: string; at: Date; mine: boolean; body: string };
+
+/** Instagram people without a username yet. Webhook calls carry only an id, so the rest is looked up. */
+export async function strangers(limit = 5): Promise<WaChat[]> {
+  return (await sql(`${CHAT} where c.channel = 'instagram' and c.handle = '' and c.last_at > now() - interval '1 day' order by c.last_at desc limit $1`, [limit])).map(toChat);
+}
+
+export async function setIdentity(contactId: number, { name, handle }: { name: string; handle: string }): Promise<void> {
+  await sql(`update wa_contacts set name = coalesce(nullif($2, ''), name), handle = coalesce(nullif($3, ''), handle) where id = $1`, [contactId, name.slice(0, 120), handle.slice(0, 60)]);
+}
+
+/**
+ * Stores what was said before the webhook existed, so the assistant knows the conversation and stays
+ * out of one a founder is in. Only messages older than everything stored here are taken.
+ */
+export async function saveHistory(contactId: number, messages: PastMessage[]): Promise<void> {
+  const oldest = iso((await sql(`select min(at) as at from wa_messages where contact_id = $1`, [contactId]))[0]?.at);
+  // The history gives whole seconds and the webhook milliseconds, hence the margin of one second.
+  const before = oldest ? Date.parse(oldest) - 1000 : Infinity;
+  for (const message of messages) {
+    if (message.at.getTime() >= before) continue;
+    await sql(
+      `insert into wa_messages (contact_id, wamid, at, author, origin, kind, body, status) values ($1, $2, $3, $4, 'app', $5, $6, $7) on conflict (wamid) do nothing`,
+      [contactId, message.id, message.at.toISOString(), message.mine ? "founder" : "customer", message.body ? "text" : "other", message.body.slice(0, 4000), message.mine ? "sent" : null],
+    );
+  }
+  await markGreetings(contactId);
+}
+
+/* ---------- the switch for every chat ---------- */
+
+const SWITCH: Record<Channel, string> = { whatsapp: "wa_bot", instagram: "ig_bot" };
+
+export async function botEnabled(channel: Channel = "whatsapp"): Promise<boolean> {
+  return (await sql(`select value from meta where key = $1`, [SWITCH[channel]]))[0]?.value !== "off";
+}
+
+export async function setBotEnabled(on: boolean, channel: Channel = "whatsapp"): Promise<void> {
+  await sql(`insert into meta (key, value) values ($1, $2) on conflict (key) do update set value = excluded.value`, [SWITCH[channel], on ? "on" : "off"]);
 }
 
 /* ---------- reading ---------- */
@@ -184,9 +226,11 @@ function toChat(row: Row): WaChat {
   const until = founderAt && (!resumedAt || founderAt > resumedAt) ? new Date(Date.parse(founderAt) + PAUSE_DAYS * 24 * 3600_000).toISOString() : null;
   return {
     id: Number(row.id),
+    channel: row.channel === "instagram" ? "instagram" : "whatsapp",
     phone: str(row.phone),
     waId: str(row.wa_id),
     name: str(row.name),
+    handle: str(row.handle),
     lastAt: iso(row.last_at)!,
     lastInAt: iso(row.last_in_at),
     lastBody: str(row.last_body),
@@ -200,8 +244,9 @@ function toChat(row: Row): WaChat {
   };
 }
 
-export async function listChats(limit = 200): Promise<WaChat[]> {
-  return (await sql(`${CHAT} order by c.last_at desc limit $1`, [limit])).map(toChat);
+/** The latest chats, of one channel or of both. */
+export async function listChats(limit = 200, channel: Channel | null = null): Promise<WaChat[]> {
+  return (await sql(`${CHAT} where $2::text is null or c.channel = $2 order by c.last_at desc limit $1`, [limit, channel])).map(toChat);
 }
 
 export async function chatById(id: number): Promise<WaChat | null> {
@@ -243,17 +288,19 @@ export function windowOpen(chat: WaChat, now = Date.now()): boolean {
   return Boolean(chat.lastInAt) && now - Date.parse(chat.lastInAt!) < REPLY_WINDOW_MS;
 }
 
-export async function waitingCount(): Promise<number> {
-  const [chats, enabled] = await Promise.all([listChats(), botEnabled()]);
+export async function waitingCount(channel: Channel = "whatsapp"): Promise<number> {
+  const [chats, enabled] = await Promise.all([listChats(200, channel), botEnabled(channel)]);
   return chats.filter((chat) => isWaiting(chat, enabled)).length;
 }
 
 /** This calendar month, Jakarta time: what WhatsApp and the provider count towards their free allowance. */
-export async function monthUsage(): Promise<{ replies: number; messages: number; chats: number }> {
+export async function monthUsage(channel: Channel = "whatsapp"): Promise<{ replies: number; messages: number; chats: number }> {
   const [row] = await sql(
     `select count(*) filter (where origin = 'api' and author <> 'customer' and status is distinct from 'failed') as replies,
             count(*) as messages, count(distinct contact_id) as chats
-     from wa_messages where at >= date_trunc('month', now() at time zone 'Asia/Jakarta') at time zone 'Asia/Jakarta'`,
+     from wa_messages join wa_contacts c on c.id = contact_id and c.channel = $1
+     where at >= date_trunc('month', now() at time zone 'Asia/Jakarta') at time zone 'Asia/Jakarta'`,
+    [channel],
   );
   return { replies: Number(row!.replies), messages: Number(row!.messages), chats: Number(row!.chats) };
 }

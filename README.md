@@ -133,7 +133,7 @@ Anyone can create an account at `/register`. A plain account only shows, at `/ac
 
 Admins see the dashboard at `/admin`. Registration never grants that role. The first admins come from the `ADMIN_BOOTSTRAP` environment variable, a JSON array of `{ "email", "name", "hash" }` entries applied when the tables are created (make a hash with `hashPassword` in `src/lib/auth/password.ts`; an address that already has an account is left alone). After that, admins promote, demote, reset or remove other accounts from `/admin/users`. The last admin cannot be demoted, and an admin cannot demote themselves.
 
-The dashboard has six pages, in English and Bahasa Indonesia:
+The dashboard has eight pages, in English and Bahasa Indonesia:
 
 | Page | What it shows |
 | --- | --- |
@@ -141,6 +141,7 @@ The dashboard has six pages, in English and Bahasa Indonesia:
 | Visitors | The same traffic in more depth: entry pages, referrers, campaigns, cities, browsers, systems, languages, events |
 | Briefs | Every brief, with status (new, contacted, quoted, won, lost), private notes and one-click reply by email or WhatsApp |
 | Chat | Conversations with the assistant, turn by turn, and the questions it heard most |
+| WhatsApp, Instagram | Every chat on the business number and every direct message on Instagram: who answered, which ones wait for a founder, a reply box, and a switch for the assistant, per chat or for all |
 | Users | Account management |
 | Settings | Name and password of the signed-in admin |
 
@@ -162,6 +163,7 @@ All optional. See `.env.example`.
 | `CHAT_MODEL` | Puts one model at the front of the fallback chain |
 | `DATABASE_URL` | Postgres connection string (Neon). Without it, development uses PGlite and production shows the dashboard as unavailable |
 | `ADMIN_BOOTSTRAP` | The first admin accounts, created with the tables (see above) |
+| `INSTAGRAM_TOKEN`, `INSTAGRAM_APP_SECRET` | Connect the Instagram account to the assistant and to `/admin/instagram`. The token renews itself (a daily call in `vercel.json`) |
 
 ## To do
 

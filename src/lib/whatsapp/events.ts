@@ -1,11 +1,15 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-/** What the WhatsApp provider tells us, reduced to the few fields the dashboard and the assistant need. */
+/** What the WhatsApp provider (and, in ../instagram/events.ts, Instagram) tells us, reduced to the few fields the dashboard and the assistant need. */
+
+/** Where a conversation takes place. */
+export type Channel = "whatsapp" | "instagram";
 
 export type WaStatus = "sent" | "delivered" | "read" | "failed";
 
 export type WaEvent = {
-  type: "message" | "status";
+  type: "message" | "status" | "deleted";
+  channel: Channel;
   numberId: string;
   wamid: string;
   at: Date;
@@ -81,6 +85,7 @@ function readOne(name: string, item: Json, now: number): WaEvent | null {
   const reason = object(Array.isArray(failure.errors) ? failure.errors[0] : undefined);
   return {
     type: step === "received" || step === "sent" ? "message" : "status",
+    channel: "whatsapp",
     numberId: text(item.phone_number_id) || text(conversation.phone_number_id),
     wamid,
     at: timeOf(message.timestamp, now),

@@ -1,0 +1,78 @@
+import { saveHistory, setIdentity, strangers } from "../whatsapp/store.ts";
+import type { PastMessage, WaChat } from "../whatsapp/store.ts";
+import { instagramToken } from "./token.ts";
+
+/** Meta's own API for the studio's Instagram account ("Instagram API with Instagram login"). */
+
+const DEFAULT_URL = "https://graph.instagram.com/v27.0";
+/** Instagram refuses longer messages. */
+export const INSTAGRAM_MAX_BYTES = 1000;
+
+/** What we answer Meta's check when the webhook is registered. It proves nothing and guards nothing: the signature on every call does. */
+export const VERIFY_TOKEN = "adfastones-instagram";
+
+export function instagramConfig() {
+  return {
+    url: (process.env.INSTAGRAM_API_URL || DEFAULT_URL).replace(/\/+$/, ""),
+    secret: process.env.INSTAGRAM_APP_SECRET?.trim() || "",
+  };
+}
+
+/** True once the account is connected: a token to answer with and the app secret to trust incoming calls. */
+export function instagramReady(): boolean {
+  return Boolean(process.env.INSTAGRAM_TOKEN?.trim() && instagramConfig().secret);
+}
+
+type Json = Record<string, unknown>;
+
+async function call(path: string, body?: Json): Promise<Json> {
+  const response = await fetch(`${instagramConfig().url}/${path}`, {
+    method: body ? "POST" : "GET",
+    headers: { Authorization: `Bearer ${await instagramToken()}`, ...(body ? { "Content-Type": "application/json" } : {}) },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+    signal: AbortSignal.timeout(12_000),
+  });
+  const data = (await response.json().catch(() => ({}))) as Json & { error?: { code?: number; message?: string } };
+  if (!response.ok || data.error) throw new Error([data.error?.code, data.error?.message].filter(Boolean).join(" ") || `HTTP ${response.status}`);
+  return data;
+}
+
+/** Sends one text message. Never throws: a failure comes back as a short reason for the dashboard. */
+export async function sendInstagram(to: string, text: string): Promise<{ wamid: string; error?: undefined } | { wamid?: undefined; error: string }> {
+  if (!instagramReady()) return { error: "not connected" };
+  try {
+    const { message_id: id } = await call("me/messages", { recipient: { id: to }, message: { text } });
+    return typeof id === "string" && id ? { wamid: id } : { error: "no message id" };
+  } catch (error) {
+    return { error: (error instanceof Error ? error.message : "failed").slice(0, 200) };
+  }
+}
+
+type Past = { id?: string; created_time?: string; message?: string; from?: { id?: string; username?: string }; to?: { data?: { id?: string; username?: string }[] } };
+
+/** The latest messages with one person, and their username. Instagram returns details of the last 20 only. */
+async function conversationWith(id: string): Promise<{ handle: string; messages: PastMessage[] }> {
+  const fields = "messages.limit(20){id,created_time,from,to,message}";
+  const data = await call(`me/conversations?${new URLSearchParams({ platform: "instagram", user_id: id, fields })}`);
+  const conversation = (data.data as { messages?: { data?: Past[] } }[] | undefined)?.[0];
+  const past = conversation?.messages?.data ?? [];
+  const handle = past.flatMap((message) => [message.from, ...(message.to?.data ?? [])]).find((person) => person?.id === id)?.username ?? "";
+  const messages = past
+    .filter((message) => message.id && Number.isFinite(Date.parse(message.created_time ?? "")))
+    .map((message) => ({ id: message.id!, at: new Date(message.created_time!), mine: message.from?.id !== id, body: message.message?.trim() ?? "" }));
+  return { handle, messages };
+}
+
+/** Finds out who someone is and what was said before. Either half may fail without stopping the other. */
+async function introduce(chat: WaChat): Promise<void> {
+  const [past, person] = await Promise.allSettled([conversationWith(chat.waId), call(`${encodeURIComponent(chat.waId)}?fields=name,username`)]);
+  for (const result of [past, person]) if (result.status === "rejected") console.warn("[instagram] lookup failed", result.reason instanceof Error ? result.reason.message : result.reason);
+  const { name = "", username = "" } = (person.status === "fulfilled" ? person.value : {}) as { name?: string; username?: string };
+  if (past.status === "fulfilled") await saveHistory(chat.id, past.value.messages);
+  await setIdentity(chat.id, { name, handle: username || (past.status === "fulfilled" ? past.value.handle : "") });
+}
+
+/** Runs before the assistant answers, so that it knows the earlier conversation. */
+export async function introduceStrangers(): Promise<void> {
+  await Promise.all((await strangers()).map(introduce));
+}

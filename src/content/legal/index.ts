@@ -17,7 +17,7 @@ export const LEGAL_PAGES: { key: LegalKey; path: string; firstPublished: string 
  * account and brief as the version that was accepted, so raise it whenever the meaning of a
  * text changes. Members are then asked to accept again on their account page.
  */
-export const LEGAL_VERSION = "2026-12-31";
+export const LEGAL_VERSION = "2027-01-01";
 
 export function legalDoc(key: LegalKey, lang: LegalLang): LegalDoc {
   if (key === "terms") return termsFor(lang);

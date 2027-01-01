@@ -21,6 +21,7 @@ const NAV: { key: keyof (typeof adminText)["en"]["nav"]; href: string; icon: str
   { key: "briefs", href: "/admin/briefs", icon: "inbox" },
   { key: "chat", href: "/admin/chat", icon: "chat" },
   { key: "whatsapp", href: "/admin/whatsapp", icon: "whatsapp" },
+  { key: "instagram", href: "/admin/instagram", icon: "instagram" },
   { key: "users", href: "/admin/users", icon: "users" },
   { key: "settings", href: "/admin/settings", icon: "settings" },
 ];

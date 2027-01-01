@@ -5,7 +5,8 @@ import { whatsappDeleteAction, whatsappReplyAction } from "@/lib/auth/admin-acti
 import type { FormState } from "@/lib/auth/actions";
 import type { Lang } from "@/lib/i18n";
 import { Icon } from "../Icon";
-import { adminText } from "./text";
+import type { Channel } from "@/lib/whatsapp/events";
+import { inboxText } from "./text";
 
 /** Keeps the newest message in view, unless someone scrolled up to read. */
 export function ThreadScroll({ last, children }: { last: number; children: React.ReactNode }) {
@@ -43,8 +44,8 @@ export function WhatsappText({ text }: { text: string }) {
 }
 
 /** The reply box. What someone is typing survives the dashboard's own refresh and a failed attempt. */
-export function WhatsappReply({ id, lang }: { id: number; lang: Lang }) {
-  const t = adminText[lang].whatsapp;
+export function WhatsappReply({ id, lang, channel }: { id: number; lang: Lang; channel: Channel }) {
+  const t = inboxText(lang, channel);
   const [state, send, sending] = useActionState(whatsappReplyAction, {} as FormState);
   const [text, setText] = useState("");
   useEffect(() => {
@@ -78,8 +79,8 @@ export function WhatsappReply({ id, lang }: { id: number; lang: Lang }) {
   );
 }
 
-export function WhatsappDelete({ id, lang }: { id: number; lang: Lang }) {
-  const t = adminText[lang].whatsapp;
+export function WhatsappDelete({ id, lang, channel }: { id: number; lang: Lang; channel: Channel }) {
+  const t = inboxText(lang, channel);
   return (
     <form
       action={whatsappDeleteAction}
