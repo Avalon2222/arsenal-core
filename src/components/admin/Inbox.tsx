@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { AutoRefresh } from "@/components/admin/AutoRefresh";
-import { PageHead } from "@/components/admin/PageHead";
+import { PageHead, Tile } from "@/components/admin/PageHead";
 import { inboxText } from "@/components/admin/text";
 import type { InboxText } from "@/components/admin/text";
 import { ThreadScroll, WhatsappDelete, WhatsappReply, WhatsappText } from "@/components/admin/WhatsappThread";
@@ -69,7 +69,7 @@ export async function Inbox({ channel, picked }: { channel: Channel; picked: num
         </p>
       ) : null}
 
-      <div className={`tiles wa-tiles${open ? " is-open" : ""}`}>
+      <div className={`tiles tiles-4 wa-tiles${open ? " is-open" : ""}`}>
         <Tile label={t.tiles.waiting} value={n(waiting)} lead={waiting > 0} />
         <Tile label={t.tiles.chats} value={n(usage.chats)} />
         <Tile label={t.tiles.replies} value={n(usage.replies)} note={instagram ? undefined : t.ofFree(n(FREE_REPLIES))} />
@@ -108,6 +108,10 @@ export async function Inbox({ channel, picked }: { channel: Channel; picked: num
                   </p>
                 </div>
                 <div className="wa-actions">
+                  <Link className="btn btn-sm" href={`${localize(lang, "/admin/briefs")}?${new URLSearchParams({ add: "1", name: chatName(open), reach: addressOf(open), source: instagram ? "Instagram" : "WhatsApp" })}`}>
+                    <Icon name="plus" />
+                    {t.toClient}
+                  </Link>
                   {isWaiting(open, enabled) ? (
                     <form action={whatsappDoneAction}>
                       <input type="hidden" name="id" value={open.id} />
@@ -207,15 +211,5 @@ function BotSwitch({ channel, id, on, label, children }: { channel: Channel; id?
         <span>{children}</span>
       </button>
     </form>
-  );
-}
-
-function Tile({ label, value, note, lead = false }: { label: string; value: string; note?: string; lead?: boolean }) {
-  return (
-    <div className={`tile${lead ? " tile-lead" : ""}`}>
-      <p className="tile-label">{label}</p>
-      <p className="tile-value">{value}</p>
-      {note ? <p className="tile-delta">{note}</p> : null}
-    </div>
   );
 }

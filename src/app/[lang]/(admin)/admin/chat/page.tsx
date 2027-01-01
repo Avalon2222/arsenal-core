@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
-import { PageHead } from "@/components/admin/PageHead";
+import Link from "next/link";
+import { Card } from "@/components/admin/Card";
+import { BarList } from "@/components/admin/charts/BarList";
+import { ChatList } from "@/components/admin/ChatList";
+import { PageHead, Tile } from "@/components/admin/PageHead";
 import { RangePicker } from "@/components/admin/RangePicker";
-import { rangeFromSearch } from "@/components/admin/range";
+import { rangeFromSearch, rangeQuery } from "@/components/admin/range";
 import { adminText } from "@/components/admin/text";
+import { Icon } from "@/components/Icon";
+import { chatStats, topTopics } from "@/lib/analytics/people";
 import { conversationTurns, listConversations } from "@/lib/analytics/queries";
 import { isAdmin } from "@/lib/auth/current";
-import { formatDateTime, formatDuration, timeAgo } from "@/lib/format";
+import { formatDateTime, formatNumber } from "@/lib/format";
 import { localize } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
 
@@ -14,45 +20,69 @@ export const metadata: Metadata = { title: "Chat" };
 export default async function ChatPage({ searchParams }: PageProps<"/[lang]/admin/chat">) {
   if (!(await isAdmin())) return null;
   const lang = await getLang();
-  const t = adminText[lang].chat;
-  const range = rangeFromSearch(await searchParams);
-  const conversations = await listConversations(range);
-  const turns = await Promise.all(conversations.map((conversation) => conversationTurns(conversation.id)));
+  const text = adminText[lang];
+  const t = text.chat;
+  const params = await searchParams;
+  const range = rangeFromSearch(params);
+  const picked = typeof params.c === "string" ? params.c.slice(0, 80) : "";
+  const [conversations, stats, topics, turns] = await Promise.all([listConversations(range, 200), chatStats(range), topTopics(range), picked ? conversationTurns(picked) : []]);
+  // A conversation found through the search may lie outside the chosen period, and opens all the same.
+  const open = turns.length ? { id: picked, first: turns[0]!.question, at: turns[0]!.at, who: conversations.find((item) => item.id === picked)?.who ?? "" } : null;
+  const path = localize(lang, "/admin/chat");
+  const back = `${path}${rangeQuery(range)}`;
+  const seconds = new Intl.NumberFormat(lang === "id" ? "id-ID" : "en-GB", { maximumFractionDigits: 1 }).format(stats.ms / 1000);
   return (
     <>
       <PageHead title={t.title} lead={t.lead}>
-        <RangePicker current={range.key} lang={lang} path={localize(lang, "/admin/chat")} />
+        <RangePicker range={range} lang={lang} path={path} people={false} />
       </PageHead>
-      {conversations.length ? (
-        <div className="convos">
-          {conversations.map((conversation, index) => (
-            <details key={conversation.id} className="convo" open={index === 0}>
-              <summary>
-                <b>{conversation.first}</b>
-                <small>
-                  {conversation.who ? <span className="convo-who">{conversation.who}</span> : null}
-                  {t.messages(conversation.messages)} · {conversation.mode === "ai" ? t.mode.ai : t.mode.quick} · {conversation.lang === "id" ? "ID" : "EN"}
-                </small>
-                <small title={formatDateTime(conversation.startedAt, lang, "long")}>{timeAgo(conversation.startedAt, lang)}</small>
-              </summary>
-              <div className="turns">
-                {turns[index]!.map((turn) => (
+      <div className={`tiles tiles-4 wa-tiles${open ? " is-open" : ""}`}>
+        <Tile label={t.tiles.conversations} value={formatNumber(stats.conversations, lang)} />
+        <Tile label={t.tiles.questions} value={formatNumber(stats.questions, lang)} />
+        <Tile label={t.tiles.ai} value={stats.questions ? `${stats.aiShare}%` : "–"} />
+        <Tile label={t.tiles.ms} value={stats.ms ? `${seconds} ${lang === "id" ? "dtk" : "s"}` : "–"} />
+      </div>
+      {conversations.length || open ? (
+        <div className={`wa${open ? " is-open" : ""}`}>
+          <ChatList conversations={conversations} open={open?.id ?? ""} href={back} lang={lang} />
+          {open ? (
+            <section className="wa-chat" aria-label={open.first}>
+              <header className="wa-head">
+                <Link className="wa-back" href={back} scroll={false}>
+                  <Icon name="chevron" />
+                  {t.back}
+                </Link>
+                <div>
+                  <h2>{open.who || t.question}</h2>
+                  <p>{formatDateTime(open.at, lang, "long")}</p>
+                </div>
+              </header>
+              <div className="wa-messages" tabIndex={0}>
+                {turns.map((turn) => (
                   <div key={turn.id} style={{ display: "contents" }}>
-                    <p className="turn turn-q">
-                      <small>{t.question}</small>
-                      {turn.question}
-                    </p>
-                    <p className="turn turn-a">
+                    <div className="wa-msg wa-customer">
+                      <p>{turn.question}</p>
+                    </div>
+                    <div className="wa-msg wa-bot">
                       <small>
-                        {t.answer} · {turn.mode === "ai" ? t.mode.ai : t.mode.quick} · {formatDuration(turn.ms / 1000, lang)}
+                        {t.answer} · {turn.mode === "ai" ? t.mode.ai : t.mode.quick}
                       </small>
-                      {turn.reply}
-                    </p>
+                      <p>{turn.reply}</p>
+                    </div>
                   </div>
                 ))}
               </div>
-            </details>
-          ))}
+            </section>
+          ) : (
+            <div className="wa-chat wa-pick">
+              <div className="topics">
+                <Card title={text.cards.topics} sub={text.cards.topicsSub}>
+                  <BarList entries={topics} lang={lang} unit="" empty={text.noData} label={(entry) => text.topics[entry.label as keyof typeof text.topics]} />
+                </Card>
+                <p>{t.pick}</p>
+              </div>
+            </div>
+          )}
         </div>
       ) : (
         <p className="card-empty">{t.none}</p>

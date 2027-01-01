@@ -23,7 +23,7 @@ const text = {
     items: {
       admin: [
         { href: "/admin", icon: "chart", label: "Dashboard", sub: "Visitors, briefs and chats at a glance" },
-        { href: "/admin/briefs", icon: "inbox", label: "Briefs", sub: "Leads waiting for a reply", badge: true },
+        { href: "/admin/briefs", icon: "inbox", label: "Clients", sub: "The board, and briefs to answer", badge: true },
         { href: "/admin/users", icon: "users", label: "Users", sub: "Everyone with an account" },
         { href: "/admin/settings", icon: "settings", label: "Profile and settings", sub: "Your photo, details and password" },
       ],
@@ -46,7 +46,7 @@ const text = {
     items: {
       admin: [
         { href: "/admin", icon: "chart", label: "Dashboard", sub: "Pengunjung, brief, dan chat sekilas" },
-        { href: "/admin/briefs", icon: "inbox", label: "Brief", sub: "Calon klien yang menunggu balasan", badge: true },
+        { href: "/admin/briefs", icon: "inbox", label: "Klien", sub: "Papan klien dan brief yang menunggu", badge: true },
         { href: "/admin/users", icon: "users", label: "Pengguna", sub: "Semua pemilik akun" },
         { href: "/admin/settings", icon: "settings", label: "Profil dan pengaturan", sub: "Foto, data diri, dan kata sandi Anda" },
       ],
