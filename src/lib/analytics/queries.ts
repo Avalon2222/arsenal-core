@@ -166,7 +166,10 @@ export async function funnel(range: Range): Promise<Funnel> {
     sql(`select count(*)::int as n from briefs ${where} and origin = 'web'`, params),
   ]);
   const of = (name: string) => n(steps.find((row) => row.name === name)?.n);
-  return { visits: n(visits[0]?.n), contact: of("contact_view"), built: of("brief_built"), sent: n(sent[0]?.n) };
+  // Someone who sent a brief also wrote one, even when that step was not recorded, so no step is smaller than the next.
+  const done = n(sent[0]?.n);
+  const built = Math.max(of("brief_built"), done);
+  return { visits: n(visits[0]?.n), contact: Math.max(of("contact_view"), built), built, sent: done };
 }
 
 export type Live = { visitors: number; pages: Entry[] };

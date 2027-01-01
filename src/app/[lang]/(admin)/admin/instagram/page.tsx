@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
+import { adminTitle } from "@/components/admin/title";
 import { Inbox } from "@/components/admin/Inbox";
 import { isAdmin } from "@/lib/auth/current";
 
-export const metadata: Metadata = { title: "Instagram" };
+export const generateMetadata = adminTitle("instagram");
 
 export default async function InstagramPage({ searchParams }: PageProps<"/[lang]/admin/instagram">) {
   if (!(await isAdmin())) return null;

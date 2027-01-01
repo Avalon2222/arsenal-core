@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { adminTitle } from "@/components/admin/title";
 import Link from "next/link";
 import { Card } from "@/components/admin/Card";
 import { BarList } from "@/components/admin/charts/BarList";
@@ -15,7 +15,7 @@ import { formatDateTime, formatNumber } from "@/lib/format";
 import { localize } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
 
-export const metadata: Metadata = { title: "Chat" };
+export const generateMetadata = adminTitle("chat");
 
 export default async function ChatPage({ searchParams }: PageProps<"/[lang]/admin/chat">) {
   if (!(await isAdmin())) return null;

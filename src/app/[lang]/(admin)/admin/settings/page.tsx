@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { adminTitle } from "@/components/admin/title";
 import { PasswordForm, ProfileForm } from "@/components/account/AuthForms";
 import { accountText } from "@/components/account/text";
 import { Card } from "@/components/admin/Card";
@@ -12,7 +12,7 @@ import { MIN_ADMIN_PASSWORD } from "@/lib/auth/password";
 import { listSessions } from "@/lib/auth/store";
 import { getLang } from "@/lib/lang";
 
-export const metadata: Metadata = { title: "Settings" };
+export const generateMetadata = adminTitle("settings");
 
 export default async function SettingsPage() {
   if (!(await isAdmin())) return null;
