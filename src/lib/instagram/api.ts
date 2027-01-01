@@ -1,10 +1,10 @@
 import { saveHistory, setIdentity, strangers } from "../whatsapp/store.ts";
 import type { PastMessage, WaChat } from "../whatsapp/store.ts";
-import { instagramToken } from "./token.ts";
+import { accountId } from "./account.ts";
 
-/** Meta's own API for the studio's Instagram account ("Instagram API with Instagram login"). */
+/** Meta's own API for the studio's Instagram account ("Instagram API with Unified Login", the only kind a new Meta app gets). */
 
-const DEFAULT_URL = "https://graph.instagram.com/v27.0";
+const DEFAULT_URL = "https://graph.facebook.com/v27.0";
 /** Instagram refuses longer messages. */
 export const INSTAGRAM_MAX_BYTES = 1000;
 
@@ -28,7 +28,7 @@ type Json = Record<string, unknown>;
 async function call(path: string, body?: Json): Promise<Json> {
   const response = await fetch(`${instagramConfig().url}/${path}`, {
     method: body ? "POST" : "GET",
-    headers: { Authorization: `Bearer ${await instagramToken()}`, ...(body ? { "Content-Type": "application/json" } : {}) },
+    headers: { Authorization: `Bearer ${process.env.INSTAGRAM_TOKEN?.trim()}`, ...(body ? { "Content-Type": "application/json" } : {}) },
     ...(body ? { body: JSON.stringify(body) } : {}),
     signal: AbortSignal.timeout(12_000),
   });
@@ -37,11 +37,21 @@ async function call(path: string, body?: Json): Promise<Json> {
   return data;
 }
 
+/** Connects the account if that has not happened yet. An empty string means it works, anything else is Meta's reason why not. */
+export async function instagramProblem(): Promise<string> {
+  try {
+    await accountId(call);
+    return "";
+  } catch (error) {
+    return (error instanceof Error ? error.message : "failed").slice(0, 200);
+  }
+}
+
 /** Sends one text message. Never throws: a failure comes back as a short reason for the dashboard. */
 export async function sendInstagram(to: string, text: string): Promise<{ wamid: string; error?: undefined } | { wamid?: undefined; error: string }> {
   if (!instagramReady()) return { error: "not connected" };
   try {
-    const { message_id: id } = await call("me/messages", { recipient: { id: to }, message: { text } });
+    const { message_id: id } = await call(`${await accountId(call)}/messages`, { recipient: { id: to }, message: { text } });
     return typeof id === "string" && id ? { wamid: id } : { error: "no message id" };
   } catch (error) {
     return { error: (error instanceof Error ? error.message : "failed").slice(0, 200) };
@@ -53,7 +63,7 @@ type Past = { id?: string; created_time?: string; message?: string; from?: { id?
 /** The latest messages with one person, and their username. Instagram returns details of the last 20 only. */
 async function conversationWith(id: string): Promise<{ handle: string; messages: PastMessage[] }> {
   const fields = "messages.limit(20){id,created_time,from,to,message}";
-  const data = await call(`me/conversations?${new URLSearchParams({ platform: "instagram", user_id: id, fields })}`);
+  const data = await call(`${await accountId(call)}/conversations?${new URLSearchParams({ platform: "instagram", user_id: id, fields })}`);
   const conversation = (data.data as { messages?: { data?: Past[] } }[] | undefined)?.[0];
   const past = conversation?.messages?.data ?? [];
   const handle = past.flatMap((message) => [message.from, ...(message.to?.data ?? [])]).find((person) => person?.id === id)?.username ?? "";

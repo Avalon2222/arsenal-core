@@ -2,9 +2,8 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { after, afterEach, before, test } from "node:test";
 import { ensureSchema, openLocal, resetDatabase, sql, useDatabase } from "../src/lib/db/index.ts";
-import { INSTAGRAM_MAX_BYTES, introduceStrangers } from "../src/lib/instagram/api.ts";
+import { INSTAGRAM_MAX_BYTES, instagramProblem, introduceStrangers } from "../src/lib/instagram/api.ts";
 import { instagramSignatureValid, readInstagram } from "../src/lib/instagram/events.ts";
-import { instagramToken, renewSometimes } from "../src/lib/instagram/token.ts";
 import { answer, ingest } from "../src/lib/whatsapp/bot.ts";
 import { deliver } from "../src/lib/whatsapp/deliver.ts";
 import { HANDOVER, splitBytes, toInstagram } from "../src/lib/whatsapp/format.ts";
@@ -12,12 +11,12 @@ import { whatsappPrompt } from "../src/lib/whatsapp/prompt.ts";
 import { botEnabled, chatById, chatMessages, isWaiting, listChats, monthUsage, setBotEnabled, waitingCount } from "../src/lib/whatsapp/store.ts";
 
 const US = "17841400000000000";
-const API = "https://graph.instagram.com/v27.0";
+const API = "https://graph.facebook.com/v27.0";
 const realFetch = globalThis.fetch;
 let calls: { url: string; body?: { recipient: { id: string }; message: { text: string } }; auth: string }[] = [];
 let past: Record<string, { username: string; messages: unknown[] }> = {};
 let fails = false;
-const renewed = "token-2";
+let subscribed = 0;
 let outgoing = 0;
 
 const json = (value: unknown, status = 200) => new Response(JSON.stringify(value), { status });
@@ -34,9 +33,10 @@ before(async () => {
     const url = new URL(String(input));
     calls.push({ url: String(input), body: init?.body ? JSON.parse(String(init.body)) : undefined, auth: new Headers(init?.headers).get("authorization") ?? "" });
     if (fails) return json({ error: { code: 190, message: "Token expired" } }, 400);
-    if (url.pathname === "/refresh_access_token") return json({ access_token: renewed, expires_in: 5_184_000 });
-    if (url.pathname.endsWith("/me/messages")) return json({ recipient_id: "x", message_id: `mid.out-${++outgoing}` });
-    if (url.pathname.endsWith("/me/conversations")) {
+    if (url.pathname.endsWith("/me/assigned_instagram_accounts")) return json({ data: [{ id: US, username: "adfastones" }] });
+    if (url.pathname.endsWith(`/${US}/subscribed_apps`)) return json({ success: Boolean(++subscribed) });
+    if (url.pathname.endsWith(`/${US}/messages`)) return json({ recipient_id: "x", message_id: `mid.out-${++outgoing}` });
+    if (url.pathname.endsWith(`/${US}/conversations`)) {
       const found = past[url.searchParams.get("user_id")!];
       return json({ data: found ? [{ id: "c", messages: { data: found.messages } }] : [] });
     }
@@ -64,7 +64,7 @@ const item = (id: string, { text, mine = false, minutesAgo = 0, mid, extra = {} 
 });
 const payload = (...messaging: unknown[]) => ({ object: "instagram", entry: [{ id: US, time: Date.now(), messaging }] });
 const receive = (id: string, dm: Dm) => ingest(readInstagram(payload(item(id, dm))));
-const sent = () => calls.filter((call) => call.body).map((call) => call.body!);
+const sent = () => calls.filter((call) => call.url.endsWith("/messages")).map((call) => call.body!);
 const chatOf = async (id: string) => (await listChats(200, "instagram")).find((chat) => chat.waId === id)!;
 
 test("only calls signed with the app secret are accepted", () => {
@@ -102,7 +102,7 @@ test("the first message and the ones after it are answered, and the second answe
   assert.match(first!.message.text, /assistant|asisten/i);
   assert.match(second!.message.text, /699\.999/);
   assert.doesNotMatch(second!.message.text, /asisten otomatis|\*|~/);
-  assert.equal(calls[0]!.url, `${API}/me/messages`);
+  assert.equal(calls.at(-1)!.url, `${API}/${US}/messages`);
   assert.equal(calls[0]!.auth, "Bearer token-1");
   assert.equal((await receive("20", { text: "x", mid: "same" })).length, 1);
   assert.equal((await receive("20", { text: "x", mid: "same" })).length, 0, "a repeated call is ignored");
@@ -196,18 +196,17 @@ test("answers carry no marks that Instagram would show as they are", () => {
   assert.match(prompt, /never send them to Instagram/);
 });
 
-test("the token renews itself once a week, is stored encrypted, and a new one in the settings wins", async () => {
-  const day = 24 * 3600_000;
-  const now = Date.now();
-  assert.equal(await renewSometimes(API, now), "fresh");
-  assert.equal(await renewSometimes(API, now + 6 * day), "fresh");
+test("a new token connects the account once, and a refusal is shown with Meta's reason", async () => {
+  assert.equal(await instagramProblem(), "");
+  assert.equal(subscribed, 1, "subscribed by the first message, not again");
+  process.env.INSTAGRAM_TOKEN = "token-2";
   fails = true;
-  assert.equal(await renewSometimes(API, now + 8 * day), "failed");
+  assert.equal(await instagramProblem(), "190 Token expired");
+  const asked = calls.length;
+  assert.equal(await instagramProblem(), "190 Token expired");
+  assert.equal(calls.length, asked, "Meta is not asked again within a minute");
   fails = false;
-  assert.equal(await renewSometimes(API, now + 8 * day), "fresh", "not again at once");
-  assert.equal(await renewSometimes(API, now + 9.1 * day), "renewed");
-  assert.equal(await instagramToken(), "token-2");
-  assert.doesNotMatch(String((await sql(`select value from meta where key = 'ig_token'`))[0]!.value), /token-2/);
   process.env.INSTAGRAM_TOKEN = "token-3";
-  assert.equal(await instagramToken(), "token-3");
+  assert.equal(await instagramProblem(), "");
+  assert.equal(subscribed, 2);
 });
