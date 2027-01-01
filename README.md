@@ -133,19 +133,20 @@ Anyone can create an account at `/register`. A plain account only shows, at `/ac
 
 Admins see the dashboard at `/admin`. Registration never grants that role. The first admins come from the `ADMIN_BOOTSTRAP` environment variable, a JSON array of `{ "email", "name", "hash" }` entries applied when the tables are created (make a hash with `hashPassword` in `src/lib/auth/password.ts`; an address that already has an account is left alone). After that, admins promote, demote, reset or remove other accounts from `/admin/users`. The last admin cannot be demoted, and an admin cannot demote themselves.
 
-The dashboard has eight pages, in English and Bahasa Indonesia:
+The dashboard has nine pages, in English and Bahasa Indonesia, grouped in a sidebar (a bottom bar and a menu sheet on phones). `⌘K` or `Ctrl K` searches clients, chats and pages from anywhere.
 
 | Page | What it shows |
 | --- | --- |
-| Overview | Live visitors, the six headline numbers against the previous period, traffic over time, the funnel from visit to brief, top pages, sources, countries, devices, a busy-hours heatmap, demo clicks, searches, latest chat questions and briefs |
-| Visitors | The same traffic in more depth: entry pages, referrers, campaigns, cities, browsers, systems, languages, events |
-| Briefs | Every brief, with status (new, contacted, quoted, won, lost), private notes and one-click reply by email or WhatsApp |
-| Chat | Conversations with the assistant, turn by turn, and the questions it heard most |
-| WhatsApp, Instagram | Every chat on the business number and every direct message and comment on Instagram: who answered, which ones wait for a founder, a reply box, and a switch for the assistant, per chat or for all |
+| Overview | The day in one sentence, the month as an arch that gains a stone for every deal (the target is set right there), what needs a founder now, the latest from the site and the inboxes, then the headline numbers, traffic, the funnel, the board in short, sources and demos |
+| Clients | Every brief, and every client added by hand, on a board from new to won or closed. Drag a card or open it to set who handles it, the price, what is paid, the follow-up date, the deadline and the notes, to start a reply from a draft, and to read its history. Also as a list, and as CSV |
+| Projects | Every deal from blueprint to live, with its deadline and what is still unpaid |
+| WhatsApp, Instagram | Every chat on the business number and every direct message and comment on Instagram: who answered, which ones wait for a founder, a reply box, a switch for the assistant, per chat or for all, and a button that turns a chat into a client |
+| Site chat | Conversations with the assistant, turn by turn, and the topics it hears most |
+| Visitors | The traffic in depth, each visit step by step, and a map of the places. Visits that opened one page for under ten seconds and pressed nothing are left out unless "Everything" is chosen, because most of them are crawlers |
 | Users | Account management |
-| Settings | Name and password of the signed-in admin |
+| Settings | Profile, password, two-step sign-in and signed-in devices of the admin |
 
-Each range (today, 7, 30, 90 days, 12 months) is a day in Jakarta time. Charts have a hover crosshair and a table view.
+Each range (today, 7, 30, 90 days, 12 months) is a day in Jakarta time. Charts have a hover crosshair and a table view, and are compared with the period before only when that period was counted too. The code is in `src/components/admin` and `src/lib/analytics`; `board.ts` there holds the rules of the board (stages, tasks, sums) without touching the database, so the browser uses them as well.
 
 ## Visit statistics
 

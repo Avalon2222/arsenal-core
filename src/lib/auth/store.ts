@@ -192,6 +192,19 @@ export async function deleteUserSessions(userId: number, keepToken?: string): Pr
   else await sql(`delete from sessions where user_id = $1`, [userId]);
 }
 
+export type Device = { key: string; at: string; userAgent: string; current: boolean };
+
+/** Where an account is signed in. The key is the start of a hash: enough to name a session, useless for signing in. */
+export async function listSessions(userId: number, token?: string): Promise<Device[]> {
+  const rows = await sql(`select token_hash, created_at, user_agent from sessions where user_id = $1 and expires_at > now() order by created_at desc limit 30`, [userId]);
+  const mine = token ? hashToken(token) : "";
+  return rows.map((row) => ({ key: String(row.token_hash).slice(0, 16), at: new Date(row.created_at as string).toISOString(), userAgent: String(row.user_agent ?? ""), current: row.token_hash === mine }));
+}
+
+export async function endSession(userId: number, key: string): Promise<void> {
+  if (key.length === 16) await sql(`delete from sessions where user_id = $1 and left(token_hash, 16) = $2`, [userId, key]);
+}
+
 export async function pruneSessions(): Promise<void> {
   await sql(`delete from sessions where expires_at < now()`);
 }

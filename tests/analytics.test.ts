@@ -77,7 +77,7 @@ test("ranges are counted in Jakarta days", () => {
   const week = rangeFor("7d", now);
   assert.equal(week.from.toISOString(), "2026-12-19T17:00:00.000Z");
   assert.equal(week.to.toISOString(), "2026-12-26T17:00:00.000Z");
-  assert.equal(week.prevTo.toISOString(), week.from.toISOString());
+  assert.equal(week.prevTo.toISOString(), "2026-12-18T20:30:00.000Z"); // as much of the week before as has passed of this one
   assert.equal(week.days, 7);
   assert.equal(rangeFor("today", now).unit, "hour");
 });

@@ -13,12 +13,17 @@ export type Range = {
   from: Date;
   /** Exclusive end, UTC. */
   to: Date;
-  /** The same length of time just before, for the deltas. */
+  /**
+   * The period before, for the deltas: as long as the part of this one that has already passed,
+   * so half a Tuesday is compared with half a Monday and not with all of it.
+   */
   prevFrom: Date;
   prevTo: Date;
   /** How the series is bucketed. */
   unit: "hour" | "day" | "week";
   days: number;
+  /** Only visitors who did something: see ENGAGED in queries.ts. */
+  real: boolean;
 };
 
 export function isRangeKey(value: unknown): value is RangeKey {
@@ -32,12 +37,13 @@ export function startOfJakartaDay(now: Date): Date {
   return new Date(shifted.getTime() - TZ_OFFSET_HOURS * 3600_000);
 }
 
-export function rangeFor(key: RangeKey, now = new Date()): Range {
+export function rangeFor(key: RangeKey, now = new Date(), real = false): Range {
   const today = startOfJakartaDay(now);
   const day = 24 * 3600_000;
   const days = key === "today" ? 1 : key === "7d" ? 7 : key === "30d" ? 30 : key === "90d" ? 90 : 365;
   const from = new Date(today.getTime() - (days - 1) * day);
   const to = new Date(today.getTime() + day);
   const prevFrom = new Date(from.getTime() - days * day);
-  return { key, from, to, prevFrom, prevTo: from, unit: key === "today" ? "hour" : key === "12m" ? "week" : "day", days };
+  const prevTo = new Date(prevFrom.getTime() + (now.getTime() - from.getTime()));
+  return { key, from, to, prevFrom, prevTo, real, unit: key === "today" ? "hour" : key === "12m" ? "week" : "day", days };
 }

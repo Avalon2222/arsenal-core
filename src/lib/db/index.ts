@@ -73,7 +73,7 @@ export async function sql(text: string, params: unknown[] = []): Promise<Row[]> 
   return query!(text, params);
 }
 
-export const SCHEMA_VERSION = 10;
+export const SCHEMA_VERSION = 11;
 
 /** Every table, written so that running it twice changes nothing. */
 export const SCHEMA: string[] = [
@@ -143,6 +143,7 @@ export const SCHEMA: string[] = [
   )`,
   `create index if not exists events_at on events(at)`,
   `create index if not exists events_name on events(name, at)`,
+  `create index if not exists events_visitor on events(visitor, at)`,
   `create table if not exists briefs (
     id bigserial primary key,
     client_id text unique,
@@ -244,6 +245,27 @@ export const SCHEMA: string[] = [
   `alter table wa_contacts add column if not exists handle text not null default ''`,
   // Version 10: comments under posts are kept in the chat of whoever wrote them, with the address of the post.
   `alter table wa_messages add column if not exists link text not null default ''`,
+  // Version 11: what the founders keep about a client beside the brief. "manual" clients were written down by a founder, not sent through the site.
+  `alter table briefs add column if not exists origin text not null default 'web'`,
+  `alter table briefs add column if not exists owner_id bigint references users(id) on delete set null`,
+  `alter table briefs add column if not exists value bigint`,
+  `alter table briefs add column if not exists currency text`,
+  `alter table briefs add column if not exists paid bigint not null default 0`,
+  `alter table briefs add column if not exists follow_at date`,
+  `alter table briefs add column if not exists due_at date`,
+  `alter table briefs add column if not exists stage text not null default 'blueprint'`,
+  `alter table briefs add column if not exists answered_at timestamptz`,
+  `alter table briefs add column if not exists won_at timestamptz`,
+  `update briefs set won_at = updated_at where status = 'won' and won_at is null`,
+  `create table if not exists brief_log (
+    id bigserial primary key,
+    brief_id bigint not null references briefs(id) on delete cascade,
+    at timestamptz not null default now(),
+    user_id bigint references users(id) on delete set null,
+    kind text not null,
+    detail text not null default ''
+  )`,
+  `create index if not exists brief_log_brief on brief_log(brief_id, at)`,
 ];
 
 let schemaReady: Promise<void> | null = null;

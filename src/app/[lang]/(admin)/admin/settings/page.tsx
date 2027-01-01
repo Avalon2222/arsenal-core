@@ -6,8 +6,10 @@ import { PageHead } from "@/components/admin/PageHead";
 import { adminText } from "@/components/admin/text";
 import { TwoStep } from "@/components/admin/TwoStep";
 import { avatarUrl } from "@/lib/auth/avatar";
-import { currentUser, isAdmin } from "@/lib/auth/current";
+import { currentToken, currentUser, isAdmin } from "@/lib/auth/current";
+import { Devices } from "@/components/admin/Devices";
 import { MIN_ADMIN_PASSWORD } from "@/lib/auth/password";
+import { listSessions } from "@/lib/auth/store";
 import { getLang } from "@/lib/lang";
 
 export const metadata: Metadata = { title: "Settings" };
@@ -19,6 +21,7 @@ export default async function SettingsPage() {
   const a = accountText[lang].account;
   const user = await currentUser();
   if (!user) return null;
+  const devices = await listSessions(user.id, await currentToken());
   return (
     <>
       <PageHead title={t.title} lead={t.lead} />
@@ -32,6 +35,9 @@ export default async function SettingsPage() {
           </Card>
           <Card title={t.twoStep.title}>
             <TwoStep on={user.twoStep} lang={lang} />
+          </Card>
+          <Card title={t.devices.title} sub={t.devices.lead}>
+            <Devices devices={devices} lang={lang} />
           </Card>
         </div>
         <Card title={t.about} span={2}>
