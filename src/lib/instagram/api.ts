@@ -1,6 +1,6 @@
 import { saveHistory, setIdentity, strangers } from "../whatsapp/store.ts";
 import type { PastMessage, WaChat } from "../whatsapp/store.ts";
-import { accountId } from "./account.ts";
+import { accountId, showOpeners } from "./account.ts";
 
 /** Meta's own API for the studio's Instagram account ("Instagram API with Unified Login", the only kind a new Meta app gets). */
 
@@ -41,6 +41,7 @@ async function call(path: string, body?: Json): Promise<Json> {
 export async function instagramProblem(): Promise<string> {
   try {
     await accountId(call);
+    await showOpeners(call);
     return "";
   } catch (error) {
     return (error instanceof Error ? error.message : "failed").slice(0, 200);
@@ -55,6 +56,15 @@ export async function sendInstagram(to: string, text: string): Promise<{ wamid: 
     return typeof id === "string" && id ? { wamid: id } : { error: "no message id" };
   } catch (error) {
     return { error: (error instanceof Error ? error.message : "failed").slice(0, 200) };
+  }
+}
+
+/** Shows "typing…" in the chat while the answer is being written. Instagram ends it by itself, and nothing depends on it. */
+export async function showTyping(to: string): Promise<void> {
+  try {
+    await call(`${await accountId(call)}/messages`, { recipient: { id: to }, sender_action: "typing_on" });
+  } catch (error) {
+    console.warn("[instagram] typing failed", error instanceof Error ? error.message : error);
   }
 }
 

@@ -17,6 +17,7 @@ const status = (code: number) => new Response(null, { status: code, headers: { "
  * the provider repeats a call that takes longer than ten seconds.
  */
 export async function POST(request: Request) {
+  const since = Date.now();
   if (!whatsappReady() || !hasDatabase()) return status(503);
   const raw = await request.text();
   if (raw.length > MAX_BYTES) return status(413);
@@ -30,7 +31,7 @@ export async function POST(request: Request) {
   const pending = await ingest(readEvents(request.headers.get("x-webhook-event") || "", payload));
   if (pending.length) {
     after(async () => {
-      for (const result of await Promise.allSettled(pending.map((item) => answer(item)))) {
+      for (const result of await Promise.allSettled(pending.map((item) => answer(item, { since })))) {
         if (result.status === "rejected") console.error("[whatsapp] answer failed", result.reason instanceof Error ? result.reason.message : result.reason);
       }
     });

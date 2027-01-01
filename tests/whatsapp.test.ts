@@ -102,7 +102,7 @@ test("a question is stored and answered once, also when the provider calls twice
   const details = { phone: "628200", body: "Berapa harga website?", id: "wamid.twice" };
   const [pending] = await receive(details);
   assert.equal((await receive(details)).length, 0, "the repeated call is ignored");
-  assert.deepEqual(await Promise.all([answer(pending!, 0), answer(pending!, 0)]).then((all) => all.sort()), ["sent", "skipped"]);
+  assert.deepEqual(await Promise.all([answer(pending!, { settleMs: 0 }), answer(pending!, { settleMs: 0 })]).then((all) => all.sort()), ["sent", "skipped"]);
   assert.equal(sent.length, 1);
   assert.match(sent[0]!.url, new RegExp(`/${NUMBER}/messages$`));
   assert.equal(sent[0]!.body.to, "628200");
@@ -116,7 +116,7 @@ test("three quick messages get one answer", async () => {
   const pending = [];
   for (const body of ["Halo", "mau tanya", "berapa harga chatbot?"]) pending.push(...(await receive({ phone: "628201", body })));
   const results = [];
-  for (const item of pending) results.push(await answer(item, 0));
+  for (const item of pending) results.push(await answer(item, { settleMs: 0 }));
   assert.deepEqual(results, ["skipped", "skipped", "sent"]);
   assert.match(String((sent[0]!.body.text as { body: string }).body), /2\.499\.999/);
 });
@@ -129,7 +129,7 @@ test("the greeting of the app is not a founder, whichever call comes first", asy
     if (!greetingFirst) await greeting();
     const chat = (await chatById(pending!.contactId))!;
     assert.equal(chat.pausedUntil, null, phone);
-    assert.equal(await answer(pending!, 0), "sent");
+    assert.equal(await answer(pending!, { settleMs: 0 }), "sent");
     assert.equal((await chatMessages(chat.id)).filter((message) => message.author === "auto").length, 1);
     assert.match(String((sent.at(-1)!.body.text as { body: string }).body), /499\.999/, "it answers the question, not the greeting");
   }
@@ -137,26 +137,26 @@ test("the greeting of the app is not a founder, whichever call comes first", asy
 
 test("a founder's own answer keeps the assistant out until it is switched on again", async () => {
   const [first] = await receive({ phone: "628204", body: "Halo", secondsAgo: 600 });
-  await answer(first!, 0);
+  await answer(first!, { settleMs: 0 });
   await ingest(events("sent", { phone: "628204", origin: "business_app", body: "Halo, saya Adam.", secondsAgo: 300 }));
   const [next] = await receive({ phone: "628204", body: "Berapa harganya?" });
-  assert.equal(await answer(next!, 0), "skipped");
+  assert.equal(await answer(next!, { settleMs: 0 }), "skipped");
   let chat = await chatOf("628204");
   assert.ok(chat.pausedUntil);
   assert.equal(isWaiting(chat, true), true, "the customer waits for the founder");
   await setChatBot(chat.id, true);
   chat = await chatOf("628204");
   assert.equal(botActive(chat, true), true);
-  assert.equal(await answer(next!, 0), "sent");
+  assert.equal(await answer(next!, { settleMs: 0 }), "sent");
 });
 
 test("switches: one chat, or all of them", async () => {
   const [pending] = await receive({ phone: "628205", body: "Berapa harga website?" });
   await setChatBot(pending!.contactId, false);
-  assert.equal(await answer(pending!, 0), "skipped");
+  assert.equal(await answer(pending!, { settleMs: 0 }), "skipped");
   await setChatBot(pending!.contactId, true);
   await setBotEnabled(false);
-  assert.equal(await answer(pending!, 0), "skipped");
+  assert.equal(await answer(pending!, { settleMs: 0 }), "skipped");
   const before = await waitingCount();
   await setNeedsHuman(pending!.contactId, false);
   assert.equal(await waitingCount(), before - 1, "marked as handled");
@@ -165,7 +165,7 @@ test("switches: one chat, or all of them", async () => {
 
 test("files and open questions go to a founder", async () => {
   const [photo] = await receive({ phone: "628206", type: "image", body: "" });
-  assert.equal(await answer(photo!, 0), "sent");
+  assert.equal(await answer(photo!, { settleMs: 0 }), "sent");
   assert.equal((await chatOf("628206")).needsHuman, true);
   assert.equal((await receive({ phone: "628206", type: "sticker", body: "" })).length, 0, "a sticker needs no answer");
   const unknown = await compose([{ id: 1, at: "", author: "customer", origin: "app", kind: "text", body: "Bisa bicara dengan orangnya langsung?", status: null, error: "" }]);
@@ -183,7 +183,7 @@ test("an Indonesian number is quoted in rupiah, any other in dollars", async () 
 test("a failed message shows up in the dashboard and waits for a founder", async () => {
   sendFails = true;
   const [pending] = await receive({ phone: "628207", body: "Berapa harga website?" });
-  assert.equal(await answer(pending!, 0), "failed");
+  assert.equal(await answer(pending!, { settleMs: 0 }), "failed");
   const last = (await chatMessages(pending!.contactId)).at(-1)!;
   assert.deepEqual([last.status, last.error], ["failed", "131047 Re-engagement message"]);
   assert.equal(isWaiting(await chatOf("628207"), true), true);
@@ -201,7 +201,7 @@ test("delivery reports only move forward, and our own message keeps its author",
 
 test("someone without a visible number is answered by their WhatsApp id, and stays one contact", async () => {
   const [pending] = await receive({ waId: "ID.900", body: "Berapa harga website?" });
-  await answer(pending!, 0);
+  await answer(pending!, { settleMs: 0 });
   assert.equal(sent[0]!.body.recipient, "ID.900");
   assert.equal(sent[0]!.body.to, undefined);
   const [again] = await receive({ waId: "ID.900", phone: "628209", body: "Halo lagi" });
@@ -213,7 +213,7 @@ test("another number's messages are ignored, and two machines cannot talk foreve
   assert.equal((await receive({ phone: "628210", numberId: "999" })).length, 0);
   const [pending] = await receive({ phone: "628211", body: "Halo" });
   for (let i = 0; i < MAX_REPLIES_PER_HOUR; i++) await saveSent(pending!.contactId, { author: "bot", body: "x", wamid: `wamid.loop-${i}` });
-  assert.equal(await answer(pending!, 0), "skipped");
+  assert.equal(await answer(pending!, { settleMs: 0 }), "skipped");
   assert.equal((await chatOf("628211")).needsHuman, true);
 });
 
