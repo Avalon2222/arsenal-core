@@ -48,9 +48,9 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     );
   }
   void pruneSometimes().catch(() => undefined);
-  const [counts, waiting] = await Promise.all([briefCounts().catch(() => null), waitingCount().catch(() => 0)]);
+  const [counts, whatsapp, instagram] = await Promise.all([briefCounts().catch(() => null), waitingCount("whatsapp").catch(() => 0), waitingCount("instagram").catch(() => 0)]);
   return (
-    <Shell lang={lang} user={{ name: user.name, avatar: avatarUrl(user) }} badges={{ briefs: counts?.new || 0, whatsapp: waiting }}>
+    <Shell lang={lang} user={{ name: user.name, avatar: avatarUrl(user) }} badges={{ briefs: counts?.new || 0, whatsapp, instagram }}>
       {children}
     </Shell>
   );

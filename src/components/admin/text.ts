@@ -1,10 +1,11 @@
 import type { Lang } from "@/lib/i18n";
+import type { Channel } from "@/lib/whatsapp/events";
 
 /** Every word of the dashboard, in both languages. */
 export const adminText = {
   en: {
     brand: "Dashboard",
-    nav: { overview: "Overview", visitors: "Visitors", briefs: "Briefs", chat: "Chat", whatsapp: "WhatsApp", users: "Users", settings: "Settings", site: "Open the site", logout: "Sign out" },
+    nav: { overview: "Overview", visitors: "Visitors", briefs: "Briefs", chat: "Chat", whatsapp: "WhatsApp", instagram: "Instagram", users: "Users", settings: "Settings", site: "Open the site", logout: "Sign out" },
     sync: "Updates live",
     syncHint: "Refreshes every 30 seconds while this tab is open, so every admin sees the same thing.",
     ranges: { today: "Today", "7d": "7 days", "30d": "30 days", "90d": "90 days", "12m": "12 months" },
@@ -37,7 +38,7 @@ export const adminText = {
       funnelSub: "How many visits reach each step",
       recentBriefs: "Latest briefs",
       recentChat: "Latest chat questions",
-      recentWhatsapp: "Latest on WhatsApp",
+      recentMessages: "Latest on WhatsApp and Instagram",
       campaigns: "Campaigns",
       campaignsSub: "Links with utm_campaign",
       referrers: "Referring sites",
@@ -120,7 +121,7 @@ export const adminText = {
       author: { customer: "Customer", bot: "Assistant", founder: "Founder", auto: "Automatic greeting" },
       viaApp: "from the phone",
       status: { sent: "sent", delivered: "delivered", read: "read", failed: "not sent" },
-      kinds: { image: "Photo", video: "Video", audio: "Voice note", voice: "Voice note", document: "Document", sticker: "Sticker", location: "Location", contacts: "Contact", order: "Order", other: "Message this page cannot show" },
+      kinds: { image: "Photo", video: "Video", audio: "Voice note", voice: "Voice note", document: "Document", sticker: "Sticker", location: "Location", contacts: "Contact", order: "Order", share: "Shared post", story: "Mentioned us in a story", other: "Message this page cannot show" },
       open: "Open in WhatsApp Web",
       reply: "Your reply",
       replyHint: "Goes out from the business number. The assistant then leaves this chat to you.",
@@ -186,7 +187,7 @@ export const adminText = {
       aboutText: [
         "Visitors are counted without cookies: the IP address and browser are mixed with a random daily salt and hashed, so a visitor is one visit per day and can never be traced back.",
         "Crawlers, link previews, your own visits while signed in as admin, and browsers that send Do Not Track or Global Privacy Control are not counted.",
-        "Chat and WhatsApp conversations are kept for 90 days, page statistics for about a year. Briefs and accounts stay until you delete them.",
+        "Chat, WhatsApp and Instagram conversations are kept for 90 days, page statistics for about a year. Briefs and accounts stay until you delete them.",
         "Every admin sees the same data. An open dashboard refreshes itself every 30 seconds, so a status or note one admin changes appears for the other without a reload.",
       ],
     },
@@ -194,7 +195,7 @@ export const adminText = {
   },
   id: {
     brand: "Dashboard",
-    nav: { overview: "Ringkasan", visitors: "Pengunjung", briefs: "Brief", chat: "Chat", whatsapp: "WhatsApp", users: "Pengguna", settings: "Pengaturan", site: "Buka situs", logout: "Keluar" },
+    nav: { overview: "Ringkasan", visitors: "Pengunjung", briefs: "Brief", chat: "Chat", whatsapp: "WhatsApp", instagram: "Instagram", users: "Pengguna", settings: "Pengaturan", site: "Buka situs", logout: "Keluar" },
     sync: "Update otomatis",
     syncHint: "Diperbarui tiap 30 detik selama tab ini terbuka, jadi semua admin melihat data yang sama.",
     ranges: { today: "Hari ini", "7d": "7 hari", "30d": "30 hari", "90d": "90 hari", "12m": "12 bulan" },
@@ -227,7 +228,7 @@ export const adminText = {
       funnelSub: "Berapa kunjungan yang sampai di tiap langkah",
       recentBriefs: "Brief terbaru",
       recentChat: "Pertanyaan chat terbaru",
-      recentWhatsapp: "Terbaru di WhatsApp",
+      recentMessages: "Terbaru di WhatsApp dan Instagram",
       campaigns: "Kampanye",
       campaignsSub: "Tautan dengan utm_campaign",
       referrers: "Situs perujuk",
@@ -310,7 +311,7 @@ export const adminText = {
       author: { customer: "Pelanggan", bot: "Asisten", founder: "Founder", auto: "Sapaan otomatis" },
       viaApp: "dari HP",
       status: { sent: "terkirim", delivered: "sampai", read: "dibaca", failed: "gagal terkirim" },
-      kinds: { image: "Foto", video: "Video", audio: "Pesan suara", voice: "Pesan suara", document: "Dokumen", sticker: "Stiker", location: "Lokasi", contacts: "Kontak", order: "Pesanan", other: "Pesan yang tidak bisa ditampilkan di sini" },
+      kinds: { image: "Foto", video: "Video", audio: "Pesan suara", voice: "Pesan suara", document: "Dokumen", sticker: "Stiker", location: "Lokasi", contacts: "Kontak", order: "Pesanan", share: "Membagikan postingan", story: "Menyebut kita di story", other: "Pesan yang tidak bisa ditampilkan di sini" },
       open: "Buka di WhatsApp Web",
       reply: "Balasan Anda",
       replyHint: "Terkirim dari nomor bisnis. Setelah itu asisten menyerahkan chat ini ke Anda.",
@@ -376,7 +377,7 @@ export const adminText = {
       aboutText: [
         "Pengunjung dihitung tanpa cookie: alamat IP dan browser dicampur dengan salt acak harian lalu di-hash, jadi satu pengunjung dihitung satu kunjungan per hari dan tidak bisa dilacak balik.",
         "Crawler, pratinjau tautan, kunjungan Anda sendiri saat masuk sebagai admin, dan browser yang mengirim Do Not Track atau Global Privacy Control tidak dihitung.",
-        "Percakapan chat dan WhatsApp disimpan 90 hari, statistik halaman sekitar setahun. Brief dan akun tetap ada sampai Anda hapus.",
+        "Percakapan chat, WhatsApp, dan Instagram disimpan 90 hari, statistik halaman sekitar setahun. Brief dan akun tetap ada sampai Anda hapus.",
         "Semua admin melihat data yang sama. Dashboard yang terbuka diperbarui sendiri tiap 30 detik, jadi status atau catatan yang diubah satu admin muncul di layar admin lain tanpa reload.",
       ],
     },
@@ -385,3 +386,37 @@ export const adminText = {
 } satisfies Record<Lang, unknown>;
 
 export type AdminText = (typeof adminText)["en"];
+
+export type InboxText = (typeof adminText)["en"]["whatsapp"];
+
+/** Where the Instagram page says something else than the WhatsApp page. */
+const instagramText: Record<Lang, Partial<InboxText>> = {
+  en: {
+    title: "Instagram",
+    lead: "Every direct message to our Instagram account, who answered it, and the switch for the assistant.",
+    viaApp: "from Instagram",
+    open: "Open in Instagram",
+    replyHint: "Goes out from our Instagram account. The assistant then leaves this chat to you.",
+    closed: "The customer last wrote more than 24 hours ago, so the reply has to be written in Instagram itself.",
+    none: "No chats yet. The first direct message to our account appears here.",
+    confirm: "Delete this chat from the dashboard for good? It stays in Instagram.",
+    setup: "The account is not connected yet",
+    setupText: "Direct messages appear here, and the assistant starts answering, as soon as the Instagram account is connected.",
+  },
+  id: {
+    title: "Instagram",
+    lead: "Semua DM ke akun Instagram kita, siapa yang membalas, dan tombol untuk asistennya.",
+    viaApp: "dari Instagram",
+    open: "Buka di Instagram",
+    replyHint: "Terkirim dari akun Instagram kita. Setelah itu asisten menyerahkan chat ini ke Anda.",
+    closed: "Pesan terakhir pelanggan sudah lewat 24 jam, jadi balasannya harus ditulis langsung di Instagram.",
+    none: "Belum ada chat. DM pertama ke akun kita akan muncul di sini.",
+    confirm: "Hapus chat ini dari dashboard selamanya? Di Instagram tetap ada.",
+    setup: "Akunnya belum tersambung",
+    setupText: "DM akan muncul di sini, dan asisten mulai membalas, begitu akun Instagram tersambung.",
+  },
+};
+
+export function inboxText(lang: Lang, channel: Channel): InboxText {
+  return channel === "instagram" ? { ...adminText[lang].whatsapp, ...instagramText[lang] } : adminText[lang].whatsapp;
+}

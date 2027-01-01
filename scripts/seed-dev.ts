@@ -10,8 +10,9 @@ import { ensureSchema, openLocal, useDatabase } from "../src/lib/db/index.ts";
 import { recordBrief, recordChat, recordEvent, recordView, saltForToday } from "../src/lib/analytics/record.ts";
 import type { Visitor } from "../src/lib/analytics/record.ts";
 import { sql } from "../src/lib/db/index.ts";
+import { readInstagram } from "../src/lib/instagram/events.ts";
 import { readEvents } from "../src/lib/whatsapp/events.ts";
-import { saveInbound, saveOutbound, saveSent, setNeedsHuman } from "../src/lib/whatsapp/store.ts";
+import { saveInbound, saveOutbound, saveSent, setIdentity, setNeedsHuman } from "../src/lib/whatsapp/store.ts";
 import { createUser } from "../src/lib/auth/store.ts";
 
 if (process.env.DATABASE_URL || process.env.POSTGRES_URL) {
@@ -145,6 +146,20 @@ await botSays(wa, 41, "Halo, ini asisten otomatis ADFA STONES. Founder kami akan
 await setNeedsHuman(wa, true);
 await saveInbound(waCall("received", dewi, 1500, "Ini foto kamarnya ya", "", "image"));
 await saveOutbound(waCall("sent", dewi, 1440, "Terima kasih Bu Dewi, fotonya sudah cukup. Besok saya kirim rancangannya.", "business_app"));
+
+// Two Instagram chats: a conversation the assistant carried on, and a prospect a founder wrote to first.
+const igCall = (id: string, minutesAgo: number, text: string, mine = false) => {
+  const [person, us] = [{ id }, { id: "17840000000000000" }];
+  return readInstagram({ object: "instagram", entry: [{ messaging: [{ sender: mine ? us : person, recipient: mine ? person : us, timestamp: now - minutesAgo * 60_000, message: { mid: `mid.seed-${id}-${minutesAgo}`, text, is_echo: mine } }] }] })[0]!;
+};
+let ig = (await saveInbound(igCall("900001", 64, "hi kak")))!.contactId;
+await setIdentity(ig, { name: "Sari Florist", handle: "sariflorist.demo" });
+await botSays(ig, 63, "Halo, ini asisten otomatis ADFA STONES. Ada yang bisa dibantu? Boleh cerita bisnisnya bergerak di bidang apa.");
+await saveInbound(igCall("900001", 20, "toko bunga, mau punya website buat katalog. berapa ya?"));
+await botSays(ig, 19, "Untuk toko bunga, website katalog mulai dari Rp 699.999 (harga untuk 10 klien pertama). Mau sekalian bisa pesan lewat WhatsApp?");
+await saveOutbound(igCall("900002", 300, "Halo kak, kami lihat katalognya bagus. Kalau butuh website, boleh ngobrol dengan kami.", true));
+ig = (await saveInbound(igCall("900002", 8, "boleh, bisa lihat contohnya?")))!.contactId;
+await setIdentity(ig, { name: "", handle: "mebeljati.demo" });
 
 await createUser({ email: "adam@example.com", name: "Adam Mucoffa", password: "dev-password-1", role: "admin" });
 await createUser({ email: "alfarez@example.com", name: "Alfarez Prajantoro", password: "dev-password-1", role: "admin" });

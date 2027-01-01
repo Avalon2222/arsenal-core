@@ -10,7 +10,9 @@ import { TimeSeries } from "@/components/admin/charts/TimeSeries";
 import { PageHead } from "@/components/admin/PageHead";
 import { RangePicker } from "@/components/admin/RangePicker";
 import { rangeFromSearch } from "@/components/admin/range";
+import { chatName } from "@/components/admin/Inbox";
 import { adminText } from "@/components/admin/text";
+import { Icon } from "@/components/Icon";
 import { byColumn, funnel, heatmap, listBriefs, live, recentQuestions, series, topCountries, topEvents, topPages, topSources, totals } from "@/lib/analytics/queries";
 import { isAdmin } from "@/lib/auth/current";
 import { countryName, flagOf, formatDuration, formatNumber, formatPercent, timeAgo } from "@/lib/format";
@@ -150,14 +152,17 @@ export default async function OverviewPage({ searchParams }: PageProps<"/[lang]/
             <p className="card-empty">{t.empty}</p>
           )}
         </Card>
-        <Card title={t.cards.recentWhatsapp} action={<Link href={to("/admin/whatsapp")}>{t.seeAll}</Link>}>
+        <Card title={t.cards.recentMessages}>
           {chats.length ? (
             <ul className="feed">
               {chats.map((chat) => (
                 <li key={chat.id}>
-                  <Link href={`${to("/admin/whatsapp")}?chat=${chat.id}`}>
+                  <Link href={`${to(`/admin/${chat.channel}`)}?chat=${chat.id}`}>
                     <div className="feed-top">
-                      <b>{chat.name || `+${chat.phone}`}</b>
+                      <b>
+                        <Icon name={chat.channel} className="feed-channel" />
+                        {chatName(chat)}
+                      </b>
                       <time dateTime={chat.lastAt}>{timeAgo(chat.lastAt, lang)}</time>
                     </div>
                     <p>

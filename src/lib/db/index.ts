@@ -73,7 +73,7 @@ export async function sql(text: string, params: unknown[] = []): Promise<Row[]> 
   return query!(text, params);
 }
 
-export const SCHEMA_VERSION = 8;
+export const SCHEMA_VERSION = 9;
 
 /** Every table, written so that running it twice changes nothing. */
 export const SCHEMA: string[] = [
@@ -239,6 +239,9 @@ export const SCHEMA: string[] = [
     data text not null
   )`,
   `create index if not exists brief_files_brief on brief_files(brief_id)`,
+  // Version 9: Instagram messages live in the same two tables as WhatsApp. There wa_id holds the Instagram-scoped id.
+  `alter table wa_contacts add column if not exists channel text not null default 'whatsapp'`,
+  `alter table wa_contacts add column if not exists handle text not null default ''`,
 ];
 
 let schemaReady: Promise<void> | null = null;
