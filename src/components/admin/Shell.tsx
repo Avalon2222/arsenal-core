@@ -117,10 +117,10 @@ export function Shell({ lang, user, children, badges = {} }: { lang: Lang; user:
   return (
     <div className="dash">
       <aside className="dash-side">
-        <Link className="brand dash-brand" href={localize(lang, "/admin")} aria-label={`${site.name}, ${t.brand}`}>
+        <a className="brand dash-brand" href={localize(lang, "/")} title={t.nav.site} aria-label={`${site.name}, ${t.nav.site}`}>
           <Monogram />
           <span className="brand-name">{site.name}</span>
-        </Link>
+        </a>
         <button type="button" className="dash-search" onClick={() => setPalette(true)} aria-label={t.palette.button}>
           <Icon name="search" />
           <span>{t.palette.button}</span>
