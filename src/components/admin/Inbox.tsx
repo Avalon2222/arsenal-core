@@ -11,7 +11,7 @@ import { formatDateTime, formatNumber, timeAgo } from "@/lib/format";
 import { localize } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
-import { instagramReady } from "@/lib/instagram/api";
+import { instagramProblem, instagramReady } from "@/lib/instagram/api";
 import type { Channel } from "@/lib/whatsapp/events";
 import { whatsappReady } from "@/lib/whatsapp/send";
 import { botActive, botEnabled, chatById, chatMessages, isWaiting, listChats, monthUsage, windowOpen } from "@/lib/whatsapp/store";
@@ -39,6 +39,7 @@ export async function Inbox({ channel, picked }: { channel: Channel; picked: num
   const messages = open ? await chatMessages(open.id) : [];
   const instagram = channel === "instagram";
   const ready = instagram ? instagramReady() : whatsappReady();
+  const problem = instagram && ready ? await instagramProblem() : "";
   const to = (id?: number) => localize(lang, `/admin/${channel}${id ? `?chat=${id}` : ""}`);
   const waiting = chats.filter((chat) => isWaiting(chat, enabled)).length;
   const n = (value: number) => formatNumber(value, lang);
@@ -47,7 +48,7 @@ export async function Inbox({ channel, picked }: { channel: Channel; picked: num
       <AutoRefresh every={10_000} />
       <PageHead title={t.title} lead={t.lead}>
         <div className="wa-switch">
-          <span className={`live${ready ? "" : " is-quiet"}`}>
+          <span className={`live${ready && !problem ? "" : " is-quiet"}`}>
             <i aria-hidden="true" /> {instagram ? site.social.find((item) => item.kind === "instagram")?.handle : whatsappDisplay()}
           </span>
           <BotSwitch channel={channel} on={enabled} label={enabled ? t.turnOff : t.turnOn}>
@@ -61,6 +62,12 @@ export async function Inbox({ channel, picked }: { channel: Channel; picked: num
           <b>{t.setup}.</b> {t.setupText}
         </p>
       )}
+
+      {problem ? (
+        <p className="wa-setup">
+          <b>{t.broken}.</b> {problem}
+        </p>
+      ) : null}
 
       <div className={`tiles wa-tiles${open ? " is-open" : ""}`}>
         <Tile label={t.tiles.waiting} value={n(waiting)} lead={waiting > 0} />

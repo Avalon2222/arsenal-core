@@ -2,7 +2,6 @@ import { after } from "next/server";
 import { hasDatabase } from "@/lib/db";
 import { instagramConfig, instagramReady, introduceStrangers, VERIFY_TOKEN } from "@/lib/instagram/api";
 import { instagramSignatureValid, readInstagram } from "@/lib/instagram/events";
-import { renewSometimes } from "@/lib/instagram/token";
 import { answer, ingest } from "@/lib/whatsapp/bot";
 
 export const runtime = "nodejs";
@@ -42,7 +41,6 @@ export async function POST(request: Request) {
     for (const result of await Promise.allSettled(pending.map((item) => answer(item)))) {
       if (result.status === "rejected") console.error("[instagram] answer failed", result.reason instanceof Error ? result.reason.message : result.reason);
     }
-    await renewSometimes(instagramConfig().url).catch(() => undefined);
   });
   return status(200);
 }

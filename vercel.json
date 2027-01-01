@@ -1,18 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": [
-    "sin1"
-  ],
+  "regions": ["sin1"],
   "git": {
     "deploymentEnabled": {
       "**": false,
       "main": true
     }
-  },
-  "crons": [
-    {
-      "path": "/api/instagram/refresh",
-      "schedule": "0 20 * * *"
-    }
-  ]
+  }
 }

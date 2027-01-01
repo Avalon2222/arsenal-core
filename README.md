@@ -163,7 +163,7 @@ All optional. See `.env.example`.
 | `CHAT_MODEL` | Puts one model at the front of the fallback chain |
 | `DATABASE_URL` | Postgres connection string (Neon). Without it, development uses PGlite and production shows the dashboard as unavailable |
 | `ADMIN_BOOTSTRAP` | The first admin accounts, created with the tables (see above) |
-| `INSTAGRAM_TOKEN`, `INSTAGRAM_APP_SECRET` | Connect the Instagram account to the assistant and to `/admin/instagram`. The token renews itself (a daily call in `vercel.json`) |
+| `INSTAGRAM_TOKEN`, `INSTAGRAM_APP_SECRET` | Connect the Instagram account to the assistant and to `/admin/instagram`. Opening that page makes the connection, or shows why it fails |
 
 ## To do
 
