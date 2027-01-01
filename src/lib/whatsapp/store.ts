@@ -50,6 +50,8 @@ export const REPLY_WINDOW_MS = 24 * 3600_000;
 /** The app sends its own greeting within seconds of a first message. That is not a founder taking over. */
 const GREETING_SECONDS = 8;
 const GREETING_QUIET_DAYS = 14;
+/** What a founder passes on from the app without answering: a shared post, a sticker or a heart. The assistant stays in such a chat. */
+const PASSED_ON = "('share', 'story', 'sticker')";
 
 const iso = (value: unknown): string | null => (value ? new Date(value as string).toISOString() : null);
 const str = (value: unknown): string => (value === null || value === undefined ? "" : String(value));
@@ -137,7 +139,7 @@ export async function saveOutbound(event: WaEvent): Promise<void> {
   await sql(`update wa_contacts set last_at = greatest(last_at, $2::timestamptz) where id = $1`, [contactId, at]);
   if (event.origin !== "app") return;
   await markGreetings(contactId);
-  await sql(`update wa_contacts set needs_human = false where id = $1 and exists (select 1 from wa_messages where wamid = $2 and author = 'founder')`, [contactId, event.wamid]);
+  await sql(`update wa_contacts set needs_human = false where id = $1 and exists (select 1 from wa_messages where wamid = $2 and author = 'founder' and kind not in ${PASSED_ON})`, [contactId, event.wamid]);
 }
 
 /**
@@ -256,7 +258,7 @@ const CHAT = `
   select c.*, m.body as last_body, m.kind as last_kind, m.author as last_author, f.at as founder_at
   from wa_contacts c
   left join lateral (select body, kind, author from wa_messages where contact_id = c.id order by at desc, id desc limit 1) m on true
-  left join lateral (select max(at) as at from wa_messages where contact_id = c.id and author = 'founder') f on true`;
+  left join lateral (select max(at) as at from wa_messages where contact_id = c.id and author = 'founder' and kind not in ${PASSED_ON}) f on true`;
 
 function toChat(row: Row): WaChat {
   const founderAt = iso(row.founder_at);
