@@ -1,6 +1,7 @@
 import { after } from "next/server";
 import { hasDatabase } from "@/lib/db";
 import { instagramConfig, instagramReady, introduceStrangers, VERIFY_TOKEN } from "@/lib/instagram/api";
+import { answerComment, readComments } from "@/lib/instagram/comments";
 import { instagramSignatureValid, readInstagram } from "@/lib/instagram/events";
 import { answer, ingest } from "@/lib/whatsapp/bot";
 
@@ -37,9 +38,10 @@ export async function POST(request: Request) {
     return status(400);
   }
   const pending = await ingest(readInstagram(payload));
+  const comments = readComments(payload);
   after(async () => {
     const introduced = introduceStrangers().catch((error) => console.error("[instagram] introduction failed", error instanceof Error ? error.message : error));
-    for (const result of await Promise.allSettled(pending.map((item) => answer(item, { ready: introduced, since })))) {
+    for (const result of await Promise.allSettled([...pending.map((item) => answer(item, { ready: introduced, since })), ...comments.map((comment) => answerComment(comment))])) {
       if (result.status === "rejected") console.error("[instagram] answer failed", result.reason instanceof Error ? result.reason.message : result.reason);
     }
     await introduced;

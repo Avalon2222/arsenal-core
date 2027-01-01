@@ -16,6 +16,8 @@ export type WaMessage = {
   body: string;
   status: WaStatus | null;
   error: string;
+  /** The post a comment was written under. */
+  link: string;
 };
 
 export type WaChat = {
@@ -90,6 +92,39 @@ export async function saveInbound(event: WaEvent): Promise<{ contactId: number; 
   return { contactId, messageId: Number(rows[0]!.id) };
 }
 
+/** Stores a comment under one of our posts in the chat of its writer. Null when it was already there. It does not open the 24 hours in which we may write to someone. */
+export async function saveComment(comment: { id: string; at: Date; text: string; waId: string }): Promise<{ contactId: number; messageId: number } | null> {
+  const contactId = await contactFor({ channel: "instagram", phone: "", waId: comment.waId, name: "" });
+  const at = comment.at.toISOString();
+  const rows = await sql(
+    `insert into wa_messages (contact_id, wamid, at, author, origin, kind, body) values ($1, $2, $3, 'customer', 'app', 'comment', $4) on conflict (wamid) do nothing returning id`,
+    [contactId, comment.id, at, comment.text.slice(0, 2200)],
+  );
+  if (!rows.length) return null;
+  await sql(`update wa_contacts set last_at = greatest(last_at, $2::timestamptz) where id = $1`, [contactId, at]);
+  return { contactId, messageId: Number(rows[0]!.id) };
+}
+
+export async function setLink(messageId: number, link: string): Promise<void> {
+  await sql(`update wa_messages set link = $2 where id = $1`, [messageId, link]);
+}
+
+/** Whether a comment is part of a conversation we had with this person under a post. */
+export async function inOurThread(contactId: number, commentId: string): Promise<boolean> {
+  return (await sql(`select 1 from wa_messages where contact_id = $1 and kind = 'comment' and wamid = $2`, [contactId, commentId])).length > 0;
+}
+
+export async function recentCommentReplies(contactId: number): Promise<number> {
+  const [row] = await sql(`select count(*) as n from wa_messages where contact_id = $1 and author = 'bot' and kind = 'comment' and at > now() - interval '1 hour'`, [contactId]);
+  return Number(row!.n);
+}
+
+/** True for one caller per `gapMs`, across all servers. */
+export async function takeTurn(key: string, gapMs: number, now = Date.now()): Promise<boolean> {
+  const rows = await sql(`insert into meta (key, value) values ($1, $2) on conflict (key) do update set value = excluded.value where meta.value::bigint <= $3 returning key`, [key, String(now), now - gapMs]);
+  return rows.length > 0;
+}
+
 /** Stores a message that went out: from the phone, or through the API by another tool. Ours are already there. */
 export async function saveOutbound(event: WaEvent): Promise<void> {
   const contactId = await contactFor(event);
@@ -127,11 +162,11 @@ async function markGreetings(contactId: number): Promise<void> {
 }
 
 /** Stores what the assistant or a founder sent from here. The provider's own report of it may have come first. */
-export async function saveSent(contactId: number, message: { author: "bot" | "founder"; body: string; wamid?: string; error?: string; userId?: number }): Promise<void> {
+export async function saveSent(contactId: number, message: { author: "bot" | "founder"; body: string; wamid?: string; error?: string; userId?: number; kind?: string; link?: string }): Promise<void> {
   await sql(
-    `insert into wa_messages (contact_id, wamid, author, origin, body, status, error, user_id) values ($1, $2, $3, 'api', $4, $5, $6, $7)
+    `insert into wa_messages (contact_id, wamid, author, origin, body, status, error, user_id, kind, link) values ($1, $2, $3, 'api', $4, $5, $6, $7, $8, $9)
      on conflict (wamid) do update set author = excluded.author, body = excluded.body, user_id = excluded.user_id`,
-    [contactId, message.wamid ?? null, message.author, message.body, message.wamid ? "sent" : "failed", message.error ?? null, message.userId ?? null],
+    [contactId, message.wamid ?? null, message.author, message.body, message.wamid ? "sent" : "failed", message.error ?? null, message.userId ?? null, message.kind ?? "text", message.link ?? ""],
   );
   await sql(`update wa_contacts set last_at = now() where id = $1`, [contactId]);
 }
@@ -268,6 +303,7 @@ export async function chatMessages(contactId: number, limit = 200): Promise<WaMe
     body: str(row.body),
     status: (row.status as WaStatus) ?? null,
     error: str(row.error),
+    link: str(row.link),
   }));
 }
 
@@ -281,10 +317,13 @@ const OVERDUE_MS = 3 * 60_000;
 
 /** A chat that waits for a founder: the assistant asked for one, or the customer spoke last and got no answer. */
 export function isWaiting(chat: WaChat, enabled: boolean, now = Date.now()): boolean {
-  if (!chat.lastInAt || (chat.handledAt && chat.handledAt >= chat.lastInAt)) return false;
+  // Someone who only commented has written no message, but can still need a founder.
+  const last = chat.lastInAt ?? (chat.needsHuman ? chat.lastAt : null);
+  if (!last || (chat.handledAt && chat.handledAt >= last)) return false;
   if (chat.needsHuman) return true;
+  if (chat.lastKind === "comment") return false;
   if (chat.lastAuthor !== "customer" && chat.lastAuthor !== "auto") return false;
-  return !botActive(chat, enabled) || (chat.lastKind !== "sticker" && now - Date.parse(chat.lastInAt) > OVERDUE_MS);
+  return !botActive(chat, enabled) || (chat.lastKind !== "sticker" && now - Date.parse(last) > OVERDUE_MS);
 }
 
 export function windowOpen(chat: WaChat, now = Date.now()): boolean {

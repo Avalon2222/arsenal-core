@@ -141,7 +141,7 @@ The dashboard has eight pages, in English and Bahasa Indonesia:
 | Visitors | The same traffic in more depth: entry pages, referrers, campaigns, cities, browsers, systems, languages, events |
 | Briefs | Every brief, with status (new, contacted, quoted, won, lost), private notes and one-click reply by email or WhatsApp |
 | Chat | Conversations with the assistant, turn by turn, and the questions it heard most |
-| WhatsApp, Instagram | Every chat on the business number and every direct message on Instagram: who answered, which ones wait for a founder, a reply box, and a switch for the assistant, per chat or for all |
+| WhatsApp, Instagram | Every chat on the business number and every direct message and comment on Instagram: who answered, which ones wait for a founder, a reply box, and a switch for the assistant, per chat or for all |
 | Users | Account management |
 | Settings | Name and password of the signed-in admin |
 
@@ -172,9 +172,9 @@ Needed when the token is revoked, the app secret is reset, or the account moves 
 
 1. In the Meta app, open **Use cases > Instagram > API setup with Unified login** and generate a token for the account. Log in with Instagram, not Facebook, so that **Allow access to messages** can be switched on right there.
 2. Put the token in `INSTAGRAM_TOKEN`. If the app secret was reset as well (**App settings > Basic**), put the new one in `INSTAGRAM_APP_SECRET`.
-3. Deploy, then open `/admin/instagram` once. That subscribes the account to new messages.
+3. Deploy, then open `/admin/instagram` once. That subscribes the account to new messages and comments, and puts the opening questions on it.
 
-The app's login configuration only asks for `instagram_basic` and `instagram_manage_messages`, and the app has to stay published or no messages arrive.
+The app's login configuration asks for `instagram_basic`, `instagram_manage_messages` and `instagram_manage_comments` (only for the answers to comments), and the app has to stay published or no messages arrive.
 
 ## To do
 

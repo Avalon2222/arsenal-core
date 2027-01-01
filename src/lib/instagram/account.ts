@@ -7,7 +7,9 @@ import { sql } from "../db/index.ts";
  * token, so connecting takes no more than filling in INSTAGRAM_TOKEN and INSTAGRAM_APP_SECRET.
  */
 
-const FIELDS = "messages,messaging_postbacks,messaging_seen";
+const MESSAGES = "messages,messaging_postbacks,messaging_seen";
+/** Comments need one more permission. A token without it still has to bring the messages. */
+const FIELDS = [`${MESSAGES},comments`, MESSAGES];
 const RETRY_MS = 60_000;
 
 type Call = (path: string, body?: Record<string, unknown>) => Promise<Record<string, unknown>>;
@@ -31,7 +33,10 @@ export async function accountId(call: Call, now = Date.now()): Promise<string> {
     const accounts = (await call("me/assigned_instagram_accounts?fields=id,username")).data as { id?: string }[] | undefined;
     const id = accounts?.[0]?.id;
     if (!id) throw new Error("the token covers no Instagram account");
-    await call(`${id}/subscribed_apps`, { subscribed_fields: FIELDS });
+    await call(`${id}/subscribed_apps`, { subscribed_fields: FIELDS[0] }).catch((error) => {
+      console.warn("[instagram] comments are not reported", error instanceof Error ? error.message : error);
+      return call(`${id}/subscribed_apps`, { subscribed_fields: FIELDS[1] });
+    });
     known = { token, id };
     await sql(`insert into meta (key, value) values ('ig_account', $1) on conflict (key) do update set value = excluded.value`, [JSON.stringify(known)]);
     failed = null;
