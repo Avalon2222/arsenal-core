@@ -1,13 +1,17 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { deleteBrief, isBriefStatus, updateBrief } from "@/lib/analytics/queries";
+import { isCurrency } from "@/content/pricing";
+import { isBriefStatus, isDay, isStage } from "@/lib/analytics/board";
+import { createClient, setMonthTarget } from "@/lib/analytics/clients";
+import { deleteBrief, updateBrief } from "@/lib/analytics/queries";
+import type { BriefPatch } from "@/lib/analytics/queries";
 import { deliver } from "@/lib/whatsapp/deliver";
 import { chatById, deleteChat, setBotEnabled, setChatBot, setNeedsHuman, windowOpen } from "@/lib/whatsapp/store";
 import { currentToken, currentUser } from "./current";
 import { allow, CODE_PER_ACCOUNT, PASSWORD_PER_ACCOUNT } from "./limits";
 import { passwordProblem, temporaryPassword, verifyPassword } from "./password";
-import { countAdmins, deleteUser, deleteUserSessions, findUserByEmail, findUserById, setPassword, setRole } from "./store";
+import { countAdmins, deleteUser, deleteUserSessions, endSession, findUserByEmail, findUserById, setPassword, setRole } from "./store";
 import { otpauthUri } from "./totp";
 import { checkCode, confirmTwoStep, disableTwoStep, prepareTwoStep } from "./two-step";
 import { encode } from "uqr";
@@ -24,27 +28,86 @@ function field(form: FormData, name: string, max = 4000): string {
   return typeof value === "string" ? value.slice(0, max) : "";
 }
 
-export async function briefStatusAction(form: FormData): Promise<void> {
-  await requireAdmin();
-  const id = Number(field(form, "id", 20));
+const MAX_MONEY = 100_000_000_000;
+const money = (value: unknown): value is number => typeof value === "number" && Number.isSafeInteger(value) && value >= 0 && value <= MAX_MONEY;
+
+/** Only a founder can take care of a client. */
+async function isOwner(id: unknown): Promise<boolean> {
+  return typeof id === "number" && Number.isInteger(id) && (await findUserById(id))?.role === "admin";
+}
+
+/**
+ * Changes one client: its column on the board, who takes care of it, the money, the dates, the notes.
+ * The patch comes from the browser, so every field is checked and anything unknown is dropped.
+ */
+export async function clientUpdateAction(id: number, patch: BriefPatch): Promise<{ ok: boolean }> {
+  const me = await requireAdmin();
+  if (!Number.isInteger(id) || !patch || typeof patch !== "object") return { ok: false };
+  const clean: BriefPatch = {};
+  if (isBriefStatus(patch.status)) clean.status = patch.status;
+  if (isStage(patch.stage)) clean.stage = patch.stage;
+  if (isCurrency(patch.currency)) clean.currency = patch.currency;
+  if (patch.value === null || money(patch.value)) clean.value = patch.value;
+  if (money(patch.paid)) clean.paid = patch.paid;
+  if (patch.followAt === "" || isDay(patch.followAt)) clean.followAt = patch.followAt;
+  if (patch.dueAt === "" || isDay(patch.dueAt)) clean.dueAt = patch.dueAt;
+  if (typeof patch.notes === "string") clean.notes = patch.notes;
+  if (patch.ownerId === null || (await isOwner(patch.ownerId))) clean.ownerId = patch.ownerId;
+  const ok = Boolean(await updateBrief(id, clean, me.id));
+  revalidatePath("/[lang]/(admin)/admin", "layout");
+  return { ok };
+}
+
+/** Writes down a client who did not come through the brief form. */
+export async function clientCreateAction(_previous: FormState, form: FormData): Promise<FormState> {
+  const me = await requireAdmin();
+  const text = (name: string, max: number) => field(form, name, max).trim();
+  const name = text("name", 120);
+  if (!name) return { error: "name" };
   const status = field(form, "status", 20);
-  if (!Number.isInteger(id) || !isBriefStatus(status)) return;
-  await updateBrief(id, { status });
+  const digits = field(form, "value", 20).replace(/\D/g, "");
+  const currency = field(form, "currency", 3);
+  const owner = Number(field(form, "owner", 20));
+  const id = await createClient(
+    {
+      name,
+      business: text("business", 160),
+      reach: text("reach", 160),
+      source: text("source", 60),
+      details: text("details", 4000),
+      status: isBriefStatus(status) ? status : "new",
+      value: digits && money(Number(digits)) ? Number(digits) : null,
+      currency: isCurrency(currency) ? currency : "IDR",
+      ownerId: (await isOwner(owner)) ? owner : null,
+    },
+    me.id,
+  );
+  revalidatePath("/[lang]/(admin)/admin", "layout");
+  return { ok: String(id) };
+}
+
+export async function targetAction(target: number): Promise<void> {
+  await requireAdmin();
+  if (!Number.isInteger(target)) return;
+  await setMonthTarget(target);
   revalidatePath("/[lang]/(admin)/admin", "layout");
 }
 
-export async function briefNotesAction(_previous: FormState, form: FormData): Promise<FormState> {
-  await requireAdmin();
-  const id = Number(field(form, "id", 20));
-  if (!Number.isInteger(id)) return { error: "bad" };
-  await updateBrief(id, { notes: field(form, "notes") });
+/** Signs one of the admin's own devices out. */
+export async function sessionEndAction(form: FormData): Promise<void> {
+  const me = await requireAdmin();
+  await endSession(me.id, field(form, "key", 20));
   revalidatePath("/[lang]/(admin)/admin", "layout");
-  return { ok: "saved" };
 }
 
-export async function briefDeleteAction(form: FormData): Promise<void> {
+export async function sessionsEndAction(): Promise<void> {
+  const me = await requireAdmin();
+  await deleteUserSessions(me.id, await currentToken());
+  revalidatePath("/[lang]/(admin)/admin", "layout");
+}
+
+export async function clientDeleteAction(id: number): Promise<void> {
   await requireAdmin();
-  const id = Number(field(form, "id", 20));
   if (!Number.isInteger(id)) return;
   await deleteBrief(id);
   revalidatePath("/[lang]/(admin)/admin", "layout");

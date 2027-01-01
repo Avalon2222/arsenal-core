@@ -6,6 +6,9 @@
  *
  * Never run against production: it refuses when DATABASE_URL is set.
  */
+import { STAGES, jakartaDay } from "../src/lib/analytics/board.ts";
+import { createClient } from "../src/lib/analytics/clients.ts";
+import { listBriefs, updateBrief } from "../src/lib/analytics/queries.ts";
 import { ensureSchema, openLocal, useDatabase } from "../src/lib/db/index.ts";
 import { recordBrief, recordChat, recordEvent, recordView, saltForToday } from "../src/lib/analytics/record.ts";
 import type { Visitor } from "../src/lib/analytics/record.ts";
@@ -74,6 +77,7 @@ for (let dayBack = 34; dayBack >= 0; dayBack--) {
     const visitor: Visitor = { id: `seed-${dayBack}-${v}`, ip: "10.0.0.1", userAgent: ua, country, city, host: "adfastones.com" };
     const hour = pick([8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 1], [3, 5, 6, 7, 8, 7, 6, 6, 5, 5, 7, 9, 10, 9, 6, 3, 1]);
     const at = new Date(now - dayBack * DAY - (new Date(now).getUTCHours() - hour + 7) * 3600_000 - rand() * 3600_000);
+    if (at.getTime() > now) continue;
     const pages = 1 + Math.floor(rand() * rand() * 4);
     const ref = pick(REFS);
     for (let p = 0; p < pages; p++) {
@@ -161,8 +165,24 @@ await saveOutbound(igCall("900002", 300, "Halo kak, kami lihat katalognya bagus.
 ig = (await saveInbound(igCall("900002", 8, "boleh, bisa lihat contohnya?")))!.contactId;
 await setIdentity(ig, { name: "", handle: "mebeljati.demo" });
 
-await createUser({ email: "adam@example.com", name: "Adam Mucoffa", password: "dev-password-1", role: "admin" });
-await createUser({ email: "alfarez@example.com", name: "Alfarez Prajantoro", password: "dev-password-1", role: "admin" });
+const adam = (await createUser({ email: "adam@example.com", name: "Adam Mucoffa", password: "dev-password-1", role: "admin" }))!;
+const alfarez = (await createUser({ email: "alfarez@example.com", name: "Alfarez Prajantoro", password: "dev-password-1", role: "admin" }))!;
 await createUser({ email: "budi@example.com", name: "Budi Santoso", password: "dev-password-1" });
+
+// The founders' side of the briefs: who takes care of whom, the money, the dates and a history.
+const day = (offset: number) => jakartaDay(new Date(now + offset * DAY));
+const briefs = (await listBriefs({ limit: 500 })).filter((brief) => brief.status !== "new");
+for (const [index, brief] of briefs.entries()) {
+  const founder = pick([adam, alfarez]);
+  await updateBrief(brief.id, { ownerId: founder.id, ...(brief.status === "won" || brief.status === "quoted" ? { value: pick([699_999, 999_999, 1_999_999, 3_500_000]), currency: "IDR" as const } : {}), ...(brief.status !== "won" && index % 2 ? { followAt: day(pick([-2, 0, 1, 5])) } : {}) }, founder.id);
+  await sql(`update briefs set answered_at = at + interval '1 hour' * $2 where id = $1`, [brief.id, 1 + Math.round(rand() * 30)]);
+}
+const won = (await listBriefs({ status: "won", limit: 500 })).slice(0, 5);
+for (const [index, brief] of won.entries()) {
+  await updateBrief(brief.id, { stage: STAGES[index % STAGES.length]!, paid: index % 2 ? (brief.value ?? 0) : Math.round((brief.value ?? 0) / 2), dueAt: day(pick([-1, 2, 9, 20])) }, adam.id);
+  await sql(`update briefs set won_at = $2 where id = $1`, [brief.id, new Date(now - (index < 3 ? 0 : 40 * DAY)).toISOString()]);
+}
+await createClient({ name: "Hendra Wijaya", business: "Bengkel Jaya Motor", reach: "0812 0000 0009", source: "Teman", details: "Kenal dari teman kuliah. Butuh website bengkel dengan daftar harga servis.", status: "contacted", value: null, currency: "IDR", ownerId: alfarez.id }, alfarez.id);
+
 console.log(`Seeded ${n} page views. Admin: adam@example.com / dev-password-1`);
 process.exit(0);

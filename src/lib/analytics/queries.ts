@@ -1,10 +1,12 @@
 import { sql } from "../db/index.ts";
-import { readQuote, readSelection } from "../../content/pricing.ts";
-import type { Quote, Selection } from "../../content/pricing.ts";
+import { isCurrency, readQuote, readSelection } from "../../content/pricing.ts";
+import type { Currency, Quote, Selection } from "../../content/pricing.ts";
 import type { Row } from "../db/index.ts";
 import { briefCode } from "../brief.ts";
 import { readIntake } from "../intake.ts";
 import type { Intake } from "../intake.ts";
+import { isBriefStatus, isStage } from "./board.ts";
+import type { BriefStatus, Stage } from "./board.ts";
 import type { Range } from "./range.ts";
 
 /**
@@ -20,7 +22,16 @@ const VISIT = `(visitor || ':' || ${DAY}::text)`;
 const n = (value: unknown) => Number(value ?? 0);
 const s = (value: unknown) => (value == null ? "" : String(value));
 
-type Window = { from: Date; to: Date };
+type Window = { from: Date; to: Date; real?: boolean };
+
+/**
+ * Keeps the visitors who did something in the period ($1 to $2): opened a second page, stayed ten
+ * seconds, or used a button. What is left out is mostly crawlers that pass for a normal browser.
+ */
+export const engaged = (real: boolean | undefined, column = "visitor") =>
+  real
+    ? ` and ${column} in (select visitor from pageviews where at >= $1 and at < $2 group by visitor having count(*) > 1 or max(coalesce(duration, 0)) >= 10 union select visitor from events where at >= $1 and at < $2)`
+    : "";
 
 export type Totals = {
   visits: number;
@@ -32,13 +43,13 @@ export type Totals = {
   pagesPerVisit: number;
 };
 
-async function totalsFor({ from, to }: Window): Promise<Totals> {
+async function totalsFor({ from, to, real }: Window): Promise<Totals> {
   const params = [from.toISOString(), to.toISOString()];
   const [views, briefs, chats, bounce] = await Promise.all([
-    sql(`select count(*)::int as pageviews, count(distinct ${VISIT})::int as visits, avg(nullif(duration, 0)) as dur from pageviews where at >= $1 and at < $2`, params),
-    sql(`select count(*)::int as n from briefs where at >= $1 and at < $2`, params),
+    sql(`select count(*)::int as pageviews, count(distinct ${VISIT})::int as visits, avg(nullif(duration, 0)) as dur from pageviews where at >= $1 and at < $2${engaged(real)}`, params),
+    sql(`select count(*)::int as n from briefs where at >= $1 and at < $2 and origin = 'web'`, params),
     sql(`select count(distinct conversation)::int as n from chat_messages where at >= $1 and at < $2`, params),
-    sql(`select count(*)::int as visits, count(*) filter (where views = 1)::int as single from (select ${VISIT} as v, count(*) as views from pageviews where at >= $1 and at < $2 group by 1) t`, params),
+    sql(`select count(*)::int as visits, count(*) filter (where views = 1)::int as single from (select ${VISIT} as v, count(*) as views from pageviews where at >= $1 and at < $2${engaged(real)} group by 1) t`, params),
   ]);
   const visits = n(views[0]?.visits);
   const pageviews = n(views[0]?.pageviews);
@@ -54,14 +65,23 @@ async function totalsFor({ from, to }: Window): Promise<Totals> {
 }
 
 export async function totals(range: Range): Promise<{ now: Totals; before: Totals }> {
-  const [now, before] = await Promise.all([totalsFor(range), totalsFor({ from: range.prevFrom, to: range.prevTo })]);
+  const [now, before] = await Promise.all([totalsFor(range), totalsFor({ from: range.prevFrom, to: range.prevTo, real: range.real })]);
   return { now, before };
 }
 
-export type Point = { t: string; visits: number; pageviews: number; briefs: number };
+/**
+ * Whether counting had already begun when the period before started. Without this, the first
+ * weeks are compared with a period that was mostly not counted, and every number looks like a boom.
+ */
+export async function hasBefore(range: Pick<Range, "prevFrom">): Promise<boolean> {
+  const rows = await sql(`select min(at) < $1::timestamptz + interval '1 day' as counted from pageviews`, [range.prevFrom.toISOString()]);
+  return rows[0]?.counted === true;
+}
 
-/** Visits, page views and briefs per hour, day or week across the range, with empty buckets filled in. */
-export async function series(range: Range): Promise<Point[]> {
+export type Point = { t: string; visits: number; pageviews: number; briefs: number; chats: number };
+
+/** Visits, page views, briefs and chat conversations per hour, day or week across the range, with empty buckets filled in. */
+export async function series(range: Pick<Range, "from" | "to" | "unit" | "real">): Promise<Point[]> {
   const unit = range.unit;
   const step = unit === "hour" ? "1 hour" : unit === "day" ? "1 day" : "1 week";
   const params = [range.from.toISOString(), range.to.toISOString()];
@@ -70,13 +90,14 @@ export async function series(range: Range): Promise<Point[]> {
     `with buckets as (
        select generate_series(date_trunc('${unit}', $1::timestamptz + interval '7 hours'), $2::timestamptz + interval '7 hours' - interval '1 second', interval '${step}') as b
      ),
-     v as (select ${bucket("at")} as b, count(*)::int as pageviews, count(distinct ${VISIT})::int as visits from pageviews where at >= $1 and at < $2 group by 1),
-     br as (select ${bucket("at")} as b, count(*)::int as briefs from briefs where at >= $1 and at < $2 group by 1)
-     select to_char(buckets.b, 'YYYY-MM-DD"T"HH24:MI') as t, coalesce(v.visits, 0) as visits, coalesce(v.pageviews, 0) as pageviews, coalesce(br.briefs, 0) as briefs
-     from buckets left join v on v.b = buckets.b left join br on br.b = buckets.b order by buckets.b`,
+     v as (select ${bucket("at")} as b, count(*)::int as pageviews, count(distinct ${VISIT})::int as visits from pageviews where at >= $1 and at < $2${engaged(range.real)} group by 1),
+     br as (select ${bucket("at")} as b, count(*)::int as briefs from briefs where at >= $1 and at < $2 and origin = 'web' group by 1),
+     ch as (select ${bucket("at")} as b, count(distinct conversation)::int as chats from chat_messages where at >= $1 and at < $2 group by 1)
+     select to_char(buckets.b, 'YYYY-MM-DD"T"HH24:MI') as t, coalesce(v.visits, 0) as visits, coalesce(v.pageviews, 0) as pageviews, coalesce(br.briefs, 0) as briefs, coalesce(ch.chats, 0) as chats
+     from buckets left join v on v.b = buckets.b left join br on br.b = buckets.b left join ch on ch.b = buckets.b order by buckets.b`,
     params,
   );
-  return rows.map((row) => ({ t: s(row.t), visits: n(row.visits), pageviews: n(row.pageviews), briefs: n(row.briefs) }));
+  return rows.map((row) => ({ t: s(row.t), visits: n(row.visits), pageviews: n(row.pageviews), briefs: n(row.briefs), chats: n(row.chats) }));
 }
 
 export type Entry = { label: string; value: number; extra?: number; extra2?: number };
@@ -90,41 +111,41 @@ const where = `where at >= $1 and at < $2`;
 
 export async function topPages(range: Range, limit = 8): Promise<Entry[]> {
   return top(
-    `select path as label, count(distinct ${VISIT})::int as value, count(*)::int as extra, coalesce(round(avg(nullif(duration, 0))), 0)::int as extra2 from pageviews ${where} group by path order by 2 desc, 3 desc limit $3`,
+    `select path as label, count(distinct ${VISIT})::int as value, count(*)::int as extra, coalesce(round(avg(nullif(duration, 0))), 0)::int as extra2 from pageviews ${where}${engaged(range.real)} group by path order by 2 desc, 3 desc limit $3`,
     [range.from.toISOString(), range.to.toISOString(), limit],
   );
 }
 
 export async function topSources(range: Range, limit = 8): Promise<Entry[]> {
-  return top(`select source as label, count(distinct ${VISIT})::int as value, count(*)::int as extra from pageviews ${where} group by source order by 2 desc limit $3`, [range.from.toISOString(), range.to.toISOString(), limit]);
+  return top(`select source as label, count(distinct ${VISIT})::int as value, count(*)::int as extra from pageviews ${where}${engaged(range.real)} group by source order by 2 desc limit $3`, [range.from.toISOString(), range.to.toISOString(), limit]);
 }
 
 export async function topReferrers(range: Range, limit = 10): Promise<Entry[]> {
-  return top(`select referrer as label, count(distinct ${VISIT})::int as value from pageviews ${where} and referrer is not null group by referrer order by 2 desc limit $3`, [range.from.toISOString(), range.to.toISOString(), limit]);
+  return top(`select referrer as label, count(distinct ${VISIT})::int as value from pageviews ${where}${engaged(range.real)} and referrer is not null group by referrer order by 2 desc limit $3`, [range.from.toISOString(), range.to.toISOString(), limit]);
 }
 
 export async function topCampaigns(range: Range, limit = 10): Promise<Entry[]> {
   return top(
-    `select campaign || ' · ' || source || coalesce(' · ' || medium, '') as label, count(distinct ${VISIT})::int as value from pageviews ${where} and campaign is not null group by 1 order by 2 desc limit $3`,
+    `select campaign || ' · ' || source || coalesce(' · ' || medium, '') as label, count(distinct ${VISIT})::int as value from pageviews ${where}${engaged(range.real)} and campaign is not null group by 1 order by 2 desc limit $3`,
     [range.from.toISOString(), range.to.toISOString(), limit],
   );
 }
 
 export async function topCountries(range: Range, limit = 8): Promise<Entry[]> {
-  return top(`select coalesce(country, '??') as label, count(distinct ${VISIT})::int as value from pageviews ${where} group by 1 order by 2 desc limit $3`, [range.from.toISOString(), range.to.toISOString(), limit]);
+  return top(`select coalesce(country, '??') as label, count(distinct ${VISIT})::int as value from pageviews ${where}${engaged(range.real)} group by 1 order by 2 desc limit $3`, [range.from.toISOString(), range.to.toISOString(), limit]);
 }
 
 export async function topCities(range: Range, limit = 8): Promise<Entry[]> {
-  return top(`select city as label, count(distinct ${VISIT})::int as value from pageviews ${where} and city is not null group by 1 order by 2 desc limit $3`, [range.from.toISOString(), range.to.toISOString(), limit]);
+  return top(`select city as label, count(distinct ${VISIT})::int as value from pageviews ${where}${engaged(range.real)} and city is not null group by 1 order by 2 desc limit $3`, [range.from.toISOString(), range.to.toISOString(), limit]);
 }
 
 export async function byColumn(range: Range, column: "device" | "browser" | "os" | "lang", limit = 6): Promise<Entry[]> {
-  return top(`select coalesce(${column}, 'Other') as label, count(distinct ${VISIT})::int as value from pageviews ${where} group by 1 order by 2 desc limit $3`, [range.from.toISOString(), range.to.toISOString(), limit]);
+  return top(`select coalesce(${column}, 'Other') as label, count(distinct ${VISIT})::int as value from pageviews ${where}${engaged(range.real)} group by 1 order by 2 desc limit $3`, [range.from.toISOString(), range.to.toISOString(), limit]);
 }
 
 /** Page views per weekday (0 = Sunday) and hour, Jakarta time. */
 export async function heatmap(range: Range): Promise<number[][]> {
-  const rows = await sql(`select extract(dow from ${JKT})::int as d, extract(hour from ${JKT})::int as h, count(*)::int as c from pageviews ${where} group by 1, 2`, [range.from.toISOString(), range.to.toISOString()]);
+  const rows = await sql(`select extract(dow from ${JKT})::int as d, extract(hour from ${JKT})::int as h, count(*)::int as c from pageviews ${where}${engaged(range.real)} group by 1, 2`, [range.from.toISOString(), range.to.toISOString()]);
   const grid = Array.from({ length: 7 }, () => Array<number>(24).fill(0));
   for (const row of rows) grid[n(row.d)]![n(row.h)] = n(row.c);
   return grid;
@@ -140,9 +161,9 @@ export type Funnel = { visits: number; contact: number; built: number; sent: num
 export async function funnel(range: Range): Promise<Funnel> {
   const params = [range.from.toISOString(), range.to.toISOString()];
   const [visits, steps, sent] = await Promise.all([
-    sql(`select count(distinct ${VISIT})::int as n from pageviews ${where}`, params),
+    sql(`select count(distinct ${VISIT})::int as n from pageviews ${where}${engaged(range.real)}`, params),
     sql(`select name, count(distinct ${VISIT})::int as n from events ${where} and name in ('contact_view', 'brief_built') group by name`, params),
-    sql(`select count(*)::int as n from briefs ${where}`, params),
+    sql(`select count(*)::int as n from briefs ${where} and origin = 'web'`, params),
   ]);
   const of = (name: string) => n(steps.find((row) => row.name === name)?.n);
   return { visits: n(visits[0]?.n), contact: of("contact_view"), built: of("brief_built"), sent: n(sent[0]?.n) };
@@ -158,13 +179,6 @@ export async function live(): Promise<Live> {
 }
 
 /* ---------- briefs ---------- */
-
-export const BRIEF_STATUSES = ["new", "contacted", "quoted", "won", "lost"] as const;
-export type BriefStatus = (typeof BRIEF_STATUSES)[number];
-
-export function isBriefStatus(value: unknown): value is BriefStatus {
-  return typeof value === "string" && (BRIEF_STATUSES as readonly string[]).includes(value);
-}
 
 export type Brief = {
   id: number;
@@ -191,6 +205,21 @@ export type Brief = {
   /** The answers of the longer form. Null on briefs from the short form. */
   intake: Intake | null;
   files: BriefFile[];
+  /** "web" came through the site, "manual" was written down by a founder. */
+  origin: "web" | "manual";
+  /** The founder who takes care of this client. */
+  ownerId: number | null;
+  /** The price agreed with the client. Null until someone fills it in; the estimate stands in for it. */
+  value: number | null;
+  currency: Currency;
+  paid: number;
+  /** When to get in touch again, and when the project is due: YYYY-MM-DD. */
+  followAt: string;
+  dueAt: string;
+  stage: Stage;
+  /** When the brief first left "new", and when it became a deal. */
+  answeredAt: string | null;
+  wonAt: string | null;
 };
 
 /** A file sent with a brief, without its contents. */
@@ -207,7 +236,17 @@ function jsonOf(value: unknown): unknown {
   return value;
 }
 
+/** A date column as YYYY-MM-DD. Drivers hand it over as text or as midnight in the server's own time zone. */
+function dayOf(value: unknown): string {
+  if (!value) return "";
+  if (value instanceof Date) return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, "0")}-${String(value.getDate()).padStart(2, "0")}`;
+  return String(value).slice(0, 10);
+}
+
+const momentOf = (value: unknown) => (value ? new Date(value as string).toISOString() : null);
+
 function toBrief(row: Row): Brief {
+  const estimate = readQuote(jsonOf(row.estimate));
   return {
     id: n(row.id),
     at: new Date(row.at as string).toISOString(),
@@ -226,10 +265,20 @@ function toBrief(row: Row): Brief {
     notes: s(row.notes),
     updatedAt: new Date(row.updated_at as string).toISOString(),
     selection: readSelection(jsonOf(row.selection)),
-    estimate: readQuote(jsonOf(row.estimate)),
+    estimate,
     code: briefCode(s(row.client_id)),
     intake: readIntake(jsonOf(row.intake)),
     files: [],
+    origin: row.origin === "manual" ? "manual" : "web",
+    ownerId: row.owner_id == null ? null : n(row.owner_id),
+    value: row.value == null ? null : n(row.value),
+    currency: isCurrency(row.currency) ? row.currency : (estimate?.currency ?? "IDR"),
+    paid: n(row.paid),
+    followAt: dayOf(row.follow_at),
+    dueAt: dayOf(row.due_at),
+    stage: isStage(row.stage) ? row.stage : "blueprint",
+    answeredAt: momentOf(row.answered_at),
+    wonAt: momentOf(row.won_at),
   };
 }
 
@@ -269,9 +318,54 @@ export async function getBrief(id: number): Promise<Brief | null> {
   return rows[0] ? (await withFiles([toBrief(rows[0])]))[0]! : null;
 }
 
-export async function updateBrief(id: number, patch: { status?: BriefStatus; notes?: string }): Promise<void> {
-  if (patch.status) await sql(`update briefs set status = $2, updated_at = now() where id = $1`, [id, patch.status]);
-  if (patch.notes !== undefined) await sql(`update briefs set notes = $2, updated_at = now() where id = $1`, [id, patch.notes.slice(0, 4000)]);
+export type BriefPatch = {
+  status?: BriefStatus;
+  notes?: string;
+  ownerId?: number | null;
+  value?: number | null;
+  currency?: Currency;
+  paid?: number;
+  followAt?: string;
+  dueAt?: string;
+  stage?: Stage;
+};
+
+const PATCHES: { key: keyof BriefPatch; column: string; kind: string }[] = [
+  { key: "status", column: "status", kind: "status" },
+  { key: "ownerId", column: "owner_id", kind: "owner" },
+  { key: "currency", column: "currency", kind: "currency" },
+  { key: "value", column: "value", kind: "value" },
+  { key: "paid", column: "paid", kind: "paid" },
+  { key: "followAt", column: "follow_at", kind: "follow" },
+  { key: "dueAt", column: "due_at", kind: "due" },
+  { key: "stage", column: "stage", kind: "stage" },
+  { key: "notes", column: "notes", kind: "notes" },
+];
+
+/** Changes what the patch names and nothing else, and writes each real change into the history of the client. */
+export async function updateBrief(id: number, patch: BriefPatch, userId: number | null = null): Promise<Brief | null> {
+  const before = await getBrief(id);
+  if (!before) return null;
+  const sets: string[] = [];
+  const params: unknown[] = [id];
+  const log: { kind: string; detail: string }[] = [];
+  for (const { key, column, kind } of PATCHES) {
+    let value: unknown = patch[key];
+    if (value === undefined || value === before[key]) continue;
+    if (key === "notes") value = String(value).slice(0, 4000);
+    params.push(value === "" && (key === "followAt" || key === "dueAt") ? null : value);
+    sets.push(`${column} = $${params.length}`);
+    // The notes themselves stay out of the history: they are on the same screen, and may be deleted for a reason.
+    log.push({ kind, detail: key === "notes" ? "" : String(value ?? "") });
+  }
+  if (!sets.length) return before;
+  if (patch.status && patch.status !== before.status) {
+    sets.push(patch.status === "new" ? "answered_at = null" : "answered_at = coalesce(answered_at, now())");
+    sets.push(patch.status === "won" ? "won_at = coalesce(won_at, now())" : "won_at = null");
+  }
+  await sql(`update briefs set ${sets.join(", ")}, updated_at = now() where id = $1`, params);
+  await sql(`insert into brief_log (brief_id, user_id, kind, detail) select $1, $2, l.kind, l.detail from jsonb_to_recordset($3::jsonb) as l(kind text, detail text)`, [id, userId, JSON.stringify(log)]);
+  return getBrief(id);
 }
 
 export async function deleteBrief(id: number): Promise<void> {
@@ -318,9 +412,4 @@ export async function listConversations(range: Range, limit = 60): Promise<Conve
 export async function conversationTurns(id: string): Promise<ChatTurn[]> {
   const rows = await sql(`select id, at, question, reply, mode, ms from chat_messages where conversation = $1 order by at`, [id]);
   return rows.map((row) => ({ id: n(row.id), at: new Date(row.at as string).toISOString(), question: s(row.question), reply: s(row.reply), mode: s(row.mode), ms: n(row.ms) }));
-}
-
-export async function recentQuestions(range: Range, limit = 8): Promise<{ at: string; question: string; lang: string }[]> {
-  const rows = await sql(`select at, question, lang from chat_messages ${where} order by at desc limit $3`, [range.from.toISOString(), range.to.toISOString(), limit]);
-  return rows.map((row) => ({ at: new Date(row.at as string).toISOString(), question: s(row.question), lang: s(row.lang) }));
 }
