@@ -89,14 +89,25 @@ export async function compose(history: WaMessage[], name = "", phone = "", chann
 
   if (key) {
     const ordered = [...seen.slice(0, lastOurs + 1), ...tail.filter((message) => message.author === "auto"), ...open];
-    const turns: ChatMessage[] = ordered.slice(-HISTORY).map((message) => ({
-      role: message.author === "customer" ? "user" : "assistant",
-      content: `${message.kind === "text" ? "" : `[${message.kind}] `}${message.body}`.slice(0, 1000) || "[file]",
-    }));
-    const result = await askModel(key, [{ role: "system", content: whatsappPrompt({ channel, name, first, focus: focusFor(said), currency }) }, ...turns]);
-    console.info(`[${channel}]`, JSON.stringify({ model: result.model || null, attempts: result.attempts }));
-    const text = result.reply ? format(result.reply, detectLang(result.reply)) : "";
-    if (text) return { text: intro(text), handover: !greeting && (hasFile || result.reply!.includes(HANDOVER)), mode: "ai" };
+    const turns: ChatMessage[] = ordered
+      // Calls, reactions and the like leave an empty entry that tells the model nothing.
+      .filter((message) => message.body || message.kind !== "other")
+      .slice(-HISTORY)
+      .map((message) => ({
+        role: message.author === "customer" ? "user" : "assistant",
+        content: `${message.kind === "text" ? "" : `[${message.kind}] `}${message.body}`.slice(0, 1000) || "[file]",
+      }));
+    const system: ChatMessage = { role: "system", content: whatsappPrompt({ channel, name, first, focus: focusFor(said), currency }) };
+    let handover = hasFile;
+    // Now and then a model only hands over and says nothing. Asked again, it answers.
+    for (const nudge of [[], [{ role: "system", content: "Your last answer had no words for the customer. Write the helpful answer itself now." }]] satisfies ChatMessage[][]) {
+      const result = await askModel(key, [system, ...turns, ...nudge], { maxTokens: 1200, think: true });
+      const text = result.reply ? format(result.reply, detectLang(result.reply)) : "";
+      console.info(`[${channel}]`, JSON.stringify({ model: result.model || null, attempts: result.attempts, empty: !text }));
+      handover ||= Boolean(result.reply?.includes(HANDOVER));
+      if (text) return { text: intro(text), handover: !greeting && handover, mode: "ai" };
+      if (!result.reply) break;
+    }
   }
 
   const quick = quickAnswer(question, said.slice(0, -open.length), undefined, { onWhatsapp: true, currency });

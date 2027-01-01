@@ -9,10 +9,13 @@ import type { Post } from "../src/lib/instagram/api.ts";
 import { instagramSignatureValid, readInstagram } from "../src/lib/instagram/events.ts";
 import { answer, compose, ingest, isGreeting } from "../src/lib/whatsapp/bot.ts";
 import { deliver } from "../src/lib/whatsapp/deliver.ts";
+import { focusFor } from "../src/lib/chat/knowledge.ts";
 import { HANDOVER, splitBytes, toInstagram } from "../src/lib/whatsapp/format.ts";
 import { whatsappPrompt } from "../src/lib/whatsapp/prompt.ts";
 import { botEnabled, chatById, chatMessages, isWaiting, listChats, monthUsage, setBotEnabled, waitingCount } from "../src/lib/whatsapp/store.ts";
 
+/** A chat that touches everything at once, which makes the longest prompt that is ever sent. */
+const BUSY = focusFor(["website dan chatbot buat klinik saya, ada contoh demo? siapa foundernya?"]);
 const US = "17841400000000000";
 const API = "https://graph.facebook.com/v27.0";
 const realFetch = globalThis.fetch;
@@ -206,8 +209,8 @@ test("a long answer goes out in parts Instagram accepts", async () => {
 
 test("answers carry no marks that Instagram would show as they are", () => {
   assert.equal(toInstagram(`~~Rp 5~~ **Rp 3**, lihat [harga](/pricing)\n* satu\n${HANDOVER}`, "id"), "Rp 3, lihat harga: https://adfastones.com/id/pricing\n- satu");
-  const prompt = whatsappPrompt({ channel: "instagram", name: "x".repeat(200), first: true });
-  assert.ok(prompt.length < 24_000);
+  const prompt = whatsappPrompt({ channel: "instagram", name: "x".repeat(200), first: true, focus: BUSY });
+  assert.ok(prompt.length < 19_500);
   assert.match(prompt, /never send them to Instagram/);
 });
 
@@ -353,4 +356,26 @@ test("comments Instagram did not report are found, except old ones and those ans
   assert.deepEqual(publicReplies().map((reply) => reply.on), ["e1"]);
   assert.equal(await sweepComments(), 0, "not twice within a minute");
   assert.equal(await sweepComments(Date.now() + 120_000), 0, "already answered");
+});
+
+test("a model that only hands over is asked again, and empty entries stay out of what it reads", async () => {
+  const real = globalThis.fetch;
+  const asked: { messages: { role: string; content: string }[]; reasoning_effort?: string }[] = [];
+  globalThis.fetch = (async (_: unknown, init?: RequestInit) => {
+    asked.push(JSON.parse(String(init!.body)));
+    return json({ choices: [{ message: { content: asked.length === 1 ? HANDOVER : "Budget segitu cukup, Kak." } }] });
+  }) as typeof fetch;
+  const line = (id: number, author: "customer" | "bot", body: string, kind = "text") => ({ id, at: new Date().toISOString(), author, origin: "app", kind, body, status: null, error: "", link: "" });
+  try {
+    const reply = await compose([line(1, "customer", "", "other"), line(2, "bot", "Halo"), line(3, "customer", "Saya budget 30 juta")], "", "", "instagram", "k");
+    assert.deepEqual([reply.text, reply.mode], ["Budget segitu cukup, Kak.", "ai"]);
+    assert.equal(asked.length, 2);
+    assert.deepEqual(asked[0]!.messages.slice(1).map((message) => message.content), ["Halo", "Saya budget 30 juta"]);
+    assert.equal(asked[0]!.reasoning_effort, "medium");
+  } finally {
+    globalThis.fetch = real;
+  }
+  const price = await compose([line(1, "bot", "Halo"), line(2, "customer", "berapa harga website?")], "", "", "instagram", "");
+  assert.doesNotMatch(price.text, /dicoret/);
+  assert.match(price.text, /Harga launching berlaku/);
 });

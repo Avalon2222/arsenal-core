@@ -133,7 +133,7 @@ export async function writeAnswer(text: string, post: Post, key = process.env.GR
     return { kind: "interest", reply: words.thanks[lang], dm: `${words.hello[lang]}\n\n${details}`, lang };
   };
   if (!key) return fallback();
-  const result = await askModel(key, [{ role: "system", content: commentPrompt(post) }, { role: "user", content: `Comment: ${JSON.stringify(text.slice(0, 1000))}` }], { maxTokens: 900, extra: { response_format: { type: "json_object" } } });
+  const result = await askModel(key, [{ role: "system", content: commentPrompt(post) }, { role: "user", content: `Comment: ${JSON.stringify(text.slice(0, 1000))}` }], { maxTokens: 1200, think: true, extra: { response_format: { type: "json_object" } } });
   const made = result.reply ? parse(result.reply) : null;
   console.info("[instagram] comment", JSON.stringify({ model: result.model || null, kind: made?.kind ?? null, asked, attempts: result.attempts }));
   const kinds: Kind[] = ["interest", "praise", "complaint", "none"];
