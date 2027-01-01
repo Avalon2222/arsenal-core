@@ -40,6 +40,8 @@ export function toWhatsApp(markdown: string, lang: Lang): string {
 /** The same answer for Instagram, which shows no formatting. A struck-through old price would read as the price, so it goes. */
 export function toInstagram(markdown: string, lang: Lang): string {
   return toWhatsApp(markdown, lang)
+    // Without the struck-through price there is no "crossed-out figure" to explain either.
+    .replace(/(angka yang dicoret adalah harga normal|the crossed-out figure is the regular price),[^;.]*?(?:;|\bdan|\band) (the launch price|harga launching)/gi, (_, start: string, price: string) => (/^[AT]/.test(start) ? price[0]!.toUpperCase() + price.slice(1) : price))
     .replace(/(?<![\p{L}\p{N}])~[^~\n]+~(?![\p{L}\p{N}])[ \t]*/gu, "")
     .replace(/(?<![\p{L}\p{N}])\*([^*\n]+)\*(?![\p{L}\p{N}])/gu, "$1")
     .trim();

@@ -24,6 +24,8 @@ export type ModelResult = { reply?: string; model?: string; attempts: { model: s
 export type ModelOptions = {
   maxTokens?: number;
   temperature?: number;
+  /** Lets the models that reason think a little longer. Takes about a second more. */
+  think?: boolean;
   /** Request fields that not every model accepts (response_format, ...). Dropped on the retry after a 400. */
   extra?: Record<string, unknown>;
 };
@@ -73,7 +75,7 @@ export async function askModel(key: string, messages: ChatMessage[], options: Mo
       const remaining = deadline - Date.now();
       if (remaining < 1500) return { attempts };
       const base = { model: model.id, temperature: options.temperature ?? 0.4, messages };
-      const body = full ? { ...base, max_completion_tokens: maxTokens, ...(model.extra || {}), ...(options.extra || {}) } : { ...base, max_tokens: maxTokens };
+      const body = full ? { ...base, max_completion_tokens: maxTokens, ...(model.extra || {}), ...(options.think && model.id.startsWith("openai/") ? { reasoning_effort: "medium" } : {}), ...(options.extra || {}) } : { ...base, max_tokens: maxTokens };
       try {
         const reply = await call(key, body, remaining);
         if (!reply) throw new Error("empty");
