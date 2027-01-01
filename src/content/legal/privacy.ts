@@ -94,9 +94,9 @@ const en: LegalDoc = {
               ],
             },
             {
-              title: "Our WhatsApp number, our Instagram messages and their assistant",
+              title: "Our WhatsApp number, our Instagram messages and comments, and their assistant",
               rows: [
-                { term: "Data", text: "Your WhatsApp number or account id, or your Instagram username and account id, your profile name, what you write to our business number or our Instagram account, earlier messages in the same chat, and the replies. An automatic assistant may answer first. It cannot open photos, voice notes or files; a founder does that. Please never send passwords, codes or card numbers." },
+                { term: "Data", text: "Your WhatsApp number or account id, or your Instagram username and account id, your profile name, what you write to our business number or our Instagram account, comments under our posts, earlier messages in the same chat, and the replies. An automatic assistant may answer first. It cannot open photos, voice notes or files; a founder does that. Please never send passwords, codes or card numbers." },
                 { term: "Purpose", text: "To answer you quickly, to let a founder take over, and to see in our dashboard which questions are still open." },
                 { term: "Legal basis", text: "Steps at your request, and our legitimate interest in answering the people who write to us. You can ask for a human in the chat at any time, and the assistant hands over." },
                 { term: "Kept", text: "90 days in our dashboard, then deleted automatically. The chat in the WhatsApp or Instagram app follows the period for direct messages above." },
@@ -431,9 +431,9 @@ const id: LegalDoc = {
               ],
             },
             {
-              title: "Nomor WhatsApp, pesan Instagram, dan asistennya",
+              title: "Nomor WhatsApp, pesan dan komentar Instagram, dan asistennya",
               rows: [
-                { term: "Data", text: "Nomor WhatsApp atau id akun Anda, atau nama pengguna dan id akun Instagram Anda, nama profil, yang Anda tulis ke nomor bisnis atau akun Instagram kami, pesan sebelumnya di chat yang sama, dan balasannya. Asisten otomatis bisa menjawab lebih dulu. Asisten tidak bisa membuka foto, pesan suara, atau file; founder yang membukanya. Mohon jangan pernah mengirim kata sandi, kode, atau nomor kartu." },
+                { term: "Data", text: "Nomor WhatsApp atau id akun Anda, atau nama pengguna dan id akun Instagram Anda, nama profil, yang Anda tulis ke nomor bisnis atau akun Instagram kami, komentar di postingan kami, pesan sebelumnya di chat yang sama, dan balasannya. Asisten otomatis bisa menjawab lebih dulu. Asisten tidak bisa membuka foto, pesan suara, atau file; founder yang membukanya. Mohon jangan pernah mengirim kata sandi, kode, atau nomor kartu." },
                 { term: "Tujuan", text: "Menjawab Anda dengan cepat, memungkinkan founder mengambil alih, dan melihat di dashboard kami pertanyaan mana yang belum selesai." },
                 { term: "Dasar hukum", text: "Langkah atas permintaan Anda, dan kepentingan yang sah untuk menjawab orang yang menghubungi kami. Anda bisa meminta bicara dengan manusia kapan saja di chat itu, dan asisten akan menyerahkannya." },
                 { term: "Disimpan", text: "90 hari di dashboard kami, lalu dihapus otomatis. Chat di aplikasi WhatsApp atau Instagram mengikuti jangka waktu pesan langsung di atas." },

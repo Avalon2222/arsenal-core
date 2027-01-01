@@ -83,8 +83,51 @@ async function conversationWith(id: string): Promise<{ handle: string; messages:
   return { handle, messages };
 }
 
+/* ---------- comments under our posts ---------- */
+
+/** The id of our own account, to tell our comments from everyone else's. */
+export const ourId = () => accountId(call);
+
+export type Post = { caption: string; link: string; reel: boolean };
+type Media = { id?: string; caption?: string; permalink?: string; media_product_type?: string };
+const toPost = (media: Media): Post => ({ caption: media.caption?.trim() ?? "", link: media.permalink ?? "", reel: media.media_product_type === "REELS" });
+
+export async function postOf(mediaId: string): Promise<Post> {
+  return toPost((await call(`${encodeURIComponent(mediaId)}?fields=caption,permalink,media_product_type`)) as Media);
+}
+
+/** Answers under the post, where everyone can read it. */
+export async function replyToComment(commentId: string, message: string): Promise<{ id: string; error?: undefined } | { id?: undefined; error: string }> {
+  try {
+    const { id } = await call(`${encodeURIComponent(commentId)}/replies`, { message });
+    return typeof id === "string" && id ? { id } : { error: "no comment id" };
+  } catch (error) {
+    return { error: (error instanceof Error ? error.message : "failed").slice(0, 200) };
+  }
+}
+
+/** Sends the one direct message Instagram allows per comment, within seven days. */
+export async function messageCommenter(commentId: string, text: string): Promise<{ wamid: string; to: string; error?: undefined } | { wamid?: undefined; error: string }> {
+  try {
+    const { message_id: id, recipient_id: to } = await call(`${await accountId(call)}/messages`, { recipient: { comment_id: commentId }, message: { text } });
+    return typeof id === "string" && id ? { wamid: id, to: typeof to === "string" ? to : "" } : { error: "no message id" };
+  } catch (error) {
+    return { error: (error instanceof Error ? error.message : "failed").slice(0, 200) };
+  }
+}
+
+export type FoundComment = { id?: string; text?: string; timestamp?: string; username?: string; from?: { id?: string; username?: string }; replies?: { data?: FoundComment[] } };
+
+/** The newest comments under our latest posts, for when Instagram does not report them by itself. */
+export async function latestComments(): Promise<{ mediaId: string; post: Post; comments: FoundComment[] }[]> {
+  const comment = "id,text,timestamp,username,from";
+  const fields = `id,caption,permalink,media_product_type,comments.limit(25){${comment},replies{${comment}}}`;
+  const data = await call(`${await accountId(call)}/media?${new URLSearchParams({ fields, limit: "15" })}`);
+  return ((data.data as (Media & { comments?: { data?: FoundComment[] } })[] | undefined) ?? []).map((media) => ({ mediaId: media.id ?? "", post: toPost(media), comments: media.comments?.data ?? [] }));
+}
+
 /** Finds out who someone is and what was said before. Either half may fail without stopping the other. */
-async function introduce(chat: WaChat): Promise<void> {
+export async function introduce(chat: WaChat): Promise<void> {
   const [past, person] = await Promise.allSettled([conversationWith(chat.waId), call(`${encodeURIComponent(chat.waId)}?fields=name,username`)]);
   for (const result of [past, person]) if (result.status === "rejected") console.warn("[instagram] lookup failed", result.reason instanceof Error ? result.reason.message : result.reason);
   const { name = "", username = "" } = (person.status === "fulfilled" ? person.value : {}) as { name?: string; username?: string };

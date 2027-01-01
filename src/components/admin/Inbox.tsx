@@ -131,7 +131,21 @@ export async function Inbox({ channel, picked }: { channel: Channel; picked: num
                       {t.author[message.author]}
                       {message.author === "founder" && message.origin === "app" ? ` ${t.viaApp}` : ""}
                     </small>
-                    {kindText(t, message.kind) ? <em>{kindText(t, message.kind)}</em> : null}
+                    {kindText(t, message.kind) ? (
+                      <em>
+                        {kindText(t, message.kind)}
+                        {message.kind !== "comment" ? null : message.link ? (
+                          <>
+                            {" "}
+                            <a href={message.link} target="_blank" rel="noopener noreferrer">
+                              {t.post}
+                            </a>
+                          </>
+                        ) : (
+                          ` ${t.post}`
+                        )}
+                      </em>
+                    ) : null}
                     {message.body ? <WhatsappText text={message.body} /> : null}
                     <small>
                       <time dateTime={message.at}>{formatDateTime(message.at, lang)}</time>

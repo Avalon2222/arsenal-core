@@ -168,13 +168,13 @@ test("files and open questions go to a founder", async () => {
   assert.equal(await answer(photo!, { settleMs: 0 }), "sent");
   assert.equal((await chatOf("628206")).needsHuman, true);
   assert.equal((await receive({ phone: "628206", type: "sticker", body: "" })).length, 0, "a sticker needs no answer");
-  const unknown = await compose([{ id: 1, at: "", author: "customer", origin: "app", kind: "text", body: "Bisa bicara dengan orangnya langsung?", status: null, error: "" }]);
+  const unknown = await compose([{ id: 1, at: "", author: "customer", origin: "app", kind: "text", body: "Bisa bicara dengan orangnya langsung?", status: null, error: "", link: "" }]);
   assert.equal(unknown.handover, true);
   assert.doesNotMatch(unknown.text, /HANDOVER|wa\.me/);
 });
 
 test("an Indonesian number is quoted in rupiah, any other in dollars", async () => {
-  const ask = (body: string, phone: string) => compose([{ id: 1, at: "", author: "customer", origin: "app", kind: "text", body, status: null, error: "" }], "", phone);
+  const ask = (body: string, phone: string) => compose([{ id: 1, at: "", author: "customer", origin: "app", kind: "text", body, status: null, error: "", link: "" }], "", phone);
   assert.match((await ask("How much is a website?", "6281200000000")).text, /IDR 699,999/);
   assert.match((await ask("How much is a website?", "6581200000")).text, /\$55/);
   assert.match((await ask("Berapa harga website?", "")).text, /Rp 699\.999/);

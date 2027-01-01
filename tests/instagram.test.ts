@@ -4,6 +4,8 @@ import { after, afterEach, before, test } from "node:test";
 import { ensureSchema, openLocal, resetDatabase, sql, useDatabase } from "../src/lib/db/index.ts";
 import { INSTAGRAM_MAX_BYTES, instagramProblem, introduceStrangers } from "../src/lib/instagram/api.ts";
 import { OPENERS } from "../src/lib/instagram/account.ts";
+import { answerComment, captionWords, commentPrompt, isKeyword, readComments, sweepComments, writeAnswer } from "../src/lib/instagram/comments.ts";
+import type { Post } from "../src/lib/instagram/api.ts";
 import { instagramSignatureValid, readInstagram } from "../src/lib/instagram/events.ts";
 import { answer, compose, ingest, isGreeting } from "../src/lib/whatsapp/bot.ts";
 import { deliver } from "../src/lib/whatsapp/deliver.ts";
@@ -20,6 +22,9 @@ let fails = false;
 let subscribed = 0;
 let openers: { ice_breakers: { call_to_actions: { question: string }[]; locale: string }[] }[] = [];
 let outgoing = 0;
+let latest: unknown[] = [];
+let closedInbox = false;
+const CAPTION = "Website showroom mobil yang hidup waktu di-scroll. Mau versi buat showroom kamu? Ketik \"SHOWROOM\" di komentar";
 
 const json = (value: unknown, status = 200) => new Response(JSON.stringify(value), { status });
 before(async () => {
@@ -41,6 +46,10 @@ before(async () => {
       openers.push(JSON.parse(String(init!.body)));
       return json({ result: "success" });
     }
+    if (url.pathname.endsWith("/replies")) return json({ id: `reply-${++outgoing}` });
+    if (url.pathname.endsWith("/post-1")) return json({ caption: CAPTION, permalink: "https://www.instagram.com/p/abc/", media_product_type: "REELS" });
+    if (url.pathname.endsWith(`/${US}/media`)) return json({ data: latest });
+    if (closedInbox && url.pathname.endsWith(`/${US}/messages`)) return json({ error: { code: 10, message: "cannot be messaged" } }, 400);
     if (url.pathname.endsWith(`/${US}/messages`)) return json({ recipient_id: "x", message_id: `mid.out-${++outgoing}` });
     if (url.pathname.endsWith(`/${US}/conversations`)) {
       const found = past[url.searchParams.get("user_id")!];
@@ -233,7 +242,7 @@ test("the first hello is answered at once, without the model and without calling
   assert.match(sent()[0]!.message.text, /^Halo, ini asisten otomatis ADFA STONES\. Kami bikin/);
   assert.ok(calls.some((call) => (call.body as { sender_action?: string } | undefined)?.sender_action === "typing_on"));
   calls = [];
-  const salam = await compose([{ id: 1, at: new Date().toISOString(), author: "customer", origin: "app", kind: "text", body: "Assalamualaikum", status: null, error: "" }], "", "", "instagram", "a key that must not be used");
+  const salam = await compose([{ id: 1, at: new Date().toISOString(), author: "customer", origin: "app", kind: "text", body: "Assalamualaikum", status: null, error: "", link: "" }], "", "", "instagram", "a key that must not be used");
   assert.match(salam.text, /^Waalaikumsalam/);
   assert.equal(calls.length, 0);
 });
@@ -257,4 +266,91 @@ test("a message that arrives while the answer is written gets one answer for bot
   assert.equal(sent().length, 0);
   assert.equal(await answer(second[0]!, { settleMs: 0 }), "sent");
   assert.match(sent()[0]!.message.text, /699\.999/);
+});
+
+const comment = (id: string, text: string, from = "70", { username = `user${from}`, parent = "" } = {}) =>
+  readComments({ object: "instagram", entry: [{ id: US, time: 1, changes: [{ field: "comments", value: { comment_id: id, ...(parent ? { parent_id: parent } : {}), from: { id: from, username }, text, media: { id: "post-1" } } }] }] })[0]!;
+const publicReplies = () => calls.filter((call) => call.url.endsWith("/replies")).map((call) => ({ on: call.url.split("/").at(-2), text: (call.body as unknown as { message: string }).message }));
+const POST: Post = { caption: CAPTION, link: "", reel: true };
+
+test("comments are read in both shapes Meta documents", () => {
+  assert.deepEqual([comment("c0", " mau ").id, comment("c0", " mau ").text, comment("c0", "x").mediaId], ["c0", "mau", "post-1"]);
+  const [other] = readComments({ object: "instagram", entry: [{ id: US, field: "comments", value: { id: "c9", from: { id: "1", username: "a" }, text: "hi", media: { id: "m" } } }] });
+  assert.equal(other!.id, "c9");
+  assert.equal(readComments(payload(item("1", { text: "hi" }))).length, 0);
+  assert.equal(readInstagram({ object: "instagram", entry: [{ id: US, changes: [] }] }).length, 0);
+});
+
+test("the word a caption asks for is recognised", () => {
+  assert.deepEqual(captionWords('Mau juga? Ketik "SHOWROOM" atau DM KOS'), ["showroom", "kos"]);
+  assert.deepEqual(captionWords("kalau mau, ketik adfastones di komentar"), ["adfastones"]);
+  assert.deepEqual(captionWords("Komentar kamu ditunggu, atau DM @adfastones"), []);
+  for (const text of ["adfastones", "ADFA STONES", "showroom", "Showroom dong kak", "mau", "info kak"]) assert.equal(isKeyword(text, CAPTION), true, text);
+  for (const text of ["@adfastones", "keren banget", "🔥🔥", "showroom itu dulu punya paman saya di Bandung ya"]) assert.equal(isKeyword(text, CAPTION), false, text);
+});
+
+test("a keyword comment gets a public reply and the details by message, once, and both are in the dashboard", async () => {
+  assert.equal(await answerComment(comment("c1", "adfastones")), "sent");
+  const [message] = sent();
+  assert.deepEqual(message!.recipient, { comment_id: "c1" });
+  assert.match(message!.message.text, /asisten otomatis[\s\S]+brief/);
+  assert.ok(Buffer.byteLength(message!.message.text) <= INSTAGRAM_MAX_BYTES);
+  const [reply] = publicReplies();
+  assert.equal(reply!.on, "c1");
+  assert.match(reply!.text, /^@user70 .+DM/);
+  assert.equal(await answerComment(comment("c1", "adfastones")), "skipped", "reported twice");
+  assert.equal(publicReplies().length, 1);
+
+  const chat = (await listChats(200, "instagram")).find((one) => one.handle === "user70")!;
+  const messages = await chatMessages(chat.id);
+  assert.deepEqual(messages.filter((one) => one.kind === "comment").map((one) => [one.author, one.link]), [["customer", "https://www.instagram.com/p/abc/"], ["bot", "https://www.instagram.com/p/abc/"]]);
+  assert.equal(chat.lastInAt, null, "a comment does not open the 24 hours");
+  assert.equal(isWaiting(chat, true), false);
+});
+
+test("our own comments and talk between others are left alone", async () => {
+  assert.equal(await answerComment(comment("c2", "adfastones", US, { username: "adfastones" })), "skipped");
+  assert.equal(await answerComment(comment("c3", "berapa harga website?", "71", { parent: "someone-else" })), "skipped");
+  assert.equal(await answerComment(comment("c4", "keren ya min", "72")), "skipped");
+  assert.equal(publicReplies().length, 0);
+  assert.equal(await answerComment(comment("c5", "@adfastones berapa harga website?", "73", { parent: "someone-else" })), "sent");
+  assert.deepEqual(publicReplies().map((reply) => reply.on), ["someone-else"]);
+  await setBotEnabled(false, "instagram");
+  assert.equal(await answerComment(comment("c6", "adfastones", "74")), "skipped");
+});
+
+test("when Instagram refuses the message, the public reply asks for one, and one person cannot keep the assistant busy", async () => {
+  closedInbox = true;
+  assert.equal(await answerComment(comment("d0", "adfastones", "75")), "sent");
+  closedInbox = false;
+  assert.match(publicReplies()[0]!.text, /DM kami/);
+  for (let i = 1; i < 6; i += 1) await answerComment(comment(`d${i}`, "adfastones", "75"));
+  assert.equal(publicReplies().length, 4);
+});
+
+test("the model's answer is used, cleaned, and cannot skip a word the caption asked for", async () => {
+  const real = globalThis.fetch;
+  let said = {};
+  globalThis.fetch = (async () => json({ choices: [{ message: { content: JSON.stringify(said) } }] })) as typeof fetch;
+  try {
+    said = { kind: "praise", reply: "Terima kasih banyak, Kak!\nLihat https://x.id @orang", dm: "tidak dikirim" };
+    assert.deepEqual(await writeAnswer("keren banget", POST, "k"), { kind: "praise", reply: "Terima kasih banyak, Kak! Lihat", dm: "", lang: "id" });
+    said = { kind: "none", reply: "", dm: "" };
+    const kept = await writeAnswer("SHOWROOM", POST, "k");
+    assert.equal(kept.kind, "interest");
+    assert.ok(kept.reply && kept.dm);
+    assert.equal((await writeAnswer("@teman lihat deh", POST, "k")).reply, "");
+  } finally {
+    globalThis.fetch = real;
+  }
+  assert.ok(commentPrompt({ ...POST, caption: "website chatbot ".repeat(300) }).length < 24_000);
+});
+
+test("comments Instagram did not report are found, except old ones and those answered by hand", async () => {
+  const one = (id: string, hours: number, extra = {}) => ({ id, text: "adfastones", timestamp: new Date(Date.now() - hours * 3600_000).toISOString(), from: { id: `s${id}`, username: `s${id}` }, ...extra });
+  latest = [{ id: "post-1", caption: CAPTION, permalink: "https://www.instagram.com/p/abc/", comments: { data: [one("e1", 1), one("e2", 100), one("e3", 2, { replies: { data: [{ id: "r", username: "adfastones" }] } })] } }];
+  assert.equal(await sweepComments(), 1);
+  assert.deepEqual(publicReplies().map((reply) => reply.on), ["e1"]);
+  assert.equal(await sweepComments(), 0, "not twice within a minute");
+  assert.equal(await sweepComments(Date.now() + 120_000), 0, "already answered");
 });
