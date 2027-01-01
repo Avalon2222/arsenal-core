@@ -163,7 +163,18 @@ All optional. See `.env.example`.
 | `CHAT_MODEL` | Puts one model at the front of the fallback chain |
 | `DATABASE_URL` | Postgres connection string (Neon). Without it, development uses PGlite and production shows the dashboard as unavailable |
 | `ADMIN_BOOTSTRAP` | The first admin accounts, created with the tables (see above) |
+| `WHATSAPP_API_KEY`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_WEBHOOK_SECRET` | Connect the business number to the assistant and to `/admin/whatsapp`. All three are needed |
 | `INSTAGRAM_TOKEN`, `INSTAGRAM_APP_SECRET` | Connect the Instagram account to the assistant and to `/admin/instagram`. Opening that page makes the connection, or shows why it fails |
+
+### Connecting Instagram again
+
+Needed when the token is revoked, the app secret is reset, or the account moves to another business portfolio. `/admin/instagram` then shows Meta's own reason.
+
+1. In the Meta app, open **Use cases > Instagram > API setup with Unified login** and generate a token for the account. Log in with Instagram, not Facebook, so that **Allow access to messages** can be switched on right there.
+2. Put the token in `INSTAGRAM_TOKEN`. If the app secret was reset as well (**App settings > Basic**), put the new one in `INSTAGRAM_APP_SECRET`.
+3. Deploy, then open `/admin/instagram` once. That subscribes the account to new messages.
+
+The app's login configuration only asks for `instagram_basic` and `instagram_manage_messages`, and the app has to stay published or no messages arrive.
 
 ## To do
 
