@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { Price, Selection, SingleId } from "../src/content/pricing.ts";
-import { betterOffer, BUNDLES, bundleSaving, CARE, CARE_YEAR, cheapestFor, CURRENCIES, currencyOf, discountOf, fillAmounts, flat, formatMoney, formatMoneyShort, LAUNCH_CLIENTS, normalizeSelection, onceLaunch, pricingFor, quote, readQuote, readSelection, REVISIONS, selectionFromParams, selectionLines, selectionTitle, selectionToParams, SINGLE, SINGLE_IDS, topPercent, VIDEO, VIDEO_SECONDS } from "../src/content/pricing.ts";
+import { betterOffer, BUNDLES, bundleSaving, CARE, CARE_YEAR, cheapestFor, CURRENCIES, currencyOf, discountOf, fillAmounts, flat, formatMoney, formatMoneyShort, LAUNCH_CLIENTS, normalizeSelection, onceLaunch, pricingFor, quote, readQuote, readSelection, REVISIONS, selectionFromParams, selectionLines, selectionTitle, selectionToParams, SINGLE, SINGLE_IDS, SOCIAL, SOCIAL_DAILY, SOCIAL_DAYS, SOCIAL_TERMS, socialCounts, socialFromParams, socialPrice, topPercent, VIDEO, VIDEO_SECONDS } from "../src/content/pricing.ts";
 import { generalFaqsFor } from "../src/content/faq.ts";
-import { alwaysIncluded, carePlans, projectServices, servicesFor, videoService } from "../src/content/services.ts";
+import { alwaysIncluded, carePlans, projectServices, servicesFor, socialService, videoService } from "../src/content/services.ts";
 import { alwaysIncludedId } from "../src/content/services.id.ts";
 import { builderData } from "../src/lib/builder.ts";
 import { systemPrompt } from "../src/lib/chat/knowledge.ts";
@@ -77,15 +77,20 @@ test("a price has a discount in both currencies or in neither", () => {
 
 test("a selection is cleaned: unknown ids dropped, services in the package not counted twice", () => {
   const selection = normalizeSelection({ bundle: "pillar", services: ["websites", "automation", "bogus" as never], video: "monthly", care: "yearly" });
-  assert.deepEqual(selection, { bundle: "pillar", services: ["automation"], video: "monthly", care: "yearly" });
-  assert.deepEqual(normalizeSelection({ bundle: "nope" as never, video: "lots" as never, care: "" as never }), { bundle: null, services: [], video: "none", care: "payg" });
+  assert.deepEqual(selection, { bundle: "pillar", services: ["automation"], video: "monthly", care: "yearly", social: null });
+  assert.deepEqual(normalizeSelection({ bundle: "nope" as never, video: "lots" as never, care: "" as never }), { bundle: null, services: [], video: "none", care: "payg", social: null });
   assert.equal(readSelection({ bundle: null, services: [], video: "none", care: "payg" }), null, "an empty selection is not stored");
   assert.equal(readSelection("x"), null);
-  assert.deepEqual(readSelection({ services: ["websites"] }), { bundle: null, services: ["websites"], video: "none", care: "payg" });
+  assert.deepEqual(readSelection({ services: ["websites"] }), { bundle: null, services: ["websites"], video: "none", care: "payg", social: null });
+  // A plan is cleaned too: an unknown length drops it, a long plan always includes the profile, a short one only when asked.
+  assert.deepEqual(readSelection({ social: { days: 30, daily: 1, upload: "self" } }), { bundle: null, services: [], video: "none", care: "payg", social: { days: 30, daily: 1, upload: "self", profile: true } });
+  assert.equal(readSelection({ social: { days: 10, daily: 1 } }), null);
+  assert.deepEqual(readSelection({ social: { days: 7, daily: 2, upload: "nope", profile: "yes" } })!.social, { days: 7, daily: 2, upload: "studio", profile: true });
+  assert.deepEqual(readSelection({ social: { days: 7, daily: 3 } })!.social, { days: 7, daily: 1, upload: "studio", profile: false });
 });
 
 test("no mix of services is ever quoted above the cheapest way to buy it", () => {
-  const pick = (bundle: Selection["bundle"], services: SingleId[]): Selection => ({ bundle, services, video: "none", care: "payg" });
+  const pick = (bundle: Selection["bundle"], services: SingleId[]): Selection => ({ bundle, services, video: "none", care: "payg", social: null });
   for (const currency of CURRENCIES) {
     const once = (selection: Selection) => onceLaunch(selection, currency);
     // A package always beats its services one by one, and a smaller package topped up with single services.
@@ -115,7 +120,7 @@ test("no mix of services is ever quoted above the cheapest way to buy it", () =>
     }
   }
   // Videos and care stay as chosen, and a selection read from a browser is already the cheapest one.
-  assert.deepEqual(cheapestFor({ bundle: "pillar", services: ["automation"], video: "monthly", care: "yearly" }), { bundle: "keystone", services: [], video: "monthly", care: "yearly" });
+  assert.deepEqual(cheapestFor({ bundle: "pillar", services: ["automation"], video: "monthly", care: "yearly" }), { bundle: "keystone", services: [], video: "monthly", care: "yearly", social: null });
   assert.deepEqual(readSelection({ bundle: "foundation", services: ["ai-chatbots"] }), pick("pillar", []));
   assert.deepEqual(selectionFromParams(new URLSearchParams("bundle=foundation&services=ai-chatbots,automation")), pick("keystone", []));
 });
@@ -127,7 +132,7 @@ test("a package that adds more for little is pointed out, never forced", () => {
   assert.deepEqual(offer.adds, ["data-dashboards"]);
   assert.equal(offer.extra, 2_999_999 - (699_999 + 2_499_999));
   assert.equal(offer.worth, 499_999);
-  assert.deepEqual(offer.selection, { bundle: "pillar", services: [], video: "none", care: "payg" });
+  assert.deepEqual(offer.selection, { bundle: "pillar", services: [], video: "none", care: "payg", social: null });
   // The same step in dollars: Pillar adds automation's neighbour for less than it costs alone.
   const abroad = betterOffer({ bundle: "pillar", services: [], video: "none", care: "payg" }, "USD")!;
   assert.deepEqual([abroad.bundle, abroad.adds, abroad.extra, abroad.worth], ["keystone", ["automation"], 349 - 219, 179]);
@@ -175,7 +180,7 @@ test("a selection survives the address bar", () => {
   const params = selectionToParams(selection);
   assert.equal(params.toString(), "bundle=keystone&video=one&care=monthly");
   assert.deepEqual(selectionFromParams(params), selection);
-  assert.deepEqual(selectionFromParams(new URLSearchParams("services=websites,automation,junk&care=weird")), { bundle: null, services: ["websites", "automation"], video: "none", care: "payg" });
+  assert.deepEqual(selectionFromParams(new URLSearchParams("services=websites,automation,junk&care=weird")), { bundle: null, services: ["websites", "automation"], video: "none", care: "payg", social: null });
 });
 
 test("the selection is described in both languages", () => {
@@ -205,6 +210,7 @@ test("the video price says it holds the AI cost, up to 30 seconds, in both langu
 test("the service pages carry the same prices as the price list", () => {
   for (const service of projectServices) assert.deepEqual(service.packages[0]!.price, SINGLE[service.slug as keyof typeof SINGLE], service.slug);
   assert.deepEqual(videoService.packages.map((pack) => pack.price), [VIDEO.one.price, VIDEO.monthly.price]);
+  assert.deepEqual(socialService.packages.map((pack) => [pack.id, pack.price, pack.period]), [["7", SOCIAL[1][7], "once"], ["30", SOCIAL[1][30], "once"], ["90", SOCIAL[1][90], "once"]]);
   assert.deepEqual(carePlans.packages.map((pack) => pack.price?.USD.launch ?? 0), [0, CARE.monthly.price.USD, CARE.yearly.price.USD]);
   assert.deepEqual(carePlans.packages.map((pack) => pack.period), ["once", "month", "year"]);
   // The Indonesian overlay keeps the ids, prices and counts of the English services.
@@ -216,7 +222,7 @@ test("the service pages carry the same prices as the price list", () => {
     for (const pack of service.packages) assert.ok(pack.features.length >= 3, `${service.slug} ${pack.id}`);
   }
   assert.equal(alwaysIncluded.length, alwaysIncludedId.length);
-  assert.equal(servicesFor("en").map((service) => service.number).join(","), "01,02,03,04,05,06");
+  assert.equal(servicesFor("en").map((service) => service.number).join(","), "01,02,03,04,05,06,07");
 });
 
 test("the builder gets every choice in both languages", () => {
@@ -269,4 +275,59 @@ test("the promo names its limit, never how many clients there are or how many pl
     assert.doesNotMatch(words, /\b\d+ (of|out of|dari) 10\b|places? left|slots? left|tersisa|\bsisa\b/i);
   }
   for (const prompt of [systemPrompt(), whatsappPrompt({ name: "", first: true, currency: "IDR" })]) assert.match(prompt, /Never state or guess the number of clients/);
+});
+
+test("the social media handling price list", () => {
+  const list = (price: Price) => [price.IDR.regular, price.IDR.launch, price.USD.regular, price.USD.launch];
+  assert.deepEqual(SOCIAL_DAYS, [7, 14, 21, 30, 45, 60, 90]);
+  // The three figures Avalon approved, one piece a day, and the 30-day double from the social media PDF.
+  assert.deepEqual(list(SOCIAL[1][7]), [3_300_000, 1_999_999, 249, 149]);
+  assert.deepEqual(list(SOCIAL[1][30]), [11_700_000, 6_999_999, 829, 499]);
+  assert.deepEqual(list(SOCIAL[1][90]), [29_900_000, 17_999_999, 2_129, 1_279]);
+  assert.deepEqual(list(SOCIAL[2][30]), [19_900_000, 11_999_999, 1_449, 869]);
+  assert.deepEqual(list(SOCIAL_TERMS.profile), [500_000, 299_999, 39, 25]);
+  for (const currency of CURRENCIES) {
+    for (const daily of SOCIAL_DAILY) {
+      let lastPerDay = Infinity;
+      let lastTotal = 0;
+      for (const days of SOCIAL_DAYS) {
+        const price = SOCIAL[daily][days][currency];
+        assert.ok(discountOf(price), `${daily}x${days} ${currency} has a discount`);
+        // A longer period costs more in total and less per day, at both price levels.
+        assert.ok(price.launch > lastTotal, `${daily}x${days} ${currency} total grows`);
+        assert.ok(price.launch / days < lastPerDay, `${daily}x${days} ${currency} per day falls`);
+        assert.ok(price.regular / days < (lastPerDay === Infinity ? Infinity : SOCIAL[daily][SOCIAL_DAYS[SOCIAL_DAYS.indexOf(days) - 1]!][currency].regular / SOCIAL_DAYS[SOCIAL_DAYS.indexOf(days) - 1]!), `${daily}x${days} ${currency} regular per day falls`);
+        lastPerDay = price.launch / days;
+        lastTotal = price.launch;
+      }
+    }
+    // Two a day costs more than one a day, but less per piece.
+    for (const days of SOCIAL_DAYS) {
+      const one = SOCIAL[1][days][currency];
+      const two = SOCIAL[2][days][currency];
+      assert.ok(two.launch > one.launch && two.regular > one.regular, `${days} ${currency}`);
+      assert.ok(two.launch / 2 < one.launch, `${days} ${currency} per piece`);
+    }
+  }
+  // The profile add-on is paid below 30 days and included from 30 days.
+  const short = { days: 7 as const, daily: 1 as const, upload: "studio" as const, profile: true };
+  assert.equal(socialPrice(short).IDR.launch, SOCIAL[1][7].IDR.launch + SOCIAL_TERMS.profile.IDR.launch);
+  assert.equal(socialPrice({ ...short, profile: false }).IDR.launch, SOCIAL[1][7].IDR.launch);
+  assert.equal(socialPrice({ ...short, days: 30 }).USD.launch, SOCIAL[1][30].USD.launch);
+  assert.deepEqual(socialCounts({ ...short, days: 30 }), { total: 30, reels: 13, posts: 17 });
+  assert.deepEqual(socialCounts({ ...short, days: 7, daily: 2 }), { total: 14, reels: 7, posts: 7 });
+  // A plan travels through a link and a quote.
+  const selection = normalizeSelection({ social: { days: 14, daily: 2, upload: "self", profile: true } });
+  assert.equal(selectionToParams(selection).toString(), "social=14x2&upload=self&profile=1");
+  assert.deepEqual(socialFromParams(new URLSearchParams("social=14x2&upload=self&profile=1")), selection.social);
+  assert.deepEqual(selectionFromParams(new URLSearchParams("social=90x1")).social, { days: 90, daily: 1, upload: "studio", profile: true });
+  assert.equal(socialFromParams(new URLSearchParams("social=12x1")), null);
+  const q = quote(selection, "IDR");
+  assert.deepEqual(q.lines.map((line) => line.id), ["social:14x2", "social:profile"]);
+  assert.equal(q.once, SOCIAL[2][14].IDR.launch + SOCIAL_TERMS.profile.IDR.launch);
+  assert.equal(q.saved, SOCIAL[2][14].IDR.regular + SOCIAL_TERMS.profile.IDR.regular - q.once);
+  assert.match(selectionTitle(selection, "id"), /Sosmed 14 hari/);
+  assert.match(selectionTitle(selection, "en"), /Social media 14 days/);
+  assert.ok(selectionLines(selection, "en", "USD").some((line) => line.startsWith("Social media: Social media handling 14 days · 2 a day · you post it yourself · new profile photo and bio")));
+  assert.equal(readQuote(JSON.parse(JSON.stringify(q)))!.lines.length, 2);
 });

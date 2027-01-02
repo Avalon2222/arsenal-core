@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { betterOffer, BUNDLES, CARE, CARE_YEAR, cheapestFor, currencyOf, EMPTY_SELECTION, flat, LAUNCH_CLIENTS, formatMoney, formatMoneyShort, getBundle, launchOf, isEmptySelection, lineName, normalizeSelection, onceLaunch, pricingFor, quote, regularOf, SINGLE, selectedServices, selectionLines, selectionTitle, selectionToParams, VIDEO } from "@/content/pricing";
-import type { Amount, BundleId, CareId, Currency, Price as PriceOf, Selection, SingleId, VideoId } from "@/content/pricing";
+import type { Amount, BundleId, CareId, Currency, Price as PriceOf, Selection, SingleId, SocialPlan, VideoId } from "@/content/pricing";
+import { DEFAULT_SOCIAL, SOCIAL_DAYS } from "@/content/pricing";
 import type { ContactChannel } from "@/content/site";
 import { whatsappLink } from "@/content/site";
 import type { BuilderData } from "@/lib/builder";
@@ -16,11 +17,16 @@ import { CutTag, Deal, Was } from "../Deal";
 import { Icon } from "../Icon";
 import { useLang } from "../LangProvider";
 import { SectionHead } from "../SectionHead";
+import { SocialPlanner } from "../social/SocialPlanner";
 
 const TEXT = {
   en: {
-    steps: ["Start with a package", "Single services", "AI promo videos", "After launch"],
-    stepSubs: ["Each package holds the base scope of the services it names. Or skip this and pick services one by one.", "Add any service on its own. Services already in your package are ticked for you.", "Short vertical videos for Instagram Reels and TikTok, made with AI from your material. The AI cost is included.", "The first month of care is free for everyone. After that, pick what suits you. Nothing is charged automatically."],
+    steps: ["Start with a package", "Single services", "AI promo videos", "Social media handling", "After launch"],
+    stepSubs: ["Each package holds the base scope of the services it names. Or skip this and pick services one by one.", "Add any service on its own. Services already in your package are ticked for you.", "Short vertical videos for Instagram Reels and TikTok, made with AI from your material. The AI cost is included.", `Daily Reels and posts for Instagram and TikTok, ${SOCIAL_DAYS[0]} to ${SOCIAL_DAYS[SOCIAL_DAYS.length - 1]} days, published by us or by you. Paid once for the period.`, "The first month of care is free for everyone. After that, pick what suits you. Nothing is charged automatically."],
+    noSocial: "No social media handling",
+    noSocialSub: "Add it any time later.",
+    withSocial: "Add social media handling",
+    withSocialSub: "Set the length and the options below.",
     noBundle: "No package",
     noBundleSub: "Pick single services below instead.",
     included: "Included",
@@ -56,8 +62,12 @@ const TEXT = {
     takeOffer: (name: string) => `Switch to ${name}`,
   },
   id: {
-    steps: ["Mulai dari paket", "Layanan satuan", "Video promosi AI", "Setelah launch"],
-    stepSubs: ["Setiap paket berisi scope dasar dari layanan yang disebutnya. Atau lewati, dan pilih layanan satu per satu.", "Tambahkan layanan mana pun secara terpisah. Layanan yang sudah ada di paket Anda otomatis tercentang.", "Video vertikal pendek untuk Instagram Reels dan TikTok, dibuat dengan AI dari bahan Anda. Biaya AI-nya sudah termasuk.", "Perawatan bulan pertama gratis untuk semua. Setelah itu pilih yang paling pas. Tidak ada tagihan otomatis."],
+    steps: ["Mulai dari paket", "Layanan satuan", "Video promosi AI", "Social media handling", "Setelah launch"],
+    stepSubs: ["Setiap paket berisi scope dasar dari layanan yang disebutnya. Atau lewati, dan pilih layanan satu per satu.", "Tambahkan layanan mana pun secara terpisah. Layanan yang sudah ada di paket Anda otomatis tercentang.", "Video vertikal pendek untuk Instagram Reels dan TikTok, dibuat dengan AI dari bahan Anda. Biaya AI-nya sudah termasuk.", `Reels dan postingan harian untuk Instagram dan TikTok, ${SOCIAL_DAYS[0]} sampai ${SOCIAL_DAYS[SOCIAL_DAYS.length - 1]} hari, diunggah oleh kami atau oleh Anda. Sekali bayar untuk periodenya.`, "Perawatan bulan pertama gratis untuk semua. Setelah itu pilih yang paling pas. Tidak ada tagihan otomatis."],
+    noSocial: "Tanpa social media handling",
+    noSocialSub: "Bisa ditambahkan kapan saja nanti.",
+    withSocial: "Tambah social media handling",
+    withSocialSub: "Atur durasi dan pilihannya di bawah.",
     noBundle: "Tanpa paket",
     noBundleSub: "Pilih layanan satuan di bawah saja.",
     included: "Termasuk",
@@ -199,6 +209,7 @@ export function PackageBuilder({ initial, initialCurrency, data, companyName, se
   };
   const pickVideo = (id: VideoId) => update({ video: id }, `video:${id}`);
   const pickCare = (id: CareId) => update({ care: id }, `care:${id}`);
+  const pickSocial = (plan: SocialPlan | null) => update({ social: plan }, plan ? `social:${plan.days}x${plan.daily}` : "social:none");
   const reset = () => update(EMPTY_SELECTION, "reset");
 
   const copyLink = async () => {
@@ -466,13 +477,55 @@ export function PackageBuilder({ initial, initialCurrency, data, companyName, se
               </div>
             </fieldset>
 
-            {/* Step 4: care */}
+            {/* Step 4: social media handling */}
             <fieldset className="bo-step">
               <legend>
                 <span className="bo-num">04</span>
                 <span>
                   <b>{t.steps[3]}</b>
                   <small>{t.stepSubs[3]}</small>
+                </span>
+              </legend>
+              <div className="bo-options" role="radiogroup">
+                <label className={`bo-opt bo-opt-none${selection.social ? "" : " is-on"}`}>
+                  <input type="radio" name="social" value="none" checked={!selection.social} onChange={() => pickSocial(null)} />
+                  <span className="bo-opt-head">
+                    <span className="bo-opt-name">{t.noSocial}</span>
+                    <span className="bo-tick" aria-hidden="true">
+                      <Icon name="check" />
+                    </span>
+                  </span>
+                  <span className="bo-opt-sub">{t.noSocialSub}</span>
+                </label>
+                <label className={`bo-opt${selection.social ? " is-on" : ""}`}>
+                  <input type="radio" name="social" value="on" checked={Boolean(selection.social)} onChange={() => pickSocial(DEFAULT_SOCIAL)} />
+                  <span className="bo-opt-head">
+                    <span className="bo-opt-name">{t.withSocial}</span>
+                    <span className="bo-tick" aria-hidden="true">
+                      <Icon name="check" />
+                    </span>
+                  </span>
+                  <span className="bo-opt-sub">{t.withSocialSub}</span>
+                  <span className="bo-opt-meta">
+                    <Icon name="calendar" />
+                    {p.social.days(SOCIAL_DAYS[0])} – {p.social.days(SOCIAL_DAYS[SOCIAL_DAYS.length - 1])}
+                  </span>
+                </label>
+              </div>
+              {selection.social ? (
+                <div className="bo-social">
+                  <SocialPlanner variant="embedded" value={selection.social} onChange={pickSocial} />
+                </div>
+              ) : null}
+            </fieldset>
+
+            {/* Step 5: care */}
+            <fieldset className="bo-step">
+              <legend>
+                <span className="bo-num">05</span>
+                <span>
+                  <b>{t.steps[4]}</b>
+                  <small>{t.stepSubs[4]}</small>
                 </span>
               </legend>
               <div className="bo-options" role="radiogroup">
@@ -541,7 +594,7 @@ export function PackageBuilder({ initial, initialCurrency, data, companyName, se
 
       <section className="section section-alt" id="brief" aria-labelledby="brief-title">
         <div className="wrap">
-          <SectionHead number="05" label={t.briefLabel} id="brief-title" title={t.briefTitle}>
+          <SectionHead number="06" label={t.briefLabel} id="brief-title" title={t.briefTitle}>
             {t.briefSub}
           </SectionHead>
           <div className="bo-brief">

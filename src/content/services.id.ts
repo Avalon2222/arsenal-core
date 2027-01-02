@@ -2,7 +2,7 @@
  * Indonesian copy for content/services.ts. Only the words live here: slugs, prices, tiers,
  * icons and portfolio links always come from the English file, so they can never drift apart.
  */
-import { FIX_DAYS, REVISIONS, VIDEO, VIDEO_SECONDS } from "./pricing.ts";
+import { FIX_DAYS, REVISIONS, SOCIAL_DAYS, SOCIAL_TERMS, VIDEO, VIDEO_SECONDS } from "./pricing.ts";
 
 type PackageText = { label: string; name: string; meta: string; bestFor: string; features: string[]; priceNote?: string };
 
@@ -322,6 +322,74 @@ export const servicesId: Record<string, ServiceText> = {
       {
         q: "Bagaimana dengan hak musik?",
         a: "Kami memakai musik yang berlisensi untuk bisnis, atau pustaka musik di dalam Instagram dan TikTok saat mengunggah. Kami tidak pernah memakai lagu yang bisa membuat akun Anda dibisukan.",
+      },
+    ],
+  },
+  "social-media": {
+    name: "Social media handling",
+    shortName: "Sosmed",
+    headline: { lead: "Feed Anda hidup tiap hari,", em: "selama yang Anda mau." },
+    tagline: "Reels dan postingan harian untuk Instagram dan TikTok, direncanakan, dibuat, dan diunggah untuk Anda, dari satu minggu sampai sembilan puluh hari.",
+    summary:
+      "Akun yang posting tiap hari terlihat hidup, dan akun yang hidup lebih dipercaya. Kami menyusun kontennya, membuat setiap Reels dan postingan dari bahan Anda, menulis caption-nya, dan kalau Anda mau, mengunggahnya untuk Anda, setiap hari selama periode yang Anda pilih. Geser durasinya dari 7 sampai 90 hari, pilih satu atau dua konten per hari, dan harganya langsung terlihat sebelum Anda menghubungi kami.",
+    timeline: `Konten pertama dalam ${SOCIAL_TERMS.startDays} hari kerja`,
+    deliverables: [
+      { title: "Kalender yang Anda setujui dulu", text: "Setiap minggu dimulai dengan kalender konten: apa yang tayang di hari apa, kenapa, dan menjual apa. Anda menyetujuinya sebelum ada yang dibuat, jadi tidak ada kejutan di feed Anda." },
+      { title: "Satu konten setiap hari", text: `Reels, postingan tunggal, dan carousel sampai ${SOCIAL_TERMS.carouselSlides} slide, masing-masing dengan caption, hashtag, dan gambar cover, dalam warna dan gaya bicara brand Anda. Satu per hari, atau satu Reels dan satu postingan tiap hari.` },
+      { title: "Dibuat untuk dua aplikasi", text: "Setiap video dipotong untuk Instagram Reels dan TikTok, terbaca tanpa suara. Postingan diekspor untuk feed Instagram dan mode foto TikTok, jadi satu ide tayang di keduanya." },
+      { title: "Kami yang upload, atau Anda", text: "Pilih 'kami yang upload' dan kami menjadwalkan serta memublikasikannya lewat akses resmi ke akun Anda, tanpa pernah meminta password. Pilih 'upload sendiri' dan setiap konten sampai sehari sebelumnya, siap diunggah." },
+      { title: "Profil yang serasi", text: `Mulai ${SOCIAL_TERMS.profileFreeFrom} hari, foto profil, bio, dan cover highlight baru sudah termasuk, supaya kesan pertama senada dengan feed-nya. Untuk periode lebih pendek, ini tambahan kecil.` },
+      { title: "Laporan di akhir periode", text: "Saat periode selesai Anda menerima laporan singkat: apa saja yang tayang, mana yang paling banyak ditonton, dan apa yang kami sarankan berikutnya. Lalu Anda yang memutuskan lanjut atau tidak." },
+    ],
+    fit: [
+      "Postingan terakhir Anda dari berbulan-bulan lalu, padahal Anda tahu pelanggan mengecek dulu sebelum membeli.",
+      "Anda ingin ada di TikTok dan Instagram setiap hari, tapi tidak sempat membuat konten.",
+      "Ada launching, musim ramai, atau promo di depan mata, dan Anda ingin feed yang ramai persis selama itu.",
+    ],
+    packages: [
+      {
+        label: `${SOCIAL_DAYS[0]} hari`,
+        name: "Satu minggu",
+        meta: `${SOCIAL_DAYS[0]} konten, 1 per hari`,
+        bestFor: "Minggu launching, promo, atau coba dulu.",
+        features: [`${SOCIAL_DAYS[0]} konten, satu setiap hari`, `Sampai ${SOCIAL_TERMS.reelsPerWeek} Reels, sisanya postingan atau carousel`, "Caption, hashtag, dan gambar cover", "Diunggah oleh kami atau diserahkan siap posting", `${SOCIAL_TERMS.revisions} revisi per konten`],
+      },
+      {
+        label: "30 hari",
+        name: "Satu bulan",
+        meta: "30 konten, 1 per hari",
+        bestFor: "Sebulan penuh di feed, termasuk profil.",
+        features: ["30 konten, satu setiap hari", "Kalender mingguan yang Anda setujui", "Foto profil, bio, dan cover highlight baru termasuk", "Caption, hashtag, dan gambar cover", "Diunggah oleh kami atau diserahkan siap posting", "Laporan singkat di akhir periode"],
+      },
+      {
+        label: "90 hari",
+        name: "Satu kuartal",
+        meta: "90 konten, 1 per hari",
+        bestFor: "Satu musim penuh, dengan harga per hari termurah.",
+        features: ["90 konten, satu setiap hari", "Kalender mingguan yang Anda setujui", "Foto profil, bio, dan cover highlight baru termasuk", "Caption, hashtag, dan gambar cover", "Diunggah oleh kami atau diserahkan siap posting", "Laporan bulanan dan rencana untuk bulan berikutnya"],
+      },
+    ],
+    upgrades: ["Pengambilan gambar di lokasi Anda", "Membalas komentar selama periode berjalan", "Chatbot AI yang menjawab DM Anda", "Landing page tujuan followers"],
+    faqs: [
+      {
+        q: "Apakah kalian butuh password saya?",
+        a: "Tidak pernah. Kalau kami yang upload, Anda menambahkan kami lewat alat resminya, Meta Business Suite untuk Instagram dan akun TikTok Business, lalu mencabutnya lagi saat periode selesai. Kalau Anda lebih suka upload sendiri, setiap konten Anda terima sehari sebelumnya dan kami tidak pernah menyentuh akun Anda.",
+      },
+      {
+        q: "Berapa Reels dan berapa postingan?",
+        a: `Dengan satu konten per hari, sampai ${SOCIAL_TERMS.reelsPerWeek} konten tiap minggunya berupa Reels dan sisanya postingan atau carousel. Dengan dua per hari, setiap hari ada satu Reels dan satu postingan. Kalender yang Anda setujui tiap minggu menunjukkan persis mana yang mana.`,
+      },
+      {
+        q: "Followers saya pasti naik?",
+        a: "Kami menjanjikan yang bisa kami kendalikan: satu konten setiap hari, disetujui Anda, dibuat dengan benar, dan tayang tepat waktu. Jangkauan dan followers bergantung pada aplikasinya dan pada penawaran Anda, jadi tidak ada yang bisa menjanjikan angka dengan jujur. Laporan di akhir periode menunjukkan apa yang berhasil.",
+      },
+      {
+        q: "Apakah kalian membalas DM dan komentar?",
+        a: "Tidak di layanan ini: Anda tetap yang berbicara dengan pelanggan Anda. Membalas komentar selama periode adalah upgrade, dan chatbot AI untuk DM adalah layanan tersendiri.",
+      },
+      {
+        q: "Kalau saya telat menyetujui kalendernya?",
+        a: "Jadwalnya ikut bergeser. Tidak ada yang tayang tanpa persetujuan Anda, jadi minggu yang terlambat menggeser hari-hari sisanya; periodenya tidak pernah hangus. Anda bisa menjeda sekali, paling lama dua minggu.",
       },
     ],
   },

@@ -647,3 +647,12 @@
 .bo-bar {
   transition: transform 0.25s ease;
 }
+
+/* step 4: the social media planner inside the builder */
+.bo-social {
+  margin-top: 14px;
+  padding: 18px;
+  border: 1px solid var(--gold-line);
+  border-radius: 16px;
+  background: var(--surface);
+}

@@ -171,6 +171,7 @@ export async function Bundles() {
 function buildHref(service: Service, pack: Package): string {
   if (service.billing === "monthly") return `/build?care=${pack.id}`;
   if (service.billing === "unit") return `/build?video=${pack.id}`;
+  if (service.billing === "plan") return `/build?social=${pack.id}x1`;
   return `/build?services=${service.slug}`;
 }
 

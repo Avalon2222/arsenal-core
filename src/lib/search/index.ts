@@ -58,6 +58,7 @@ const serviceWords: Record<string, string[]> = {
   "data-dashboards": ["dashboard", "dasbor", "grafik", "chart", "excel", "spreadsheet", "google sheets", "laporan penjualan", "sales report", "kpi", "analytics", "visualisasi", "stok", "stock", "cash flow", "arus kas"],
   automation: ["automation", "otomasi", "otomatis", "workflow", "rekap", "recap", "invoice", "faktur", "laporan otomatis", "integrasi", "integration", "script", "zapier", "n8n"],
   "promo-videos": ["video", "ai video", "video ai", "videos", "reels", "reel", "tiktok", "ig", "instagram", "konten", "content", "promo", "iklan", "ads", "short video", "video pendek", "editing", "edit video"],
+  "social-media": ["sosmed", "social media", "medsos", "admin sosmed", "admin instagram", "admin tiktok", "social media handling", "social media management", "kelola instagram", "kelola akun", "konten harian", "daily content", "posting harian", "feed", "followers", "caption", "jadwal konten", "content calendar", "kalender konten", "manage instagram"],
   "care-plans": ["maintenance", "perawatan", "hosting", "backup", "update", "bulanan", "monthly", "retainer", "support", "uptime", "langganan", "subscription", "tahunan", "yearly", "after launch", "setelah launch"],
 };
 
@@ -149,7 +150,7 @@ const text = {
   id: {
     pages: {
       home: ["Beranda", "Bagian paling atas", ["home", "top", "atas", "mulai", "start", "awal"]],
-      services: ["Layanan", "Enam hal yang kami kerjakan", ["services", "jasa", "apa saja", "tawaran", "offer", "menu layanan"]],
+      services: ["Layanan", "Tujuh hal yang kami kerjakan", ["services", "jasa", "apa saja", "tawaran", "offer", "menu layanan"]],
       work: ["Karya", "Proyek konsep yang bisa langsung dicoba", ["work", "portfolio", "portofolio", "projects", "proyek", "demo", "contoh", "examples", "hasil kerja", "case study", "studi kasus"]],
       allWork: ["Semua proyek", "Portofolio lengkap, dengan filter per layanan", ["all projects", "all work", "daftar proyek", "list", "filter"]],
       process: ["Cara proyek berjalan", "Enam tahap, dari brief pertama sampai produk live", ["process", "proses", "langkah", "steps", "timeline", "berapa lama", "how long"]],
@@ -233,7 +234,7 @@ const pageIcons: Partial<Record<keyof typeof pageHrefs, IconName>> = {
   ip: "shield",
 };
 
-const serviceIcons: Record<string, IconName> = { websites: "browser", "ai-chatbots": "chat", "data-dashboards": "chart", automation: "flow", "promo-videos": "play", "care-plans": "shield" };
+const serviceIcons: Record<string, IconName> = { websites: "browser", "ai-chatbots": "chat", "data-dashboards": "chart", automation: "flow", "promo-videos": "play", "social-media": "calendar", "care-plans": "shield" };
 
 /** `clean("Website · Boarding house")` → "Website Boarding house": the words a keyword list can use. */
 function words(value: string): string[] {

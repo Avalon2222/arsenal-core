@@ -7,7 +7,7 @@ import { detectIndustry } from "../../content/industries.ts";
 import type { Industry } from "../../content/industries.ts";
 import { getService, getServiceFor, projectServicesFor, servicesFor } from "../../content/services.ts";
 import type { Service } from "../../content/services.ts";
-import { betterOffer, BUNDLES, CARE, cheapestFor, currencyOf, EMPTY_SELECTION, fillAmounts, FIX_DAYS, formatMoney, getBundle, LAUNCH_CLIENTS, launchOf, NOTHING, onceLaunch, pricingFor, regularOf, REVISIONS, SINGLE, SINGLE_IDS, VIDEO } from "../../content/pricing.ts";
+import { betterOffer, BUNDLES, CARE, cheapestFor, currencyOf, EMPTY_SELECTION, fillAmounts, FIX_DAYS, formatMoney, getBundle, LAUNCH_CLIENTS, launchOf, NOTHING, onceLaunch, pricingFor, regularOf, REVISIONS, SINGLE, SINGLE_IDS, SOCIAL, SOCIAL_TERMS, VIDEO } from "../../content/pricing.ts";
 import type { Amount, Bundle, Currency, SingleId } from "../../content/pricing.ts";
 import { processSteps } from "../../content/process.ts";
 import { contactChannels, site, siteText, whatsappLink } from "../../content/site.ts";
@@ -47,6 +47,9 @@ const SERVICE_WORDS: Record<string, string[]> = {
   ],
   "promo-videos": [
     "video", "videos", "reels", "reel", "tiktok", "instagram", "ig", "konten", "content", "promo", "iklan", "short", "shorts", "editing", "editor",
+  ],
+  "social-media": [
+    "sosmed", "socmed", "medsos", "social", "media", "admin", "handling", "handle", "posting", "postingan", "feed", "followers", "follower", "caption", "upload", "kelola", "manage", "managed", "akun", "account", "harian", "daily", "kalender", "calendar", "jadwal", "schedule", "engagement", "instagram", "tiktok", "ig",
   ],
   "care-plans": [
     "maintenance", "maintain", "care", "hosting", "backup", "backups", "monthly", "retainer", "support", "perawatan", "bulanan", "update", "updates", "uptime", "tahunan", "yearly", "langganan", "subscription",
@@ -232,6 +235,12 @@ function servicePricing(lang: Lang, service: Service, money: Money): string {
       ? `**${service.name}** bisa berdiri sendiri atau ditambahkan ke paket mana pun:\n\n${packLine(lang, service, money)}\n\n${priceNote(lang)}`
       : `**${service.name}** can stand alone or be added to any package:\n\n${packLine(lang, service, money)}\n\n${priceNote(lang)}`;
   }
+  if (service.billing === "plan") {
+    const row = (days: 7 | 30 | 90) => `- **${t.social.days(days)}**: ~~${money(regularOf(SOCIAL[1][days]))}~~ **${money(launchOf(SOCIAL[1][days]))}**`;
+    return lang === "id"
+      ? `**${service.name}** dibayar sekali untuk periode yang Anda pilih, 7 sampai 90 hari, dengan satu konten per hari:\n\n${[7, 30, 90].map((days) => row(days as 7 | 30 | 90)).join("\n")}\n\nDurasi lain (14, 21, 45, 60 hari) dan pilihan dua konten per hari (satu Reels dan satu postingan tiap hari, 30 hari ~~${money(regularOf(SOCIAL[2][30]))}~~ **${money(launchOf(SOCIAL[2][30]))}**) ada di slider [halaman layanannya](/services/${service.slug}). Harganya sama baik kami yang upload maupun Anda sendiri. Foto profil dan bio baru termasuk mulai ${SOCIAL_TERMS.profileFreeFrom} hari.\n\n${priceNote(lang)}`
+      : `**${service.name}** is paid once for the period you choose, 7 to 90 days, with one piece of content a day:\n\n${[7, 30, 90].map((days) => row(days as 7 | 30 | 90)).join("\n")}\n\nOther lengths (14, 21, 45, 60 days) and two pieces a day (a Reel and a post every day, 30 days ~~${money(regularOf(SOCIAL[2][30]))}~~ **${money(launchOf(SOCIAL[2][30]))}**) are on the slider on [the service page](/services/${service.slug}). The price is the same whether we publish or you do. A new profile photo and bio are included from ${SOCIAL_TERMS.profileFreeFrom} days.\n\n${priceNote(lang)}`;
+  }
   const base = service.packages[0]!;
   const inBundles = BUNDLES.filter((bundle) => (bundle.services as string[]).includes(service.slug))
     .map((bundle) => `**${t.bundles[bundle.id].name}** (${money(launchOf(bundle.price))})`)
@@ -247,6 +256,11 @@ function serviceTimeline(lang: Lang, service: Service): string {
       ? `**${service.name}** berjalan bulanan. Waktu respons tergantung paket:\n\n${service.packages.map((pack) => `- **${pack.label}**: ${pack.meta}`).join("\n")}`
       : `**${service.name}** runs month to month. Response time depends on the plan:\n\n${service.packages.map((pack) => `- **${pack.label}**: ${pack.meta}`).join("\n")}`;
   }
+  if (service.billing === "plan") {
+    return lang === "id"
+      ? `**${service.name}** berjalan selama periode yang Anda pilih, 7 sampai 90 hari. Konten pertama tayang dalam ${SOCIAL_TERMS.startDays} hari kerja setelah brief dan bahan Anda kami terima, lalu satu (atau dua) konten setiap hari. Kalender tiap minggu Anda setujui dulu; kalau Anda terlambat menyetujui, jadwalnya bergeser dan periodenya tidak hangus.`
+      : `**${service.name}** runs for the period you choose, 7 to 90 days. The first piece goes out within ${SOCIAL_TERMS.startDays} working days of your brief and materials arriving, then one (or two) every day. You approve each week's calendar first; if you are late, the schedule shifts and no days are lost.`;
+  }
   const lines = service.packages.map((pack) => `- **${pack.name}**: ${pack.meta}`).join("\n");
   return lang === "id"
     ? `Waktu pengerjaan **${service.name}**, dihitung sejak blueprint disetujui:\n\n${lines}\n\nUpgrade menambah waktu, dan tanggal pastinya tertulis di blueprint.`
@@ -258,8 +272,8 @@ function allPricing(lang: Lang, money: Money): string {
   const bundles = BUNDLES.map((bundle) => `- **${t.bundles[bundle.id].name}** (${t.bundles[bundle.id].tagline.replace(/\.$/, "")}): ~~${money(regularOf(bundle.price))}~~ **${money(launchOf(bundle.price))}**`).join("\n");
   const singles = (Object.keys(SINGLE) as SingleId[]).map((id) => `${t.single[id]} ${money(launchOf(SINGLE[id]))}`).join(", ");
   return lang === "id"
-    ? `Tiga paket, sekali bayar:\n\n${bundles}\n\nLayanan satuan mulai dari: ${singles}. Video promosi AI mulai ${money(launchOf(VIDEO.one.price))} per video. Perawatan tidak wajib: bulan pertama gratis, lalu ${money(CARE.payg.perChange)} per perubahan, ${money(CARE.monthly.price)} per bulan, atau ${money(CARE.yearly.price)} setahun. ${priceNote(lang)} [Semua harga](/pricing).`
-    : `Three packages, paid once:\n\n${bundles}\n\nSingle services start from: ${singles}. AI promo videos from ${money(launchOf(VIDEO.one.price))} per video. Care is optional: the first month is free, then ${money(CARE.payg.perChange)} per change, ${money(CARE.monthly.price)} per month or ${money(CARE.yearly.price)} a year. ${priceNote(lang)} [All prices](/pricing).`;
+    ? `Tiga paket, sekali bayar:\n\n${bundles}\n\nLayanan satuan mulai dari: ${singles}. Video promosi AI mulai ${money(launchOf(VIDEO.one.price))} per video; social media handling mulai ${money(launchOf(SOCIAL[1][7]))} untuk 7 hari. Perawatan tidak wajib: bulan pertama gratis, lalu ${money(CARE.payg.perChange)} per perubahan, ${money(CARE.monthly.price)} per bulan, atau ${money(CARE.yearly.price)} setahun. ${priceNote(lang)} [Semua harga](/pricing).`
+    : `Three packages, paid once:\n\n${bundles}\n\nSingle services start from: ${singles}. AI promo videos from ${money(launchOf(VIDEO.one.price))} per video; social media handling from ${money(launchOf(SOCIAL[1][7]))} for 7 days. Care is optional: the first month is free, then ${money(CARE.payg.perChange)} per change, ${money(CARE.monthly.price)} per month or ${money(CARE.yearly.price)} a year. ${priceNote(lang)} [All prices](/pricing).`;
 }
 
 function allTimelines(lang: Lang): string {

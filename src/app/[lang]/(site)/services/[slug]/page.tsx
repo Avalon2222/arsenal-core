@@ -11,9 +11,10 @@ import { PageHero } from "@/components/PageHero";
 import { PackageCards } from "@/components/Pricing";
 import { SectionHead } from "@/components/SectionHead";
 import { ServiceCard } from "@/components/ServiceCard";
+import { SocialPlanner } from "@/components/social/SocialPlanner";
 import { Steps } from "@/components/Steps";
 import { WorkCard } from "@/components/WorkCard";
-import { BUNDLES, currencyOf, discountOf, launchOf, NOTHING, pricingFor, regularOf } from "@/content/pricing";
+import { BUNDLES, currencyOf, discountOf, launchOf, NOTHING, pricingFor, regularOf, SOCIAL_DAYS } from "@/content/pricing";
 import { articlePath, articles } from "@/content/articles";
 import { nichePages, nichePath, nicheText } from "@/content/niche";
 import { getServiceFor, services, servicesFor } from "@/content/services";
@@ -38,9 +39,11 @@ const text = {
     startCare: "Choose a care option",
     start: "Start a project",
     startVideo: "Order an AI video",
+    startPlan: "Set the length and see the price",
     seePackages: "See the price",
     from: "From",
     perVideo: "per video",
+    perDays: (n: number) => `for ${n} days`,
     noSubscription: "No subscription",
     billing: "Billing",
     commitment: "Commitment",
@@ -48,6 +51,7 @@ const text = {
     pricing: "Pricing",
     flat: "Per change, monthly or yearly",
     perUnit: "Per video, or monthly",
+    perPeriod: `Once per period, ${SOCIAL_DAYS[0]} to ${SOCIAL_DAYS[SOCIAL_DAYS.length - 1]} days`,
     fixed: "Published, fixed in writing",
     ownership: "Ownership",
     yours: "100% yours",
@@ -64,9 +68,12 @@ const text = {
     plans: "After launch",
     packages: "Price",
     videos: "Options",
+    planner: "Your plan",
     plansTitle: "Three ways to keep it running. None of them required.",
     packagesTitle: "One published price. Upgrades when you want them.",
     videosTitle: "One AI video, or three a month.",
+    plannerTitle: "Slide the length. Watch the price.",
+    plannerSub: `From ${SOCIAL_DAYS[0]} to ${SOCIAL_DAYS[SOCIAL_DAYS.length - 1]} days, one piece a day or two, published by us or by you. Everything you choose here travels with your brief, and a founder confirms it in writing before the first post.`,
     plansSub: "The first month is free for everyone and nothing is charged automatically. Pick what suits you after that; everything stays in your accounts either way.",
     packagesSub: "The start-from price covers the base scope below. Add what you need from the upgrades and it is priced in your blueprint before any work begins.",
     videosSub: "Add videos to any package or order them on their own. Each one is made with AI from your material and delivered ready to post.",
@@ -102,6 +109,7 @@ const text = {
     bandTitle: "Ready when you are.",
     bandEm: "The price is already on the table.",
     bandCare: "Pick the care option that suits you in the package builder, or tell us what needs looking after and we recommend one.",
+    bandPlan: "Set the length and the options above, send the brief with your plan attached, and the first piece goes out within three working days of your materials arriving.",
     bandProject: "Add this to your package, see the total at once, and send the brief with your choices attached. A founder replies within one working day.",
   },
   id: {
@@ -109,9 +117,11 @@ const text = {
     startCare: "Pilih opsi perawatan",
     start: "Mulai proyek",
     startVideo: "Pesan video AI",
+    startPlan: "Atur durasinya dan lihat harganya",
     seePackages: "Lihat harganya",
     from: "Mulai",
     perVideo: "per video",
+    perDays: (n: number) => `untuk ${n} hari`,
     noSubscription: "Tanpa langganan",
     billing: "Pembayaran",
     commitment: "Komitmen",
@@ -119,6 +129,7 @@ const text = {
     pricing: "Harga",
     flat: "Per perubahan, bulanan, atau tahunan",
     perUnit: "Per video, atau bulanan",
+    perPeriod: `Sekali per periode, ${SOCIAL_DAYS[0]} sampai ${SOCIAL_DAYS[SOCIAL_DAYS.length - 1]} hari`,
     fixed: "Tertera, dikunci tertulis",
     ownership: "Kepemilikan",
     yours: "100% milik Anda",
@@ -135,9 +146,12 @@ const text = {
     plans: "Setelah launch",
     packages: "Harga",
     videos: "Pilihan",
+    planner: "Rencana Anda",
     plansTitle: "Tiga cara menjaganya tetap jalan. Tidak ada yang wajib.",
     packagesTitle: "Satu harga yang tertera. Upgrade kalau Anda mau.",
     videosTitle: "Satu video AI, atau tiga per bulan.",
+    plannerTitle: "Geser durasinya. Lihat harganya.",
+    plannerSub: `Dari ${SOCIAL_DAYS[0]} sampai ${SOCIAL_DAYS[SOCIAL_DAYS.length - 1]} hari, satu konten per hari atau dua, diunggah oleh kami atau oleh Anda. Semua yang Anda pilih di sini ikut terkirim bersama brief, dan founder memastikannya secara tertulis sebelum konten pertama tayang.`,
     plansSub: "Bulan pertama gratis untuk semua, dan tidak ada tagihan otomatis. Setelah itu pilih yang paling pas; apa pun pilihannya, semuanya tetap ada di akun Anda.",
     packagesSub: "Harga mulai dari mencakup scope dasar di bawah ini. Tambahkan yang Anda butuhkan dari daftar upgrade, dan harganya dihitung di blueprint sebelum pekerjaan dimulai.",
     videosSub: "Tambahkan video ke paket mana pun atau pesan sendiri. Setiap video dibuat dengan AI dari bahan Anda dan diserahkan siap posting.",
@@ -173,6 +187,7 @@ const text = {
     bandTitle: "Siap kapan pun Anda siap.",
     bandEm: "Harganya sudah di depan mata.",
     bandCare: "Pilih opsi perawatan yang pas di penyusun paket, atau ceritakan apa yang perlu dirawat dan kami rekomendasikan satu.",
+    bandPlan: "Atur durasi dan pilihannya di atas, kirim brief bersama rencana Anda, dan konten pertama tayang dalam tiga hari kerja setelah bahan Anda kami terima.",
     bandProject: "Tambahkan ini ke paket Anda, lihat totalnya langsung, dan kirim brief bersama pilihan Anda. Founder membalas dalam satu hari kerja.",
   },
 };
@@ -185,6 +200,7 @@ const searchTitles: Partial<Record<Lang, Record<string, string>>> = {
     "data-dashboards": "Jasa Pembuatan Dashboard Data & Excel",
     automation: "Jasa Otomasi Bisnis: Laporan, Invoice & Rekap",
     "promo-videos": "Jasa Video AI untuk Reels & TikTok",
+    "social-media": "Jasa Admin Sosmed: Konten Harian Instagram & TikTok",
     "care-plans": "Jasa Maintenance Website, Bulanan atau Tahunan",
   },
 };
@@ -207,6 +223,7 @@ export default async function ServicePage({ params }: Props) {
 
   const monthly = service.billing === "monthly";
   const unit = service.billing === "unit";
+  const plan = service.billing === "plan";
   const project = service.billing === "project";
   const p = pricingFor(lang);
   const related = relatedWork(lang, service.slug, service.work).slice(0, 3);
@@ -214,7 +231,7 @@ export default async function ServicePage({ params }: Props) {
   const reading = articles.filter((article) => article.service === service.slug).slice(0, 6);
   const base = service.packages.find((pack) => pack.price);
   const bundles = project ? BUNDLES.filter((bundle) => (bundle.services as string[]).includes(service.slug)) : [];
-  const buildHref = monthly ? "/build?care=monthly" : unit ? "/build?video=one" : `/build?services=${service.slug}`;
+  const buildHref = monthly ? "/build?care=monthly" : unit ? "/build?video=one" : plan ? "/build?social=30x1" : `/build?services=${service.slug}`;
   const priceLine = monthly ? (
     <>
       <Price of={NOTHING} /> · {t.noSubscription.toLowerCase()}
@@ -222,7 +239,7 @@ export default async function ServicePage({ params }: Props) {
   ) : base?.price ? (
     <>
       {t.from} <Price of={launchOf(base.price)} />
-      {unit ? ` ${t.perVideo}` : ""}
+      {unit ? ` ${t.perVideo}` : plan ? ` ${t.perDays(SOCIAL_DAYS[0])}` : ""}
     </>
   ) : null;
   // Search engines get the currency the page opens with.
@@ -261,14 +278,23 @@ export default async function ServicePage({ params }: Props) {
         ghost={service.number}
       >
         <div className="cta-row reveal" data-delay="3">
-          <Link className="btn btn-primary" href={to(buildHref)}>
-            {monthly ? t.startCare : unit ? t.startVideo : t.start}
-            <Icon name="arrow" className="ic-move" />
-          </Link>
-          <a className="btn" href="#packages">
-            {t.seePackages}
-            <Icon name="arrow-down" />
-          </a>
+          {plan ? (
+            <a className="btn btn-primary" href="#packages">
+              {t.startPlan}
+              <Icon name="arrow-down" />
+            </a>
+          ) : (
+            <>
+              <Link className="btn btn-primary" href={to(buildHref)}>
+                {monthly ? t.startCare : unit ? t.startVideo : t.start}
+                <Icon name="arrow" className="ic-move" />
+              </Link>
+              <a className="btn" href="#packages">
+                {t.seePackages}
+                <Icon name="arrow-down" />
+              </a>
+            </>
+          )}
         </div>
         <dl className="meta-row reveal" data-delay="4">
           <div>
@@ -288,7 +314,7 @@ export default async function ServicePage({ params }: Props) {
           </div>
           <div>
             <dt>{t.billing}</dt>
-            <dd>{monthly ? t.flat : unit ? t.perUnit : t.fixed}</dd>
+            <dd>{monthly ? t.flat : unit ? t.perUnit : plan ? t.perPeriod : t.fixed}</dd>
           </div>
           <div>
             <dt>{t.ownership}</dt>
@@ -371,11 +397,11 @@ export default async function ServicePage({ params }: Props) {
 
       <section className="section" id="packages" aria-labelledby="packages-title">
         <div className="wrap">
-          <SectionHead number="03" label={monthly ? t.plans : unit ? t.videos : t.packages} id="packages-title" title={monthly ? t.plansTitle : unit ? t.videosTitle : t.packagesTitle}>
-            {monthly ? t.plansSub : unit ? t.videosSub : t.packagesSub}
+          <SectionHead number="03" label={monthly ? t.plans : unit ? t.videos : plan ? t.planner : t.packages} id="packages-title" title={monthly ? t.plansTitle : unit ? t.videosTitle : plan ? t.plannerTitle : t.packagesTitle}>
+            {monthly ? t.plansSub : unit ? t.videosSub : plan ? t.plannerSub : t.packagesSub}
           </SectionHead>
           <div className={project ? "pack-pair reveal" : "reveal"}>
-            <PackageCards service={service} note />
+            {plan ? <SocialPlanner /> : <PackageCards service={service} note />}
             {service.upgrades.length ? (
               <aside className="upgrades" aria-labelledby="upgrades-title">
                 <p className="label" id="upgrades-title">
@@ -416,10 +442,12 @@ export default async function ServicePage({ params }: Props) {
               </aside>
             ) : null}
           </div>
-          <p className="pack-note reveal">
-            {monthly ? `${p.firstMonthFree} ` : ""}
-            {service.billing === "unit" ? t.videoNote : t.note} <Link href={to("/pricing")}>{t.compareAll}</Link>.
-          </p>
+          {plan ? null : (
+            <p className="pack-note reveal">
+              {monthly ? `${p.firstMonthFree} ` : ""}
+              {service.billing === "unit" ? t.videoNote : t.note} <Link href={to("/pricing")}>{t.compareAll}</Link>.
+            </p>
+          )}
         </div>
       </section>
 
@@ -532,7 +560,7 @@ export default async function ServicePage({ params }: Props) {
           </>
         }
       >
-        {monthly ? t.bandCare : t.bandProject}
+        {monthly ? t.bandCare : plan ? t.bandPlan : t.bandProject}
       </CtaBand>
     </>
   );
