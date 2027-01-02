@@ -6,6 +6,7 @@ import { Heatmap } from "@/components/admin/charts/Heatmap";
 import { Segmented } from "@/components/admin/charts/Segmented";
 import { Traffic } from "@/components/admin/charts/Traffic";
 import { demoName, offerName } from "@/components/admin/demo";
+import { LinkWait } from "@/components/admin/LinkWait";
 import { PageHead } from "@/components/admin/PageHead";
 import { RangePicker } from "@/components/admin/RangePicker";
 import { rangeFromSearch, rangeQuery } from "@/components/admin/range";
@@ -53,6 +54,7 @@ export default async function VisitorsPage({ searchParams }: PageProps<"/[lang]/
           {VIEWS.map((name) => (
             <Link key={name} href={`${path}${rangeQuery(range, { view: viewParam(name) })}`} aria-current={name === view ? "page" : undefined} scroll={false}>
               {t.tabs[name]}
+              <LinkWait />
             </Link>
           ))}
         </nav>

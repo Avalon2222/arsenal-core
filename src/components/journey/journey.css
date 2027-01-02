@@ -328,7 +328,8 @@
   transition:
     border-color 0.2s,
     color 0.2s,
-    opacity 0.2s;
+    opacity 0.2s,
+    scale 0.35s var(--spring);
 }
 .jr-arrow {
   width: 40px;
@@ -454,7 +455,8 @@
   text-decoration: none;
   transition:
     border-color 0.2s,
-    background 0.2s;
+    background 0.2s,
+    scale 0.35s var(--spring);
 }
 .jf-jump a:hover {
   border-color: var(--gold-line);
@@ -654,7 +656,8 @@
   transition:
     border-color 0.2s,
     background 0.2s,
-    color 0.2s;
+    color 0.2s,
+    scale 0.35s var(--spring);
 }
 .prep-tab svg {
   width: 15px;
@@ -935,7 +938,8 @@
   cursor: pointer;
   transition:
     border-color 0.2s,
-    background 0.2s;
+    background 0.2s,
+    scale 0.35s var(--spring);
 }
 .jv-marks button:hover,
 .jv-marks button.is-on {

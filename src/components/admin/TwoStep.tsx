@@ -42,7 +42,7 @@ function SetUp({ lang }: { lang: Lang }) {
         </div>
         <Problem code={start.error} lang={lang} />
         <div>
-          <button className="btn btn-sm btn-primary" type="submit" disabled={starting}>
+          <button className="btn btn-sm btn-primary" type="submit" disabled={starting} aria-busy={starting}>
             {t.start}
           </button>
         </div>
@@ -73,7 +73,7 @@ function SetUp({ lang }: { lang: Lang }) {
       <CodeField id="two-code" label={t.code} />
       <Problem code={state.error} lang={lang} />
       <div>
-        <button className="btn btn-sm btn-primary" type="submit" disabled={pending}>
+        <button className="btn btn-sm btn-primary" type="submit" disabled={pending} aria-busy={pending}>
           {t.confirm}
         </button>
       </div>
@@ -95,7 +95,7 @@ function TurnOff({ lang }: { lang: Lang }) {
           <CodeField id="two-off" label={t.code} />
           <Problem code={state.error} lang={lang} />
           <div>
-            <button className="btn btn-sm btn-danger" type="submit" disabled={pending}>
+            <button className="btn btn-sm btn-danger" type="submit" disabled={pending} aria-busy={pending}>
               {t.turnOff}
             </button>
           </div>

@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { Bone, Bones } from "@/components/Bones";
 import { Icon } from "@/components/Icon";
 import { timeAgo } from "@/lib/format";
 import type { Hit } from "@/lib/analytics/people";
@@ -110,6 +111,7 @@ function Box({ lang, onClose }: { lang: Lang; onClose: () => void }) {
         <button type="button" onClick={onClose} aria-label={t.close}>
           <Icon name="close" />
         </button>
+        {searching ? <span className="palette-wait" aria-hidden="true" /> : null}
       </label>
       <div className="palette-list" id={`${id}-list`} role="listbox" aria-label={t.palette.results} ref={list}>
         {options.map((option, index) => (
@@ -125,7 +127,19 @@ function Box({ lang, onClose }: { lang: Lang; onClose: () => void }) {
             </div>
           </div>
         ))}
-        {searching ? <p className="palette-note">{t.palette.searching}</p> : words.length >= 2 && found.failed ? <p className="palette-note">{t.palette.failed}</p> : words && !options.length ? <p className="palette-note">{t.palette.none}</p> : null}
+        {searching && !found.hits.length ? (
+          <Bones label={t.palette.searching}>
+            {["46%", "62%"].map((wide) => (
+              <div key={wide} className="palette-item">
+                <Bone w={18} h={18} round />
+                <span className="bone-stack">
+                  <Bone w={wide} h={12} />
+                </span>
+              </div>
+            ))}
+          </Bones>
+        ) : null}
+        {searching ? null : words.length >= 2 && found.failed ? <p className="palette-note">{t.palette.failed}</p> : words && !options.length ? <p className="palette-note">{t.palette.none}</p> : null}
       </div>
       <p className="palette-keys">
         <kbd>↑</kbd> <kbd>↓</kbd> {t.palette.keys}

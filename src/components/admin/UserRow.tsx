@@ -53,7 +53,7 @@ export function UserRow({ user, avatar, me, lang, admins }: { user: User; avatar
           ) : null}
           <form action={resetAction}>
             <input type="hidden" name="id" value={user.id} />
-            <button className="btn" type="submit" disabled={resetting}>
+            <button className="btn" type="submit" disabled={resetting} aria-busy={resetting}>
               {t.reset}
             </button>
           </form>

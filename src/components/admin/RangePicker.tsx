@@ -2,6 +2,7 @@ import Link from "next/link";
 import { RANGES } from "@/lib/analytics/range";
 import type { Range } from "@/lib/analytics/range";
 import type { Lang } from "@/lib/i18n";
+import { LinkWait } from "./LinkWait";
 import { rangeQuery } from "./range";
 import { adminText } from "./text";
 
@@ -14,6 +15,7 @@ export function RangePicker({ range, lang, path, extra, people = true }: { range
         {RANGES.map((key) => (
           <Link key={key} href={`${path}${rangeQuery({ key, real: range.real }, extra)}`} aria-current={key === range.key ? "true" : undefined} scroll={false}>
             {t.ranges[key]}
+            <LinkWait />
           </Link>
         ))}
       </nav>
@@ -22,6 +24,7 @@ export function RangePicker({ range, lang, path, extra, people = true }: { range
           {[true, false].map((real) => (
             <Link key={String(real)} href={`${path}${rangeQuery({ key: range.key, real }, extra)}`} aria-current={real === range.real ? "true" : undefined} scroll={false}>
               {real ? t.filter.real : t.filter.all}
+              <LinkWait />
             </Link>
           ))}
         </nav>

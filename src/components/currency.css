@@ -28,7 +28,8 @@
   cursor: pointer;
   transition:
     color 0.2s var(--ease),
-    background-color 0.2s var(--ease);
+    background-color 0.2s var(--ease),
+    scale 0.35s var(--spring);
 }
 .currency-switch button:hover {
   color: var(--text);

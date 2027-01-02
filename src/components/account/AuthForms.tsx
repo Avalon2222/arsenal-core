@@ -107,7 +107,7 @@ function CodeForm({ next, ticket, restart }: { next: string; ticket: string; res
       <p>{t.codeLead}</p>
       <CodeField id="login-code" label={t.code} focus />
       <Message state={state} />
-      <button className="btn btn-primary btn-block" type="submit" disabled={pending}>
+      <button className="btn btn-primary btn-block" type="submit" disabled={pending} aria-busy={pending}>
         {pending ? t.busy : t.submit}
         <Icon name="arrow" className="ic-move" />
       </button>
@@ -146,7 +146,7 @@ function PasswordStep({ next, state, action, pending }: { next: string; state: F
         ) : null}
       </div>
       <Message state={state} />
-      <button className="btn btn-primary btn-block" type="submit" disabled={pending}>
+      <button className="btn btn-primary btn-block" type="submit" disabled={pending} aria-busy={pending}>
         {pending ? t.busy : t.submit}
         <Icon name="arrow" className="ic-move" />
       </button>
@@ -212,7 +212,7 @@ export function RegisterForm({ next }: { next: string }) {
       </div>
       <ConsentBoxes />
       <Message state={state} />
-      <button className="btn btn-primary btn-block" type="submit" disabled={pending}>
+      <button className="btn btn-primary btn-block" type="submit" disabled={pending} aria-busy={pending}>
         {pending ? t.busy : t.submit}
         <Icon name="arrow" className="ic-move" />
       </button>
@@ -265,7 +265,7 @@ export function ProfileForm({ user, avatar, avatarIsDefault }: { user: { name: s
       </div>
       <Message state={state} okText={t.saved} />
       <div>
-        <button className="btn btn-sm" type="submit" disabled={pending}>
+        <button className="btn btn-sm" type="submit" disabled={pending} aria-busy={pending}>
           {t.save}
         </button>
       </div>
@@ -295,7 +295,7 @@ export function PasswordForm({ minLength = 8 }: { minLength?: number }) {
       </div>
       <Message state={state} okText={t.changed} />
       <div>
-        <button className="btn btn-sm" type="submit" disabled={pending}>
+        <button className="btn btn-sm" type="submit" disabled={pending} aria-busy={pending}>
           {t.change}
         </button>
       </div>
@@ -313,7 +313,7 @@ export function ConsentForm() {
       <ConsentBoxes />
       <Message state={state} />
       <div>
-        <button className="btn btn-sm btn-primary" type="submit" disabled={pending}>
+        <button className="btn btn-sm btn-primary" type="submit" disabled={pending} aria-busy={pending}>
           {t.submit}
         </button>
       </div>
@@ -342,7 +342,7 @@ export function DeleteAccountForm() {
         </label>
         <Message state={state} />
         <div>
-          <button className="btn btn-sm btn-danger" type="submit" disabled={pending}>
+          <button className="btn btn-sm btn-danger" type="submit" disabled={pending} aria-busy={pending}>
             {t.dangerButton}
           </button>
         </div>

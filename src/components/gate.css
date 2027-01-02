@@ -390,7 +390,7 @@
   font-size: 13px;
   line-height: 1.3;
   white-space: nowrap;
-  transition: border-color 0.25s var(--ease);
+  transition: border-color 0.25s var(--ease), scale 0.35s var(--spring);
 }
 .gate-now:hover {
   border-color: rgba(242, 198, 109, 0.55);
@@ -665,7 +665,7 @@
   border-radius: 50%;
   background: transparent;
   color: var(--muted);
-  transition: border-color 0.25s var(--ease), color 0.25s var(--ease);
+  transition: border-color 0.25s var(--ease), color 0.25s var(--ease), scale 0.35s var(--spring);
 }
 .room-step button:hover {
   border-color: rgba(242, 198, 109, 0.55);

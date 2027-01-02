@@ -51,7 +51,7 @@
   background: transparent;
   color: var(--muted);
   cursor: pointer;
-  transition: color 0.2s, background 0.2s;
+  transition: color 0.2s, background 0.2s, scale 0.35s var(--spring);
 }
 .ck-close:hover {
   background: rgba(255, 255, 255, 0.06);
@@ -108,7 +108,7 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.08);
   cursor: pointer;
-  transition: background 0.25s var(--ease), border-color 0.25s var(--ease);
+  transition: background 0.25s var(--ease), border-color 0.25s var(--ease), scale 0.35s var(--spring);
 }
 /* The finger gets more room than the eye sees. */
 .ck-switch::before {
