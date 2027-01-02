@@ -27,7 +27,7 @@ export const site = {
   expansion: COMPANY_EXPANSION,
   initials: COMPANY_INITIALS,
   url: SITE_URL,
-  tagline: "Digital tools that earn their keep.",
+  tagline: "Sovereign. Professional. Precise.",
   description: `${COMPANY_NAME} (${COMPANY_EXPANSION}) is a two-person studio for websites, AI chatbots, data analytics & dashboards, workflow optimization and AI content for posts, made for every type of business and company. Clear scope, a price agreed upfront, delivered in days.`,
   /** The home town of the studio. There is no walk-in office, so no street address anywhere. */
   base: "Bekasi, West Java, Indonesia",
@@ -94,7 +94,7 @@ export const siteText = {
     nav: nav.map((item) => ({ href: item.href, label: item.label })),
   },
   id: {
-    tagline: "Teknologi digital yang benar-benar menghasilkan.",
+    tagline: "Sovereign. Professional. Precise.",
     description: `${COMPANY_NAME} (${COMPANY_EXPANSION}) adalah studio dua orang yang mengerjakan website, chatbot AI, data analytics & dashboard, workflow optimization, dan AI Content untuk semua jenis bisnis dan perusahaan. Scope jelas, harga disepakati di awal, selesai dalam hitungan hari.`,
     metaDescription: "Jasa web, aplikasi, chatbot AI, data analytics & dashboard, dan AI Content untuk usaha di Bekasi, Cirebon, dan seluruh Indonesia. Harga tertera.",
     base: "Bekasi, Jawa Barat, Indonesia",

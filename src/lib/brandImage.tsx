@@ -22,7 +22,7 @@ export async function monogramIcon(size: number, fullBleed = false) {
   );
 }
 
-/** The 1200 × 630 card shown when a page is shared. */
+/** The 1200 × 630 card shown when a page is shared. `lead` may be several lines; the `em` line is the gold one. */
 export async function shareImage({
   eyebrow,
   lead,
@@ -30,10 +30,13 @@ export async function shareImage({
   services = "Websites · AI chatbots · Data analytics & dashboard · Workflow optimization",
 }: {
   eyebrow: string;
-  lead: string;
+  lead: string | string[];
   em: string;
   services?: string;
 }) {
+  const leads = Array.isArray(lead) ? lead : [lead];
+  /** Three lines need a little less height than two. */
+  const headline = leads.length > 1 ? 88 : 98;
   const [monogram, serif, serifItalic, sans, mono] = await Promise.all([
     font("monogram.ttf"),
     font("instrument-serif.ttf"),
@@ -112,8 +115,12 @@ export async function shareImage({
           <div style={{ display: "flex", fontFamily: "JetBrains Mono", fontSize: 20, letterSpacing: 4, color: "#f2c66d", textTransform: "uppercase" }}>
             {eyebrow}
           </div>
-          <div style={{ display: "flex", flexDirection: "column", marginTop: 22, fontFamily: "Instrument Serif", fontSize: 98, lineHeight: 1.02, letterSpacing: -1 }}>
-            <div style={{ display: "flex" }}>{lead}</div>
+          <div style={{ display: "flex", flexDirection: "column", marginTop: 22, fontFamily: "Instrument Serif", fontSize: headline, lineHeight: 1.02, letterSpacing: -1 }}>
+            {leads.map((line) => (
+              <div key={line} style={{ display: "flex" }}>
+                {line}
+              </div>
+            ))}
             <div style={{ display: "flex", fontStyle: "italic", color: "#f2c66d" }}>{em}</div>
           </div>
         </div>
