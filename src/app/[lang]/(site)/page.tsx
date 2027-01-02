@@ -17,8 +17,6 @@ import { Team } from "@/components/Team";
 import { PROJECT_COUNT } from "@/content/count";
 import { generalFaqsFor } from "@/content/faq";
 import { ARTICLES_ROOT } from "@/content/articles";
-import { BEKASI_ROOT } from "@/content/bekasi";
-import { LOCAL_ROOT } from "@/content/local";
 import { nichePath } from "@/content/niche";
 import { principlesFor } from "@/content/process";
 import { servicesFor } from "@/content/services";
@@ -50,8 +48,6 @@ const text = {
     builtWith: "Built with",
     byBusiness: "Websites by kind of business",
     cost: "What a website costs",
-    bekasi: "Web developer in Bekasi",
-    cirebon: "Web developer in Cirebon",
     articles: "Articles for business owners",
     servicesLabel: "Services",
     servicesTitle: "Six things we do, and do properly.",
@@ -94,8 +90,6 @@ const text = {
     builtWith: "Dibuat dengan",
     byBusiness: "Website per jenis usaha",
     cost: "Biaya pembuatan website",
-    bekasi: "Website developer di Bekasi",
-    cirebon: "Web developer di Cirebon",
     articles: "Artikel untuk pemilik usaha",
     servicesLabel: "Layanan",
     servicesTitle: "Enam hal yang kami kerjakan, dan kerjakan dengan benar.",
@@ -182,8 +176,6 @@ export default async function HomePage() {
             {[
               { href: nichePath(""), label: t.byBusiness },
               { href: nichePath("biaya"), label: t.cost },
-              { href: BEKASI_ROOT, label: t.bekasi },
-              { href: LOCAL_ROOT, label: t.cirebon },
               { href: ARTICLES_ROOT, label: t.articles },
             ].map((link) => (
               <li key={link.href}>

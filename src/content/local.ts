@@ -15,7 +15,7 @@ type Lang = "en" | "id";
 export const LOCAL_ROOT = "/cirebon";
 
 /** ISO date of the last real change to these pages, for the sitemap. */
-export const LOCAL_UPDATED = "2026-12-28";
+export const LOCAL_UPDATED = "2027-01-02";
 
 export type LocalPage = {
   /** Empty for the overview at /cirebon. */
@@ -41,6 +41,8 @@ export type LocalText = {
   intro: string;
   uses: { label: string; title: string; sub: string; items: { title: string; text: string }[] };
   guide: { label: string; title: string; sub: string; items: string[] };
+  /** What others publish for the same work, next to ours. Re-check the sources before changing the date in `note`. */
+  market?: { label: string; title: string; sub: string; columns: { what: string; others: string; ours: string }; rows: { what: string; others: string; ours: string }[]; note: string };
   workTitle: string;
   workSub: string;
   faqs: Faq[];
@@ -104,7 +106,7 @@ const id: Record<string, LocalText> = {
   },
   "jasa-pembuatan-website": {
     title: "Jasa Pembuatan Website Cirebon, Mulai {from}",
-    description: "Jasa pembuatan website di Cirebon untuk UMKM dan perusahaan: landing page, company profile, katalog. Harga launching mulai {from}, tayang 3–5 hari kerja.",
+    description: "Jasa web Cirebon untuk UMKM dan perusahaan: landing page, company profile, katalog. Bandingkan kisaran harganya, mulai {from}, tayang 3–5 hari kerja.",
     crumb: "Jasa pembuatan website",
     card: "Landing page, company profile, dan katalog, beserta cara membandingkan penawaran.",
     headline: { lead: "Jasa pembuatan website di Cirebon,", em: "tanpa harga yang disembunyikan." },
@@ -134,6 +136,19 @@ const id: Record<string, LocalText> = {
         `Siapa yang memperbaiki error setelah tayang? Di kami: gratis selama ${FIX_DAYS} hari.`,
         "Bisa saya buka contoh website yang masih hidup dari HP saya? Gambar mockup tidak menunjukkan kecepatan maupun tampilan sebenarnya.",
       ],
+    },
+    market: {
+      label: "Kisaran harga",
+      title: "Berapa harga website di Cirebon?",
+      sub: "Kami membaca daftar harga empat penyedia jasa website yang punya halaman khusus Cirebon, lalu menaruhnya di samping harga kami.",
+      columns: { what: "Yang dibandingkan", others: "Empat penyedia lain", ours: "ADFA STONES" },
+      rows: [
+        { what: "Paket termurah, tahun pertama", others: "Rp500.000 sampai Rp3.800.000", ours: "{from}, harga launching untuk satu landing page" },
+        { what: "Paket di atasnya", others: "Rp2.500.000 sampai Rp5.500.000", ours: "Dihitung per halaman dan fitur di blueprint" },
+        { what: "Domain dan hosting", others: "Termasuk di tahun pertama", ours: "Di luar harga, ditagih sesuai biaya asli" },
+        { what: "Perpanjangan paket termurah", others: "Rp500.000 sampai Rp1.000.000 per tahun di tiga penyedia, satu tidak mencantumkannya", ours: "Biaya asli domain dan hosting, tanpa paket wajib" },
+      ],
+      note: "Dibaca dari halaman masing-masing pada 2 Januari 2027 dan bisa berubah. Isi paketnya tidak persis sama: sebagian memakai desain siap pakai dengan beberapa halaman, sedangkan harga kami untuk satu halaman yang didesain khusus.",
     },
     workTitle: "Buka dari HP Anda sekarang.",
     workSub: "Tiga proyek konsep untuk bisnis fiktif: kafe, kos, dan showroom mobil. Semuanya live, jadi Anda bisa menilai kecepatan dan tampilannya sendiri.",
@@ -385,6 +400,19 @@ const en: Record<string, LocalText> = {
         `Who fixes errors after launch? With us: free for ${FIX_DAYS} days.`,
         "Can I open a live example on my own phone? A mockup picture shows neither the speed nor the real look.",
       ],
+    },
+    market: {
+      label: "Price range",
+      title: "What does a website cost in Cirebon?",
+      sub: "We read the price lists of four web design providers with a page for Cirebon and put them next to ours.",
+      columns: { what: "Compared", others: "Four other providers", ours: "ADFA STONES" },
+      rows: [
+        { what: "Cheapest package, first year", others: "Rp500,000 to Rp3,800,000", ours: "{from}, launch price for one landing page" },
+        { what: "The package above it", others: "Rp2,500,000 to Rp5,500,000", ours: "Priced per page and feature in the blueprint" },
+        { what: "Domain and hosting", others: "Included in the first year", ours: "Not included, billed at cost" },
+        { what: "Renewal of the cheapest package", others: "Rp500,000 to Rp1,000,000 a year at three providers, one does not list it", ours: "The actual domain and hosting cost, no compulsory plan" },
+      ],
+      note: "Read from each provider's page on 2 January 2027, and subject to change. The packages are not identical: some use a ready-made design with several pages, while our price is for one page designed for you.",
     },
     workTitle: "Open them on your phone.",
     workSub: "Three concept projects for fictional businesses: a cafe, a boarding house and a car showroom. All live, so you can judge speed and looks yourself.",
