@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { localize, stripLang } from "@/lib/i18n";
 import { track } from "@/lib/track";
 import type { Lang } from "@/lib/i18n";
+import { keep } from "@/lib/keep";
 import { rememberLang } from "@/lib/langPref";
 import { groupLabel, QUICK_PICKS, searchIndex } from "@/lib/search/index";
 import type { SearchEntry } from "@/lib/search/index";
@@ -83,11 +84,7 @@ function readRecent(): string[] {
 }
 
 function writeRecent(ids: string[]) {
-  try {
-    localStorage.setItem(RECENT_KEY, JSON.stringify(ids.slice(0, RECENT_MAX)));
-  } catch {
-    /* private mode */
-  }
+  keep(RECENT_KEY, JSON.stringify(ids.slice(0, RECENT_MAX)));
 }
 
 /** The title with the typed words marked. */

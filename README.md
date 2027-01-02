@@ -48,6 +48,13 @@ The old `/about`, `/contact` and `/services` addresses redirect to their section
 
 The **Quartermaster** in the corner is a live example of the assistants the studio sells. It answers from the same content files that render the pages, in English and Bahasa Indonesia, and says so when a question is outside what it knows.
 
+## Caching and cookies
+
+- Public pages are prerendered and served from Vercel's edge; files under `/_next` never change and are kept for a year. Files with a fixed address (`/video`, `/brands`, `/unduh`, the icons) are kept for 1 to 7 days (`next.config.ts`), so give a replaced video a new name if it has to show at once.
+- `public/sw.js` keeps copies of opened public pages on the visitor's device. The network goes first; a copy only appears when the connection fails or takes longer than three seconds. Accounts, the dashboard and `/api` are never copied. Raise `VERSION` in that file to throw every copy away.
+- **Cookie settings** (footer, privacy policy) switch off remembered choices, saved pages and visit statistics. Anything new that is stored in the browser goes through `src/lib/keep.ts` and into the privacy policy; a test checks the policy.
+- The language a visitor picks is kept in `adfa_lang`, and `src/proxy.ts` opens the bare home page in it.
+
 ## Stack
 
 - Next.js 16 (App Router), React 19, TypeScript

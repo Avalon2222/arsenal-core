@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#070a12">
+<title>Offline · ADFA STONES</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:32px 20px;background:radial-gradient(circle at 50% 0,#121a2e,#070a12 62%) #070a12;color:#e6e8ee;font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{width:100%;max-width:460px;text-align:center}
+svg{width:72px;height:72px}
+h1{margin:18px 0 8px;font:400 clamp(30px,8vw,40px)/1.15 "Iowan Old Style","Palatino Linotype",Georgia,serif}
+p{margin:0;color:#9aa3b5}
+button{min-height:46px;margin-top:22px;padding:0 24px;border:0;border-radius:999px;background:#f2c66d;color:#17130a;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+section{margin-top:34px;text-align:left}
+h2{margin:0 0 8px;font-size:14px;font-weight:600;color:#9aa3b5}
+ul{margin:0;padding:0;list-style:none;border-top:1px solid rgba(255,255,255,.08)}
+a{display:block;padding:12px 2px;border-bottom:1px solid rgba(255,255,255,.08);color:#e6e8ee;text-decoration:none}
+a:hover{color:#f2c66d}
+</style>
+</head>
+<body>
+<main>
+<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8dc96"/><stop offset=".5" stop-color="#f2c66d"/><stop offset="1" stop-color="#d6a64c"/></linearGradient></defs><path fill="url(#g)" d="M14.41 13.82A86 86 0 0 1 49.59 13.82L41.61 51.99A47 47 0 0 0 22.39 51.99Z"/><path fill="#070a12" d="M32.73 23.61 38.8 39.29Q39.17 40.19 39.61 40.53Q40.05 40.86 40.42 40.89V41.39Q39.77 41.34 38.86 41.33Q37.95 41.31 37 41.31Q35.9 41.31 34.95 41.33Q34 41.34 33.4 41.39V40.89Q34.67 40.84 35.02 40.45Q35.38 40.06 34.88 38.79L30.47 26.91L30.92 26.36L26.92 36.74Q26.45 37.99 26.35 38.79Q26.25 39.59 26.48 40.04Q26.7 40.49 27.23 40.68Q27.75 40.86 28.52 40.89V41.39Q27.72 41.34 26.97 41.33Q26.22 41.31 25.47 41.31Q24.92 41.31 24.44 41.33Q23.95 41.34 23.57 41.39V40.89Q24.12 40.76 24.66 40.24Q25.2 39.71 25.7 38.41L31.42 23.61Q31.72 23.64 32.07 23.64Q32.42 23.64 32.73 23.61ZM34.9 34.19V34.69H27.45L27.7 34.19Z"/></svg>
+<h1 id="title">You are offline.</h1>
+<p id="lead">This page is not on your device yet. It opens by itself once the connection is back.</p>
+<button id="again" type="button">Try again</button>
+<section id="saved" hidden><h2 id="label">You can still read</h2><ul id="list"></ul></section>
+</main>
+<script>
+(function () {
+  var indonesian = /^\/id(\/|$)/.test(location.pathname);
+  try { if (location.pathname === "/" && localStorage.getItem("adfa.language") === "id") indonesian = true; } catch (e) {}
+  if (indonesian) {
+    document.documentElement.lang = "id";
+    document.getElementById("title").textContent = "Anda sedang offline.";
+    document.getElementById("lead").textContent = "Halaman ini belum tersimpan di perangkat Anda. Begitu koneksi kembali, halamannya terbuka sendiri.";
+    document.getElementById("again").textContent = "Coba lagi";
+    document.getElementById("label").textContent = "Yang masih bisa dibaca";
+  }
+  document.getElementById("again").addEventListener("click", function () { location.reload(); });
+  addEventListener("online", function () { location.reload(); });
+  if (!("caches" in window)) return;
+  (async function () {
+    var name = (await caches.keys()).find(function (key) { return key.indexOf("adfa-pages") === 0; });
+    if (!name) return;
+    var cache = await caches.open(name);
+    var keys = (await cache.keys()).filter(function (key) { return /^\/id(\/|$)/.test(new URL(key.url).pathname) === indonesian; }).slice(-6).reverse();
+    var list = document.getElementById("list");
+    for (var key of keys) {
+      var page = await cache.match(key, { ignoreVary: true });
+      var found = page && /<title>([^<]*)<\/title>/.exec(await page.text());
+      var link = document.createElement("a");
+      link.href = new URL(key.url).pathname;
+      var read = document.createElement("textarea");
+      read.innerHTML = found ? found[1] : link.pathname;
+      link.textContent = /^\/(id)?$/.test(link.pathname) ? (indonesian ? "Beranda" : "Home") : read.value.replace(/ · ADFA STONES$/, "");
+      var item = document.createElement("li");
+      item.appendChild(link);
+      list.appendChild(item);
+    }
+    document.getElementById("saved").hidden = !list.children.length;
+  })();
+})();
+</script>
+</body>
+</html>

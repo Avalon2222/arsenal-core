@@ -8,8 +8,10 @@ import { contactChannels, foundedDate, site, siteFor } from "@/content/site";
 import { localize } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
 import { AccountLink } from "./AccountLink";
+import { CookieButton } from "./CookieButton";
 import { Monogram } from "./Monogram";
 import { SocialLinks } from "./SocialLinks";
+import "./cookies.css";
 import "./legal/legal.css";
 
 const text = {
@@ -141,6 +143,9 @@ export async function Footer() {
                   <Link href={to(page.path)}>{legalDoc(page.key, lang).title}</Link>
                 </li>
               ))}
+              <li>
+                <CookieButton />
+              </li>
             </ul>
           </nav>
           <nav aria-label={t.group}>

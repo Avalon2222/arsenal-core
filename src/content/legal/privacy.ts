@@ -126,7 +126,7 @@ const en: LegalDoc = {
                 { term: "Data", text: "Pages opened, time on page and scroll depth, the site or campaign that led you here, country and city (derived from the connection, never from GPS), device type, browser, operating system, screen width, and which buttons and demos are used." },
                 { term: "Purpose", text: "To see which pages help visitors and which do not." },
                 { term: "Legal basis", text: "Our legitimate interest in improving the site, balanced by the safeguards in the next row." },
-                { term: "Safeguards", text: "No cookies. Your IP address and browser type are mixed with a random code that changes every day and turned into a hash; the code is destroyed within three days, and the IP address itself is never stored in the statistics. Browsers that send Do Not Track or Global Privacy Control are not counted." },
+                { term: "Safeguards", text: "No cookies. Your IP address and browser type are mixed with a random code that changes every day and turned into a hash; the code is destroyed within three days, and the IP address itself is never stored in the statistics. Browsers that send Do Not Track or Global Privacy Control are not counted, and you can switch the counting off yourself in the [cookie settings](/privacy#cookies)." },
                 { term: "Kept", text: "400 days, then deleted automatically." },
               ],
             },
@@ -162,19 +162,22 @@ const en: LegalDoc = {
     {
       id: "cookies",
       title: "Cookies and browser storage",
-      gist: "Only what the site needs to work. No banner, because there is nothing to track you with.",
+      gist: "Only what the site needs to work and to remember your choices. No banner, because there is nothing to track you with.",
       blocks: [
         {
           cards: [
             { title: "adfa_session", rows: [{ term: "Type", text: "Cookie, set only when you sign in" }, { term: "Used for", text: "Keeps you signed in. Scripts on the page cannot read it." }, { term: "Lasts", text: "30 days, or until you sign out" }] },
             { title: "adfa_role", rows: [{ term: "Type", text: "Cookie, set only when you sign in" }, { term: "Used for", text: "Lets the menu show the right links. It gives no access by itself." }, { term: "Lasts", text: "30 days, or until you sign out" }] },
             { title: "adfa.language, adfa.languageAsked", rows: [{ term: "Type", text: "Local storage in your browser" }, { term: "Used for", text: "Remembers the language you chose and that you were asked." }, { term: "Lasts", text: "Until you clear your browser" }] },
+            { title: "adfa_lang", rows: [{ term: "Type", text: "Cookie, set only when you choose a language" }, { term: "Used for", text: "Opens the home page in that language on your next visit. It holds two letters, the same for everyone who chose that language." }, { term: "Lasts", text: "180 days after your last visit" }] },
             { title: "adfa.currency", rows: [{ term: "Type", text: "Local storage in your browser" }, { term: "Used for", text: "Remembers whether you want to see prices in US dollars or rupiah." }, { term: "Lasts", text: "Until you clear your browser" }] },
             { title: "adfa.brief.draft", rows: [{ term: "Type", text: "Local storage in your browser" }, { term: "Used for", text: "Keeps the brief you are writing, so a closed tab does not cost you your answers. Files are not kept, and it is not sent to us." }, { term: "Lasts", text: "Until you send the brief. A draft left untouched for 30 days is deleted the next time the form opens" }] },
             { title: "adfa.search.recent, adfa.search.land", rows: [{ term: "Type", text: "Storage in your browser" }, { term: "Used for", text: "Shows your recent search results and scrolls to the one you picked. It is not sent to us." }, { term: "Lasts", text: "Until you clear your browser; the second only until the tab closes" }] },
+            { title: "adfa-pages, adfa-files", rows: [{ term: "Type", text: "Copies of pages on your device (cache storage)" }, { term: "Used for", text: "Keeps the public pages you opened, with their images, so they still open on a weak signal or offline. Account pages and the dashboard are never copied. It is not sent to us." }, { term: "Lasts", text: "The 40 most recent pages, until you clear your browser" }] },
+            { title: "adfa_privacy", rows: [{ term: "Type", text: "Cookie, set only when you switch something off in the cookie settings" }, { term: "Used for", text: "Remembers what you switched off, so we keep to it." }, { term: "Lasts", text: "180 days after your last visit, or until you switch everything back on" }] },
           ],
         },
-        "You can delete or block all of these in your browser settings. The public pages keep working; signing in does not work without the session cookie.",
+        "In the cookie settings, here and at the bottom of every page, you can switch off what is not needed for signing in and delete what is kept. You can also delete or block all of it in your browser. The public pages keep working; signing in does not work without the session cookie.",
       ],
     },
     {
@@ -463,7 +466,7 @@ const id: LegalDoc = {
                 { term: "Data", text: "Halaman yang dibuka, lama membaca dan kedalaman scroll, situs atau kampanye yang membawa Anda ke sini, negara dan kota (diperkirakan dari koneksi, bukan GPS), jenis perangkat, browser, sistem operasi, lebar layar, serta tombol dan demo yang dipakai." },
                 { term: "Tujuan", text: "Mengetahui halaman mana yang membantu pengunjung dan mana yang tidak." },
                 { term: "Dasar hukum", text: "Kepentingan yang sah untuk memperbaiki situs, diimbangi pengaman di baris berikut." },
-                { term: "Pengaman", text: "Tanpa cookie. Alamat IP dan jenis browser dicampur dengan kode acak yang berganti setiap hari lalu diubah menjadi hash; kodenya dimusnahkan dalam tiga hari, dan alamat IP-nya tidak pernah disimpan di statistik. Browser yang mengirim Do Not Track atau Global Privacy Control tidak dihitung." },
+                { term: "Pengaman", text: "Tanpa cookie. Alamat IP dan jenis browser dicampur dengan kode acak yang berganti setiap hari lalu diubah menjadi hash; kodenya dimusnahkan dalam tiga hari, dan alamat IP-nya tidak pernah disimpan di statistik. Browser yang mengirim Do Not Track atau Global Privacy Control tidak dihitung, dan Anda bisa mematikan penghitungannya sendiri di [pengaturan cookie](/privacy#cookies)." },
                 { term: "Disimpan", text: "400 hari, lalu dihapus otomatis." },
               ],
             },
@@ -499,19 +502,22 @@ const id: LegalDoc = {
     {
       id: "cookies",
       title: "Cookie dan penyimpanan browser",
-      gist: "Hanya yang diperlukan agar situs berfungsi. Tidak ada banner, karena memang tidak ada alat untuk melacak Anda.",
+      gist: "Hanya yang diperlukan agar situs berfungsi dan mengingat pilihan Anda. Tidak ada banner, karena memang tidak ada alat untuk melacak Anda.",
       blocks: [
         {
           cards: [
             { title: "adfa_session", rows: [{ term: "Jenis", text: "Cookie, hanya dipasang saat Anda masuk ke akun" }, { term: "Kegunaan", text: "Menjaga Anda tetap masuk. Tidak bisa dibaca oleh skrip di halaman." }, { term: "Berlaku", text: "30 hari, atau sampai Anda keluar" }] },
             { title: "adfa_role", rows: [{ term: "Jenis", text: "Cookie, hanya dipasang saat Anda masuk ke akun" }, { term: "Kegunaan", text: "Membantu menu menampilkan tautan yang sesuai. Cookie ini tidak memberi akses apa pun." }, { term: "Berlaku", text: "30 hari, atau sampai Anda keluar" }] },
             { title: "adfa.language, adfa.languageAsked", rows: [{ term: "Jenis", text: "Penyimpanan lokal di browser Anda" }, { term: "Kegunaan", text: "Mengingat bahasa yang Anda pilih dan bahwa pertanyaannya sudah pernah tampil." }, { term: "Berlaku", text: "Sampai Anda membersihkan browser" }] },
+            { title: "adfa_lang", rows: [{ term: "Jenis", text: "Cookie, hanya dipasang saat Anda memilih bahasa" }, { term: "Kegunaan", text: "Membuka beranda dalam bahasa itu di kunjungan berikutnya. Isinya dua huruf, sama untuk semua orang yang memilih bahasa itu." }, { term: "Berlaku", text: "180 hari sejak kunjungan terakhir Anda" }] },
             { title: "adfa.currency", rows: [{ term: "Jenis", text: "Penyimpanan lokal di browser Anda" }, { term: "Kegunaan", text: "Mengingat apakah Anda ingin melihat harga dalam rupiah atau dolar AS." }, { term: "Berlaku", text: "Sampai Anda membersihkan browser" }] },
             { title: "adfa.brief.draft", rows: [{ term: "Jenis", text: "Penyimpanan lokal di browser Anda" }, { term: "Kegunaan", text: "Menyimpan brief yang sedang Anda tulis, supaya jawaban Anda tidak hilang kalau tab tertutup. File tidak ikut disimpan, dan tidak dikirim ke kami." }, { term: "Berlaku", text: "Sampai brief dikirim. Draf yang tidak disentuh selama 30 hari dihapus saat formulir dibuka lagi" }] },
             { title: "adfa.search.recent, adfa.search.land", rows: [{ term: "Jenis", text: "Penyimpanan di browser Anda" }, { term: "Kegunaan", text: "Menampilkan hasil pencarian terakhir dan menggulir ke hasil yang Anda pilih. Tidak dikirim ke kami." }, { term: "Berlaku", text: "Sampai Anda membersihkan browser; yang kedua hanya sampai tab ditutup" }] },
+            { title: "adfa-pages, adfa-files", rows: [{ term: "Jenis", text: "Salinan halaman di perangkat Anda (cache storage)" }, { term: "Kegunaan", text: "Menyimpan halaman publik yang Anda buka beserta gambarnya, supaya tetap terbuka saat sinyal lemah atau offline. Halaman akun dan dashboard tidak pernah disalin. Tidak dikirim ke kami." }, { term: "Berlaku", text: "40 halaman terbaru, sampai Anda membersihkan browser" }] },
+            { title: "adfa_privacy", rows: [{ term: "Jenis", text: "Cookie, hanya dipasang saat Anda mematikan sesuatu di pengaturan cookie" }, { term: "Kegunaan", text: "Mengingat apa yang Anda matikan, supaya kami mematuhinya." }, { term: "Berlaku", text: "180 hari sejak kunjungan terakhir Anda, atau sampai semuanya Anda nyalakan lagi" }] },
           ],
         },
-        "Semuanya bisa Anda hapus atau blokir lewat pengaturan browser. Halaman publik tetap berfungsi; masuk ke akun tidak bisa tanpa cookie sesi.",
+        "Di pengaturan cookie, di sini dan di bagian bawah setiap halaman, Anda bisa mematikan yang tidak diperlukan untuk masuk ke akun dan menghapus yang tersimpan. Semuanya juga bisa Anda hapus atau blokir lewat browser. Halaman publik tetap berfungsi; masuk ke akun tidak bisa tanpa cookie sesi.",
       ],
     },
     {
