@@ -7,6 +7,7 @@ import { articlePath, articles, ARTICLES_ROOT } from "@/content/articles";
 import { BEKASI_ROOT } from "@/content/bekasi";
 import { nichePath } from "@/content/niche";
 import { site } from "@/content/site";
+import { toolsText, TOOLS_ROOT } from "@/content/tools";
 import { localize } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
 import { pageMeta } from "@/lib/meta";
@@ -82,6 +83,10 @@ export default async function ArticlesPage() {
         <div className="cta-row reveal" data-delay="3">
           <Link className="btn" href={to(nichePath("biaya"))}>
             {t.cost}
+            <Icon name="arrow" />
+          </Link>
+          <Link className="btn" href={to(TOOLS_ROOT)}>
+            {toolsText(lang).crumb}
             <Icon name="arrow" />
           </Link>
           <Link className="btn" href={to(BEKASI_ROOT)}>

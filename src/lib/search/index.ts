@@ -12,6 +12,7 @@ import { bekasiPages, bekasiPath, bekasiText } from "../../content/bekasi.ts";
 import { localPages, localPath, localText } from "../../content/local.ts";
 import { articlePath, articles } from "../../content/articles/index.ts";
 import { nichePages, nichePath, nicheText } from "../../content/niche.ts";
+import { toolPath, tools } from "../../content/tools.ts";
 import { brandPath, brands } from "../../content/brands.ts";
 import { servicesFor } from "../../content/services.ts";
 import { BUNDLES, currencyOf, formatMoney, NOTHING, pricingFor } from "../../content/pricing.ts";
@@ -124,6 +125,7 @@ const text = {
       faq: ["Questions", "Answers to what people ask before the first call", ["faq", "pertanyaan", "tanya", "questions", "answers", "jawaban", "help", "bantuan"]],
       contact: ["Start a project", "Send a brief, or write to us", ["contact", "kontak", "hubungi", "brief", "mulai proyek", "pesan", "order", "hire", "sewa jasa", "konsultasi", "consultation", "email", "whatsapp", "tanya harga", "get a quote", "book", "booking"]],
       profile: ["Studio profile", "Facts about the studio, with sources", ["profil", "profile", "fakta", "facts", "sejarah", "history", "berdiri", "founded", "legal", "resmi", "official", "wiki", "ensiklopedia"]],
+      tools: ["Free tools", "WhatsApp link, QR code, cost, invoice, receipt and discount", ["alat", "alat gratis", "tools", "free", "gratis", "generator"]],
       areas: ["Service area", "Bekasi, Cirebon and every kind of business we have a page for", ["area", "lokasi", "location", "kota", "city", "cities", "wilayah", "jangkauan", "coverage"]],
       privacy: ["Privacy policy", "What the brief form and the assistant do with your data", ["privasi", "privacy", "data", "kebijakan", "policy", "cookie", "gdpr", "pdp", "keamanan data"]],
       terms: ["Terms of service", "Agreement, payment, refunds, ownership and disputes", ["terms", "syarat", "ketentuan", "conditions", "refund", "pengembalian dana", "cancel", "batal", "contract", "kontrak", "perjanjian", "liability", "tos", "legal"]],
@@ -164,6 +166,7 @@ const text = {
       faq: ["Pertanyaan", "Jawaban untuk yang sering ditanya sebelum telepon pertama", ["faq", "pertanyaan", "tanya", "questions", "answers", "jawaban", "help", "bantuan"]],
       contact: ["Mulai proyek", "Kirim brief, atau tulis ke kami", ["contact", "kontak", "hubungi", "brief", "start a project", "pesan", "order", "hire", "sewa jasa", "konsultasi", "consultation", "email", "whatsapp", "tanya harga", "minta penawaran", "book", "booking"]],
       profile: ["Profil studio", "Fakta tentang studio, lengkap dengan sumbernya", ["profil", "profile", "fakta", "facts", "sejarah", "history", "berdiri", "founded", "legal", "resmi", "official", "wiki", "ensiklopedia"]],
+      tools: ["Alat gratis", "Link WA, QR code, HPP, invoice, kwitansi, dan diskon", ["alat", "tools", "free tools", "gratis", "generator"]],
       areas: ["Area layanan", "Bekasi, Cirebon, dan semua jenis usaha yang punya halaman sendiri", ["area", "lokasi", "location", "kota", "city", "wilayah", "daerah", "jangkauan", "coverage"]],
       privacy: ["Kebijakan privasi", "Apa yang dilakukan formulir brief dan asisten dengan data Anda", ["privasi", "privacy", "data", "kebijakan", "policy", "cookie", "gdpr", "pdp", "keamanan data"]],
       terms: ["Syarat layanan", "Perjanjian, pembayaran, pengembalian dana, kepemilikan, dan sengketa", ["terms", "syarat", "ketentuan", "conditions", "refund", "pengembalian dana", "cancel", "batal", "contract", "kontrak", "perjanjian", "liability", "tos", "legal"]],
@@ -210,6 +213,7 @@ const pageHrefs: Record<keyof (typeof text)["en"]["pages"], string> = {
   faq: "/#faq",
   contact: "/#contact",
   profile: "/profile",
+  tools: "/alat",
   areas: "/area-layanan",
   privacy: "/privacy",
   terms: "/terms",
@@ -229,6 +233,7 @@ const pageIcons: Partial<Record<keyof typeof pageHrefs, IconName>> = {
   faq: "chat",
   contact: "mail",
   profile: "user",
+  tools: "spark",
   privacy: "shield",
   terms: "check",
   ip: "shield",
@@ -301,6 +306,21 @@ export function searchIndex(lang: Lang, currency: Currency = currencyOf(lang)): 
       brief: words_.card,
       href: nichePath(page.slug),
       icon: "arrow",
+      reading: true,
+    });
+  }
+
+  for (const tool of tools) {
+    const words_ = tool[lang];
+    entries.push({
+      id: `tool:${tool.slug}`,
+      group: "page",
+      title: words_.name,
+      subtitle: words_.card,
+      keywords: tool.words,
+      brief: words_.card,
+      href: toolPath(tool.slug),
+      icon: tool.icon,
       reading: true,
     });
   }
@@ -482,7 +502,7 @@ export const QUICK_PICKS = ["page:services", "page:work", "page:packages", "page
  */
 export function catalogText(lang: Lang): string {
   return searchIndex(lang)
-    .filter((entry) => entry.group !== "package" && !(entry.id.startsWith("local:") && entry.id !== "local:cirebon") && !(entry.id.startsWith("bekasi:") && entry.id !== "bekasi:bekasi") && !entry.id.startsWith("niche:") && !entry.id.startsWith("article:") && !(entry.group === "faq" && !entry.id.startsWith("faq:general:")) && !entry.external && entry.action !== "lang")
+    .filter((entry) => entry.group !== "package" && !(entry.id.startsWith("local:") && entry.id !== "local:cirebon") && !(entry.id.startsWith("bekasi:") && entry.id !== "bekasi:bekasi") && !entry.id.startsWith("niche:") && !entry.id.startsWith("article:") && !entry.id.startsWith("tool:") && !(entry.group === "faq" && !entry.id.startsWith("faq:general:")) && !entry.external && entry.action !== "lang")
     .map((entry) => `${entry.id} | ${entry.title} | ${entry.brief.slice(0, 110)}`)
     .join("\n");
 }

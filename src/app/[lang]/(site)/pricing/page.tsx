@@ -19,6 +19,7 @@ import { pageMeta } from "@/lib/meta";
 const text = {
   en: {
     title: "Packages & prices",
+    seo: "Website, Chatbot & Dashboard Prices, All Published",
     description: `Three packages, four single services, AI Content, social media handling and care after launch, every price published. Launch prices for the first ${LAUNCH_CLIENTS} clients.`,
     h1: "Every price, in the open.",
     h1em: "Pick a package or build your own.",
@@ -55,6 +56,7 @@ const text = {
   },
   id: {
     title: "Paket & harga",
+    seo: "Harga Jasa Website, Chatbot AI & Dashboard Lengkap",
     description: `Tiga paket, empat layanan satuan, AI Content, social media handling, dan perawatan setelah launch, semua harganya terbuka. Harga launching untuk ${LAUNCH_CLIENTS} klien pertama.`,
     h1: "Semua harga, terbuka.",
     h1em: "Pilih paket atau susun sendiri.",
@@ -93,7 +95,7 @@ const text = {
 
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang();
-  return pageMeta({ title: text[lang].title, description: text[lang].description, path: "/pricing", lang });
+  return pageMeta({ title: text[lang].seo, description: text[lang].description, path: "/pricing", lang });
 }
 
 export default async function PricingPage() {

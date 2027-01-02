@@ -11,6 +11,7 @@ import { pageMeta } from "@/lib/meta";
 const text = {
   en: {
     title: "Project brief",
+    seo: "Project Brief: Fixed Price in One Working Day",
     description: `Tell ${site.name} what you need in about five minutes. The questions adapt to the services you pick, and a founder replies within one working day with a fixed price and a date.`,
     h1: "Tell us once.",
     h1em: "We take it from there.",
@@ -19,6 +20,7 @@ const text = {
   },
   id: {
     title: "Brief proyek",
+    seo: "Form Brief Website & Aplikasi, Isi dalam 5 Menit",
     description: `Ceritakan kebutuhan Anda ke ${site.name} dalam sekitar lima menit. Pertanyaannya menyesuaikan layanan yang dipilih, dan founder membalas dalam satu hari kerja dengan harga tetap dan tanggal selesai.`,
     h1: "Ceritakan sekali.",
     h1em: "Sisanya kami yang kerjakan.",
@@ -29,7 +31,7 @@ const text = {
 
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang();
-  return pageMeta({ title: text[lang].title, description: text[lang].description, path: "/brief", lang });
+  return pageMeta({ title: text[lang].seo, description: text[lang].description, path: "/brief", lang });
 }
 
 /** The brief form on a page of its own: the address to send a prospect straight to. */
@@ -48,8 +50,11 @@ export default async function BriefPage() {
         }
         lead={t.lead}
       />
-      <section className="section section-tight" aria-label={t.title}>
+      <section className="section section-tight" aria-labelledby="brief-form">
         <div className="wrap">
+          <h2 className="sr" id="brief-form">
+            {t.title}
+          </h2>
           <BriefWizard
             companyName={site.name}
             services={servicesFor(lang).map((service) => ({ slug: service.slug, name: service.name, icon: service.icon }))}

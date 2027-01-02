@@ -22,6 +22,8 @@
 }
 .brand-page-text a {
   color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
   overflow-wrap: anywhere;
 }
 .brand-page-faq {

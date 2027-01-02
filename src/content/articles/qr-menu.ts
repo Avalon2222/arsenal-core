@@ -3,7 +3,7 @@ import type { Article } from "./types.ts";
 export const qrMenu: Article = {
   slug: "cara-membuat-qr-code-menu",
   published: "2026-12-28",
-  updated: "2026-12-28",
+  updated: "2027-01-02",
   service: "websites",
   work: ["adfa-cafe", "ketuk-pos"],
   sources: [],
@@ -29,7 +29,8 @@ export const qrMenu: Article = {
       {
         title: "2. Buat kodenya",
         blocks: [
-          "Di Chrome komputer, buka halaman menunya, klik kanan di bagian kosong, lalu pilih pembuatan kode QR. Canva juga punya aplikasi QR code di dalam editornya. Tempel alamatnya, lalu unduh gambarnya.",
+          "Cara tercepat: tempel alamatnya di [pembuat QR code](/alat/buat-qr-code) kami, lalu unduh PNG atau SVG. Gratis, tanpa daftar, dan kodenya statis.",
+          "Cara lain: di Chrome komputer, buka halaman menunya, klik kanan di bagian kosong, lalu pilih pembuatan kode QR. Canva juga punya aplikasi QR code di dalam editornya. Tempel alamatnya, lalu unduh gambarnya.",
           "Pilih QR statis, yaitu yang langsung berisi alamat Anda. Kode seperti itu tidak punya masa berlaku. Kode dinamis dari layanan pihak ketiga mengarah ke alamat mereka lebih dulu, dan bisa berhenti bekerja saat langganannya habis.",
         ],
       },
@@ -93,7 +94,8 @@ export const qrMenu: Article = {
       {
         title: "2. Create the code",
         blocks: [
-          "In Chrome on a computer, open the menu page, right-click an empty part and choose to create a QR code. Canva also has a QR code app inside its editor. Paste the address and download the picture.",
+          "The quickest way: paste the address into our [QR code generator](/alat/buat-qr-code) and download a PNG or SVG. It is free, needs no account and makes a static code.",
+          "Another way: in Chrome on a computer, open the menu page, right-click an empty part and choose to create a QR code. Canva also has a QR code app inside its editor. Paste the address and download the picture.",
           "Choose a static code, which holds your address directly. It has no expiry date. Dynamic codes from other services lead to their address first, and can stop working when the subscription ends.",
         ],
       },

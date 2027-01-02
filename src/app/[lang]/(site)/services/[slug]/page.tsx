@@ -193,7 +193,16 @@ const text = {
 };
 
 /** Page titles for search results, in the words people type. Without an entry the service name is used. */
-const searchTitles: Partial<Record<Lang, Record<string, string>>> = {
+const searchTitles: Record<Lang, Record<string, string>> = {
+  en: {
+    websites: "Website Design & Landing Pages, Live in Days",
+    "ai-chatbots": "AI Chatbots for WhatsApp & Your Website",
+    "data-dashboards": "Data Analytics & Dashboards From Your Excel Files",
+    automation: "Workflow Optimization & Business Automation",
+    "promo-videos": "AI Content: Reels, TikTok Videos & Feed Posts",
+    "social-media": "Social Media Management: Daily Posts & Reels",
+    "care-plans": "Website Maintenance Plans, Monthly or Yearly",
+  },
   id: {
     websites: "Jasa Pembuatan Website & Landing Page",
     "ai-chatbots": "Jasa Chatbot AI & WhatsApp untuk Bisnis",
@@ -210,7 +219,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const lang = await getLang();
   const service = getServiceFor(lang, slug);
   if (!service) return {};
-  return pageMeta({ title: searchTitles[lang]?.[service.slug] ?? service.name, description: `${service.tagline} ${service.summary}`, path: `/services/${service.slug}`, lang });
+  return pageMeta({ title: searchTitles[lang][service.slug] ?? service.name, description: `${service.tagline} ${service.summary}`, path: `/services/${service.slug}`, lang });
 }
 
 export default async function ServicePage({ params }: Props) {

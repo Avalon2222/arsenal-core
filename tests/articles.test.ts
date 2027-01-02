@@ -7,6 +7,7 @@ import { bekasiPages, bekasiPath, bekasiText } from "../src/content/bekasi.ts";
 import { localPages, localPath, localText } from "../src/content/local.ts";
 import { nichePages, nichePath, nicheText } from "../src/content/niche.ts";
 import { getService, services } from "../src/content/services.ts";
+import { toolPath, tools, TOOLS_ROOT } from "../src/content/tools.ts";
 import { conceptWork } from "../src/content/work.ts";
 
 const langs = ["en", "id"] as const;
@@ -45,7 +46,7 @@ test("titles and descriptions fit a search result and repeat no other page", () 
 });
 
 test("links inside the articles lead to pages that exist", () => {
-  const known = new Set(["/", "/work", "/pricing", "/build", "/profile", ARTICLES_ROOT, ...articles.map((article) => articlePath(article.slug)), ...bekasiPages.map((page) => bekasiPath(page.slug)), ...localPages.map((page) => localPath(page.slug)), ...nichePages.map((page) => nichePath(page.slug)), ...services.map((service) => `/services/${service.slug}`)]);
+  const known = new Set(["/", "/work", "/pricing", "/build", "/profile", ARTICLES_ROOT, ...articles.map((article) => articlePath(article.slug)), ...bekasiPages.map((page) => bekasiPath(page.slug)), ...localPages.map((page) => localPath(page.slug)), ...nichePages.map((page) => nichePath(page.slug)), ...services.map((service) => `/services/${service.slug}`), TOOLS_ROOT, ...tools.map((tool) => toolPath(tool.slug))]);
   for (const article of articles) {
     for (const lang of langs) {
       for (const value of strings(article[lang])) {

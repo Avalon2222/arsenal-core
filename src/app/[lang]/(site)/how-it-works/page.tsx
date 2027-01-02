@@ -18,6 +18,7 @@ import { pageMeta } from "@/lib/meta";
 const text = {
   en: {
     title: "How it works",
+    seo: "How a Website Project Works, in Six Clear Stages",
     description: `From your first brief to a live product: the six stages of a project with ${site.name}, what you do, what we do and what you hold at each step.`,
     h1: "From brief to live,",
     h1em: "in six clear stages.",
@@ -42,6 +43,7 @@ const text = {
   },
   id: {
     title: "Cara kerja",
+    seo: "Cara Kerja: Proses Pembuatan Website dalam 6 Tahap",
     description: `Dari brief pertama sampai produk live: enam tahap proyek bersama ${site.name}, apa yang Anda lakukan, apa yang kami lakukan, dan apa yang Anda pegang di tiap tahap.`,
     h1: "Dari brief sampai live,",
     h1em: "dalam enam tahap yang jelas.",
@@ -68,7 +70,7 @@ const text = {
 
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang();
-  return pageMeta({ title: text[lang].title, description: text[lang].description, path: "/how-it-works", lang });
+  return pageMeta({ title: text[lang].seo, description: text[lang].description, path: "/how-it-works", lang });
 }
 
 /** The whole road from brief to live product, for someone deciding whether to send a brief. */

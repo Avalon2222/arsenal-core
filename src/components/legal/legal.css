@@ -224,7 +224,10 @@
 .article-service {
   margin-top: 52px;
 }
-.pf-article .article-service p {
+.article-tool + .lg-section {
+  margin-top: 40px;
+}
+.pf-article :is(.article-service, .article-tool) p {
   font-size: 15.5px;
   color: inherit;
 }

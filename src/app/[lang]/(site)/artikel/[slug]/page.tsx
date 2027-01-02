@@ -14,6 +14,7 @@ import { articlePath, articles, ARTICLES_ROOT, getArticle } from "@/content/arti
 import type { ArticleBlock } from "@/content/articles";
 import { getServiceFor } from "@/content/services";
 import { site } from "@/content/site";
+import { toolPath, toolsForArticle } from "@/content/tools";
 import { workList } from "@/content/work";
 import { localize } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
@@ -36,6 +37,7 @@ const text = {
     faq: "Questions",
     faqTitle: "Also asked.",
     sources: "Sources",
+    tool: "Do it right away",
     service: "If you would rather have it done",
     demo: "Demo",
     demoTitle: "The same idea, running.",
@@ -56,6 +58,7 @@ const text = {
     faq: "Pertanyaan",
     faqTitle: "Yang juga ditanyakan.",
     sources: "Sumber",
+    tool: "Langsung kerjakan di sini",
     service: "Kalau lebih suka dikerjakan orang lain",
     demo: "Demo",
     demoTitle: "Ide yang sama, sudah berjalan.",
@@ -88,6 +91,7 @@ export default async function ArticlePage({ params }: Props) {
   const url = `${site.url}${to(articlePath(article.slug))}`;
   const service = getServiceFor(lang, article.service);
   const projects = workList(lang).filter((item) => article.work.includes(item.slug));
+  const handy = toolsForArticle(article.slug);
   const position = articles.indexOf(article);
   const next = [1, 2, 3].map((step) => articles[(position + step) % articles.length]!);
   const long = new Intl.DateTimeFormat(lang === "id" ? "id-ID" : "en-GB", { dateStyle: "long", timeZone: "UTC" });
@@ -108,14 +112,6 @@ export default async function ArticlePage({ params }: Props) {
         author: { "@type": "Organization", "@id": `${site.url}/#organization`, name: site.name, url: site.url },
         publisher: { "@id": `${site.url}/#organization` },
         ...(article.sources.length ? { citation: article.sources.map((source) => source.href) } : {}),
-      },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: lang === "id" ? "Beranda" : "Home", item: `${site.url}${to("/").replace(/^\/$/, "")}` },
-          { "@type": "ListItem", position: 2, name: t.crumb, item: `${site.url}${to(ARTICLES_ROOT)}` },
-          { "@type": "ListItem", position: 3, name: words.title, item: url },
-        ],
       },
     ],
   };
@@ -155,6 +151,16 @@ export default async function ArticlePage({ params }: Props) {
         <div className="wrap pf-layout">
           <ProfileToc title={t.contents} items={words.sections.map((section, index) => ({ id: `s${index + 1}`, label: section.title }))} />
           <article className="pf-article article-body">
+            {handy.length ? (
+              <aside className="lg-summary article-tool">
+                <h2>{t.tool}</h2>
+                {handy.map((tool) => (
+                  <p key={tool.slug}>
+                    <Link href={to(toolPath(tool.slug))}>{tool[lang].name}</Link>. {tool[lang].card}
+                  </p>
+                ))}
+              </aside>
+            ) : null}
             {words.sections.map((section, index) => (
               <section key={section.title} className="lg-section" id={`s${index + 1}`} aria-labelledby={`s${index + 1}-title`}>
                 <h2 id={`s${index + 1}-title`}>
