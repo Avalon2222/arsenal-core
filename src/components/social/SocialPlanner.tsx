@@ -22,8 +22,8 @@ const TEXT = {
     weeks: (n: number) => (n === 1 ? "1 week" : `${n} weeks`),
     months: (n: number) => (n === 1 ? "1 month" : `${n} months`),
     pieces: (n: number) => `${n} pieces of content`,
-    perDay: "Per day",
-    dailyOptions: { 1: { name: "1 a day", sub: (reels: number) => `Up to ${reels} Reels a week, the rest posts` }, 2: { name: "2 a day", sub: () => "A Reel and a post, every day" } },
+    perDay: "How many pieces of content a day?",
+    dailyOptions: { 1: { name: "1 piece of content a day", sub: (reels: number) => `Up to ${reels} Reels a week, the rest posts` }, 2: { name: "2 pieces of content a day", sub: () => "A Reel and a post, every day" } },
     upload: "Who posts?",
     uploadOptions: { studio: { name: "We post for you", sub: "Scheduled and published by us, through official access. Never your password." }, self: { name: "You post it yourself", sub: "Every piece arrives a day early, ready to upload. We never touch your account." } },
     profile: "New profile photo, bio and highlight covers",
@@ -31,9 +31,11 @@ const TEXT = {
     profileAdd: "Add for",
     priceLabel: `Launch price · first ${LAUNCH_CLIENTS} clients`,
     regular: `Regular price · from client ${LAUNCH_CLIENTS + 1}`,
-    once: "paid once for the whole period",
-    perDayPrice: "per day",
+    once: (n: number) => `Paid once for all ${n} days`,
+    perDayPrice: "Works out per day",
+    perDayInline: (price: string) => `works out to ${price} a day`,
     perPiece: "per piece",
+    perPiecePrice: "Works out per piece",
     save: "You save",
     included: "What the price holds",
     includes: (plan: SocialPlan, counts: { total: number; reels: number; posts: number }) => [
@@ -69,8 +71,8 @@ const TEXT = {
     weeks: (n: number) => `${n} minggu`,
     months: (n: number) => `${n} bulan`,
     pieces: (n: number) => `${n} konten`,
-    perDay: "Per hari",
-    dailyOptions: { 1: { name: "1 per hari", sub: (reels: number) => `Sampai ${reels} Reels seminggu, sisanya postingan` }, 2: { name: "2 per hari", sub: () => "Satu Reels dan satu postingan, tiap hari" } },
+    perDay: "Mau berapa konten tiap hari?",
+    dailyOptions: { 1: { name: "1 konten per hari", sub: (reels: number) => `Sampai ${reels} Reels seminggu, sisanya postingan` }, 2: { name: "2 konten per hari", sub: () => "Satu Reels dan satu postingan, tiap hari" } },
     upload: "Siapa yang upload?",
     uploadOptions: { studio: { name: "Kami yang upload", sub: "Dijadwalkan dan diunggah oleh kami lewat akses resmi. Tanpa password Anda." }, self: { name: "Upload sendiri", sub: "Setiap konten sampai sehari sebelumnya, siap diunggah. Akun Anda tidak kami sentuh." } },
     profile: "Foto profil, bio, dan cover highlight baru",
@@ -78,9 +80,11 @@ const TEXT = {
     profileAdd: "Tambah",
     priceLabel: `Harga launching · ${LAUNCH_CLIENTS} klien pertama`,
     regular: `Harga normal · mulai klien ke-${LAUNCH_CLIENTS + 1}`,
-    once: "sekali bayar untuk seluruh periode",
-    perDayPrice: "per hari",
+    once: (n: number) => `Sekali bayar untuk ${n} hari`,
+    perDayPrice: "Setara per hari",
+    perDayInline: (price: string) => `setara ${price} per hari`,
     perPiece: "per konten",
+    perPiecePrice: "Setara per konten",
     save: "Hemat",
     included: "Yang sudah termasuk",
     includes: (plan: SocialPlan, counts: { total: number; reels: number; posts: number }) => [
@@ -117,6 +121,9 @@ function spoken(days: SocialDays, t: (typeof TEXT)["en"], lang: "en" | "id"): st
   if (days === 45) return lang === "id" ? "1,5 bulan" : "1.5 months";
   return t.months(days / 30);
 }
+
+/** Keeps "Rp" and its number on the same line. */
+const unbroken = (price: string) => price.replace(/ /g, "\u00a0");
 
 type Props = {
   /** Where the slider starts, for a link that carries a plan. */
@@ -250,7 +257,7 @@ export function SocialPlanner({ initial, value, onChange, variant = "full" }: Pr
                   <span className="sp-opt-name">{t.dailyOptions[daily].name}</span>
                   <span className="sp-opt-sub">{t.dailyOptions[daily].sub(SOCIAL_TERMS.reelsPerWeek)}</span>
                   <span className="sp-opt-price">
-                    ≈ {formatMoney(Math.round(each), currency, lang)} {t.perPiece}
+                    ≈&nbsp;{unbroken(formatMoney(Math.round(each), currency, lang))} {t.perPiece}
                   </span>
                 </label>
               );
@@ -311,7 +318,7 @@ export function SocialPlanner({ initial, value, onChange, variant = "full" }: Pr
         <strong>
           <LivePrice value={money.launch} currency={currency} lang={lang} />
         </strong>
-        <span>{t.once}</span>
+        <span>{t.once(plan.days)}</span>
       </p>
       <dl className="sp-price-per">
         <div>
@@ -319,7 +326,7 @@ export function SocialPlanner({ initial, value, onChange, variant = "full" }: Pr
           <dd>{formatMoney(perDay, currency, lang)}</dd>
         </div>
         <div>
-          <dt>{t.perPiece}</dt>
+          <dt>{t.perPiecePrice}</dt>
           <dd>{formatMoney(perPiece, currency, lang)}</dd>
         </div>
         {cut ? (
@@ -343,7 +350,7 @@ export function SocialPlanner({ initial, value, onChange, variant = "full" }: Pr
               <Was key={`${money.regular}-${currency}`} amount={regularOf(price)} lang={lang} live /> <LivePrice value={money.launch} currency={currency} lang={lang} />
             </b>
             <small>
-              {formatMoney(perDay, currency, lang)} {t.perDayPrice}
+              {t.once(plan.days)} · {t.perDayInline(unbroken(formatMoney(perDay, currency, lang)))}
             </small>
           </p>
         ) : null}
@@ -362,7 +369,7 @@ export function SocialPlanner({ initial, value, onChange, variant = "full" }: Pr
               <Was key={`${money.regular}-${currency}`} amount={regularOf(price)} lang={lang} live /> <LivePrice value={money.launch} currency={currency} lang={lang} />
             </b>
             <small>
-              {formatMoney(perDay, currency, lang)} {t.perDayPrice} · {t.once}
+              {t.once(plan.days)} · {t.perDayInline(unbroken(formatMoney(perDay, currency, lang)))}
             </small>
           </p>
           <Link className="btn btn-primary" href={localize(lang, `/services/social-media?${params}#planner`)} onClick={() => track("cta", "social:open")}>

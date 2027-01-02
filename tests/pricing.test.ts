@@ -328,6 +328,6 @@ test("the social media handling price list", () => {
   assert.equal(q.saved, SOCIAL[2][14].IDR.regular + SOCIAL_TERMS.profile.IDR.regular - q.once);
   assert.match(selectionTitle(selection, "id"), /Sosmed 14 hari/);
   assert.match(selectionTitle(selection, "en"), /Social media 14 days/);
-  assert.ok(selectionLines(selection, "en", "USD").some((line) => line.startsWith("Social media: Social media handling 14 days · 2 a day · you post it yourself · new profile photo and bio")));
+  assert.ok(selectionLines(selection, "en", "USD").some((line) => line.startsWith("Social media: Social media handling 14 days · 2 pieces of content a day · you post it yourself · new profile photo and bio")));
   assert.equal(readQuote(JSON.parse(JSON.stringify(q)))!.lines.length, 2);
 });
