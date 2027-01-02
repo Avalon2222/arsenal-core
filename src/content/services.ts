@@ -604,7 +604,7 @@ export const services: Service[] = [
       { title: "A calendar you approve first", text: "Every week starts with a content calendar: what goes out on which day, why, and what it sells. You approve it before anything is made, so there are no surprises on your feed." },
       { title: "A piece of content every day", text: `Reels, single posts and carousels of up to ${SOCIAL_TERMS.carouselSlides} slides, each with a caption, hashtags and a cover image, in your colours and voice. One a day, or a Reel and a post every day.` },
       { title: "Made for both apps", text: "Each video is cut for Instagram Reels and TikTok, readable without sound. Posts are exported for the Instagram feed and TikTok photo mode, so one idea lands on both." },
-      { title: "We publish, or you do", text: "Pick 'we post for you' and we schedule and publish through official access to your accounts, never with your password. Pick 'you post it yourself' and every piece arrives a day early, ready to upload." },
+      { title: "We publish, or you do", text: "Pick 'we post for you' and we schedule and publish through official access to your accounts. Pick 'you post it yourself' and every piece arrives a day early, ready to upload." },
       { title: "A profile that matches", text: `From ${SOCIAL_TERMS.profileFreeFrom} days, a new profile photo, bio and highlight covers are included, so the first impression matches the feed. For shorter periods they are a small add-on.` },
       { title: "A report at the end", text: "When the period ends you get a short report: what went out, what people watched most, and what we would do next. Then you decide whether to go again." },
     ],
@@ -649,8 +649,8 @@ export const services: Service[] = [
     upgrades: ["Filming on location in your city", "Replying to comments during the period", "An AI chatbot that answers your DMs", "A landing page to send followers to"],
     faqs: [
       {
-        q: "Do you need my password?",
-        a: "Never. If we post for you, you add us through the official tools, Meta Business Suite for Instagram and a TikTok Business account, and remove us again when the period ends. If you prefer to post yourself, you receive every piece a day early and we never touch your account.",
+        q: "How do you get access to my accounts?",
+        a: "If we post for you, you add us through the official tools, Meta Business Suite for Instagram and a TikTok Business account, and remove us again when the period ends. If you prefer to post yourself, you receive every piece a day early and we never touch your account.",
       },
       {
         q: "How many Reels and how many posts?",

@@ -337,7 +337,7 @@ export const servicesId: Record<string, ServiceText> = {
       { title: "Kalender yang Anda setujui dulu", text: "Setiap minggu dimulai dengan kalender konten: apa yang tayang di hari apa, kenapa, dan menjual apa. Anda menyetujuinya sebelum ada yang dibuat, jadi tidak ada kejutan di feed Anda." },
       { title: "Satu konten setiap hari", text: `Reels, postingan tunggal, dan carousel sampai ${SOCIAL_TERMS.carouselSlides} slide, masing-masing dengan caption, hashtag, dan gambar cover, dalam warna dan gaya bicara brand Anda. Satu per hari, atau satu Reels dan satu postingan tiap hari.` },
       { title: "Dibuat untuk dua aplikasi", text: "Setiap video dipotong untuk Instagram Reels dan TikTok, terbaca tanpa suara. Postingan diekspor untuk feed Instagram dan mode foto TikTok, jadi satu ide tayang di keduanya." },
-      { title: "Kami yang upload, atau Anda", text: "Pilih 'kami yang upload' dan kami menjadwalkan serta memublikasikannya lewat akses resmi ke akun Anda, tanpa pernah meminta password. Pilih 'upload sendiri' dan setiap konten sampai sehari sebelumnya, siap diunggah." },
+      { title: "Kami yang upload, atau Anda", text: "Pilih 'kami yang upload' dan kami menjadwalkan serta memublikasikannya lewat akses resmi ke akun Anda. Pilih 'upload sendiri' dan setiap konten sampai sehari sebelumnya, siap diunggah." },
       { title: "Profil yang serasi", text: `Mulai ${SOCIAL_TERMS.profileFreeFrom} hari, foto profil, bio, dan cover highlight baru sudah termasuk, supaya kesan pertama senada dengan feed-nya. Untuk periode lebih pendek, ini tambahan kecil.` },
       { title: "Laporan di akhir periode", text: "Saat periode selesai Anda menerima laporan singkat: apa saja yang tayang, mana yang paling banyak ditonton, dan apa yang kami sarankan berikutnya. Lalu Anda yang memutuskan lanjut atau tidak." },
     ],
@@ -372,8 +372,8 @@ export const servicesId: Record<string, ServiceText> = {
     upgrades: ["Pengambilan gambar di lokasi Anda", "Membalas komentar selama periode berjalan", "Chatbot AI yang menjawab DM Anda", "Landing page tujuan followers"],
     faqs: [
       {
-        q: "Apakah kalian butuh password saya?",
-        a: "Tidak pernah. Kalau kami yang upload, Anda menambahkan kami lewat alat resminya, Meta Business Suite untuk Instagram dan akun TikTok Business, lalu mencabutnya lagi saat periode selesai. Kalau Anda lebih suka upload sendiri, setiap konten Anda terima sehari sebelumnya dan kami tidak pernah menyentuh akun Anda.",
+        q: "Bagaimana kalian mendapat akses ke akun saya?",
+        a: "Kalau kami yang upload, Anda menambahkan kami lewat alat resminya, Meta Business Suite untuk Instagram dan akun TikTok Business, lalu mencabutnya lagi saat periode selesai. Kalau Anda lebih suka upload sendiri, setiap konten Anda terima sehari sebelumnya dan kami tidak pernah menyentuh akun Anda.",
       },
       {
         q: "Berapa Reels dan berapa postingan?",
