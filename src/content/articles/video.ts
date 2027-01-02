@@ -69,7 +69,7 @@ export const video: Article = {
     faqs: [
       { q: "Apakah bisa gratis?", a: "Bisa untuk mencoba. Versi gratis biasanya dibatasi jumlahnya, durasinya, atau diberi watermark. Untuk mengunggah rutin, siapkan anggaran atau serahkan ke orang lain." },
       { q: "Berapa lama durasi yang baik?", a: `Sependek yang dibutuhkan ceritanya. Untuk promosi produk, 15 sampai 30 detik biasanya cukup, dan video buatan kami dibatasi ${VIDEO_SECONDS} detik karena alasan itu.` },
-      { q: "Bisakah kalian yang membuatkan?", a: "Bisa, lewat layanan AI Content. Anda mengirim foto dan klip, kami menulis naskah, menggerakkan gambar, dan mengeditnya. Harga per video sudah termasuk biaya AI, dan foto untuk postingan juga bisa kami buatkan." },
+      { q: "Bisakah kalian yang membuatkan?", a: "Bisa, lewat layanan AI Content. Anda mengirim foto dan klip, kami menulis naskah, menggerakkan gambar, dan mengeditnya. Harga per video sudah termasuk biaya AI, dan postingan feed biasa juga bisa kami buatkan." },
     ],
   },
   en: {
@@ -130,7 +130,7 @@ export const video: Article = {
     faqs: [
       { q: "Can it be free?", a: "For trying out, yes. Free versions usually limit the number or length of videos or add a watermark. To post regularly, set a budget or hand it to someone." },
       { q: "How long should it be?", a: `As short as the story allows. For a product, 15 to 30 seconds is usually enough, and our own videos stop at ${VIDEO_SECONDS} seconds for that reason.` },
-      { q: "Can you make it for us?", a: "Yes, through our AI Content service. You send photos and clips; we write the script, move the pictures and edit. The price per video includes the AI cost, and we make photos for posts as well." },
+      { q: "Can you make it for us?", a: "Yes, through our AI Content service. You send photos and clips; we write the script, move the pictures and edit. The price per video includes the AI cost, and we make regular feed posts as well." },
     ],
   },
 };

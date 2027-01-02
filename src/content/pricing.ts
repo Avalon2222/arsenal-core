@@ -80,7 +80,7 @@ export type VideoId = (typeof VIDEO_IDS)[number];
 /** The longest video the price covers. The price already holds the AI cost of making it; a premium AI model is an upgrade. */
 export const VIDEO_SECONDS = 30;
 
-/** The video prices of AI Content: one at a time, or three every month. Its photos have no listed price, the blueprint quotes them. */
+/** The video prices of AI Content: one at a time, or three every month. Its feed posts (a single image or a carousel) have no listed price, the blueprint quotes them. */
 export const VIDEO = {
   one: { price: price(500_000, 299_999, 39, 25) },
   monthly: { price: price(1_250_000, 799_999, 99, 59), videos: 3 },

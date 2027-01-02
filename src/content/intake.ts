@@ -335,16 +335,16 @@ export const GROUPS: Group[] = [
   {
     id: "promo-videos",
     title: { en: "AI Content", id: "AI Content" },
-    lead: { en: "Videos or photos, where they go out, what they sell, and what must stay out.", id: "Video atau foto, tayang di mana, menjual apa, dan apa yang tidak boleh muncul." },
+    lead: { en: "Videos or posts, where they go out, what they sell, and what must stay out.", id: "Video atau postingan, tayang di mana, menjual apa, dan apa yang tidak boleh muncul." },
     fields: [
       {
         id: "formats",
         kind: "many",
         label: { en: "What do you need?", id: "Butuh konten apa?" },
-        options: [opt("video", "Videos for Reels or TikTok", "Video untuk Reels atau TikTok"), opt("photo", "Photos for posts", "Foto untuk postingan"), opt("carousel", "Carousels", "Carousel"), opt("story", "Stories", "Stories")],
+        options: [opt("video", "Videos for Reels or TikTok", "Video untuk Reels atau TikTok"), opt("post", "Single-image posts", "Postingan satu gambar"), opt("carousel", "Carousel posts", "Postingan carousel")],
         other: OTHER,
       },
-      { id: "amount", kind: "text", label: { en: "Roughly how many?", id: "Kira-kira berapa banyak?" }, placeholder: { en: "3 videos and 10 photos", id: "3 video dan 10 foto" }, max: 200 },
+      { id: "amount", kind: "text", label: { en: "Roughly how many?", id: "Kira-kira berapa banyak?" }, placeholder: { en: "3 videos and 10 posts", id: "3 video dan 10 postingan" }, max: 200 },
       {
         id: "platforms",
         kind: "many",

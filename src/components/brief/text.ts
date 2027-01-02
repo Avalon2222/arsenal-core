@@ -7,7 +7,7 @@ export const SERVICE_BLURB: Record<ServiceGroupId, Record<Lang, string>> = {
   "ai-chatbots": { en: "Answers customers on WhatsApp, day and night", id: "Menjawab pelanggan di WhatsApp, siang dan malam" },
   "data-dashboards": { en: "Sales, stock and cash flow on one screen", id: "Penjualan, stok, dan arus kas di satu layar" },
   automation: { en: "Reports and invoices that run themselves", id: "Laporan dan invoice yang berjalan sendiri" },
-  "promo-videos": { en: "Videos and photos for posts, from your own product", id: "Video dan foto postingan dari produk Anda sendiri" },
+  "promo-videos": { en: "Videos and feed posts, from your own product", id: "Video dan postingan feed dari produk Anda sendiri" },
   "social-media": { en: "Daily Reels and posts for Instagram and TikTok", id: "Reels dan postingan harian buat Instagram dan TikTok" },
   "care-plans": { en: "Updates, fixes and backups after launch", id: "Update, perbaikan, dan backup setelah launch" },
 };

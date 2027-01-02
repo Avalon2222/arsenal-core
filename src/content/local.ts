@@ -68,7 +68,7 @@ const id: Record<string, LocalText> = {
     crumb: "Cirebon",
     card: "Semua layanan kami untuk usaha di Cirebon, dan cara bertemu langsung.",
     headline: { lead: "Web developer di Cirebon,", em: "dengan harga yang terbuka." },
-    intro: `${site.name} adalah studio digital dua orang yang melayani usaha di Cirebon. Kami mengerjakan website, chatbot AI, data analytics & dashboard, workflow optimization, dan AI Content (video dan foto untuk postingan). Anda bisa bertemu di Cirebon dengan orang yang mengerjakannya, dengan janji, melihat harganya sebelum bertanya, dan mencoba demonya sekarang juga.`,
+    intro: `${site.name} adalah studio digital dua orang yang melayani usaha di Cirebon. Kami mengerjakan website, chatbot AI, data analytics & dashboard, workflow optimization, dan AI Content (video dan postingan feed). Anda bisa bertemu di Cirebon dengan orang yang mengerjakannya, dengan janji, melihat harganya sebelum bertanya, dan mencoba demonya sekarang juga.`,
     uses: {
       label: "Untuk siapa",
       title: "Dibuat untuk cara usaha Cirebon berjalan.",
@@ -248,7 +248,7 @@ const id: Record<string, LocalText> = {
     crumb: "Video promosi",
     card: "Reels dan TikTok dari foto produk Anda, beserta daftar foto yang perlu diambil.",
     headline: { lead: "Video promosi untuk usaha di Cirebon,", em: "cukup dari foto di HP Anda." },
-    intro: `Video vertikal maksimal ${VIDEO_SECONDS} detik untuk Instagram Reels dan TikTok. AI menggerakkan foto dan klip Anda, kami yang menulis naskah, mengarahkan, dan mengeditnya. Biaya AI sudah termasuk. Video ini bagian dari layanan AI Content, yang juga membuat foto untuk postingan.`,
+    intro: `Video vertikal maksimal ${VIDEO_SECONDS} detik untuk Instagram Reels dan TikTok. AI menggerakkan foto dan klip Anda, kami yang menulis naskah, mengarahkan, dan mengeditnya. Biaya AI sudah termasuk. Video ini bagian dari layanan AI Content, yang juga membuat postingan feed biasa.`,
     uses: {
       label: "Ide video",
       title: "Cerita yang sudah ada di tempat Anda.",
@@ -332,7 +332,7 @@ const en: Record<string, LocalText> = {
     crumb: "Cirebon",
     card: "Everything we do for businesses in Cirebon, and how to meet us.",
     headline: { lead: "A web developer in Cirebon", em: "with prices in the open." },
-    intro: `${site.name} is a two-person digital studio that works for businesses in Cirebon, West Java. We do websites, AI chatbots, data analytics & dashboards, workflow optimization and AI Content (videos and photos for posts). You can meet the people who do the work in Cirebon by appointment, see the price before you ask, and try the demos right now.`,
+    intro: `${site.name} is a two-person digital studio that works for businesses in Cirebon, West Java. We do websites, AI chatbots, data analytics & dashboards, workflow optimization and AI Content (videos and feed posts). You can meet the people who do the work in Cirebon by appointment, see the price before you ask, and try the demos right now.`,
     uses: {
       label: "Who it is for",
       title: "Built around how Cirebon does business.",
@@ -512,7 +512,7 @@ const en: Record<string, LocalText> = {
     crumb: "Promo videos",
     card: "Reels and TikToks from your product photos, with a list of shots to take.",
     headline: { lead: "Promo videos for Cirebon businesses,", em: "made from photos on your phone." },
-    intro: `Vertical videos of up to ${VIDEO_SECONDS} seconds for Instagram Reels and TikTok. AI sets your photos and clips in motion; we write, direct and edit. The AI cost is included. These videos are part of our AI Content service, which also makes photos for your posts.`,
+    intro: `Vertical videos of up to ${VIDEO_SECONDS} seconds for Instagram Reels and TikTok. AI sets your photos and clips in motion; we write, direct and edit. The AI cost is included. These videos are part of our AI Content service, which also makes regular posts for your feed.`,
     uses: {
       label: "Video ideas",
       title: "Stories that are already in your workshop.",

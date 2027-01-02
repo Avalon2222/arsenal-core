@@ -178,7 +178,7 @@ export const bekasiEn: Record<string, LocalText> = {
     crumb: "Promo & company videos",
     card: "Short videos from photos and clips you already have, ready to post.",
     headline: { lead: "Video services in Bekasi,", em: "made from your photo gallery." },
-    intro: `We write the script, move your photos with AI and edit it all into an upright video of up to ${VIDEO_SECONDS} seconds. It suits Reels, TikTok, WhatsApp status and the opening of a company presentation. It is part of our AI Content service, which also makes photos for your posts.`,
+    intro: `We write the script, move your photos with AI and edit it all into an upright video of up to ${VIDEO_SECONDS} seconds. It suits Reels, TikTok, WhatsApp status and the opening of a company presentation. It is part of our AI Content service, which also makes regular posts for your feed.`,
     uses: {
       label: "Uses",
       title: "One video, one job.",

@@ -394,25 +394,25 @@ export const services: Service[] = [
     name: "AI Content",
     shortName: "AI Content",
     icon: "play",
-    headline: { lead: "AI videos and photos that stop", em: "the scroll." },
-    tagline: "Videos and photos for your posts, made with AI from your own product and place.",
+    headline: { lead: "AI videos and posts that stop", em: "the scroll." },
+    tagline: "Videos and posts for Instagram and TikTok, made with AI from your own product and place.",
     summary:
-      "Content for your feed, made with AI and directed by us: short videos for Instagram Reels and TikTok, and photos for posts, carousels and Stories. Videos have a published price, one at a time or three a month. Photos are quoted by the number of images you need.",
-    summaryId: "Video pendek untuk Reels dan TikTok plus foto untuk postingan, dibuat dengan AI dari produk dan tempat Anda sendiri, siap posting lengkap dengan caption.",
+      "Content for your feed, made with AI and directed by us: short videos for Instagram Reels and TikTok, and regular feed posts that are not videos, as a single image or a carousel. Videos have a published price, one at a time or three a month. Posts are quoted by the number of posts you need.",
+    summaryId: "Video pendek untuk Reels dan TikTok plus postingan feed (gambar atau carousel), dibuat dengan AI dari produk dan tempat Anda sendiri, siap posting lengkap dengan caption.",
     billing: "unit",
     timeline: "3–5 working days per video",
     deliverables: [
       { title: "A hook that lands", text: "The first second decides whether anyone keeps watching. Each piece opens with a question, a number or a picture that makes people stay." },
-      { title: "Your material, made new by AI", text: "AI turns your photos, clips and products into moving scenes and fresh post photos. We direct each one in your brand colours and check it before you see it, so the product stays the one your customers receive." },
+      { title: "Your material, made new by AI", text: "AI turns your photos, clips and products into moving scenes and fresh images for your posts. We direct each one in your brand colours and check it before you see it, so the product stays the one your customers receive." },
       { title: "Videos for Reels and TikTok", text: `Vertical 9:16, up to ${VIDEO_SECONDS} seconds, cut to the beat and readable without sound, with a cover image and a caption.` },
-      { title: "Photos for your posts", text: "Product shots, promo designs and carousel slides, sized for the Instagram feed, Stories and TikTok photo mode, each post with its caption." },
+      { title: "Posts for your Instagram and TikTok feed", text: `Regular posts that are not videos: a single image or a carousel of up to ${SOCIAL_TERMS.carouselSlides} slides, such as a product shot, a promo or a few tips. Sized for the Instagram feed and TikTok photo mode, each with its caption.` },
       { title: "A clear next step", text: "Every piece points to your website, your WhatsApp or your offer, so attention turns into enquiries." },
       { title: "Yours to reuse", text: "You receive the finished files. Post them, boost them or use them again in your catalogue and ads." },
     ],
     fit: [
       "Your feed has gone quiet, or your product photos do not do the product justice.",
       "You have a new website, product or promo and want people to actually see it.",
-      "You want videos and photos that look professional without hiring a crew or learning an editor.",
+      "You want videos and posts that look professional without hiring a crew or learning an editor.",
     ],
     packages: [
       {
@@ -438,15 +438,15 @@ export const services: Service[] = [
         features: [`${VIDEO.monthly.videos} vertical videos every month, up to ${VIDEO_SECONDS} seconds each`, "AI cost included", "A monthly content plan agreed with you", "Script, AI visuals, edit, captions and music for each", "Cover images and caption text", "1 revision round per video"],
       },
     ],
-    upgrades: ["A premium AI video model", "Photos for posts, carousels and Stories", "Filming on location in your city", "Voice-over in Bahasa Indonesia or English", "A landing page to send viewers to"],
+    upgrades: ["A premium AI video model", "Feed posts, a single image or a carousel", "Filming on location in your city", "Voice-over in Bahasa Indonesia or English", "A landing page to send viewers to"],
     faqs: [
       {
-        q: "Do you make photos for posts too, and what do they cost?",
-        a: "Yes: product photos, promo designs and carousels. The published prices here are for videos only. Photos are quoted by the number of images and the work in them: tell us what you need, and the price is written in your blueprint before we start.",
+        q: "Do you make regular posts too, not just videos, and what do they cost?",
+        a: `Yes, for the Instagram and TikTok feed: each post is a single image or a carousel of up to ${SOCIAL_TERMS.carouselSlides} slides, with its caption. The published prices here are for videos only. Posts are quoted by the number of posts: tell us what you need, and the price is written in your blueprint before we start.`,
       },
       {
         q: "How is this different from Social media handling?",
-        a: "AI Content is made per piece: you order the videos or photos you need and post them yourself. Social media handling runs your account for a period of 7 to 90 days, with a calendar, something new every day and, if you like, publishing by us.",
+        a: "AI Content is made per piece: you order the videos or posts you need and post them yourself. Social media handling runs your account for a period of 7 to 90 days, with a calendar, something new every day and, if you like, publishing by us.",
       },
       {
         q: "Is everything made with AI?",
@@ -462,7 +462,7 @@ export const services: Service[] = [
       },
       {
         q: "Can I add it to a website package?",
-        a: "Yes. Videos can be added to Foundation, Pillar or Keystone, as a single video or as three a month, and the package builder shows the total straight away. For photos, mention them in the brief and we quote them alongside.",
+        a: "Yes. Videos can be added to Foundation, Pillar or Keystone, as a single video or as three a month, and the package builder shows the total straight away. For posts, mention them in the brief and we quote them alongside.",
       },
       {
         q: "What about music rights?",
@@ -665,8 +665,8 @@ export const services: Service[] = [
         a: `With one piece a day, up to ${SOCIAL_TERMS.reelsPerWeek} of each week's pieces are Reels and the rest are posts or carousels. With two pieces a day, every day has a Reel and a post. The calendar you approve each week shows exactly which is which.`,
       },
       {
-        q: "I only need a few videos or photos. Is this the right service?",
-        a: "Then AI Content fits better: you order the videos or photos you need, one by one, and post them yourself. This service is for an account that has to stay alive every day.",
+        q: "I only need a few videos or posts. Is this the right service?",
+        a: "Then AI Content fits better: you order the videos or posts you need, one by one, and post them yourself. This service is for an account that has to stay alive every day.",
       },
       {
         q: "Will I grow followers?",

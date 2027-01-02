@@ -46,10 +46,10 @@ const SERVICE_WORDS: Record<string, string[]> = {
     "automation", "automations", "automate", "automated", "automating", "workflow", "workflows", "optimization", "optimisation", "optimize", "optimasi", "optimalisasi", "otomasi", "otomatis", "otomatisasi", "invoice", "invoices", "recap", "rekap", "report", "reports", "laporan", "script", "scripts", "integration", "integrations", "integrasi",
   ],
   "promo-videos": [
-    "video", "videos", "reels", "reel", "tiktok", "instagram", "ig", "konten", "content", "promo", "iklan", "short", "shorts", "editing", "editor", "foto", "photo", "photos", "gambar", "image", "images", "carousel",
+    "video", "videos", "reels", "reel", "tiktok", "instagram", "ig", "konten", "content", "promo", "iklan", "short", "shorts", "editing", "editor", "foto", "photo", "photos", "gambar", "image", "images", "carousel", "postingan", "post", "posts", "feed",
   ],
   "social-media": [
-    "konten", "content", "sosmed", "socmed", "medsos", "social", "media", "admin", "handling", "handle", "posting", "postingan", "feed", "followers", "follower", "caption", "upload", "kelola", "manage", "managed", "akun", "account", "harian", "daily", "kalender", "calendar", "jadwal", "schedule", "engagement", "instagram", "tiktok", "ig",
+    "konten", "content", "sosmed", "socmed", "medsos", "social", "media", "admin", "handling", "handle", "posting", "postingan", "post", "posts", "feed", "followers", "follower", "caption", "upload", "kelola", "manage", "managed", "akun", "account", "harian", "daily", "kalender", "calendar", "jadwal", "schedule", "engagement", "instagram", "tiktok", "ig",
   ],
   "care-plans": [
     "maintenance", "maintain", "care", "hosting", "backup", "backups", "monthly", "retainer", "support", "perawatan", "bulanan", "update", "updates", "uptime", "tahunan", "yearly", "langganan", "subscription",
@@ -127,6 +127,8 @@ function score(tokens: string[], words: string[]): number {
   return total;
 }
 
+const DAILY = /\b((se)?tiap hari|sehari|harian|daily|every ?day)\b/i;
+
 export function detectService(text: string): Service | undefined {
   const tokens = tokenize(text);
   let best: { slug: string; hits: number } | undefined;
@@ -134,6 +136,8 @@ export function detectService(text: string): Service | undefined {
     const hits = score(tokens, words);
     if (hits > 0 && (!best || hits > best.hits)) best = { slug, hits };
   }
+  // Both make videos and posts. Something new every day is the daily service, a few pieces are AI Content.
+  if (best?.slug === "promo-videos" && DAILY.test(text) && score(tokens, SERVICE_WORDS["social-media"]!) > 0) best = { slug: "social-media", hits: best.hits };
   return best ? getService(best.slug) : undefined;
 }
 
@@ -175,11 +179,11 @@ function periodWord(period: "once" | "month" | "year", lang: Lang): string {
   return period === "month" ? t.perMonth : period === "year" ? t.perYear : t.once;
 }
 
-/** The listed prices of AI Content are for videos. Photos for posts have no listed price, so an answer never lets one pass for the other. */
+/** The listed prices of AI Content are for videos. Feed posts that are not videos have no listed price, so an answer never lets one pass for the other. */
 function photoNote(lang: Lang): string {
   return lang === "id"
-    ? "Harga itu untuk video, sudah termasuk biaya AI. Foto untuk postingan, misalnya foto produk atau carousel, dihitung dari jumlah gambarnya dan harganya ditulis di blueprint sebelum mulai."
-    : "Those prices are for videos, AI cost included. Photos for posts, such as product shots or carousels, are quoted by the number of images, and the price is written in your blueprint before work starts.";
+    ? `Harga itu untuk video, sudah termasuk biaya AI. Postingan biasa yang bukan video, satu gambar atau carousel sampai ${SOCIAL_TERMS.carouselSlides} slide, dihitung dari jumlah postingannya dan harganya ditulis di blueprint sebelum mulai.`
+    : `Those prices are for videos, AI cost included. Regular posts that are not videos, a single image or a carousel of up to ${SOCIAL_TERMS.carouselSlides} slides, are quoted by the number of posts, and the price is written in your blueprint before work starts.`;
 }
 
 /** One line per package: label, price (regular crossed out), name and delivery time. */
@@ -365,8 +369,8 @@ function extrasAnswer(lang: Lang): string {
 function changesAnswer(lang: Lang, money: Money, service?: Service): string {
   if (service?.billing === "unit") {
     return lang === "id"
-      ? `Setiap video **AI Content** termasuk **1 putaran revisi**: Anda melihat hasil editnya, mengirim catatan sekali, lalu kami rapikan. Naskahnya disepakati sebelum video dibuat, jadi revisi biasanya soal potongan, teks, atau musik. Untuk foto, jumlah revisinya ditulis di blueprint. Proyek website, chatbot AI, data analytics & dashboard, dan workflow optimization mendapat ${REVISIONS.included} putaran. [Lihat detail AI Content](/services/${service.slug}).`
-      : `Every **AI Content** video includes **1 revision round**: you see the edit, send your notes once, and we tidy it up. The script is agreed before the video is made, so revisions are usually about cuts, text or music. For photos, the number of rounds is written in your blueprint. Website, AI chatbot, data analytics & dashboard and workflow optimization projects get ${REVISIONS.included} rounds. [See AI Content in detail](/services/${service.slug}).`;
+      ? `Setiap video **AI Content** termasuk **1 putaran revisi**: Anda melihat hasil editnya, mengirim catatan sekali, lalu kami rapikan. Naskahnya disepakati sebelum video dibuat, jadi revisi biasanya soal potongan, teks, atau musik. Untuk postingan, jumlah revisinya ditulis di blueprint. Proyek website, chatbot AI, data analytics & dashboard, dan workflow optimization mendapat ${REVISIONS.included} putaran. [Lihat detail AI Content](/services/${service.slug}).`
+      : `Every **AI Content** video includes **1 revision round**: you see the edit, send your notes once, and we tidy it up. The script is agreed before the video is made, so revisions are usually about cuts, text or music. For posts, the number of rounds is written in your blueprint. Website, AI chatbot, data analytics & dashboard and workflow optimization projects get ${REVISIONS.included} rounds. [See AI Content in detail](/services/${service.slug}).`;
   }
   if (service?.billing === "project") {
     return lang === "id"
