@@ -210,7 +210,7 @@ const id: Record<string, LocalText> = {
     crumb: "Video promosi & company profile",
     card: "Video pendek dari foto dan klip yang sudah Anda punya, sampai siap unggah.",
     headline: { lead: "Jasa video di Bekasi,", em: "dari foto yang sudah ada di galeri." },
-    intro: `Kami menulis naskah, menggerakkan foto dengan AI, dan mengeditnya menjadi video vertikal sampai ${VIDEO_SECONDS} detik. Cocok untuk Reels, TikTok, status WhatsApp, dan pembuka presentasi perusahaan. Bagian dari layanan AI Content, yang juga membuat foto untuk postingan.`,
+    intro: `Kami menulis naskah, menggerakkan foto dengan AI, dan mengeditnya menjadi video vertikal sampai ${VIDEO_SECONDS} detik. Cocok untuk Reels, TikTok, status WhatsApp, dan pembuka presentasi perusahaan. Bagian dari layanan AI Content, yang juga membuat postingan feed biasa.`,
     uses: {
       label: "Kegunaan",
       title: "Satu video, satu pekerjaan.",

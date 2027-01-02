@@ -247,7 +247,7 @@ const en: ProfileText = {
       {
         date: "26 December 2026",
         iso: "2026-12-26",
-        text: "The price list is published: three packages named Foundation, Pillar and Keystone, a start-from price for every single service, and AI Content, the videos and photos for a business's posts, as a fifth service. A package builder shows the total of any combination, and care after launch becomes optional with a free first month.",
+        text: "The price list is published: three packages named Foundation, Pillar and Keystone, a start-from price for every single service, and AI Content, the videos and feed posts for a business's social media, as a fifth service. A package builder shows the total of any combination, and care after launch becomes optional with a free first month.",
       },
       {
         date: "2 January 2027",
@@ -257,14 +257,14 @@ const en: ProfileText = {
     ],
   },
   services: {
-    intro: "The studio offers six project services and care after launch. The four digital services and the videos of AI Content each have a published start-from price for a base scope, with upgrades and photos priced per project; social media handling is priced by the length of the period, from seven to ninety days. Three packages combine them: Foundation (website plus data analytics & dashboard), Pillar (adds an AI chatbot) and Keystone (adds workflow optimization). Care after launch comes as pay as you go, a monthly plan or a yearly plan.[^pricing]",
+    intro: "The studio offers six project services and care after launch. The four digital services and the videos of AI Content each have a published start-from price for a base scope, with upgrades and feed posts priced per project; social media handling is priced by the length of the period, from seven to ninety days. Three packages combine them: Foundation (website plus data analytics & dashboard), Pillar (adds an AI chatbot) and Keystone (adds workflow optimization). Care after launch comes as pay as you go, a monthly plan or a yearly plan.[^pricing]",
     columns: { service: "Service", covers: "What it covers", packages: "Packages", delivery: "Delivery time", projects: "Concept projects" },
     covers: {
       websites: "Company profiles, landing pages and catalogues, designed from scratch and tested on phones.",
       "ai-chatbots": "Assistants for WhatsApp or a website that answer from the client's own price list, catalogue and policies, and hand over to a person when needed.",
       "data-dashboards": "Dashboards for sales, stock and cash flow, fed by the spreadsheets and exports a business already has.",
       automation: "Scripts that run routine jobs on a schedule, such as reports, invoices, order recaps and stock alerts.",
-      "promo-videos": "Videos and photos for posts, made with AI from the client's own material: short vertical videos for Instagram Reels and TikTok, one at a time or three a month, and photos quoted by the number of images.",
+      "promo-videos": "Videos and feed posts, made with AI from the client's own material: short vertical videos for Instagram Reels and TikTok, one at a time or three a month, and regular posts, a single image or a carousel, quoted by the number of posts.",
       "social-media": "A Reel or a post every day for Instagram and TikTok, planned in a weekly calendar the client approves, for a period of seven to ninety days; published by the studio through official access or delivered for the client to post. Direct messages are not included.",
       "care-plans": "Hosting, updates, backups and small changes after launch, paid per change, monthly or yearly.",
     },
@@ -427,7 +427,7 @@ const id: ProfileText = {
       {
         date: "26 Desember 2026",
         iso: "2026-12-26",
-        text: "Daftar harga diterbitkan: tiga paket bernama Foundation, Pillar, dan Keystone, harga mulai dari untuk setiap layanan satuan, dan AI Content, yaitu video dan foto untuk postingan bisnis, sebagai layanan kelima. Penyusun paket menampilkan total dari kombinasi apa pun, dan perawatan setelah launch menjadi opsional dengan bulan pertama gratis.",
+        text: "Daftar harga diterbitkan: tiga paket bernama Foundation, Pillar, dan Keystone, harga mulai dari untuk setiap layanan satuan, dan AI Content, yaitu video dan postingan feed untuk bisnis, sebagai layanan kelima. Penyusun paket menampilkan total dari kombinasi apa pun, dan perawatan setelah launch menjadi opsional dengan bulan pertama gratis.",
       },
       {
         date: "2 Januari 2027",
@@ -437,14 +437,14 @@ const id: ProfileText = {
     ],
   },
   services: {
-    intro: "Studio ini menawarkan enam layanan proyek dan perawatan setelah launch. Empat layanan digital dan video AI Content masing-masing punya harga mulai dari yang tertera untuk scope dasar, dengan upgrade dan foto yang dihitung per proyek; social media handling dihitung dari lamanya periode, tujuh sampai sembilan puluh hari. Tiga paket menggabungkannya: Foundation (website plus data analytics & dashboard), Pillar (ditambah chatbot AI), dan Keystone (ditambah workflow optimization). Perawatan setelah launch tersedia tanpa langganan, bulanan, atau tahunan.[^pricing]",
+    intro: "Studio ini menawarkan enam layanan proyek dan perawatan setelah launch. Empat layanan digital dan video AI Content masing-masing punya harga mulai dari yang tertera untuk scope dasar, dengan upgrade dan postingan feed yang dihitung per proyek; social media handling dihitung dari lamanya periode, tujuh sampai sembilan puluh hari. Tiga paket menggabungkannya: Foundation (website plus data analytics & dashboard), Pillar (ditambah chatbot AI), dan Keystone (ditambah workflow optimization). Perawatan setelah launch tersedia tanpa langganan, bulanan, atau tahunan.[^pricing]",
     columns: { service: "Layanan", covers: "Cakupan", packages: "Paket", delivery: "Waktu pengerjaan", projects: "Proyek konsep" },
     covers: {
       websites: "Company profile, landing page, dan katalog yang didesain dari nol dan diuji di HP.",
       "ai-chatbots": "Asisten untuk WhatsApp atau website yang menjawab dari daftar harga, katalog, dan kebijakan milik klien, lalu mengalihkan ke manusia saat diperlukan.",
       "data-dashboards": "Dashboard penjualan, stok, dan arus kas yang diisi dari spreadsheet dan ekspor data yang sudah dimiliki bisnis.",
       automation: "Skrip yang menjalankan pekerjaan rutin sesuai jadwal, seperti laporan, invoice, rekap order, dan peringatan stok.",
-      "promo-videos": "Video dan foto untuk postingan, dibuat dengan AI dari bahan milik klien: video vertikal pendek untuk Instagram Reels dan TikTok, satu per satu atau tiga per bulan, dan foto yang dihitung dari jumlah gambarnya.",
+      "promo-videos": "Video dan postingan feed, dibuat dengan AI dari bahan milik klien: video vertikal pendek untuk Instagram Reels dan TikTok, satu per satu atau tiga per bulan, dan postingan biasa, satu gambar atau carousel, yang dihitung dari jumlah postingannya.",
       "social-media": "Satu Reels atau postingan setiap hari untuk Instagram dan TikTok, direncanakan dalam kalender mingguan yang disetujui klien, untuk periode tujuh sampai sembilan puluh hari; diunggah studio lewat akses resmi atau diserahkan untuk diunggah klien sendiri. Pesan langsung (DM) tidak termasuk.",
       "care-plans": "Hosting, update, backup, dan perubahan kecil setelah launch, dibayar per perubahan, bulanan, atau tahunan.",
     },
