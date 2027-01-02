@@ -75,6 +75,7 @@ const projectWords: Record<string, string[]> = {
   "sela-coffee": ["coffee", "kopi", "cafe", "kafe", "coffee shop", "kedai kopi", "roastery", "menu", "warung kopi"],
   "dulang-laras": ["catering", "katering", "makanan", "food", "menu", "prasmanan", "buffet", "pesan makanan", "acara", "event"],
   "garis-barber": ["barber", "barbershop", "pangkas rambut", "cukur", "potong rambut", "booking", "reservasi", "salon", "haircut", "appointment", "umkm"],
+  "adfa-call": ["telepon", "telpon", "phone", "call", "resepsionis", "receptionist", "voice ai", "ai suara", "voice agent", "angkat telepon", "klinik gigi", "dental", "dokter gigi", "janji temu", "appointment", "call center", "customer service"],
   "tepi-kala": ["cafe chatbot", "kafe", "kopi", "coffee", "chatbot website", "pesan meja", "reservasi", "menu"],
   "sigap-wa": ["whatsapp", "wa", "chatbot whatsapp", "hijab", "toko baju", "fashion", "order", "pesanan", "balas otomatis", "cs"],
   telusur: ["dokumen", "document", "sop", "pdf", "klinik", "clinic", "tanya dokumen", "knowledge base", "arsip", "cari di dokumen", "rag"],
