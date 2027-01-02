@@ -1,5 +1,6 @@
 import type { StaticImageData } from "next/image";
 import adfaCafe from "@/images/work/adfa-cafe.webp";
+import adfaCall from "@/images/work/adfa-call.webp";
 import adfaKos from "@/images/work/adfa-kos.webp";
 import adfaSaos from "@/images/work/adfa-saos.webp";
 import arkaMotorGallery from "@/images/work/arka-motor-gallery.webp";
@@ -28,6 +29,7 @@ import tutur from "@/images/work/tutur.webp";
 /** Screenshots by the `image` key used in content/work.ts. All are 16:10. */
 export const workImages: Record<string, StaticImageData> = {
   "adfa-cafe": adfaCafe,
+  "adfa-call": adfaCall,
   "adfa-kos": adfaKos,
   "adfa-saos": adfaSaos,
   "arka-motor-gallery": arkaMotorGallery,
