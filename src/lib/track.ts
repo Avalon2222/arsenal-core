@@ -2,6 +2,7 @@
  * Browser side of the site statistics. Safe to import from any Client Component.
  * Everything is best effort: a failed beacon is ignored and never shown to the visitor.
  */
+import { settings } from "./keep.ts";
 
 export type TrackEvent =
   | "chat_open"
@@ -40,7 +41,7 @@ export function startPage(): string {
 
 /** Sends a small JSON body that survives the page closing. */
 export function beacon(body: Record<string, unknown>): void {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined" || !settings().statistics) return;
   const data = JSON.stringify(body);
   try {
     if (navigator.sendBeacon && navigator.sendBeacon("/api/track", new Blob([data], { type: "application/json" }))) return;

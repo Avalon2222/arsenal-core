@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Link } from "../Link";
+import { CookieButton } from "@/components/CookieButton";
 import { PageHero } from "@/components/PageHero";
 import { ProfileToc } from "@/components/ProfileToc";
 import { LEGAL_PAGES, LEGAL_VERSION, legalDoc } from "@/content/legal";
@@ -160,6 +161,7 @@ export async function LegalPage({ doc: key }: { doc: LegalKey }) {
                     if (typeof item === "string") clause += 1;
                     return block(item, position, index + 1, clause);
                   })}
+                  {key === "privacy" && section.id === "cookies" ? <CookieButton className="btn btn-sm lg-cookies" /> : null}
                 </section>
               );
             })}

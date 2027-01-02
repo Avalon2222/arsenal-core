@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { BuilderFromLink } from "@/components/builder/BuilderFromLink";
 import { PackageBuilder } from "@/components/builder/PackageBuilder";
 import { PageHero } from "@/components/PageHero";
-import { isCurrency, LAUNCH_CLIENTS, selectionFromParams } from "@/content/pricing";
+import { EMPTY_SELECTION, LAUNCH_CLIENTS } from "@/content/pricing";
 import { servicesFor } from "@/content/services";
 import { contactChannels, site } from "@/content/site";
 import { builderData } from "@/lib/builder";
@@ -33,17 +35,15 @@ export async function generateMetadata(): Promise<Metadata> {
   return pageMeta({ title: text[lang].title, description: text[lang].description, path: "/build", lang });
 }
 
-export default async function BuildPage({ searchParams }: PageProps<"/[lang]/build">) {
+export default async function BuildPage() {
   const lang = await getLang();
   const t = text[lang];
-  const params = await searchParams;
-  const query = new URLSearchParams();
-  for (const key of ["bundle", "services", "video", "care"]) {
-    const value = params[key];
-    if (typeof value === "string") query.set(key, value);
-  }
-  const initial = selectionFromParams(query);
-  const currency = typeof params.currency === "string" ? params.currency.toUpperCase() : "";
+  const builder = {
+    data: builderData(lang),
+    companyName: site.name,
+    services: servicesFor(lang).map((service) => ({ slug: service.slug, name: service.name, icon: service.icon })),
+    channels: contactChannels(lang),
+  };
   return (
     <>
       <PageHero
@@ -56,14 +56,10 @@ export default async function BuildPage({ searchParams }: PageProps<"/[lang]/bui
         }
         lead={t.lead}
       />
-      <PackageBuilder
-        initial={initial}
-        initialCurrency={isCurrency(currency) ? currency : undefined}
-        data={builderData(lang)}
-        companyName={site.name}
-        services={servicesFor(lang).map((service) => ({ slug: service.slug, name: service.name, icon: service.icon }))}
-        channels={contactChannels(lang)}
-      />
+      {/* Until the address is read, the page shows the builder with nothing chosen. */}
+      <Suspense fallback={<PackageBuilder initial={EMPTY_SELECTION} {...builder} />}>
+        <BuilderFromLink {...builder} />
+      </Suspense>
     </>
   );
 }

@@ -1,0 +1,223 @@
+/* ---------- cookie settings ---------- */
+.ck {
+  width: min(480px, calc(100vw - 32px));
+  max-width: none;
+  max-height: min(680px, calc(100dvh - 48px));
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.6);
+  outline: none;
+}
+.ck[open] {
+  display: flex;
+  animation: ck-in 0.35s var(--ease);
+}
+.ck::backdrop {
+  background: rgba(4, 6, 12, 0.66);
+  animation: ck-fade 0.3s ease;
+}
+.ck-body {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+}
+.ck-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 14px 6px 22px;
+}
+.ck-head h2 {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.ck-close {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s;
+}
+.ck-close:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+}
+.ck-scroll {
+  min-height: 0;
+  padding: 0 22px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.ck p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.ck-rows {
+  display: grid;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ck-rows li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 13px 0;
+  border-top: 1px solid var(--border);
+}
+.ck-rows h3 {
+  margin: 0 0 2px;
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.ck .ck-kept {
+  margin-top: 4px;
+  color: var(--gold);
+}
+.ck-always {
+  font-size: 12.5px;
+  color: var(--dim);
+  white-space: nowrap;
+}
+.ck-switch {
+  position: relative;
+  width: 46px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  transition: background 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+/* The finger gets more room than the eye sees. */
+.ck-switch::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
+}
+.ck-switch i {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #c9cfdb;
+  transition: transform 0.25s var(--ease), background 0.25s var(--ease);
+}
+.ck-switch[aria-checked="true"] {
+  border-color: var(--gold);
+  background: var(--gold);
+}
+.ck-switch[aria-checked="true"] i {
+  transform: translateX(18px);
+  background: var(--ink);
+}
+.ck-switch[disabled] {
+  opacity: 0.45;
+  cursor: default;
+}
+.ck-switch:focus-visible,
+.ck-close:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+.ck-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 22px 18px;
+  border-top: 1px solid var(--border);
+}
+.ck-foot p {
+  margin-left: auto;
+}
+.ck-foot a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ck-foot a:hover {
+  color: var(--gold);
+}
+.foot-legal button {
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.foot-legal button:hover {
+  color: var(--gold);
+}
+
+@media (max-width: 640px) {
+  .ck {
+    max-height: calc(100dvh - 96px);
+    margin: auto auto max(12px, env(safe-area-inset-bottom));
+  }
+  .ck-head {
+    padding: 10px 10px 2px 18px;
+  }
+  .ck-scroll {
+    padding: 0 18px;
+  }
+  .ck p {
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .ck-rows {
+    margin-top: 10px;
+  }
+  .ck-rows li {
+    gap: 14px;
+    padding: 10px 0;
+  }
+  .ck-foot {
+    padding: 12px 18px 14px;
+  }
+}
+@keyframes ck-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes ck-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ck[open],
+  .ck::backdrop {
+    animation: none;
+  }
+}
+.lg-cookies {
+  margin-top: 18px;
+}

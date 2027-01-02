@@ -1,6 +1,7 @@
 import { sql } from "../db/index.ts";
 import { cheapestFor, quote } from "../../content/pricing.ts";
 import type { BriefInput } from "../brief.ts";
+import { cookieFrom, parseSettings, PRIVACY_COOKIE } from "../privacy.ts";
 import { browserOf, clientIp, deviceOf, isBot, newSalt, normalizePath, osOf, pathCounts, referrerHost, sourceOf, visitorHash } from "./visitor.ts";
 import type { ViewInput } from "./visitor.ts";
 
@@ -24,11 +25,12 @@ export async function saltForToday(now = new Date()): Promise<string> {
 
 export type Visitor = { id: string; ip: string; userAgent: string; country: string; city: string; host: string };
 
-/** Reads who is asking from the request headers. Null for crawlers and for people who asked not to be tracked. */
+/** Reads who is asking from the request headers. Null for crawlers and for people who asked not to be tracked, in their browser or in the cookie settings. */
 export async function visitorFrom(headers: Headers): Promise<Visitor | null> {
   const userAgent = headers.get("user-agent") || "";
   if (isBot(userAgent)) return null;
   if (headers.get("sec-gpc") === "1" || headers.get("dnt") === "1") return null;
+  if (!parseSettings(cookieFrom(headers.get("cookie"), PRIVACY_COOKIE)).statistics) return null;
   const ip = clientIp(headers);
   const id = visitorHash(ip, userAgent, await saltForToday());
   const decode = (value: string | null) => {

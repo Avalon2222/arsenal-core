@@ -15,6 +15,14 @@ const csp = [
   "object-src 'none'",
 ].join("; ");
 
+/**
+ * Pages are checked with the server on every visit and files under /_next never change, both by default.
+ * These few sit in between: their addresses stay the same when they are replaced, so a browser keeps
+ * them for a while and then fetches the new one behind the old one.
+ */
+const DAY = 24 * 60 * 60;
+const keepFor = (days: number) => [{ key: "Cache-Control", value: `public, max-age=${days * DAY}, stale-while-revalidate=${30 * DAY}` }];
+
 const config: NextConfig = {
   poweredByHeader: false,
   // The local development database is loaded at runtime, never bundled into the serverless functions.
@@ -36,6 +44,9 @@ const config: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), interest-cohort=()" },
         ],
       },
+      { source: "/:folder(video|brands)/:file*", headers: keepFor(7) },
+      { source: "/unduh/:file*", headers: keepFor(1) },
+      { source: "/:icon(icon|apple-icon|favicon\\.ico|manifest\\.webmanifest)", headers: keepFor(1) },
     ];
   },
   async rewrites() {

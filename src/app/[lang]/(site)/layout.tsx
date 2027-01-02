@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 import { Chat } from "@/components/Chat";
+import { CookieRoot } from "@/components/CookieButton";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { InPageLinks } from "@/components/InPageLinks";
 import { LangPicker } from "@/components/LangPicker";
 import { Reveal } from "@/components/Reveal";
+import { SavedPages } from "@/components/SavedPages";
 import { SearchRoot } from "@/components/Search";
 import { getLang } from "@/lib/lang";
 
@@ -24,6 +26,8 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
       <Reveal />
       <InPageLinks />
       <LangPicker />
+      <CookieRoot />
+      <SavedPages />
     </>
   );
 }

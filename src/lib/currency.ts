@@ -4,6 +4,7 @@
  */
 import { isCurrency } from "../content/pricing.ts";
 import type { Currency } from "../content/pricing.ts";
+import { keep, readKept } from "./keep.ts";
 
 const KEY = "adfa.currency";
 const listeners = new Set<() => void>();
@@ -11,12 +12,8 @@ let picked: Currency | null | undefined;
 
 export function pickedCurrency(): Currency | null {
   if (picked === undefined) {
-    try {
-      const stored = window.localStorage.getItem(KEY);
-      picked = isCurrency(stored) ? stored : null;
-    } catch {
-      picked = null;
-    }
+    const stored = readKept(KEY);
+    picked = isCurrency(stored) ? stored : null;
   }
   return picked;
 }
@@ -24,13 +21,7 @@ export function pickedCurrency(): Currency | null {
 /** @param remember false for a currency that came with a shared link: it holds for this visit only. */
 export function pickCurrency(value: Currency, remember = true): void {
   picked = value;
-  if (remember) {
-    try {
-      window.localStorage.setItem(KEY, value);
-    } catch {
-      /* storage blocked: the choice lasts until the page is closed */
-    }
-  }
+  if (remember) keep(KEY, value);
   listeners.forEach((listener) => listener());
 }
 

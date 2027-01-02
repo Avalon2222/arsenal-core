@@ -14,6 +14,7 @@ import type { BriefInput } from "@/lib/brief";
 import { localize } from "@/lib/i18n";
 import { completeness, fileKind, intakeSections } from "@/lib/intake";
 import type { Answer, Answers, Intake } from "@/lib/intake";
+import { forget, keep } from "@/lib/keep";
 import { prepareImage } from "@/lib/shrink";
 import { newId, track } from "@/lib/track";
 import { useCurrency } from "../Currency";
@@ -71,11 +72,7 @@ function readDraft(): Draft | null {
 }
 
 function clearDraft() {
-  try {
-    window.localStorage.removeItem(DRAFT_KEY);
-  } catch {
-    /* private mode: nothing was stored */
-  }
+  forget(DRAFT_KEY);
 }
 
 /**
@@ -198,12 +195,8 @@ export function BriefWizard({
     const timer = window.setTimeout(() => {
       const draft: Draft = { v: 1, at: Date.now(), step, reached, picked, unsure, business, details, name, phone, email, timeline, answers };
       const empty = !picked.length && !unsure && !business && !details && !name && !phone && !email && !Object.keys(answers).length;
-      try {
-        if (empty) window.localStorage.removeItem(DRAFT_KEY);
-        else window.localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
-      } catch {
-        /* storage is full or switched off: the form still works */
-      }
+      if (empty) forget(DRAFT_KEY);
+      else keep(DRAFT_KEY, JSON.stringify(draft));
     }, 400);
     return () => window.clearTimeout(timer);
   }, [ready, done, step, reached, picked, unsure, business, details, name, phone, email, timeline, answers]);
