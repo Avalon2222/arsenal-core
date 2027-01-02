@@ -528,7 +528,7 @@ const en: PricingText = {
     none: "No social media handling",
     days: (n) => `${n} days`,
     daily: { 1: "1 piece of content a day", 2: "A Reel and a post every day" },
-    dailyShort: { 1: "1 a day", 2: "2 a day" },
+    dailyShort: { 1: "1 piece of content a day", 2: "2 pieces of content a day" },
     upload: { studio: "We post for you", self: "You post it yourself" },
     profile: "New profile photo and bio",
     profileIncluded: "Profile photo and bio included",
@@ -598,7 +598,7 @@ const id: PricingText = {
     none: "Tanpa social media handling",
     days: (n) => `${n} hari`,
     daily: { 1: "1 konten per hari", 2: "1 Reels dan 1 postingan tiap hari" },
-    dailyShort: { 1: "1 per hari", 2: "2 per hari" },
+    dailyShort: { 1: "1 konten per hari", 2: "2 konten per hari" },
     upload: { studio: "Kami yang upload", self: "Anda upload sendiri" },
     profile: "Foto profil dan bio baru",
     profileIncluded: "Sudah termasuk foto profil dan bio",
@@ -651,7 +651,7 @@ export function lineName(line: Pick<QuoteLine, "id">, lang: Lang): string {
   return t.care[key as CareId]?.name ?? key;
 }
 
-/** "Social media handling 30 days, 1 a day, we post for you": a plan in one line. */
+/** "Social media handling 30 days, 1 piece of content a day, we post for you": a plan in one line. */
 export function socialTitle(plan: SocialPlan, lang: Lang): string {
   const t = pricingFor(lang).social;
   return `${t.name} ${t.days(plan.days)} · ${t.dailyShort[plan.daily]} · ${t.upload[plan.upload].toLowerCase()}${plan.profile ? ` · ${t.profile.toLowerCase()}` : ""}`;

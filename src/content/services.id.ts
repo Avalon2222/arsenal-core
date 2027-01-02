@@ -350,21 +350,21 @@ export const servicesId: Record<string, ServiceText> = {
       {
         label: `${SOCIAL_DAYS[0]} hari`,
         name: "Satu minggu",
-        meta: `${SOCIAL_DAYS[0]} konten, 1 per hari`,
+        meta: `${SOCIAL_DAYS[0]} konten, 1 konten per hari`,
         bestFor: "Minggu launching, promo, atau coba dulu.",
         features: [`${SOCIAL_DAYS[0]} konten, satu setiap hari`, `Sampai ${SOCIAL_TERMS.reelsPerWeek} Reels, sisanya postingan atau carousel`, "Caption, hashtag, dan gambar cover", "Diunggah oleh kami atau diserahkan siap posting", `${SOCIAL_TERMS.revisions} revisi per konten`],
       },
       {
         label: "30 hari",
         name: "Satu bulan",
-        meta: "30 konten, 1 per hari",
+        meta: "30 konten, 1 konten per hari",
         bestFor: "Sebulan penuh di feed, termasuk profil.",
         features: ["30 konten, satu setiap hari", "Kalender mingguan yang Anda setujui", "Foto profil, bio, dan cover highlight baru termasuk", "Caption, hashtag, dan gambar cover", "Diunggah oleh kami atau diserahkan siap posting", "Laporan singkat di akhir periode"],
       },
       {
         label: "90 hari",
         name: "Satu kuartal",
-        meta: "90 konten, 1 per hari",
+        meta: "90 konten, 1 konten per hari",
         bestFor: "Satu musim penuh, dengan harga per hari termurah.",
         features: ["90 konten, satu setiap hari", "Kalender mingguan yang Anda setujui", "Foto profil, bio, dan cover highlight baru termasuk", "Caption, hashtag, dan gambar cover", "Diunggah oleh kami atau diserahkan siap posting", "Laporan bulanan dan rencana untuk bulan berikutnya"],
       },
@@ -377,7 +377,7 @@ export const servicesId: Record<string, ServiceText> = {
       },
       {
         q: "Berapa Reels dan berapa postingan?",
-        a: `Dengan satu konten per hari, sampai ${SOCIAL_TERMS.reelsPerWeek} konten tiap minggunya berupa Reels dan sisanya postingan atau carousel. Dengan dua per hari, setiap hari ada satu Reels dan satu postingan. Kalender yang Anda setujui tiap minggu menunjukkan persis mana yang mana.`,
+        a: `Dengan satu konten per hari, sampai ${SOCIAL_TERMS.reelsPerWeek} konten tiap minggunya berupa Reels dan sisanya postingan atau carousel. Dengan dua konten per hari, setiap hari ada satu Reels dan satu postingan. Kalender yang Anda setujui tiap minggu menunjukkan persis mana yang mana.`,
       },
       {
         q: "Followers saya pasti naik?",
