@@ -498,7 +498,7 @@ export class Film {
     this.width = width;
     this.height = height;
     const full = Math.min(window.devicePixelRatio || 1, width < 760 ? 2 : 1.75);
-    this.ratio = Math.min(full, Math.max(1, full * this.quality));
+    this.ratio = full * this.quality;
     const columns = Math.floor(width * this.ratio);
     const rows = Math.floor(height * this.ratio);
     // Setting the size empties the canvas, also when it stays the same.

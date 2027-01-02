@@ -334,6 +334,44 @@
   display: none;
 }
 
+/* ----- the drawing ----- */
+/* The canvas of lib/archPaint.ts shows the arch. The elements keep their places for a cursor, a finger,
+   the keyboard and a screen reader, but the browser does not draw them any more. */
+.arch-sheet {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: none;
+  pointer-events: none;
+}
+.gate[data-drawn] .arch-sheet {
+  display: block;
+}
+.gate[data-drawn] .arch-back {
+  display: none;
+}
+.gate[data-drawn] .gate-arch::before,
+.gate[data-drawn] :is(.arch-svg, .stone-body) {
+  visibility: hidden;
+}
+.gate[data-drawn] .arch-key {
+  opacity: 0;
+}
+.gate[data-drawn] .stone-body,
+.gate[data-drawn] .stone-body * {
+  transition: none;
+}
+.gate[data-drawn] .stone:focus-visible .stone-line {
+  visibility: visible;
+}
+.gate[data-drawn] .gate-arch {
+  opacity: 1;
+}
+/* On a phone the words are not positioned, so they have to be lifted over the drawing. */
+.gate[data-drawn] .gate-copy {
+  z-index: 1;
+}
+
 /* ----- the words inside the arch ----- */
 .gate-copy {
   position: absolute;
