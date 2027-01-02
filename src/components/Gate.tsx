@@ -4,11 +4,12 @@ import { PROJECT_COUNT } from "@/content/count";
 import { Link } from "./Link";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from "react";
-import { ARCH_BOX, ARCH_OUTER, TALL, WIDE, archLegs, archOpening, archPassage, keyTransform } from "@/lib/arch";
-import type { ArchBuild } from "@/lib/arch";
+import { ARCH_BOX, TALL, WIDE, archLegs, archOpening, archPassage, keyTransform } from "@/lib/arch";
+import type { ArchPainter, WheelClock } from "@/lib/archPaint";
+import { CURTAIN, PASSAGE_BOX, TALL_BOX, TALL_REST, cover, follow, tallShot, walkAt } from "@/lib/archView";
 import type { GateDemo, GateGroup } from "@/lib/gateDemos";
 import { GOLD_STOPS, KEYSTONE_A_PATH, KEYSTONE_PATH } from "@/lib/keystone";
-import { ArchWheel } from "./ArchWheel";
+import { ArchWheel, STONE_SIZES } from "./ArchWheel";
 import { Icon } from "./Icon";
 import { useLang, useLocalize } from "./LangProvider";
 import "./gate.css";
@@ -66,7 +67,6 @@ const TEXT = {
 
 const LEGS = archLegs(WIDE, 3);
 const LEGS_TALL = archLegs(TALL, 7);
-const SHOT_ASPECT = 16 / 10;
 
 /** The scroll scene runs where there is room for it and motion is welcome; the same rule is in gate.css. */
 const LIVE_QUERY = "(prefers-reduced-motion: no-preference) and (min-height: 560px)";
@@ -76,42 +76,9 @@ const NARROW_QUERY = "(max-width: 1023px), (max-height: 559px)";
 const WALK_MS = 1700;
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
-const span = (value: number, from: number, to: number) => clamp01((value - from) / (to - from));
-const ease = (value: number) => value * value * (3 - 2 * value);
 const glide = (value: number) => (value < 0.5 ? 2 * value * value : 1 - (2 - 2 * value) ** 2 / 2);
 
-/** Where a screenshot goes so that it covers a box, with its interesting part (`focus`) kept inside. */
-function cover(box: { x: number; y: number; width: number; height: number }, focus: number, top = false) {
-  if (box.width / box.height < SHOT_ASPECT) {
-    const width = box.height * SHOT_ASPECT;
-    return { x: box.x - (width - box.width) * focus, y: box.y, width, height: box.height };
-  }
-  const height = box.width / SHOT_ASPECT;
-  return { x: box.x, y: top ? box.y : box.y - (height - box.height) / 2, width: box.width, height };
-}
-
-const passageBox = ({ inner, legs }: ArchBuild) => ({ x: -inner, y: -inner, width: inner * 2, height: inner + legs + 18 });
-const PASSAGE_BOX = passageBox(WIDE);
 const PASSAGE_VIEW = `${PASSAGE_BOX.x} ${PASSAGE_BOX.y} ${PASSAGE_BOX.width} ${PASSAGE_BOX.height}`;
-const TALL_BOX = passageBox(TALL);
-/**
- * On a phone one screenshot serves the opening at rest and the tall passage of the walk. It is laid
- * out to cover the passage and drawn smaller while only the half circle shows, where it fits whole;
- * gate.css grows it back as the legs come down. This is that smaller scale.
- */
-const TALL_REST = TALL_BOX.width / (TALL_BOX.height * SHOT_ASPECT);
-
-/**
- * What keeps the legs and the passage of a phone out of sight until the walk begins: a sheet in the
- * colour of the page with a soft upper edge, which gate.css lowers from the springline to the ground.
- */
-const CURTAIN = { x: -ARCH_OUTER - 4, y: 0, width: ARCH_OUTER * 2 + 8, height: TALL.legs + 40, edge: 420 };
-
-/** The screenshot in the tall passage, and the x it is scaled around so that at rest it fills the half circle. */
-function tallShot(focus: number) {
-  const box = cover(TALL_BOX, focus);
-  return { box, pan: (TALL_BOX.x - box.x * TALL_REST) / (1 - TALL_REST) };
-}
 
 /**
  * The opener of the home page. An arch whose keystone is the brand mark and whose stones each carry
@@ -144,6 +111,10 @@ export function Gate({ demos, stones, lead, focus, groups }: { demos: GateDemo[]
   const archRef = useRef<HTMLDivElement>(null);
   const phaseRef = useRef<"hero" | "room" | "both">("both");
   const hintRef = useRef<HTMLParagraphElement>(null);
+  const sheetRef = useRef<HTMLCanvasElement>(null);
+  const ringRef = useRef<HTMLCanvasElement>(null);
+  const clockRef = useRef<WheelClock | null>(null);
+  const painterRef = useRef<ArchPainter | null>(null);
   const walkedRef = useRef(false);
   const enterRef = useRef<((smooth: boolean, done?: () => void) => void) | null>(null);
   const swipeRef = useRef<{ x: number; y: number; moved: boolean } | null>(null);
@@ -170,7 +141,14 @@ export function Gate({ demos, stones, lead, focus, groups }: { demos: GateDemo[]
     return [...onStones.slice(0, half), ...rest.slice(0, 1), ...onStones.slice(half), ...rest.slice(1)];
   }, [onStones, ordered]);
 
-  // The scroll scene: how far the visitor has walked through the arch, written to CSS variables.
+  const stoneRef = useRef(stone);
+  useEffect(() => {
+    stoneRef.current = stone;
+    painterRef.current?.choose(stone);
+  }, [stone]);
+
+  // The scroll scene: how far the visitor has walked through the arch. A canvas shows it; until that is ready,
+  // or where there is none, the elements themselves do, moved by CSS variables.
   useEffect(() => {
     const gate = gateRef.current;
     const hero = heroRef.current;
@@ -179,13 +157,23 @@ export function Gate({ demos, stones, lead, focus, groups }: { demos: GateDemo[]
     if (!gate || !hero || !room || !arch) return;
     const live = window.matchMedia(LIVE_QUERY);
     const narrow = window.matchMedia(NARROW_QUERY);
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const root = document.documentElement;
     let frame = 0;
     let endScale = 0;
     let lift = 0;
+    /** Where the scene stands, which is where the page stands a moment later. Below 0: not known yet. */
+    let p = -1;
+    let last = 0;
+    let inView = true;
     // Read once per layout, so that a frame of the walk never has to ask the browser for styles.
     let header = 0;
     let track = 1;
     let gateTop = 0;
+    let painter: ArchPainter | null = null;
+    let drawn = false;
+    /** The stones are laid by the style sheet when the page opens; the canvas takes over when they lie. */
+    let laid = false;
     // Each number is written on the few elements that use it, so a frame restyles those and not the whole section.
     const svg = arch.querySelector<SVGElement>(".arch-svg");
     const layers = [...arch.querySelectorAll<SVGElement>(".arch-layer")];
@@ -227,7 +215,7 @@ export function Gate({ demos, stones, lead, focus, groups }: { demos: GateDemo[]
       const centre = { x: stage.width / 2, y: top + (width * -ARCH_BOX.y) / ARCH_BOX.width };
       const origin = { x: arch.offsetLeft + originX, y: top + originY };
       const depth = (width * build.legs) / ARCH_BOX.width;
-      header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header")) || 0;
+      header = parseFloat(getComputedStyle(root).getPropertyValue("--header")) || 0;
       track = parseFloat(getComputedStyle(gate, "::after").height) || 1;
       gateTop = window.scrollY + gate.getBoundingClientRect().top;
       // On a phone the arch rests at the top of the screen and comes down to the middle for the walk.
@@ -255,53 +243,112 @@ export function Gate({ demos, stones, lead, focus, groups }: { demos: GateDemo[]
         need = Math.max(need, (far / hit) * 1.05);
       }
       endScale = Math.min(need, 9);
+      painter?.layout({ width: hero.clientWidth, height: hero.clientHeight, left: arch.offsetLeft, top, arch: width, origin, lift, sky: { top: -hero.offsetTop, height: hero.parentElement?.clientHeight ?? hero.clientHeight } }, upright);
     };
 
-    const apply = () => {
+    const setDrawn = (value: boolean) => {
+      if (drawn === value) return;
+      drawn = value;
+      gate.toggleAttribute("data-drawn", value);
+      // The elements are out of sight now, so what was written for them does not have to be kept up.
+      if (!value) written.clear();
+    };
+
+    const apply = (now: number) => {
       frame = 0;
-      document.documentElement.classList.toggle("gate-top", window.scrollY < 24);
-      if (!walkedRef.current && window.scrollY > 2) {
-        walkedRef.current = true;
-        setWalked(true);
+      const passed = last ? now - last : 0;
+      last = now;
+      if (!endScale) measure();
+      const scroll = window.scrollY;
+      const moving = live.matches;
+      const target = moving ? clamp01((header + scroll - gateTop) / track) : 0;
+      const beyond = Math.max(0, (header + scroll - gateTop - track) / window.innerHeight);
+      // Where nobody sees the scene, there is nothing to glide.
+      p = p < 0 || !moving || beyond > 1.2 ? target : follow(p, target, passed || 16, beyond);
+
+      const upright = narrow.matches;
+      const walk = walkAt(p, upright, endScale);
+      if (painter && (laid || p > 0.02) && !still.matches) {
+        const painted = painter.paint(now, walk, p > 0);
+        // A browser that cannot draw it after all goes on with the elements.
+        if (!painted) painter = null;
+        setDrawn(painted);
       }
-      if (!live.matches) {
+      // The header lies over an even colour until the walk is over, so there is nothing for it to blur.
+      root.classList.toggle("gate-under", moving && beyond === 0);
+
+      if (!moving) {
         clear();
         setPhase("both");
-        return;
+      } else {
+        // The elements stand where the drawing shows them, for a cursor or a finger. The rest only counts while they are seen.
+        // While the scene is under way the canvas is enough: moving unseen elements along costs as much as seen ones.
+        if (!drawn || p === target) {
+          put(arch, "--gz", walk.zoom.toFixed(4));
+          put(arch, "--gy", `${(lift * walk.lowered).toFixed(1)}px`);
+        }
+        // Once it has faded out it only costs time to draw, so it leaves the page until the visitor comes back.
+        if (arch.hasAttribute("data-gone") !== walk.arch <= 0) arch.toggleAttribute("data-gone", walk.arch <= 0);
+        if (!drawn) {
+          put(arch, "--ga", walk.arch.toFixed(3));
+          put(svg, "--gl", walk.legs.toFixed(3));
+          put(svg, "--gv", walk.light.toFixed(3));
+          if (!upright) layers.forEach((layer, index) => put(layer, "--gv", walk.light.toFixed(3), index + 1));
+        }
+        fading.forEach((element, index) => put(element, "--gc", walk.words.toFixed(3), index));
+        // The names on the stones go first; an attribute is enough, gate.css fades them.
+        if (arch.hasAttribute("data-walk") !== p > 0.05) arch.toggleAttribute("data-walk", p > 0.05);
+        put(copy, "--gcy", `${(-56 * clamp01(p / 0.3)).toFixed(1)}px`);
+        put(room, "--gr", walk.room.toFixed(3));
+        put(room, "--gry", `${((1 - walk.room) * 64).toFixed(1)}px`);
+        setPhase(p < (upright ? 0.62 : 0.5) ? "hero" : "room");
       }
-      if (!endScale) measure();
-      const p = clamp01((header + window.scrollY - gateTop) / track);
-      // On a phone the legs come down first, so the walk itself starts and ends a little later.
-      const upright = narrow.matches;
-      const walk = upright ? span(p, 0.05, 0.82) : span(p, 0.02, 0.84);
-      const zoom = 1 / (1 - (1 - 1 / endScale) * walk);
-      const roomIn = ease(upright ? span(p, 0.72, 0.98) : span(p, 0.6, 0.92));
-      put(arch, "--gz", zoom.toFixed(4));
-      put(arch, "--gy", `${(lift * ease(span(p, 0.02, 0.42))).toFixed(1)}px`);
-      const shown = 1 - ease(upright ? span(p, 0.58, 0.82) : span(p, 0.44, 0.7));
-      put(arch, "--ga", shown.toFixed(3));
-      // Once it has faded out it only costs time to draw, so it leaves the page until the visitor comes back.
-      if (arch.hasAttribute("data-gone") !== shown <= 0) arch.toggleAttribute("data-gone", shown <= 0);
-      put(svg, "--gl", ease(span(p, 0.08, 0.32)).toFixed(3));
-      const brightness = ease(upright ? span(p, 0.26, 0.6) : span(p, 0.03, 0.5)).toFixed(3);
-      put(svg, "--gv", brightness);
-      if (!upright) layers.forEach((layer, index) => put(layer, "--gv", brightness, index + 1));
-      const fade = (1 - ease(span(p, 0, upright ? 0.13 : 0.24))).toFixed(3);
-      fading.forEach((element, index) => put(element, "--gc", fade, index));
-      // The names on the stones go first; an attribute is enough, gate.css fades them.
-      if (arch.hasAttribute("data-walk") !== p > 0.05) arch.toggleAttribute("data-walk", p > 0.05);
-      put(copy, "--gcy", `${(-56 * span(p, 0, 0.3)).toFixed(1)}px`);
-      put(room, "--gr", roomIn.toFixed(3));
-      put(room, "--gry", `${((1 - roomIn) * 64).toFixed(1)}px`);
-      setPhase(p < (upright ? 0.62 : 0.5) ? "hero" : "room");
+
+      // The stones go on turning as long as they can be seen; apart from that a frame is only needed on the way.
+      if (p !== target || (painter && inView && walk.arch > 0)) frame = requestAnimationFrame(apply);
+      else last = 0;
     };
     const request = () => {
       if (!frame) frame = requestAnimationFrame(apply);
+    };
+    const onScroll = () => {
+      const scroll = window.scrollY;
+      root.classList.toggle("gate-top", scroll < 24);
+      // The elements fetch the large picture of a phone themselves as long as they are the ones that are seen.
+      if (!walkedRef.current && !drawn && scroll > 2) {
+        walkedRef.current = true;
+        setWalked(true);
+      }
+      request();
     };
     const remeasure = () => {
       endScale = 0;
       request();
     };
+
+    const watcher = new IntersectionObserver(([entry]) => {
+      inView = entry?.isIntersecting ?? true;
+      if (inView) request();
+    });
+    watcher.observe(hero);
+
+    let closed = false;
+    const unveil = async () => {
+      const clock = clockRef.current;
+      if (!sheetRef.current || !clock) return;
+      const { ArchPainter: Painter } = await import("@/lib/archPaint");
+      if (closed || !sheetRef.current || !ringRef.current) return;
+      const made = new Painter({ back: sheetRef.current, ring: ringRef.current }, { belt, focus, chosen: stoneRef.current, clock, sizes: STONE_SIZES, arch });
+      painterRef.current = made;
+      const laying = arch.getAnimations({ subtree: true }).filter((animation) => "animationName" in animation && !(animation.effect instanceof KeyframeEffect && (animation.effect.pseudoElement || animation.effect.target === fading[2])));
+      await Promise.all([made.load(narrow.matches), Promise.race([Promise.allSettled(laying.map((animation) => animation.finished)), new Promise((done) => window.setTimeout(done, 2500))]).then(() => (laid = true))]);
+      if (closed) return;
+      painter = made;
+      made.choose(stoneRef.current);
+      remeasure();
+    };
+    // Without it everything still works, drawn by the elements themselves.
+    unveil().catch(() => undefined);
 
     let walking = 0;
     const stop = () => {
@@ -350,9 +397,14 @@ export function Gate({ demos, stones, lead, focus, groups }: { demos: GateDemo[]
       if (window.location.hash !== "#demos") window.history.pushState(window.history.state, "", "#demos");
     };
 
-    apply();
+    const onStill = () => {
+      if (still.matches) setDrawn(false);
+      remeasure();
+    };
+
+    onScroll();
     if (live.matches && window.location.hash === "#demos") enter(false);
-    window.addEventListener("scroll", request, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", remeasure);
     window.addEventListener("click", onClick, true);
     // The visitor's own scrolling always wins over the walk.
@@ -361,9 +413,16 @@ export function Gate({ demos, stones, lead, focus, groups }: { demos: GateDemo[]
     window.addEventListener("keydown", stop);
     live.addEventListener("change", remeasure);
     narrow.addEventListener("change", remeasure);
+    still.addEventListener("change", onStill);
     return () => {
+      closed = true;
       if (frame) cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", request);
+      watcher.disconnect();
+      painter = null;
+      painterRef.current?.dispose();
+      painterRef.current = null;
+      setDrawn(false);
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", remeasure);
       window.removeEventListener("click", onClick, true);
       window.removeEventListener("wheel", stop);
@@ -373,12 +432,13 @@ export function Gate({ demos, stones, lead, focus, groups }: { demos: GateDemo[]
       enterRef.current = null;
       live.removeEventListener("change", remeasure);
       narrow.removeEventListener("change", remeasure);
+      still.removeEventListener("change", onStill);
       hero.inert = false;
       room.inert = false;
       clear();
-      document.documentElement.classList.remove("gate-top");
+      root.classList.remove("gate-top", "gate-under");
     };
-  }, []);
+  }, [belt, focus]);
 
   /* ---------- the arch ---------- */
 
@@ -446,6 +506,9 @@ export function Gate({ demos, stones, lead, focus, groups }: { demos: GateDemo[]
     <section className="gate" ref={gateRef} aria-labelledby="gate-title">
       <div className="gate-stage">
         <div className="gate-hero" ref={heroRef}>
+          {/* What a visitor sees of the arch once the page runs; see lib/archPaint.ts. The elements below it stay, unseen. */}
+          <canvas className="arch-sheet" ref={sheetRef} aria-hidden="true" />
+          <canvas className="arch-sheet" ref={ringRef} aria-hidden="true" />
           <div className="gate-arch" ref={archRef}>
             {/* What lies behind the arch on a wide screen: the chosen demo, dimmed where the headline stands. The picture and
                 its two veils are drawn once and lie on layers of their own; the walk only moves and fades them. */}
@@ -545,7 +608,7 @@ export function Gate({ demos, stones, lead, focus, groups }: { demos: GateDemo[]
               </g>
             </svg>
 
-            <ArchWheel belt={belt} chosen={stone} focus={focus} label={t.arch} describe={describe} onChoose={onStoneChoice} onEnter={onStoneClick} phase={phaseRef} narrowQuery={NARROW_QUERY} hint={hintRef} />
+            <ArchWheel belt={belt} chosen={stone} focus={focus} label={t.arch} describe={describe} onChoose={onStoneChoice} onEnter={onStoneClick} phase={phaseRef} narrowQuery={NARROW_QUERY} hint={hintRef} clock={clockRef} />
 
             {/* The keystone stands in front of the wheel and never moves. */}
             <svg className="arch-key" viewBox={`${ARCH_BOX.x} ${ARCH_BOX.y} ${ARCH_BOX.width} ${ARCH_BOX.height}`} aria-hidden="true">
