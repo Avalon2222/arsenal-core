@@ -1319,53 +1319,25 @@ img.avatar {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
-/* the social media card holds the live slider, so it takes a full row */
-.svc-card.svc-card-wide {
-  grid-column: 1 / -1;
-  display: grid;
-  gap: 24px;
-}
-@media (min-width: 900px) {
-  .svc-card.svc-card-wide {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: 40px;
-    align-items: center;
+/* seven services: four and three on a wide screen, and no card left alone in a narrow one */
+@media (min-width: 700px) and (max-width: 1099px) {
+  .svc-grid.seven {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .svc-grid.seven > :last-child {
+    grid-column: 1 / -1;
   }
 }
-.svc-card-wide h3 a {
-  color: inherit;
-}
-.svc-card-wide .svc-meta {
-  margin-top: 18px;
-}
-.svc-fresh {
-  margin-left: 8px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--gold);
-  color: var(--ink);
-  font-style: normal;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-.svc-try {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--gold);
-}
-.svc-try .ic {
-  width: 14px;
-  height: 14px;
-}
-.svc-wide-tool {
-  min-width: 0;
-  padding: 20px 20px 18px;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  background: rgba(7, 10, 18, 0.45);
+@media (min-width: 1100px) {
+  .svc-grid.seven {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .svc-grid.seven > * {
+    grid-column: span 3;
+  }
+  .svc-grid.seven > :nth-child(n + 5) {
+    grid-column: span 4;
+  }
 }
 .svc-card {
   position: relative;
@@ -1412,10 +1384,10 @@ img.avatar {
   text-wrap: pretty;
 }
 .svc-meta {
+  text-wrap: balance;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 6px 14px;
+  gap: 14px;
   margin-top: auto;
   padding-top: 22px;
   font-family: var(--mono);
@@ -1425,6 +1397,7 @@ img.avatar {
 }
 .svc-meta .go {
   display: grid;
+  flex: none;
   place-items: center;
   width: 32px;
   height: 32px;
