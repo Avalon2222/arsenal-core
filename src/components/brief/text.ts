@@ -7,7 +7,7 @@ export const SERVICE_BLURB: Record<ServiceGroupId, Record<Lang, string>> = {
   "ai-chatbots": { en: "Answers customers on WhatsApp, day and night", id: "Menjawab pelanggan di WhatsApp, siang dan malam" },
   "data-dashboards": { en: "Sales, stock and cash flow on one screen", id: "Penjualan, stok, dan arus kas di satu layar" },
   automation: { en: "Reports and invoices that run themselves", id: "Laporan dan invoice yang berjalan sendiri" },
-  "promo-videos": { en: "Reels and TikToks made from your own product", id: "Reels dan TikTok dari produk Anda sendiri" },
+  "promo-videos": { en: "Videos and photos for posts, from your own product", id: "Video dan foto postingan dari produk Anda sendiri" },
   "social-media": { en: "Daily Reels and posts for Instagram and TikTok", id: "Reels dan postingan harian buat Instagram dan TikTok" },
   "care-plans": { en: "Updates, fixes and backups after launch", id: "Update, perbaikan, dan backup setelah launch" },
 };
@@ -45,7 +45,7 @@ export const TEXT = {
     estimate: "Estimate",
     estimateFrom: "Starts from",
     estimateNote: "At the published launch prices. Your blueprint states the final, fixed price.",
-    tune: "Add videos or care in the package builder",
+    tune: "Add AI Content or care in the package builder",
     // business
     businessName: "Business name",
     businessPh: "Kopi Senja",
@@ -154,7 +154,7 @@ export const TEXT = {
     estimate: "Perkiraan",
     estimateFrom: "Mulai dari",
     estimateNote: "Dengan harga launching yang dipublikasikan. Harga final dan tetap tertulis di blueprint Anda.",
-    tune: "Tambah video atau perawatan di penyusun paket",
+    tune: "Tambah AI Content atau perawatan di penyusun paket",
     businessName: "Nama usaha",
     businessPh: "Kopi Senja",
     details: "Masalah utama yang ingin diselesaikan",

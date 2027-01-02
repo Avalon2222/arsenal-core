@@ -17,7 +17,7 @@ import "./legal/legal.css";
 const text = {
   en: {
     home: "home",
-    blurb: "Websites, AI chatbots, data analytics & dashboards and workflow optimization for every type of business and company. Clear scope, a price agreed upfront, delivered in days.",
+    blurb: "Websites, AI chatbots, data analytics & dashboards, workflow optimization and AI content for every type of business and company. Clear scope, a price agreed upfront, delivered in days.",
     services: "Services",
     studio: "Studio",
     work: "Work",
@@ -38,7 +38,7 @@ const text = {
   },
   id: {
     home: "beranda",
-    blurb: "Website, chatbot AI, data analytics & dashboard, dan workflow optimization untuk semua jenis bisnis dan perusahaan. Scope jelas, harga disepakati di awal, selesai dalam hitungan hari.",
+    blurb: "Website, chatbot AI, data analytics & dashboard, workflow optimization, dan AI Content untuk semua jenis bisnis dan perusahaan. Scope jelas, harga disepakati di awal, selesai dalam hitungan hari.",
     services: "Layanan",
     studio: "Studio",
     work: "Karya",

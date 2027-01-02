@@ -14,19 +14,19 @@ import "@/components/builder/builder.css";
 const text = {
   en: {
     title: "Build your package",
-    description: `Pick a package or single services, add AI promo videos and care after launch, and see the total at once. Launch prices for the first ${LAUNCH_CLIENTS} clients.`,
+    description: `Pick a package or single services, add AI Content and care after launch, and see the total at once. Launch prices for the first ${LAUNCH_CLIENTS} clients.`,
     crumb: "Packages",
     h1: "Build your package.",
     h1em: "The total updates as you choose.",
-    lead: "Start from one of the three packages or from a single service, add videos and care after launch, and send the brief with your choices attached. Nothing is charged here: a founder confirms the price in writing before any work begins.",
+    lead: "Start from one of the three packages or from a single service, add AI Content and care after launch, and send the brief with your choices attached. Nothing is charged here: a founder confirms the price in writing before any work begins.",
   },
   id: {
     title: "Susun paket Anda",
-    description: `Pilih paket atau layanan satuan, tambahkan video promosi AI dan perawatan setelah launch, dan lihat totalnya langsung. Harga launching untuk ${LAUNCH_CLIENTS} klien pertama.`,
+    description: `Pilih paket atau layanan satuan, tambahkan AI Content dan perawatan setelah launch, dan lihat totalnya langsung. Harga launching untuk ${LAUNCH_CLIENTS} klien pertama.`,
     crumb: "Paket",
     h1: "Susun paket Anda.",
     h1em: "Totalnya berubah sambil Anda memilih.",
-    lead: "Mulai dari salah satu dari tiga paket atau dari satu layanan, tambahkan video dan perawatan setelah launch, lalu kirim brief bersama pilihan Anda. Tidak ada yang ditagih di sini: founder memastikan harganya secara tertulis sebelum pekerjaan dimulai.",
+    lead: "Mulai dari salah satu dari tiga paket atau dari satu layanan, tambahkan AI Content dan perawatan setelah launch, lalu kirim brief bersama pilihan Anda. Tidak ada yang ditagih di sini: founder memastikan harganya secara tertulis sebelum pekerjaan dimulai.",
   },
 };
 

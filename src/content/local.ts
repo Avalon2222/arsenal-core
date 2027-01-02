@@ -64,11 +64,11 @@ export const localPath = (slug: string) => (slug ? `${LOCAL_ROOT}/${slug}` : LOC
 const id: Record<string, LocalText> = {
   "": {
     title: "Web Developer Cirebon: Website, Chatbot AI & Dashboard",
-    description: "Web developer untuk usaha di Cirebon: website, chatbot WhatsApp, dashboard, dan video promosi. Harga tertera mulai {from}, bisa bertemu langsung.",
+    description: "Web developer untuk usaha di Cirebon: website, chatbot WhatsApp, dashboard, dan AI Content. Harga tertera mulai {from}, bisa bertemu langsung.",
     crumb: "Cirebon",
     card: "Semua layanan kami untuk usaha di Cirebon, dan cara bertemu langsung.",
     headline: { lead: "Web developer di Cirebon,", em: "dengan harga yang terbuka." },
-    intro: `${site.name} adalah studio digital dua orang yang melayani usaha di Cirebon. Kami mengerjakan website, chatbot AI, data analytics & dashboard, workflow optimization, dan video promosi. Anda bisa bertemu di Cirebon dengan orang yang mengerjakannya, dengan janji, melihat harganya sebelum bertanya, dan mencoba demonya sekarang juga.`,
+    intro: `${site.name} adalah studio digital dua orang yang melayani usaha di Cirebon. Kami mengerjakan website, chatbot AI, data analytics & dashboard, workflow optimization, dan AI Content (video dan foto untuk postingan). Anda bisa bertemu di Cirebon dengan orang yang mengerjakannya, dengan janji, melihat harganya sebelum bertanya, dan mencoba demonya sekarang juga.`,
     uses: {
       label: "Untuk siapa",
       title: "Dibuat untuk cara usaha Cirebon berjalan.",
@@ -99,7 +99,7 @@ const id: Record<string, LocalText> = {
     faqs: [
       { q: `Apakah ${site.name} bisa ditemui di Cirebon?`, a: "Alamat studio kami di Bekasi. Di Cirebon kami bertemu klien langsung dengan janji, di tempat usaha Anda atau tempat lain yang disepakati, dan jadwalnya diatur lewat WhatsApp. Tidak ada kantor untuk kunjungan tanpa janji." },
       { q: "Berapa biaya jasa web developer di Cirebon?", a: `Setiap studio berbeda, dan banyak yang baru menyebut harga setelah Anda bertanya. Harga kami tertera di halaman ini. Harga launching berlaku untuk ${LAUNCH_CLIENTS} klien pertama, setelah itu harga normal yang berlaku. Domain dan hosting ditagih sesuai biaya asli, tanpa markup.` },
-      { q: "Apakah kalian software house atau digital agency?", a: "Di antara keduanya. Seperti software house, kami menulis sendiri website, chatbot, dan dashboard-nya. Seperti digital agency, kami juga memikirkan teks, tampilan, dan video promosinya. Yang tidak kami kerjakan adalah mengelola iklan berbayar atau akun media sosial harian." },
+      { q: "Apakah kalian software house atau digital agency?", a: "Di antara keduanya. Seperti software house, kami menulis sendiri website, chatbot, dan dashboard-nya. Seperti digital agency, kami juga memikirkan teks, tampilan, dan konten postingannya, dan bisa mengurus akun media sosial Anda setiap hari. Yang tidak kami kerjakan adalah mengelola iklan berbayar." },
       { q: "Usaha saya masih kecil. Apakah cocok?", a: "Cocok, dan sering kali justru paling terasa manfaatnya. Satu landing page yang jelas dengan tombol WhatsApp sudah cukup untuk memulai. Kalau menurut kami Anda belum membutuhkannya, kami akan mengatakannya." },
       { q: "Apakah melayani di luar Cirebon?", a: "Ya. Di Kuningan, Indramayu, dan Majalengka kami juga bisa bertemu dengan janji, begitu pula di Bekasi dan sekitarnya. Untuk kota lain di Indonesia dan luar negeri, semuanya berjalan online." },
     ],
@@ -248,7 +248,7 @@ const id: Record<string, LocalText> = {
     crumb: "Video promosi",
     card: "Reels dan TikTok dari foto produk Anda, beserta daftar foto yang perlu diambil.",
     headline: { lead: "Video promosi untuk usaha di Cirebon,", em: "cukup dari foto di HP Anda." },
-    intro: `Video vertikal maksimal ${VIDEO_SECONDS} detik untuk Instagram Reels dan TikTok. AI menggerakkan foto dan klip Anda, kami yang menulis naskah, mengarahkan, dan mengeditnya. Biaya AI sudah termasuk.`,
+    intro: `Video vertikal maksimal ${VIDEO_SECONDS} detik untuk Instagram Reels dan TikTok. AI menggerakkan foto dan klip Anda, kami yang menulis naskah, mengarahkan, dan mengeditnya. Biaya AI sudah termasuk. Video ini bagian dari layanan AI Content, yang juga membuat foto untuk postingan.`,
     uses: {
       label: "Ide video",
       title: "Cerita yang sudah ada di tempat Anda.",
@@ -279,7 +279,7 @@ const id: Record<string, LocalText> = {
     faqs: [
       { q: "Berapa harga jasa video promosi di Cirebon?", a: `Di kami, harga per video dan paket ${VIDEO.monthly.videos} video per bulan tertera di atas, sudah termasuk biaya AI, naskah, edit, caption, dan gambar cover. Model AI premium ada biaya tambahannya, dan Anda melihat harganya sebelum setuju.` },
       { q: "Bisa syuting langsung di tempat kami?", a: "Bisa sebagai upgrade dengan jadwal yang disepakati. Harganya, termasuk perjalanan ke Cirebon, ditulis di blueprint. Banyak video tidak membutuhkannya, jadi mulailah dari foto yang sudah ada." },
-      { q: "Apakah kalian juga mengurus digital marketing?", a: "Kami membuat bahannya: video, landing page tujuan penonton, dan chatbot yang membalas mereka. Mengunggah, membalas komentar, dan menjalankan iklan berbayar tetap dari akun Anda sendiri, supaya pengikut dan datanya milik Anda." },
+      { q: "Apakah kalian juga mengurus digital marketing?", a: "Kami membuat bahannya: video, landing page tujuan penonton, dan chatbot yang membalas mereka. Kalau akun Anda perlu diisi setiap hari, itu layanan Social media handling. Iklan berbayar tetap Anda jalankan dari akun sendiri, supaya pengikut dan datanya milik Anda." },
       { q: "Apakah penonton tahu videonya dibuat dengan AI?", a: "Instagram dan TikTok meminta label AI untuk video AI yang terlihat realistis, dan kami memberi tahu kapan video Anda membutuhkannya. Produk Anda tidak kami ubah, supaya pembeli menerima barang yang sama dengan yang mereka lihat." },
     ],
   },
@@ -328,11 +328,11 @@ const id: Record<string, LocalText> = {
 const en: Record<string, LocalText> = {
   "": {
     title: "Web Developer in Cirebon: Websites, AI Chatbots & Dashboards",
-    description: "A web developer for businesses in Cirebon: websites, WhatsApp chatbots, dashboards and promo videos. Published prices from {from}, meetings in person.",
+    description: "A web developer for businesses in Cirebon: websites, WhatsApp chatbots, dashboards and AI content. Published prices from {from}, meetings in person.",
     crumb: "Cirebon",
     card: "Everything we do for businesses in Cirebon, and how to meet us.",
     headline: { lead: "A web developer in Cirebon", em: "with prices in the open." },
-    intro: `${site.name} is a two-person digital studio that works for businesses in Cirebon, West Java. We do websites, AI chatbots, data analytics & dashboards, workflow optimization and promo videos. You can meet the people who do the work in Cirebon by appointment, see the price before you ask, and try the demos right now.`,
+    intro: `${site.name} is a two-person digital studio that works for businesses in Cirebon, West Java. We do websites, AI chatbots, data analytics & dashboards, workflow optimization and AI Content (videos and photos for posts). You can meet the people who do the work in Cirebon by appointment, see the price before you ask, and try the demos right now.`,
     uses: {
       label: "Who it is for",
       title: "Built around how Cirebon does business.",
@@ -363,7 +363,7 @@ const en: Record<string, LocalText> = {
     faqs: [
       { q: `Can I meet ${site.name} in Cirebon?`, a: "The studio's address is in Bekasi. In Cirebon we meet clients in person by appointment, at your place or anywhere we agree on, arranged on WhatsApp. There is no walk-in office." },
       { q: "What does a web developer in Cirebon cost?", a: `Every studio is different, and many only name a price once you ask. Ours is on this page. The launch price is for our first ${LAUNCH_CLIENTS} clients; after that the regular price applies. Domain and hosting are billed at cost, with no markup.` },
-      { q: "Are you a software house or a digital agency?", a: "Somewhere in between. Like a software house, we write the websites, chatbots and dashboards ourselves. Like a digital agency, we also think about the words, the look and the promo video. What we do not do is manage paid ads or run daily social media accounts." },
+      { q: "Are you a software house or a digital agency?", a: "Somewhere in between. Like a software house, we write the websites, chatbots and dashboards ourselves. Like a digital agency, we also think about the words, the look and the content you post, and we can run your social media accounts day by day. What we do not do is manage paid ads." },
       { q: "My business is small. Is this for me?", a: "Yes, and small businesses often feel the difference most. One clear landing page with a WhatsApp button is enough to start. If we think you do not need it yet, we will say so." },
       { q: "Do you work outside Cirebon?", a: "Yes. We can also meet by appointment in Kuningan, Indramayu and Majalengka, and in and around Bekasi. For the rest of Indonesia and abroad, everything runs online." },
     ],
@@ -512,7 +512,7 @@ const en: Record<string, LocalText> = {
     crumb: "Promo videos",
     card: "Reels and TikToks from your product photos, with a list of shots to take.",
     headline: { lead: "Promo videos for Cirebon businesses,", em: "made from photos on your phone." },
-    intro: `Vertical videos of up to ${VIDEO_SECONDS} seconds for Instagram Reels and TikTok. AI sets your photos and clips in motion; we write, direct and edit. The AI cost is included.`,
+    intro: `Vertical videos of up to ${VIDEO_SECONDS} seconds for Instagram Reels and TikTok. AI sets your photos and clips in motion; we write, direct and edit. The AI cost is included. These videos are part of our AI Content service, which also makes photos for your posts.`,
     uses: {
       label: "Video ideas",
       title: "Stories that are already in your workshop.",
@@ -543,7 +543,7 @@ const en: Record<string, LocalText> = {
     faqs: [
       { q: "What does a promo video cost in Cirebon?", a: `With us, the price per video and for ${VIDEO.monthly.videos} videos a month is shown above, with AI cost, script, edit, captions and cover image included. A premium AI model costs extra, and you see that price before you agree.` },
       { q: "Can you film at our place?", a: "Yes, as an upgrade on a date we agree on. The price, including the trip to Cirebon, goes in the blueprint. Many videos do not need it, so start with the photos you have." },
-      { q: "Do you also do digital marketing?", a: "We make the material: the video, the landing page viewers go to, and the chatbot that replies to them. Posting, answering comments and running paid ads stay in your own accounts, so the followers and the data are yours." },
+      { q: "Do you also do digital marketing?", a: "We make the material: the video, the landing page viewers go to, and the chatbot that replies to them. If your account needs something new every day, that is our Social media handling service. Paid ads stay in your own accounts, so the followers and the data are yours." },
       { q: "Will viewers know the video was made with AI?", a: "Instagram and TikTok ask for an AI label on AI videos that look realistic, and we tell you when yours needs one. We do not alter your product, so buyers receive what they saw." },
     ],
   },

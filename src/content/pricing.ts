@@ -80,7 +80,7 @@ export type VideoId = (typeof VIDEO_IDS)[number];
 /** The longest video the price covers. The price already holds the AI cost of making it; a premium AI model is an upgrade. */
 export const VIDEO_SECONDS = 30;
 
-/** AI promo videos for Reels and TikTok: one at a time, or three every month. */
+/** The video prices of AI Content: one at a time, or three every month. Its photos have no listed price, the blueprint quotes them. */
 export const VIDEO = {
   one: { price: price(500_000, 299_999, 39, 25) },
   monthly: { price: price(1_250_000, 799_999, 99, 59), videos: 3 },
@@ -517,11 +517,11 @@ const en: PricingText = {
     pillar: { name: "Pillar", tagline: "Foundation plus an AI chatbot.", bestFor: "Everything in Foundation, plus an assistant that answers your customers while you sleep." },
     keystone: { name: "Keystone", tagline: "Everything, website to workflow optimization.", bestFor: "The stone that locks it all together: Pillar plus the routine work done by itself." },
   },
-  bundleIncludes: [`${REVISIONS.included} revision rounds, guaranteed`, `${FIX_DAYS} days of free fixes after launch`, "First month of care free", "AI promo videos as an optional add-on"],
-  videoAddOn: "Add AI promo videos to any package",
+  bundleIncludes: [`${REVISIONS.included} revision rounds, guaranteed`, `${FIX_DAYS} days of free fixes after launch`, "First month of care free", "AI Content as an optional add-on"],
+  videoAddOn: "Add AI Content to any package",
   single: { websites: "Website", "data-dashboards": "Data analytics & dashboard", "ai-chatbots": "AI chatbot", automation: "Workflow optimization" },
   video: { one: { name: "One AI video", meta: `Up to ${VIDEO_SECONDS} seconds, 3–5 working days` }, monthly: { name: `${VIDEO.monthly.videos} AI videos a month`, meta: `Up to ${VIDEO_SECONDS} seconds each, about one every ten days` } },
-  videoNone: "No videos",
+  videoNone: "Not included",
   social: {
     name: "Social media handling",
     short: "Social media",
@@ -549,7 +549,7 @@ const en: PricingText = {
   summary: {
     pack: "Package",
     services: "Services",
-    video: "AI videos",
+    video: "AI Content",
     social: "Social media",
     care: "After launch",
     estimate: "Estimate",
@@ -587,11 +587,11 @@ const id: PricingText = {
     pillar: { name: "Pillar", tagline: "Foundation plus chatbot AI.", bestFor: "Semua isi Foundation, plus asisten yang menjawab pelanggan Anda saat Anda tidur." },
     keystone: { name: "Keystone", tagline: "Semuanya, sampai workflow optimization.", bestFor: "Batu yang mengunci semuanya: Pillar plus pekerjaan rutin yang berjalan sendiri." },
   },
-  bundleIncludes: [`${REVISIONS.included} putaran revisi, dijamin`, `Perbaikan gratis ${FIX_DAYS} hari setelah launch`, "Perawatan bulan pertama gratis", "Video promosi AI sebagai tambahan opsional"],
-  videoAddOn: "Tambahkan video promosi AI ke paket mana pun",
+  bundleIncludes: [`${REVISIONS.included} putaran revisi, dijamin`, `Perbaikan gratis ${FIX_DAYS} hari setelah launch`, "Perawatan bulan pertama gratis", "AI Content sebagai tambahan opsional"],
+  videoAddOn: "Tambahkan AI Content ke paket mana pun",
   single: { websites: "Website", "data-dashboards": "Data analytics & dashboard", "ai-chatbots": "Chatbot AI", automation: "Workflow optimization" },
   video: { one: { name: "Satu video AI", meta: `Maksimal ${VIDEO_SECONDS} detik, 3–5 hari kerja` }, monthly: { name: `${VIDEO.monthly.videos} video AI per bulan`, meta: `Maksimal ${VIDEO_SECONDS} detik per video, kira-kira tiap sepuluh hari` } },
-  videoNone: "Tanpa video",
+  videoNone: "Belum dipilih",
   social: {
     name: "Social media handling",
     short: "Sosmed",
@@ -619,7 +619,7 @@ const id: PricingText = {
   summary: {
     pack: "Paket",
     services: "Layanan",
-    video: "Video AI",
+    video: "AI Content",
     social: "Sosmed",
     care: "Setelah launch",
     estimate: "Perkiraan",
