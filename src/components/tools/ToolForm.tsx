@@ -2,6 +2,7 @@ import type { ToolSlug } from "@/content/tools";
 import { Discount } from "./Discount";
 import { Hpp } from "./Hpp";
 import { Invoice } from "./Invoice";
+import { KeepTyped } from "./KeepTyped";
 import { Kwitansi } from "./Kwitansi";
 import { LinkWa } from "./LinkWa";
 import { QrCode } from "./QrCode";
@@ -18,5 +19,9 @@ const forms: Record<ToolSlug, () => React.ReactNode> = {
 
 export function ToolForm({ slug }: { slug: ToolSlug }) {
   const Form = forms[slug];
-  return <Form />;
+  return (
+    <KeepTyped>
+      <Form />
+    </KeepTyped>
+  );
 }
