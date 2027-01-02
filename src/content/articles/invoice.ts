@@ -3,7 +3,7 @@ import type { Article } from "./types.ts";
 export const invoice: Article = {
   slug: "cara-membuat-invoice",
   published: "2026-12-28",
-  updated: "2026-12-28",
+  updated: "2027-01-02",
   service: "automation",
   work: ["pindai-nota", "ops-autopilot"],
   sources: [
@@ -20,6 +20,7 @@ export const invoice: Article = {
         title: "Unduh contohnya",
         blocks: [
           "[Contoh invoice Excel](/unduh/contoh-invoice.xlsx), gratis dan tanpa mendaftar. Isi kotak berwarna krem. Jatuh tempo, total, dan sisa pembayaran terhitung otomatis. Berkasnya juga bisa dibuka di Google Sheets dan LibreOffice.",
+          "Lebih suka tanpa Excel? [Buat invoice online](/alat/invoice-online) dan simpan langsung sebagai PDF.",
         ],
       },
       {
@@ -66,7 +67,7 @@ export const invoice: Article = {
               "**Faktur pajak** adalah dokumen PPN yang hanya dibuat oleh Pengusaha Kena Pajak. Kalau Anda bukan PKP, jangan menambahkan PPN di invoice.",
             ],
           },
-          "Untuk keadaan khusus, tanyakan ke kantor pajak atau konsultan Anda.",
+          "Kuitansinya bisa dibuat di [kwitansi online](/alat/kwitansi-online), dengan terbilang yang tertulis otomatis. Untuk keadaan khusus, tanyakan ke kantor pajak atau konsultan Anda.",
         ],
       },
       {
@@ -93,6 +94,7 @@ export const invoice: Article = {
         title: "Download the example",
         blocks: [
           "[Invoice example in Excel](/unduh/invoice-example.xlsx), free and without signing up. Fill in the cream cells. The due date, total and amount due are worked out for you. It also opens in Google Sheets and LibreOffice.",
+          "Rather not use Excel? [Create the invoice online](/alat/invoice-online) and save it as a PDF.",
         ],
       },
       {
@@ -139,7 +141,7 @@ export const invoice: Article = {
               "**A tax invoice** (faktur pajak) is a VAT document that only registered taxable businesses (PKP) issue. If you are not one, do not add VAT to an invoice.",
             ],
           },
-          "For special cases, ask the tax office or your adviser.",
+          "A receipt can be written with the [receipt maker](/alat/kwitansi-online), which puts the amount in words. For special cases, ask the tax office or your adviser.",
         ],
       },
       {

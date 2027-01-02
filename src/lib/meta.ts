@@ -20,13 +20,16 @@ export function languageAlternates(path: string) {
   return { en: path, id: localize("id", path), "x-default": path };
 }
 
+/** Search results cut a title at about this length. The studio name is added where it still fits. */
+const TITLE_ROOM = 60;
+
 /** Title, description, canonical URL and share card for one page. */
 export function pageMeta({ title, description, path, lang = "en" }: { title: string; description: string; path: string; lang?: Lang }): Metadata {
   const summary = clip(description);
   const fullTitle = `${title} · ${site.name}`;
   const url = localize(lang, path);
   return {
-    title,
+    title: fullTitle.length > TITLE_ROOM ? { absolute: title } : title,
     description: summary,
     alternates: { canonical: url, languages: languageAlternates(path) },
     openGraph: {

@@ -6,13 +6,15 @@ import { WorkGrid } from "@/components/WorkGrid";
 import { PROJECT_COUNT } from "@/content/count";
 import { servicesFor } from "@/content/services";
 import { site } from "@/content/site";
-import { conceptWorkFor, primaryService, WORK_PICKS } from "@/content/work";
+import { conceptWorkFor, demoLink, primaryService, WORK_PICKS } from "@/content/work";
+import { localize } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
 import { pageMeta } from "@/lib/meta";
 
 const text = {
   en: {
     title: "Work",
+    seo: "Portfolio: Websites, Chatbots & Dashboards to Try",
     description: `${PROJECT_COUNT} concept projects by ${site.name}: websites, AI chatbots, data analytics & dashboards and workflow optimization, built for fictional businesses. Every one is a live product you can try.`,
     h1: "Proof,",
     h1em: "not promises.",
@@ -25,6 +27,7 @@ const text = {
   },
   id: {
     title: "Karya",
+    seo: "Portofolio Website, Chatbot & Dashboard, Bisa Dicoba",
     description: `${PROJECT_COUNT} proyek konsep ${site.name}: website, chatbot AI, data analytics & dashboard, dan workflow optimization yang dibuat untuk bisnis fiktif. Semuanya produk live yang bisa langsung dicoba.`,
     h1: "Bukti,",
     h1em: "bukan janji.",
@@ -39,7 +42,7 @@ const text = {
 
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang();
-  return pageMeta({ title: text[lang].title, description: text[lang].description, path: "/work", lang });
+  return pageMeta({ title: text[lang].seo, description: text[lang].description, path: "/work", lang });
 }
 
 export default async function WorkPage() {
@@ -50,8 +53,27 @@ export default async function WorkPage() {
     .map((service) => ({ slug: service.slug, label: service.shortName, count: work.filter((item) => primaryService(item) === service.slug).length }))
     .filter((filter) => filter.count > 0);
 
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: t.seo,
+    description: t.description,
+    url: `${site.url}${localize(lang, "/work")}`,
+    inLanguage: lang,
+    publisher: { "@id": `${site.url}/#organization` },
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: work.map((item, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        item: { "@type": "CreativeWork", name: item.title, description: item.hook, url: demoLink(item.live, lang), creator: { "@id": `${site.url}/#organization` } },
+      })),
+    },
+  };
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
       <PageHero
         crumbs={[{ label: t.title }]}
         eyebrow={t.title}

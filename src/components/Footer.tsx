@@ -5,6 +5,7 @@ import { ARTICLES_ROOT } from "@/content/articles";
 import { brandPath, brands } from "@/content/brands";
 import { servicesFor } from "@/content/services";
 import { contactChannels, foundedDate, site, siteFor } from "@/content/site";
+import { toolsText, TOOLS_ROOT } from "@/content/tools";
 import { localize } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
 import { AccountLink } from "./AccountLink";
@@ -106,6 +107,9 @@ export async function Footer() {
               </li>
               <li>
                 <Link href={to(ARTICLES_ROOT)}>{t.articles}</Link>
+              </li>
+              <li>
+                <Link href={to(TOOLS_ROOT)}>{toolsText(lang).crumb}</Link>
               </li>
               <li>
                 <Link href={to(AREAS_ROOT)}>{t.areas}</Link>

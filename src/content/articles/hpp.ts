@@ -3,7 +3,7 @@ import type { Article } from "./types.ts";
 export const hpp: Article = {
   slug: "cara-menghitung-hpp",
   published: "2026-12-28",
-  updated: "2026-12-28",
+  updated: "2027-01-02",
   service: "data-dashboards",
   work: ["laris-board", "takar"],
   sources: [],
@@ -18,6 +18,7 @@ export const hpp: Article = {
         title: "Kalkulator HPP di Excel",
         blocks: [
           "[Unduh kalkulator HPP](/unduh/kalkulator-hpp.xlsx), gratis dan tanpa mendaftar. Isi harga beli, isi kemasan, dan takaran per porsi. Biaya per porsi, harga jual, dan labanya terhitung sendiri. Bisa juga dibuka di Google Sheets.",
+          "Tidak ingin mengunduh? Pakai [kalkulator HPP online](/alat/kalkulator-hpp) yang sekaligus menghitung harga di aplikasi dan titik impas.",
         ],
       },
       {
@@ -85,6 +86,7 @@ export const hpp: Article = {
         title: "An Excel calculator",
         blocks: [
           "[Download the cost calculator](/unduh/cost-calculator.xlsx), free and without signing up. Fill in the purchase price, pack size and amount per portion. The cost, selling price and profit follow by themselves. It opens in Google Sheets too.",
+          "Nothing to download: the [online cost calculator](/alat/kalkulator-hpp) also works out the app price and the break-even point.",
         ],
       },
       {

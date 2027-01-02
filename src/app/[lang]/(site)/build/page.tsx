@@ -14,6 +14,7 @@ import "@/components/builder/builder.css";
 const text = {
   en: {
     title: "Build your package",
+    seo: "Website Cost Calculator: Build Your Package",
     description: `Pick a package or single services, add AI Content and care after launch, and see the total at once. Launch prices for the first ${LAUNCH_CLIENTS} clients.`,
     crumb: "Packages",
     h1: "Build your package.",
@@ -22,6 +23,7 @@ const text = {
   },
   id: {
     title: "Susun paket Anda",
+    seo: "Kalkulator Biaya Website: Susun Paket Anda",
     description: `Pilih paket atau layanan satuan, tambahkan AI Content dan perawatan setelah launch, dan lihat totalnya langsung. Harga launching untuk ${LAUNCH_CLIENTS} klien pertama.`,
     crumb: "Paket",
     h1: "Susun paket Anda.",
@@ -32,7 +34,7 @@ const text = {
 
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang();
-  return pageMeta({ title: text[lang].title, description: text[lang].description, path: "/build", lang });
+  return pageMeta({ title: text[lang].seo, description: text[lang].description, path: "/build", lang });
 }
 
 export default async function BuildPage() {

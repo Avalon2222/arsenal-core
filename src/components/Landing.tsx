@@ -106,7 +106,6 @@ export function Landing({ lang, slug, textOf, pathOf, slugs, work, prices, servi
   let number = 0;
   const next = () => String((number += 1)).padStart(2, "0");
 
-  const crumbs = [{ name: lang === "id" ? "Beranda" : "Home", path: "/" }, { name: textOf("").crumb, path: pathOf("") }, ...(slug ? [{ name: words.crumb, path: pathOf(slug) }] : [])];
   const schema = {
     "@context": "https://schema.org",
     "@graph": [
@@ -119,10 +118,6 @@ export function Landing({ lang, slug, textOf, pathOf, slugs, work, prices, servi
         provider: { "@id": `${site.url}/#organization` },
         areaServed,
         offers: { "@type": "Offer", price: from[currencyOf(lang)], priceCurrency: currencyOf(lang), url: `${url}#harga` },
-      },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: crumbs.map((crumb, index) => ({ "@type": "ListItem", position: index + 1, name: crumb.name, item: `${site.url}${crumb.path === "/" ? to("/").replace(/^\/$/, "") : to(crumb.path)}` })),
       },
     ],
   };

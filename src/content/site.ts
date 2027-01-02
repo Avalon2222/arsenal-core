@@ -56,6 +56,9 @@ export const site = {
     { kind: "tiktok", label: "TikTok", handle: "@adfastones", href: "https://www.tiktok.com/@adfastones" },
   ],
 
+  /** The other official profiles. Not shown on the site, but search engines read them as the same company. */
+  profiles: ["https://www.facebook.com/adfastones", "https://www.linkedin.com/company/adfastones/", "https://www.threads.com/@adfastones", "https://linktr.ee/adfastones"],
+
   /** Commercial terms quoted across the site and by the assistant. */
   terms: {
     deposit: "50% to start, 50% on launch",

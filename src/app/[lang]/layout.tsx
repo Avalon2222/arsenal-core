@@ -4,8 +4,10 @@ import { notFound } from "next/navigation";
 import { Analytics } from "@/components/Analytics";
 import { LangProvider } from "@/components/LangProvider";
 import { Press } from "@/components/Press";
+import { BUNDLES, currencyOf, formatMoney, SINGLE } from "@/content/pricing";
 import { servicesFor } from "@/content/services";
 import { site, siteFor } from "@/content/site";
+import { foundersFor } from "@/content/team";
 import { htmlLang, isLang, LANGS, localize, ogLocale } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n";
 import { shareImages } from "@/lib/meta";
@@ -31,8 +33,8 @@ export function generateStaticParams() {
 }
 
 const titles: Record<Lang, string> = {
-  en: "Websites, AI chatbots, data analytics & dashboards for every type of business",
-  id: "Jasa website, aplikasi & chatbot AI di Bekasi dan Cirebon",
+  en: "Websites, AI Chatbots & Data Dashboards",
+  id: "Jasa Website & Chatbot AI Bekasi, Cirebon",
 };
 
 export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
@@ -76,6 +78,8 @@ export const viewport: Viewport = {
 
 function organization(lang: Lang) {
   const text = siteFor(lang);
+  const currency = currencyOf(lang);
+  const prices = [...Object.values(SINGLE), ...BUNDLES.map((bundle) => bundle.price)].map((price) => price[currency].launch);
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -95,6 +99,10 @@ function organization(lang: Lang) {
         url: site.url,
         description: text.description,
         slogan: text.tagline,
+        logo: { "@type": "ImageObject", url: `${site.url}/logo.png`, width: 512, height: 512 },
+        image: shareImages(lang).map((image) => `${site.url}${image.url}`),
+        priceRange: `${formatMoney(Math.min(...prices), currency, lang)} - ${formatMoney(Math.max(...prices), currency, lang)}`,
+        founder: foundersFor(lang).map((founder) => ({ "@type": "Person", name: founder.name, jobTitle: founder.role, sameAs: founder.links.map((link) => link.href) })),
         foundingDate: site.foundedOn,
         areaServed: [
           ...["Bekasi", "Jakarta", "Karawang", "Depok", "Bogor", "Cirebon"].map((name) => ({ "@type": "City", name })),
@@ -111,7 +119,7 @@ function organization(lang: Lang) {
               contactPoint: { "@type": "ContactPoint", contactType: "sales", telephone: `+${site.contact.whatsapp}`, url: `https://wa.me/${site.contact.whatsapp}`, availableLanguage: ["en", "id"] },
             }
           : {}),
-        sameAs: site.social.map((profile) => profile.href),
+        sameAs: [...site.social.map((profile) => profile.href), ...site.profiles],
         hasOfferCatalog: {
           "@type": "OfferCatalog",
           name: lang === "id" ? "Layanan" : "Services",

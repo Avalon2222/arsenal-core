@@ -708,7 +708,7 @@ export function BriefWizard({
           <ol className="bw-stepper" style={{ "--bw-at": step } as React.CSSProperties}>
             {STEP_IDS.map((id, index) => (
               <li key={id} className={index < step ? "is-done" : index === step ? "is-now" : ""}>
-                <button type="button" onClick={() => go(index)} disabled={index > reached + 1 || delivery === "sending"} aria-current={index === step ? "step" : undefined}>
+                <button type="button" onClick={() => go(index)} disabled={index > reached + 1 || delivery === "sending"} aria-current={index === step ? "step" : undefined} aria-label={STEPS[id].name[lang]}>
                   <span className="bw-dot" aria-hidden="true">
                     {index < step ? <Icon name="check" /> : index + 1}
                   </span>

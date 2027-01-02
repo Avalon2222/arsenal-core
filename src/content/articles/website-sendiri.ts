@@ -3,7 +3,7 @@ import type { Article } from "./types.ts";
 export const websiteSendiri: Article = {
   slug: "cara-membuat-website-sendiri",
   published: "2026-12-28",
-  updated: "2026-12-28",
+  updated: "2027-01-02",
   service: "websites",
   work: ["sela-coffee", "adfa-cafe"],
   sources: [
@@ -39,7 +39,7 @@ export const websiteSendiri: Article = {
             list: [
               "Buka **sites.google.com** dengan akun Google, lalu pilih halaman kosong atau template.",
               "Ganti judul, lalu masukkan teks dan foto dari panel di kanan.",
-              "Tambahkan tombol dengan alamat **https://wa.me/62** diikuti nomor Anda tanpa angka nol di depan.",
+              "Tambahkan tombol dengan alamat **https://wa.me/62** diikuti nomor Anda tanpa angka nol di depan, atau pakai [pembuat link WA](/alat/buat-link-wa).",
               "Klik **Publikasikan** dan pilih nama alamatnya.",
               "Punya domain? Buka **Setelan**, lalu **Domain kustom**, dan ikuti petunjuknya. Domainnya tetap dibeli sendiri di registrar.",
             ],
@@ -116,7 +116,7 @@ export const websiteSendiri: Article = {
             list: [
               "Open **sites.google.com** with a Google account and pick a blank page or a template.",
               "Change the title, then add text and photos from the panel on the right.",
-              "Add a button that leads to **https://wa.me/62** followed by your number without its first zero.",
+              "Add a button that leads to **https://wa.me/62** followed by your number without its first zero, or use the [WhatsApp link generator](/alat/buat-link-wa).",
               "Click **Publish** and choose the address.",
               "Do you have a domain? Open **Settings**, then **Custom domains**, and follow the steps. You still buy the domain from a registrar.",
             ],
