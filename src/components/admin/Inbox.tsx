@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AutoRefresh } from "@/components/admin/AutoRefresh";
+import { LinkWait } from "@/components/admin/LinkWait";
 import { PageHead, Tile } from "@/components/admin/PageHead";
 import { inboxText } from "@/components/admin/text";
 import type { InboxText } from "@/components/admin/text";
@@ -89,6 +90,7 @@ export async function Inbox({ channel, picked }: { channel: Channel; picked: num
                     {chat.lastBody || kindText(t, chat.lastKind)}
                   </span>
                   {isWaiting(chat, enabled) ? <i className="wa-dot" role="img" aria-label={t.waiting} /> : null}
+                  <LinkWait />
                 </Link>
               </li>
             ))}

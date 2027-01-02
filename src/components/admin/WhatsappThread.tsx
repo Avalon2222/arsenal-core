@@ -68,7 +68,7 @@ export function WhatsappReply({ id, lang, channel }: { id: number; lang: Lang; c
           if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) event.currentTarget.form?.requestSubmit();
         }}
       />
-      <button className="btn btn-sm btn-primary" type="submit" disabled={sending || !text.trim()}>
+      <button className="btn btn-sm btn-primary" type="submit" disabled={sending || !text.trim()} aria-busy={sending}>
         <Icon name="send" />
         {sending ? t.sending : t.send}
       </button>

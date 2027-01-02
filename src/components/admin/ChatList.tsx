@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Icon } from "@/components/Icon";
 import type { Conversation } from "@/lib/analytics/queries";
 import type { Lang } from "@/lib/i18n";
+import { LinkWait } from "./LinkWait";
 import { adminText } from "./text";
 import { When } from "./When";
 
@@ -27,6 +28,7 @@ export function ChatList({ conversations, open, href, lang }: { conversations: C
               <b>{item.first}</b>
               <When at={item.startedAt} lang={lang} />
               <span className="wa-last">{[item.who, t.messages(item.messages), item.mode === "ai" ? t.mode.ai : t.mode.quick, item.lang === "id" ? "ID" : "EN"].filter(Boolean).join(" · ")}</span>
+              <LinkWait />
             </Link>
           </li>
         ))}

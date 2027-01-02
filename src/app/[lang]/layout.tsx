@@ -3,12 +3,14 @@ import localFont from "next/font/local";
 import { notFound } from "next/navigation";
 import { Analytics } from "@/components/Analytics";
 import { LangProvider } from "@/components/LangProvider";
+import { Press } from "@/components/Press";
 import { servicesFor } from "@/content/services";
 import { site, siteFor } from "@/content/site";
 import { htmlLang, isLang, LANGS, localize, ogLocale } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n";
 import { shareImages } from "@/lib/meta";
 import "../globals.css";
+import "../touch.css";
 
 const sans = localFont({ src: "../../fonts/inter.woff2", variable: "--font-sans", weight: "100 900", display: "swap" });
 const serif = localFont({
@@ -141,6 +143,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <LangProvider lang={lang}>
           {children}
           <Analytics />
+          <Press />
         </LangProvider>
       </body>
     </html>

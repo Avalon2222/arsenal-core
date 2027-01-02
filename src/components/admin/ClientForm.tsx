@@ -105,7 +105,7 @@ export function ClientForm({ lang, owners, prefill, onDone, onClose }: { lang: L
         </div>
       </div>
       <footer className="drawer-foot">
-        <button className="btn btn-primary" type="submit" disabled={saving || !fields.name.trim()}>
+        <button className="btn btn-primary" type="submit" disabled={saving || !fields.name.trim()} aria-busy={saving}>
           {f.save}
         </button>
       </footer>

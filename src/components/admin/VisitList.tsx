@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { Bone, Bones } from "@/components/Bones";
 import { Icon } from "@/components/Icon";
 import type { Step, Visit } from "@/lib/analytics/people";
 import { countryName, flagOf, formatDateTime, formatDuration } from "@/lib/format";
@@ -109,7 +110,7 @@ export function VisitList({ visits, lang }: { visits: Visit[]; lang: Lang }) {
                 <header>
                   <h3>{t.trail}</h3>
                 </header>
-                <Trail code={open.code} seen={open.lastAt} lang={lang} />
+                <Trail code={open.code} seen={open.lastAt} views={open.views} lang={lang} />
               </section>
             </div>
           </div>
@@ -119,7 +120,7 @@ export function VisitList({ visits, lang }: { visits: Visit[]; lang: Lang }) {
   );
 }
 
-function Trail({ code, seen, lang }: { code: string; seen: string; lang: Lang }) {
+function Trail({ code, seen, views, lang }: { code: string; seen: string; views: number; lang: Lang }) {
   const t = adminText[lang].visits;
   const [steps, setSteps] = useState<Step[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -135,7 +136,23 @@ function Trail({ code, seen, lang }: { code: string; seen: string; lang: Lang })
     return () => stop.abort();
   }, [code, seen]);
   if (failed && !steps) return <p className="drawer-error">{t.failed}</p>;
-  if (!steps) return <p className="card-empty">{t.loading}</p>;
+  if (!steps)
+    return (
+      <Bones label={t.loading}>
+        <ol className="trail trail-bones">
+          {Array.from({ length: Math.min(8, Math.max(2, views)) }, (_, index) => (
+            <li key={index}>
+              <Bone w={30} h={30} round />
+              <span className="bone-stack">
+                <Bone w={["64%", "48%", "72%", "55%"][index % 4]} h={13} />
+                <Bone w="28%" h={10} />
+              </span>
+              <Bone w={38} h={11} className="bone-time" />
+            </li>
+          ))}
+        </ol>
+      </Bones>
+    );
   return (
     <ol className="trail">
       {steps.map((step, index) => (

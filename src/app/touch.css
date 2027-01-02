@@ -1,0 +1,276 @@
+/*
+  How the site answers a cursor and a finger: buttons give way, cards lift, waiting has a shape.
+  Movement here uses `scale` and `translate`, so it adds to a `transform` an element already has
+  (the scroll reveal, an arrow that turns) instead of replacing it.
+*/
+
+/* ---------- pressing ---------- */
+html {
+  -webkit-tap-highlight-color: rgba(242, 198, 109, 0.14);
+}
+.btn {
+  --glow: 242, 198, 109;
+}
+.btn-danger {
+  --glow: 255, 138, 122;
+}
+.btn,
+.chip,
+.fab,
+.icon-btn,
+.top-search,
+.chat-send,
+.chat-close,
+.svc-card .stretch,
+a.shot {
+  -webkit-tap-highlight-color: transparent;
+}
+/* Down at once, back with a small spring. The light goes on with the press and
+   fades after it, so a quick tap shows too. Press.tsx sets data-pressed under a finger. */
+.btn:is(:active, [data-pressed]):not([disabled], [aria-busy="true"]) {
+  scale: 0.955;
+  border-color: rgba(var(--glow), 0.85);
+  box-shadow: 0 0 0 5px rgba(var(--glow), 0.16), 0 0 30px 0 rgba(var(--glow), 0.38);
+  transition-duration: 0.07s;
+}
+.btn-primary:is(:active, [data-pressed]):not([disabled], [aria-busy="true"]) {
+  box-shadow: 0 0 0 5px rgba(var(--glow), 0.24), 0 0 38px 2px rgba(var(--glow), 0.55);
+}
+.btn-block:is(:active, [data-pressed]):not([disabled], [aria-busy="true"]) {
+  scale: 0.975;
+}
+.btn-primary:hover:not(:active, [data-pressed], [disabled]) {
+  box-shadow: 0 12px 34px -10px rgba(242, 198, 109, 0.75);
+}
+:is(
+    .chip,
+    .top-account-link,
+    .top-wa,
+    .top-search,
+    .pal-esc,
+    .text-link,
+    .ck-switch,
+    .currency-switch button,
+    .gate-now,
+    .dash-search,
+    .ranges a,
+    .ranges button,
+    .prep-tab,
+    .jf-jump a,
+    .jr-auto
+  ):is(:active, [data-pressed]) {
+  scale: 0.96;
+  transition-duration: 0.07s;
+}
+:is(.fab, .chat-close, .socials a, .ck-close, .room-step button, .icon-btn, .jv-marks button):is(:active, [data-pressed]),
+:is(.chat-send, .jr-arrow):is(:active, [data-pressed]):not(:disabled) {
+  scale: 0.9;
+  transition-duration: 0.07s;
+}
+:is(.demo-ask, .channel, .bo-opt):is(:active, [data-pressed]),
+.bw-card:is(:active, [data-pressed]) input:not(:disabled) + .bw-card-body,
+.bw-drop:is(:active, [data-pressed]) {
+  scale: 0.98;
+  transition-duration: 0.07s;
+}
+.choice:is(:active, [data-pressed]) span,
+.bw-chip:is(:active, [data-pressed]) > span {
+  scale: 0.95;
+  transition-duration: 0.07s;
+}
+.dash-tabs :is(a, button) .ic {
+  transition: scale 0.35s var(--spring);
+}
+.dash-tabs :is(a, button):is(:active, [data-pressed]) .ic {
+  scale: 0.84;
+  transition-duration: 0.07s;
+}
+
+/* ---------- cards under a cursor ---------- */
+.pack,
+.svc-card {
+  transition: border-color 0.35s var(--ease), box-shadow 0.45s var(--ease), translate 0.45s var(--ease), scale 0.35s var(--spring);
+}
+/* The reveal owns the transition of its elements, so one that also answers the cursor lists both. */
+.js .svc-card.reveal {
+  transition:
+    opacity 0.7s var(--ease) var(--late, 0s),
+    transform 0.7s var(--ease) var(--late, 0s),
+    border-color 0.35s var(--ease),
+    box-shadow 0.45s var(--ease),
+    translate 0.45s var(--ease),
+    scale 0.35s var(--spring);
+}
+.js .text-link.reveal {
+  transition:
+    opacity 0.7s var(--ease) var(--late, 0s),
+    transform 0.7s var(--ease) var(--late, 0s),
+    color 0.25s,
+    border-color 0.25s,
+    scale 0.35s var(--spring);
+}
+/* A soft light that follows the cursor; CardLight.tsx says where it is. */
+.pack::before,
+.svc-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(320px circle at var(--light-x, 50%) var(--light-y, 0%), rgba(242, 198, 109, 0.13), transparent 70%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s var(--ease);
+}
+@media (hover: hover) {
+  .pack:hover {
+    translate: 0 -6px;
+    border-color: var(--gold-line);
+    box-shadow: 0 34px 70px -38px rgba(0, 0, 0, 0.95), 0 18px 60px -40px rgba(242, 198, 109, 0.5);
+  }
+  .pack.featured:hover {
+    border-color: rgba(242, 198, 109, 0.85);
+    box-shadow: 0 40px 80px -36px rgba(242, 198, 109, 0.6);
+  }
+  .svc-card:hover {
+    translate: 0 -5px;
+    border-color: var(--gold-line);
+    box-shadow: 0 30px 64px -34px rgba(0, 0, 0, 0.95), 0 16px 50px -38px rgba(242, 198, 109, 0.5);
+  }
+  .pack:hover::before,
+  .svc-card:hover::before {
+    opacity: 1;
+  }
+  /* A lifted card still holds the strip it left, so a cursor on its lower edge does not make it bounce. */
+  .pack:hover::after {
+    content: "";
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 8px;
+  }
+  .svc-card:hover .stretch::after {
+    bottom: -7px;
+  }
+}
+/* These open a page, so they give way under a finger too. */
+.svc-card:is(:active, :has([data-pressed])),
+a.shot:is(:active, [data-pressed]) {
+  scale: 0.985;
+  transition-duration: 0.07s;
+}
+.js .svc-card.reveal:is(:active, :has([data-pressed])) {
+  transition-duration: 0.07s;
+}
+
+/* ---------- answers that unfold ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .faq {
+    interpolate-size: allow-keywords;
+  }
+  .faq details::details-content {
+    height: 0;
+    overflow: clip;
+    opacity: 0;
+    transition: height 0.4s var(--ease), opacity 0.3s var(--ease), content-visibility 0.4s allow-discrete;
+  }
+  .faq details[open]::details-content {
+    height: auto;
+    opacity: 1;
+  }
+}
+
+/* ---------- waiting ---------- */
+/* The shape of what is coming, with a glint passing over it. Bones.tsx draws them. */
+.bone {
+  position: relative;
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.065);
+}
+.bone-round {
+  flex: none;
+  border-radius: 50%;
+}
+.bone::after,
+.btn[aria-busy="true"]:not(.bw-next-btn)::after,
+.link-wait[data-on]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, rgba(247, 214, 143, 0.16) 50%, transparent 80%);
+  transform: translateX(-100%);
+  animation: glint 1.5s ease-in-out infinite;
+}
+@keyframes glint {
+  60%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+/* A fast answer never shows its skeleton: the shapes come in a moment later. */
+.bones {
+  animation: bones-in 0.3s var(--ease) 0.09s backwards;
+}
+@keyframes bones-in {
+  from {
+    opacity: 0;
+  }
+}
+.btn[aria-busy="true"]:not(.bw-next-btn) {
+  position: relative;
+  overflow: hidden;
+  opacity: 1;
+}
+.btn-primary[aria-busy="true"]:not(.bw-next-btn)::after {
+  background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.6) 50%, transparent 80%);
+}
+/* On a link whose page is on its way. The link itself is the positioned box. */
+.link-wait {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.link-wait[data-on]::after {
+  background: linear-gradient(100deg, transparent 20%, rgba(247, 214, 143, 0.32) 50%, transparent 80%);
+  animation-delay: 0.12s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scale: none !important;
+  }
+  .pack,
+  .svc-card,
+  .pack:hover,
+  .svc-card:hover {
+    translate: none;
+  }
+  .js .svc-card.reveal,
+  .js .text-link.reveal,
+  .pack,
+  .pack::before,
+  .svc-card::before {
+    transition: none;
+  }
+  .bone::after,
+  .btn[aria-busy="true"]:not(.bw-next-btn)::after,
+  .link-wait[data-on]::after {
+    animation: none;
+  }
+  .link-wait[data-on] {
+    background: var(--gold-soft);
+  }
+  .bone {
+    animation: bone-breathe 2s ease-in-out infinite alternate;
+  }
+}
+@keyframes bone-breathe {
+  to {
+    opacity: 0.55;
+  }
+}

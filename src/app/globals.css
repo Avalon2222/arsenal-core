@@ -19,6 +19,7 @@
   --mono: var(--font-mono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --monogram: var(--font-monogram), "Playfair Display", Didot, "Bodoni MT", Georgia, serif;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --radius: 14px;
   --header: 68px;
 }
@@ -225,14 +226,11 @@ h3 {
   font-size: 14.5px;
   font-weight: 500;
   white-space: nowrap;
-  transition: border-color 0.25s var(--ease), background 0.25s var(--ease), color 0.25s var(--ease), transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+  transition: border-color 0.25s var(--ease), background 0.25s var(--ease), color 0.25s var(--ease), box-shadow 0.55s var(--ease), scale 0.4s var(--spring);
 }
 .btn:hover {
   border-color: rgba(242, 198, 109, 0.55);
   color: var(--gold);
-}
-.btn:active {
-  transform: translateY(1px);
 }
 .btn .ic {
   transition: transform 0.25s var(--ease);
@@ -275,7 +273,7 @@ h3 {
   padding: 8px 2px;
   border-bottom: 1px solid var(--border-strong);
   color: var(--muted);
-  transition: color 0.25s, border-color 0.25s;
+  transition: color 0.25s, border-color 0.25s, scale 0.35s var(--spring);
 }
 button.text-link {
   border-width: 0 0 1px;
@@ -491,7 +489,7 @@ button.text-link {
   font-size: 14px;
   color: var(--muted);
   white-space: nowrap;
-  transition: color 0.2s var(--ease), background 0.2s var(--ease);
+  transition: color 0.2s var(--ease), background 0.2s var(--ease), scale 0.35s var(--spring);
 }
 .top-account-link:hover,
 .top-account-link.is-signed-in {
@@ -841,7 +839,7 @@ img.avatar {
   height: 40px;
   border-radius: 12px;
   color: var(--text);
-  transition: color 0.2s var(--ease), background 0.2s var(--ease);
+  transition: color 0.2s var(--ease), background 0.2s var(--ease), scale 0.35s var(--spring);
 }
 .top-wa:hover {
   color: var(--gold);
@@ -1326,28 +1324,9 @@ img.avatar {
   display: flex;
   flex-direction: column;
   padding: 26px 24px 22px;
-  overflow: hidden;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: linear-gradient(180deg, var(--surface), rgba(13, 18, 32, 0.55));
-  transition: border-color 0.3s var(--ease), transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
-}
-.svc-card::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(242, 198, 109, 0.55), transparent);
-  opacity: 0;
-  transition: opacity 0.3s var(--ease);
-}
-.svc-card:hover {
-  border-color: var(--gold-line);
-  transform: translateY(-3px);
-  box-shadow: 0 26px 60px -32px rgba(0, 0, 0, 0.9);
-}
-.svc-card:hover::before {
-  opacity: 1;
 }
 .svc-top {
   display: flex;
@@ -1427,7 +1406,7 @@ img.avatar {
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.8);
-  transition: border-color 0.35s var(--ease), transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+  transition: border-color 0.35s var(--ease), transform 0.35s var(--ease), box-shadow 0.35s var(--ease), scale 0.35s var(--spring);
 }
 a.shot:hover,
 .work-card:hover .shot {
@@ -1572,7 +1551,7 @@ a.shot:hover,
   background: transparent;
   font-size: 13.5px;
   color: var(--muted);
-  transition: border-color 0.2s, color 0.2s, background 0.2s;
+  transition: border-color 0.2s, color 0.2s, background 0.2s, scale 0.35s var(--spring);
 }
 .chip:hover {
   border-color: rgba(242, 198, 109, 0.6);
@@ -2353,7 +2332,7 @@ a.shot:hover,
   background: rgba(7, 10, 18, 0.6);
   font-size: 15px;
   text-align: left;
-  transition: border-color 0.25s var(--ease), color 0.25s var(--ease), transform 0.25s var(--ease);
+  transition: border-color 0.25s var(--ease), color 0.25s var(--ease), transform 0.25s var(--ease), scale 0.35s var(--spring);
 }
 .demo-ask:hover {
   border-color: var(--gold);
@@ -2640,7 +2619,7 @@ fieldset.field {
   border-radius: 999px;
   font-size: 14px;
   color: var(--muted);
-  transition: border-color 0.2s, color 0.2s, background 0.2s;
+  transition: border-color 0.2s, color 0.2s, background 0.2s, scale 0.35s var(--spring);
 }
 .choice:hover span {
   border-color: rgba(242, 198, 109, 0.6);
@@ -2776,7 +2755,7 @@ fieldset.field {
   padding: 14px 16px;
   border: 1px solid var(--border-strong);
   border-radius: 12px;
-  transition: border-color 0.25s var(--ease), transform 0.25s var(--ease);
+  transition: border-color 0.25s var(--ease), transform 0.25s var(--ease), scale 0.35s var(--spring);
 }
 .channel:hover {
   border-color: var(--gold-line);
@@ -3046,7 +3025,7 @@ fieldset.field {
   padding: 0 14px;
   border: 1px solid var(--border-strong);
   border-radius: 999px;
-  transition: color 0.2s, border-color 0.2s;
+  transition: color 0.2s, border-color 0.2s, scale 0.35s var(--spring);
 }
 .socials a:hover {
   color: var(--gold);
@@ -3092,7 +3071,7 @@ fieldset.field {
   box-shadow: 0 12px 34px rgba(0, 0, 0, 0.5);
   color: var(--text);
   text-align: left;
-  transition: border-color 0.25s var(--ease), transform 0.25s var(--ease), opacity 0.25s var(--ease);
+  transition: border-color 0.25s var(--ease), transform 0.25s var(--ease), opacity 0.25s var(--ease), scale 0.35s var(--spring);
 }
 .fab:hover {
   border-color: var(--gold);
@@ -3155,7 +3134,7 @@ fieldset.field {
    behind it. Pointing at it, or reaching it with the keyboard, opens the label again. */
 @media (min-width: 640px) {
   .fab {
-    transition: border-color 0.25s var(--ease), transform 0.25s var(--ease), opacity 0.25s var(--ease), gap 0.4s var(--ease), padding 0.4s var(--ease);
+    transition: border-color 0.25s var(--ease), transform 0.25s var(--ease), opacity 0.25s var(--ease), gap 0.4s var(--ease), padding 0.4s var(--ease), scale 0.35s var(--spring);
   }
   .fab-text {
     max-width: 260px;
@@ -3260,7 +3239,7 @@ fieldset.field {
   border-radius: 10px;
   background: transparent;
   color: var(--muted);
-  transition: background 0.2s, color 0.2s;
+  transition: background 0.2s, color 0.2s, scale 0.35s var(--spring);
 }
 .chat-close + .chat-close {
   margin-left: -8px;
@@ -3437,7 +3416,7 @@ fieldset.field {
   border-radius: 12px;
   background: var(--gold);
   color: var(--ink);
-  transition: background 0.2s, opacity 0.2s, transform 0.2s var(--ease);
+  transition: background 0.2s, opacity 0.2s, transform 0.2s var(--ease), scale 0.35s var(--spring);
 }
 .chat-send .ic {
   width: 18px;
@@ -3608,23 +3587,23 @@ fieldset.field {
 .js .reveal {
   opacity: 0;
   transform: translateY(16px);
-  transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+  transition: opacity 0.7s var(--ease) var(--late, 0s), transform 0.7s var(--ease) var(--late, 0s);
 }
 .js .reveal.in {
   opacity: 1;
   transform: none;
 }
-.js .reveal[data-delay="1"] {
-  transition-delay: 0.06s;
+.reveal[data-delay="1"] {
+  --late: 0.06s;
 }
-.js .reveal[data-delay="2"] {
-  transition-delay: 0.12s;
+.reveal[data-delay="2"] {
+  --late: 0.12s;
 }
-.js .reveal[data-delay="3"] {
-  transition-delay: 0.18s;
+.reveal[data-delay="3"] {
+  --late: 0.18s;
 }
-.js .reveal[data-delay="4"] {
-  transition-delay: 0.24s;
+.reveal[data-delay="4"] {
+  --late: 0.24s;
 }
 /* The top of an inner page is on screen at once: it slides in without waiting for the scripts, and is readable from the first paint. */
 .js .page-hero .reveal {
@@ -4390,7 +4369,7 @@ fieldset.field {
   color: var(--muted);
   font-size: 13px;
   white-space: nowrap;
-  transition: border-color 0.25s var(--ease), color 0.25s var(--ease), background 0.25s var(--ease), transform 0.25s var(--ease);
+  transition: border-color 0.25s var(--ease), color 0.25s var(--ease), background 0.25s var(--ease), transform 0.25s var(--ease), scale 0.35s var(--spring);
 }
 .top-search:hover {
   border-color: var(--gold-line);
@@ -4532,7 +4511,7 @@ fieldset.field {
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.03);
   color: var(--dim);
-  transition: color 0.2s, border-color 0.2s;
+  transition: color 0.2s, border-color 0.2s, scale 0.35s var(--spring);
 }
 .pal-clear {
   display: grid;

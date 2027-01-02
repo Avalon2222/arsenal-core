@@ -91,7 +91,7 @@ export function AvatarPicker({ name, current, isDefault = false }: { name: strin
       <Avatar name={name} src={shown} size={88} className="avatar-picker-preview" />
       <div className="avatar-picker-body">
         <div className="avatar-picker-actions">
-          <button className="btn btn-sm" type="button" onClick={() => input.current?.click()} disabled={busy}>
+          <button className="btn btn-sm" type="button" onClick={() => input.current?.click()} disabled={busy} aria-busy={busy}>
             <Icon name="plus" />
             {shown ? t.changePhoto : t.choosePhoto}
           </button>

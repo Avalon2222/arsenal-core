@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Chat } from "@/components/Chat";
+import { CardLight } from "@/components/CardLight";
 import { CookieRoot } from "@/components/CookieButton";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
@@ -24,6 +25,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
       <Chat />
       <SearchRoot />
       <Reveal />
+      <CardLight />
       <InPageLinks />
       <LangPicker />
       <CookieRoot />

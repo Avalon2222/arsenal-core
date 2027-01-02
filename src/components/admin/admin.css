@@ -60,7 +60,7 @@
   background: var(--card);
   font-size: 14px;
   color: var(--muted);
-  transition: border-color 0.2s, color 0.2s;
+  transition: border-color 0.2s, color 0.2s, scale 0.35s var(--spring);
 }
 .dash-search:hover {
   border-color: var(--border-strong);
@@ -197,7 +197,7 @@
   border-radius: 10px;
   background: transparent;
   color: var(--muted);
-  transition: color 0.2s, background 0.2s;
+  transition: color 0.2s, background 0.2s, scale 0.35s var(--spring);
 }
 .dash-foot-row > a:hover,
 .dash-foot-row button[type="submit"]:hover,
@@ -285,6 +285,8 @@
 @media (max-width: 899px) {
   .dash {
     --tabs: calc(64px + env(safe-area-inset-bottom));
+    /* A short page leaves its spare height below the content, never between the bar and the title. */
+    grid-template-rows: auto 1fr;
   }
   .dash-search {
     border-color: transparent;
@@ -437,6 +439,7 @@
 }
 .ranges a,
 .ranges button {
+  position: relative;
   display: inline-flex;
   align-items: center;
   min-height: 32px;
@@ -447,7 +450,7 @@
   font-size: 13.5px;
   color: var(--muted);
   white-space: nowrap;
-  transition: color 0.2s, background 0.2s;
+  transition: color 0.2s, background 0.2s, scale 0.35s var(--spring);
 }
 .ranges a:hover,
 .ranges button:hover {
@@ -3440,5 +3443,67 @@ ul.wa-list li + li,
   .dash *,
   .modal::backdrop {
     animation: none !important;
+  }
+}
+
+/* skeletons: the outlines PageBones.tsx, the visit trail and the search draw while the data is on its way */
+.bone-stack {
+  display: grid;
+  gap: 13px;
+}
+.bone-title {
+  margin-bottom: 18px;
+}
+.today .bone-title {
+  margin-top: 14px;
+}
+.bone-value {
+  margin-top: 9px;
+}
+.bone-card {
+  border-radius: 12px;
+}
+.bone-row {
+  display: grid;
+  gap: 9px;
+  padding: 15px 16px;
+}
+.bone-row + .bone-row {
+  border-top: 1px solid var(--border);
+}
+.bone-person {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+}
+.trail-bones li > .bone-stack {
+  gap: 7px;
+  padding-top: 7px;
+}
+.trail-bones .bone-time {
+  margin-top: 9px;
+}
+/* A thin line under the search field of the palette while it looks something up. */
+.palette-field {
+  position: relative;
+}
+.palette-wait {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  overflow: hidden;
+}
+.palette-wait::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  transform: translateX(-100%);
+  animation: glint 1.2s ease-in-out 0.1s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .palette-wait::after {
+    transform: none;
+    animation: none;
   }
 }
