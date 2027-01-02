@@ -28,7 +28,7 @@ export const site = {
   initials: COMPANY_INITIALS,
   url: SITE_URL,
   tagline: "Digital tools that earn their keep.",
-  description: `${COMPANY_NAME} (${COMPANY_EXPANSION}) is a two-person studio that builds websites, AI chatbots, data dashboards, automations and AI videos for every type of business and company. Clear scope, a price agreed upfront, delivered in days.`,
+  description: `${COMPANY_NAME} (${COMPANY_EXPANSION}) is a two-person studio for websites, AI chatbots, data analytics & dashboards, workflow optimization and AI content for posts, made for every type of business and company. Clear scope, a price agreed upfront, delivered in days.`,
   /** The home town of the studio. There is no walk-in office, so no street address anywhere. */
   base: "Bekasi, West Java, Indonesia",
   country: "Indonesia",
@@ -81,7 +81,7 @@ export const siteText = {
     tagline: site.tagline,
     description: site.description,
     /** What search results show under the title: short enough not to be cut off. */
-    metaDescription: "Websites, AI chatbots, data dashboards, automations and AI videos for every type of business and company. Published prices, fixed in writing, live in days.",
+    metaDescription: "Websites, AI chatbots, data analytics & dashboards, workflow optimization and AI content for posts for every type of business. Published prices, live in days.",
     base: site.base,
     languages: site.languages,
     deposit: site.terms.deposit,
@@ -92,8 +92,8 @@ export const siteText = {
   },
   id: {
     tagline: "Teknologi digital yang benar-benar menghasilkan.",
-    description: `${COMPANY_NAME} (${COMPANY_EXPANSION}) adalah studio dua orang yang membuat website, chatbot AI, dashboard data, otomasi, dan video AI untuk semua jenis bisnis dan perusahaan. Scope jelas, harga disepakati di awal, selesai dalam hitungan hari.`,
-    metaDescription: "Jasa web, aplikasi, chatbot AI, dashboard, dan video AI untuk usaha di Bekasi, Cirebon, dan seluruh Indonesia. Harga tertera, dikunci tertulis.",
+    description: `${COMPANY_NAME} (${COMPANY_EXPANSION}) adalah studio dua orang yang mengerjakan website, chatbot AI, data analytics & dashboard, workflow optimization, dan AI Content untuk semua jenis bisnis dan perusahaan. Scope jelas, harga disepakati di awal, selesai dalam hitungan hari.`,
+    metaDescription: "Jasa web, aplikasi, chatbot AI, data analytics & dashboard, dan AI Content untuk usaha di Bekasi, Cirebon, dan seluruh Indonesia. Harga tertera.",
     base: "Bekasi, Jawa Barat, Indonesia",
     languages: "Bahasa Indonesia dan Inggris",
     deposit: "50% di awal, 50% saat launch",

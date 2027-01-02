@@ -27,7 +27,7 @@ export async function shareImage({
   eyebrow,
   lead,
   em,
-  services = "Websites · AI chatbots · Dashboards · Automation · Monthly care",
+  services = "Websites · AI chatbots · Data analytics & dashboard · Workflow optimization",
 }: {
   eyebrow: string;
   lead: string;

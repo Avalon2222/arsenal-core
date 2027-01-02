@@ -6,7 +6,7 @@ import { site } from "./site.ts";
 export const bekasiEn: Record<string, LocalText> = {
   "": {
     title: "Website Developer in Bekasi: Sites, Web Apps & Chatbots",
-    description: "A website developer in Bekasi, near Jakarta: websites, web apps, WhatsApp chatbots, dashboards and promo videos. Published prices from {from}.",
+    description: "A website developer in Bekasi, near Jakarta: websites, web apps, WhatsApp chatbots, dashboards and AI content. Published prices from {from}.",
     crumb: "Bekasi",
     card: "Everything we do for businesses in Bekasi, from shops to industrial estates.",
     headline: { lead: "A website developer in Bekasi", em: "with the prices written down." },
@@ -178,7 +178,7 @@ export const bekasiEn: Record<string, LocalText> = {
     crumb: "Promo & company videos",
     card: "Short videos from photos and clips you already have, ready to post.",
     headline: { lead: "Video services in Bekasi,", em: "made from your photo gallery." },
-    intro: `We write the script, move your photos with AI and edit it all into an upright video of up to ${VIDEO_SECONDS} seconds. It suits Reels, TikTok, WhatsApp status and the opening of a company presentation.`,
+    intro: `We write the script, move your photos with AI and edit it all into an upright video of up to ${VIDEO_SECONDS} seconds. It suits Reels, TikTok, WhatsApp status and the opening of a company presentation. It is part of our AI Content service, which also makes regular posts for your feed.`,
     uses: {
       label: "Uses",
       title: "One video, one job.",
@@ -219,7 +219,7 @@ export const bekasiEn: Record<string, LocalText> = {
     crumb: "SEO & digital marketing",
     card: "What really helps a local business to be found on Google.",
     headline: { lead: "Website SEO in Bekasi", em: "without promising first place." },
-    intro: "People who type a service followed by Bekasi are ready to buy. We build the pages that answer them, tidy up Google Maps and show you the figures in Search Console. We do not run paid adverts or daily social media.",
+    intro: "People who type a service followed by Bekasi are ready to buy. We build the pages that answer them, tidy up Google Maps and show you the figures in Search Console. Daily social media content is our Social media handling service; paid adverts we do not run.",
     uses: {
       label: "SEO work",
       title: "Six things whose result you can check.",

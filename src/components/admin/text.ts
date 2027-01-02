@@ -150,7 +150,7 @@ export const adminText = {
       countriesCount: "countries",
       perCountry: "Countries and cities",
     },
-    topics: { price: "Prices", time: "How long it takes", website: "Websites", chatbot: "Chatbots and WhatsApp", dashboard: "Dashboards and data", automation: "Automation", work: "Examples and past work", contact: "How to reach us", other: "Something else" },
+    topics: { price: "Prices", time: "How long it takes", website: "Websites", chatbot: "Chatbots and WhatsApp", dashboard: "Data analytics & dashboard", automation: "Workflow optimization", work: "Examples and past work", contact: "How to reach us", other: "Something else" },
     projects: {
       title: "Projects",
       lead: "Everyone who said yes, from the blueprint to the launch.",
@@ -516,7 +516,7 @@ export const adminText = {
       countriesCount: "negara",
       perCountry: "Negara dan kota",
     },
-    topics: { price: "Harga", time: "Lama pengerjaan", website: "Website", chatbot: "Chatbot dan WhatsApp", dashboard: "Dashboard dan data", automation: "Otomasi", work: "Contoh dan hasil kerja", contact: "Cara menghubungi", other: "Lainnya" },
+    topics: { price: "Harga", time: "Lama pengerjaan", website: "Website", chatbot: "Chatbot dan WhatsApp", dashboard: "Data analytics & dashboard", automation: "Workflow optimization", work: "Contoh dan hasil kerja", contact: "Cara menghubungi", other: "Lainnya" },
     projects: {
       title: "Proyek",
       lead: "Semua klien yang sudah deal, dari blueprint sampai live.",

@@ -778,6 +778,16 @@
     align-self: center;
     margin-top: 0;
   }
+  /* Two by two: the four service names are wider than the column, and a mouse has no easy way to swipe. */
+  .room-tabs {
+    display: grid;
+    grid-template-columns: max-content max-content;
+    gap: 0 28px;
+  }
+  .room-tab {
+    justify-self: start;
+    padding: 7px 0 9px;
+  }
 }
 /* Low laptops: the room has to fit under the header in one piece. */
 @media (min-width: 960px) and (max-height: 759px) {

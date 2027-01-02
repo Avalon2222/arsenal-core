@@ -14,8 +14,8 @@ import { PageHero } from "./PageHero";
 import "./brand.css";
 
 const text = {
-  en: { eyebrow: "The ADFA group", accounts: "Official accounts", site: "Website", visit: "Open the library", family: "The rest of the group", studio: "Digital studio for websites, AI and automation", faq: "Short answers" },
-  id: { eyebrow: "Grup ADFA", accounts: "Akun resmi", site: "Situs", visit: "Buka perpustakaannya", family: "Brand lain di grup ini", studio: "Studio digital untuk website, AI, dan otomasi", faq: "Jawaban singkat" },
+  en: { eyebrow: "The ADFA group", accounts: "Official accounts", site: "Website", visit: "Open the library", family: "The rest of the group", studio: "Digital studio for websites, AI and workflow optimization", faq: "Short answers" },
+  id: { eyebrow: "Grup ADFA", accounts: "Akun resmi", site: "Situs", visit: "Buka perpustakaannya", family: "Brand lain di grup ini", studio: "Studio digital untuk website, AI, dan workflow optimization", faq: "Jawaban singkat" },
 };
 
 const cardImage = (slug: BrandSlug, name: string) => [{ url: `/brands/${slug}-card.png`, width: 1200, height: 630, type: "image/png", alt: name }];

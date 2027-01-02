@@ -18,8 +18,8 @@ const TEXT = {
   en: {
     h1: "Try first.",
     h1em: "Trust later.",
-    lead: "Websites, AI chatbots and dashboards for every type of business and company. Every stone in this arch is a working demo: pick the one closest to yours.",
-    leadShort: "Websites, AI chatbots and dashboards for every type of business and company. Every stone above is a working demo.",
+    lead: "Websites, AI chatbots, data analytics & dashboards for every type of business and company. Every stone in this arch is a working demo: pick the one closest to yours.",
+    leadShort: "Websites, AI chatbots, data analytics & dashboards for every type of business and company. Every stone above is a working demo.",
     enter: "Try the demos",
     quote: "See prices",
     see: "See it",
@@ -42,8 +42,8 @@ const TEXT = {
   id: {
     h1: "Coba dulu.",
     h1em: "Baru percaya.",
-    lead: "Website, chatbot AI, dan dashboard untuk semua jenis bisnis dan perusahaan. Tiap batu di lengkungan ini satu demo yang benar-benar jalan: pilih yang paling dekat dengan bisnis Anda.",
-    leadShort: "Website, chatbot AI, dan dashboard untuk semua jenis bisnis dan perusahaan. Tiap batu di atas bisa langsung Anda coba.",
+    lead: "Website, chatbot AI, dan data analytics & dashboard untuk semua jenis bisnis dan perusahaan. Tiap batu di lengkungan ini satu demo yang benar-benar jalan: pilih yang paling dekat dengan bisnis Anda.",
+    leadShort: "Website, chatbot AI, dan data analytics & dashboard untuk semua jenis bisnis dan perusahaan. Tiap batu di atas bisa langsung Anda coba.",
     enter: "Coba demonya",
     quote: "Lihat harga",
     see: "Lihat demo",

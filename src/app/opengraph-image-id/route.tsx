@@ -8,6 +8,6 @@ export function GET() {
     eyebrow: "Untuk semua jenis bisnis dan perusahaan",
     lead: "Teknologi digital yang",
     em: "benar-benar menghasilkan.",
-    services: "Website · Chatbot AI · Dashboard · Otomasi · Perawatan",
+    services: "Website · Chatbot AI · Data analytics & dashboard · Workflow optimization",
   });
 }

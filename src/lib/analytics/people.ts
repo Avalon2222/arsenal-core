@@ -188,8 +188,8 @@ export const TOPICS = [
   { id: "price", words: /\b(harga\w*|biaya\w*|berapa(?:an)? (?:duit|rupiah|untuk|buat|website|ya|sih)|tarif|murah|diskon|promo|bayar\w*|cicil\w*|price\w*|cost\w*|how much|budget|discount|pay\w*)\b/i },
   { id: "time", words: /\b(berapa (?:lama|hari|minggu)|kapan|lama|deadline|cepat|how long|how fast|when|timeline|days|weeks)\b/i },
   { id: "chatbot", words: /\b(chat ?bot\w*|bot|whats?app|wa|asisten|assistant)\b/i },
-  { id: "dashboard", words: /\b(dashboard\w*|data|laporan|grafik|report\w*|excel|spreadsheets?|sheets?)\b/i },
-  { id: "automation", words: /\b(otomat\w*|automat\w*|integrasi|integrat\w*)\b/i },
+  { id: "dashboard", words: /\b(dashboard\w*|data|analytics?|analitik|laporan|grafik|report\w*|excel|spreadsheets?|sheets?)\b/i },
+  { id: "automation", words: /\b(otoma\w*|automat\w*|workflows?|integrasi|integrat\w*)\b/i },
   { id: "website", words: /\b(web|websites?|situs|landing ?page|toko online|online shop|domain|hosting|seo)\b/i },
   { id: "work", words: /\b(porto\w*|contoh\w*|demo\w*|karya|hasil|klien|examples?|clients?|projects?|proyek)\b/i },
 ] as const;

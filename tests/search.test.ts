@@ -4,7 +4,9 @@ import { hasPrice, parsePicks, searchPrompt } from "../src/lib/search/ai.ts";
 import { catalogText, HOME_FAQ_COUNT, QUICK_PICKS, searchIndex } from "../src/lib/search/index.ts";
 import { editDistance, rank, wantsAi } from "../src/lib/search/match.ts";
 import { generalFaqs } from "../src/content/faq.ts";
-import { services } from "../src/content/services.ts";
+import { getGroup } from "../src/content/intake.ts";
+import { pricingFor } from "../src/content/pricing.ts";
+import { services, servicesFor } from "../src/content/services.ts";
 import { founders } from "../src/content/team.ts";
 import { conceptWork } from "../src/content/work.ts";
 
@@ -48,8 +50,18 @@ const expectFirst: [string, "en" | "id", string][] = [
   ["susun paket", "id", "page:build"],
   ["pillar", "en", "bundle:pillar"],
   ["video reels", "id", "service:promo-videos"],
+  ["ai content", "id", "service:promo-videos"],
+  ["AI Content", "en", "service:promo-videos"],
+  ["ai promo videos", "en", "service:promo-videos"],
+  ["foto produk", "id", "service:promo-videos"],
+  ["konten harian", "id", "service:social-media"],
   ["wa bot", "en", "service:ai-chatbots"],
   ["dashbord", "en", "service:data-dashboards"],
+  ["data analytics", "id", "service:data-dashboards"],
+  ["data analytics & dashboard", "en", "service:data-dashboards"],
+  ["workflow optimization", "id", "service:automation"],
+  ["otomasi workflow", "id", "service:automation"],
+  ["workflow automation", "en", "service:automation"],
   ["alfarez", "en", "person:alfarez"],
   ["notaris", "id", "project:notaris-wiradipta"],
   ["showroom mobil", "id", "project:arka-motor-gallery"],
@@ -129,4 +141,19 @@ test("price detection", () => {
   assert.ok(hasPrice("$300"));
   assert.ok(!hasPrice("Prices are agreed after a short chat."));
   assert.ok(!hasPrice("Growth package, 5 pages"));
+});
+
+test("the two renamed services carry one name everywhere, in both languages", () => {
+  const names = { "data-dashboards": "Data analytics & dashboard", automation: "Workflow optimization" } as const;
+  for (const lang of langs) {
+    for (const [slug, name] of Object.entries(names) as [keyof typeof names, string][]) {
+      const service = servicesFor(lang).find((item) => item.slug === slug)!;
+      assert.equal(service.name, name);
+      assert.equal(service.shortName, name);
+      assert.equal(pricingFor(lang).single[slug], name);
+      assert.equal(getGroup(slug)?.title[lang], name);
+    }
+    const catalogue = JSON.stringify(searchIndex(lang).map((entry) => [entry.title, entry.subtitle, entry.brief]));
+    assert.doesNotMatch(catalogue, /Dashboard data\b|Data dashboards?\b|Workflow automation|Otomasi workflow/);
+  }
 });

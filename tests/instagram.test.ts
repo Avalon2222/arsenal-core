@@ -252,7 +252,7 @@ test("the first hello is answered at once, without the model and without calling
   assert.equal(await answer(hello!, { settleMs: 0 }), "sent");
   const chat = await chatOf("60");
   assert.equal(chat.needsHuman, false);
-  assert.match(sent()[0]!.message.text, /^Halo, ini asisten otomatis ADFA STONES\. Kami bikin/);
+  assert.match(sent()[0]!.message.text, /^Halo, ini asisten otomatis ADFA STONES\. Kami mengerjakan/);
   assert.ok(calls.some((call) => (call.body as { sender_action?: string } | undefined)?.sender_action === "typing_on"));
   calls = [];
   const salam = await compose([{ id: 1, at: new Date().toISOString(), author: "customer", origin: "app", kind: "text", body: "Assalamualaikum", status: null, error: "", link: "" }], "", "", "instagram", "a key that must not be used");

@@ -145,8 +145,8 @@ export const servicesId: Record<string, ServiceText> = {
     ],
   },
   "data-dashboards": {
-    name: "Dashboard data",
-    shortName: "Dashboard",
+    name: "Data analytics & dashboard",
+    shortName: "Data analytics & dashboard",
     headline: { lead: "Angka bisnis Anda di satu layar,", em: "selalu terbaru." },
     tagline: "Penjualan, stok, dan arus kas, tanpa ada yang perlu membuka Excel.",
     summary:
@@ -209,12 +209,12 @@ export const servicesId: Record<string, ServiceText> = {
     ],
   },
   automation: {
-    name: "Otomasi workflow",
-    shortName: "Otomasi",
+    name: "Workflow optimization",
+    shortName: "Workflow optimization",
     headline: { lead: "Kerjaan copy-paste,", em: "beres sebelum Anda bangun." },
     tagline: "Laporan, invoice, dan rekap yang berjalan sendiri.",
     summary:
-      "Setiap bisnis punya pekerjaan yang sama setiap hari: laporan, rekap, invoice, cek stok. Kami ubah semuanya jadi script yang berjalan sesuai jadwal, mencatat apa yang dikerjakan, dan memberi tahu Anda kalau ada yang janggal.",
+      "Setiap bisnis punya pekerjaan yang sama setiap hari: laporan, rekap, invoice, cek stok. Kami rapikan langkahnya, lalu otomasi dengan script yang berjalan sesuai jadwal, mencatat apa yang dikerjakan, dan memberi tahu Anda kalau ada yang janggal.",
     timeline: "3 hari sampai 4 minggu",
     deliverables: [
       { title: "Laporan autopilot", text: "Angka harian atau mingguan dirangkum dan dikirim ke inbox atau grup tim Anda di jam yang Anda pilih." },
@@ -264,25 +264,25 @@ export const servicesId: Record<string, ServiceText> = {
     ],
   },
   "promo-videos": {
-    name: "Video promosi AI",
-    shortName: "Video AI",
-    headline: { lead: "Video AI pendek yang bikin", em: "jempol berhenti." },
-    tagline: "Reels dan TikTok untuk bisnis Anda, dibuat dengan AI dari produk, tempat, dan website Anda sendiri.",
+    name: "AI Content",
+    shortName: "AI Content",
+    headline: { lead: "Video dan postingan AI yang bikin", em: "jempol berhenti." },
+    tagline: "Video dan postingan untuk Instagram dan TikTok, dibuat dengan AI dari produk dan tempat Anda sendiri.",
     summary:
-      "Video vertikal untuk Instagram Reels dan TikTok, dibuat dengan AI dan kami yang mengarahkan: hook di detik pertama, pesan yang jelas, caption yang terbaca tanpa suara, dan website atau WhatsApp Anda di akhir. Satu video saat Anda butuh, atau tiga per bulan supaya feed tetap hidup.",
+      "Konten untuk feed Anda, dibuat dengan AI dan kami yang mengarahkan: video pendek untuk Instagram Reels dan TikTok, serta postingan feed biasa yang bukan video, berupa satu gambar atau carousel. Harga video tertera, satu per satu atau tiga per bulan. Postingan dihitung dari jumlah postingan yang Anda butuhkan.",
     timeline: "3–5 hari kerja per video",
     deliverables: [
-      { title: "Hook yang kena", text: "Detik pertama menentukan apakah orang lanjut menonton. Setiap video dibuka dengan pertanyaan, angka, atau momen yang bikin orang bertahan." },
-      { title: "Bahan Anda, digerakkan AI", text: "AI mengubah foto, klip, dan produk Anda jadi adegan yang bergerak. Kami mengarahkan tiap adegan, memotongnya mengikuti beat dengan warna brand Anda, dan memeriksanya sebelum sampai ke Anda." },
-      { title: "Terbaca tanpa suara", text: "Kebanyakan orang menonton dalam mode senyap. Setiap kalimat narasi tampil di layar, cukup besar untuk HP." },
-      { title: "Dibuat untuk dua aplikasi", text: `Vertikal 9:16, maksimal ${VIDEO_SECONDS} detik, diekspor untuk Instagram Reels dan TikTok, lengkap dengan gambar cover dan caption.` },
-      { title: "Langkah berikutnya yang jelas", text: "Setiap video berakhir di website, WhatsApp, atau penawaran Anda, supaya perhatian berubah jadi pertanyaan masuk." },
-      { title: "Bebas dipakai ulang", text: "Anda menerima file jadi beserta cover-nya. Posting, iklankan, atau potong untuk Stories." },
+      { title: "Hook yang kena", text: "Detik pertama menentukan apakah orang lanjut melihat. Setiap konten dibuka dengan pertanyaan, angka, atau gambar yang bikin orang bertahan." },
+      { title: "Bahan Anda, diolah AI", text: "AI mengubah foto, klip, dan produk Anda jadi adegan yang bergerak dan gambar postingan yang baru. Kami mengarahkan semuanya dengan warna brand Anda dan memeriksanya sebelum sampai ke Anda, supaya produknya tetap sama dengan yang diterima pelanggan." },
+      { title: "Video untuk Reels dan TikTok", text: `Vertikal 9:16, maksimal ${VIDEO_SECONDS} detik, dipotong mengikuti beat dan terbaca tanpa suara, lengkap dengan gambar cover dan caption.` },
+      { title: "Postingan untuk feed Instagram dan TikTok", text: `Postingan biasa yang bukan video: satu gambar atau carousel sampai ${SOCIAL_TERMS.carouselSlides} slide, misalnya foto produk, promo, atau tips. Ukurannya pas untuk feed Instagram dan mode foto TikTok, lengkap dengan caption.` },
+      { title: "Langkah berikutnya yang jelas", text: "Setiap konten mengarah ke website, WhatsApp, atau penawaran Anda, supaya perhatian berubah jadi pertanyaan masuk." },
+      { title: "Bebas dipakai ulang", text: "Anda menerima file jadinya. Posting, iklankan, atau pakai lagi di katalog dan brosur." },
     ],
     fit: [
-      "Feed Anda sepi, atau semua postingannya foto diam.",
+      "Feed Anda sepi, atau foto produknya belum sebagus produk aslinya.",
       "Anda punya website, produk, atau promo baru dan ingin orang benar-benar melihatnya.",
-      "Anda ingin video yang terlihat profesional tanpa menyewa kru atau belajar aplikasi edit.",
+      "Anda ingin video dan postingan yang terlihat profesional tanpa menyewa kru atau belajar aplikasi edit.",
     ],
     packages: [
       {
@@ -301,23 +301,31 @@ export const servicesId: Record<string, ServiceText> = {
         features: [`${VIDEO.monthly.videos} video vertikal setiap bulan, maksimal ${VIDEO_SECONDS} detik per video`, "Sudah termasuk biaya AI", "Rencana konten bulanan yang disepakati bersama", "Naskah, visual AI, edit, caption, dan musik untuk masing-masing", "Gambar cover dan teks caption", "1 putaran revisi per video"],
       },
     ],
-    upgrades: ["Model video AI premium", "Pengambilan gambar di lokasi Anda", "Voice-over dalam Bahasa Indonesia atau Inggris", "Landing page tujuan penonton"],
+    upgrades: ["Model video AI premium", "Postingan feed, satu gambar atau carousel", "Pengambilan gambar di lokasi Anda", "Voice-over dalam Bahasa Indonesia atau Inggris", "Landing page tujuan penonton"],
     faqs: [
       {
-        q: "Apakah videonya dibuat dengan AI?",
-        a: "Ya. AI membuat adegannya dari foto dan produk Anda sendiri; naskah, arahan, editan, dan pemeriksaannya kami yang kerjakan. Instagram dan TikTok meminta label AI untuk video AI yang realistis, dan kami beri tahu kalau video Anda membutuhkannya.",
+        q: "Bisa bikin postingan biasa juga, yang bukan video? Berapa harganya?",
+        a: `Bisa, untuk feed Instagram dan TikTok: satu gambar atau carousel sampai ${SOCIAL_TERMS.carouselSlides} slide per postingan, lengkap dengan caption. Harga yang tertera di sini khusus untuk video. Postingan dihitung dari jumlah postingannya: ceritakan kebutuhan Anda, dan harganya ditulis di blueprint sebelum kami mulai.`,
       },
       {
-        q: "Siapa yang mengunggah videonya?",
-        a: "Anda, dari akun Anda sendiri, supaya jangkauan dan pengikutnya tetap milik Anda. Anda menerima file, gambar cover, dan caption yang siap tempel. Kalau Anda ikut paket perawatan, kami bisa menjadwalkannya untuk Anda.",
+        q: "Apa bedanya dengan Social media handling?",
+        a: "AI Content dibuat per konten: Anda memesan video atau postingan yang dibutuhkan, lalu mengunggahnya sendiri. Social media handling mengurus akun Anda selama 7 sampai 90 hari, dengan kalender, konten baru setiap hari, dan kalau mau, kami yang upload.",
+      },
+      {
+        q: "Apakah semuanya dibuat dengan AI?",
+        a: "AI membuat adegan dan gambarnya dari foto dan produk Anda sendiri; naskah, arahan, editan, dan pemeriksaannya kami yang kerjakan. Instagram dan TikTok meminta label AI untuk konten AI yang realistis, dan kami beri tahu kalau konten Anda membutuhkannya.",
+      },
+      {
+        q: "Siapa yang mengunggahnya?",
+        a: "Anda, dari akun Anda sendiri, supaya jangkauan dan pengikutnya tetap milik Anda. Anda menerima file jadi dan caption yang siap tempel. Mau kami yang upload juga, setiap hari? Itu layanan Social media handling.",
       },
       {
         q: "Apakah kalian syuting di tempat kami?",
         a: "Harga dasar bekerja dari bahan yang sudah Anda punya: foto, klip dari HP, rekaman layar website. Syuting di lokasi adalah upgrade yang kami hitung di blueprint, tergantung lokasi Anda.",
       },
       {
-        q: "Bisa menambahkan video ke paket website?",
-        a: "Bisa. Video dapat ditambahkan ke Foundation, Pillar, atau Keystone, satu video atau tiga per bulan, dan penyusun paket langsung menampilkan totalnya.",
+        q: "Bisa ditambahkan ke paket website?",
+        a: "Bisa. Video dapat ditambahkan ke Foundation, Pillar, atau Keystone, satu video atau tiga per bulan, dan penyusun paket langsung menampilkan totalnya. Untuk postingan, tulis saja di brief dan kami hitungkan sekalian.",
       },
       {
         q: "Bagaimana dengan hak musik?",
@@ -378,6 +386,10 @@ export const servicesId: Record<string, ServiceText> = {
       {
         q: "Berapa Reels dan berapa postingan?",
         a: `Dengan satu konten per hari, sampai ${SOCIAL_TERMS.reelsPerWeek} konten tiap minggunya berupa Reels dan sisanya postingan atau carousel. Dengan dua konten per hari, setiap hari ada satu Reels dan satu postingan. Kalender yang Anda setujui tiap minggu menunjukkan persis mana yang mana.`,
+      },
+      {
+        q: "Saya cuma butuh beberapa video atau postingan. Apakah ini layanan yang tepat?",
+        a: "Kalau begitu AI Content lebih pas: Anda memesan video atau postingan yang dibutuhkan, satu per satu, lalu mengunggahnya sendiri. Layanan ini untuk akun yang harus hidup setiap hari.",
       },
       {
         q: "Followers saya pasti naik?",
@@ -491,7 +503,7 @@ export const alwaysIncludedId = [
   { title: "Link preview pribadi", text: "Anda melihat pekerjaannya terbentuk sejak hari-hari pertama, bukan menunggu satu kejutan besar." },
   { title: "Akun atas nama Anda", text: "Domain, hosting, dan data dibuka atas nama Anda sejak hari pertama, dan kodenya sepenuhnya milik Anda begitu proyek lunas. Tidak ada yang disandera." },
   { title: "Serah terima yang mudah diikuti", text: "Panduan tertulis singkat dan sesi walkthrough, dengan bahasa sederhana." },
-  { title: `${REVISIONS.included} putaran revisi, dijamin`, text: "Dua putaran perubahan adalah bagian dari setiap proyek website, chatbot, dashboard, dan otomasi; video promosi AI mendapat satu putaran. Butuh lebih? Setiap putaran tambahan punya harga yang tertera, jadi tidak ada kejutan." },
+  { title: `${REVISIONS.included} putaran revisi, dijamin`, text: "Dua putaran perubahan adalah bagian dari setiap proyek website, chatbot AI, data analytics & dashboard, dan workflow optimization; video AI Content mendapat satu putaran. Butuh lebih? Setiap putaran tambahan punya harga yang tertera, jadi tidak ada kejutan." },
   { title: `Perbaikan gratis ${FIX_DAYS} hari`, text: "Semua kesalahan kami diperbaiki gratis selama dua bulan setelah launch, dan itu tidak pernah memotong jatah revisi Anda." },
   { title: "Langsung ke pembuatnya", text: "Anda bicara dengan dua orang yang mengerjakannya. Tidak ada perantara." },
 ];

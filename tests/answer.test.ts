@@ -19,6 +19,9 @@ const cases: [string, string][] = [
   ["What can a WhatsApp chatbot do?", "service:ai-chatbots"],
   ["berapa harga chatbot whatsapp?", "price:ai-chatbots"],
   ["How long does a dashboard take?", "time:data-dashboards"],
+  ["How much is data analytics & dashboard?", "price:data-dashboards"],
+  ["Berapa harga workflow optimization?", "price:automation"],
+  ["Berapa lama bikin otomasi?", "time:automation"],
   ["berapa lama bikin website?", "time:websites"],
   ["Can you automate our daily reports?", "service:automation"],
   ["Do you offer maintenance?", "service:care-plans"],
@@ -45,6 +48,15 @@ const cases: [string, string][] = [
   ["how does it work?", "process"],
   ["Do you use WordPress?", "tech"],
   ["bisa bikin video reels buat tiktok?", "service:promo-videos"],
+  ["berapa harga AI Content?", "price:promo-videos"],
+  ["how much is AI content?", "price:promo-videos"],
+  ["bisa bikin foto buat postingan?", "service:promo-videos"],
+  ["berapa harga foto produk?", "price:promo-videos"],
+  ["berapa harga 5 postingan?", "price:promo-videos"],
+  ["bisa bikin postingan biasa buat ig?", "service:promo-videos"],
+  ["can you post for us every day?", "service:social-media"],
+  ["bisa kelola postingan harian instagram kami?", "service:social-media"],
+  ["can you make content every day for our account?", "service:social-media"],
   ["berapa harga admin sosmed sebulan?", "price:social-media"],
   ["can you manage our instagram and tiktok daily?", "service:social-media"],
   ["berapa harga paket pillar?", "package:pillar"],
@@ -377,4 +389,13 @@ test("there is exactly one main project, and it comes first", () => {
 test("the assistant gets the vision when someone asks for it, and not otherwise", () => {
   assert.ok(knowledgeText(focusFor(["apa visi misi kalian?"])).includes(visionFor("en").vision));
   assert.ok(!knowledgeText(focusFor(["berapa harga website?"])).includes(visionFor("en").vision));
+});
+
+test("AI Content covers videos and feed posts, and a video price never passes for a post price", () => {
+  for (const question of ["berapa harga foto produk?", "berapa harga AI Content?", "How much are photos for posts?", "bisa bikin foto buat postingan?"]) {
+    const { reply, lang } = quickAnswer(question);
+    assert.match(reply, /\*\*AI Content\*\*/, question);
+    assert.match(reply, lang === "id" ? /Harga itu untuk video.*Postingan biasa.*carousel sampai 5 slide.*jumlah postingan/ : /prices are for videos.*Regular posts.*carousel of up to 5 slides.*number of posts/, question);
+  }
+  for (const question of ["apa saja layanan kalian?", "What services do you offer?", "berapa harganya?", "Video dapat berapa kali revisi?"]) assert.doesNotMatch(quickAnswer(question).reply, /promo videos?|video promosi/i, question);
 });

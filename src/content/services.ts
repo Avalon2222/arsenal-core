@@ -221,14 +221,14 @@ export const services: Service[] = [
   {
     slug: "data-dashboards",
     number: "03",
-    name: "Data dashboards",
-    shortName: "Dashboards",
+    name: "Data analytics & dashboard",
+    shortName: "Data analytics & dashboard",
     icon: "chart",
     headline: { lead: "Your numbers on one screen,", em: "always current." },
     tagline: "Sales, stock and cash flow, without anyone opening Excel.",
     summary:
       "We connect the spreadsheets and exports you already have, clean them up, and turn them into a dashboard you can read on your phone before the shop opens.",
-    summaryId: "Dashboard penjualan, stok, dan keuangan dari Excel atau Google Sheets yang ter-update otomatis.",
+    summaryId: "Analisis dan dashboard penjualan, stok, dan keuangan dari Excel atau Google Sheets yang ter-update otomatis.",
     billing: "project",
     timeline: "4 days to 4 weeks",
     deliverables: [
@@ -306,14 +306,14 @@ export const services: Service[] = [
   {
     slug: "automation",
     number: "04",
-    name: "Workflow automation",
-    shortName: "Automation",
+    name: "Workflow optimization",
+    shortName: "Workflow optimization",
     icon: "flow",
     headline: { lead: "The copy-paste work,", em: "done before you wake up." },
     tagline: "Reports, invoices and recaps that run themselves.",
     summary:
-      "Every business has jobs that are the same every day: a report, a recap, an invoice, a stock check. We turn those into scripts that run on schedule, log what they did and tell you when something looks wrong.",
-    summaryId: "Otomasi kerjaan rutin: laporan harian, invoice, rekap order ke Google Sheets, dan peringatan stok.",
+      "Every business has jobs that are the same every day: a report, a recap, an invoice, a stock check. We tidy up the steps, then automate them: scripts that run on schedule, log what they did and tell you when something looks wrong.",
+    summaryId: "Alur kerja dirapikan, kerjaan rutin diotomasi: laporan harian, invoice, rekap order ke Google Sheets, dan peringatan stok.",
     billing: "project",
     timeline: "3 days to 4 weeks",
     deliverables: [
@@ -391,28 +391,28 @@ export const services: Service[] = [
   {
     slug: "promo-videos",
     number: "05",
-    name: "AI promo videos",
-    shortName: "AI videos",
+    name: "AI Content",
+    shortName: "AI Content",
     icon: "play",
-    headline: { lead: "Short AI videos that stop", em: "the scroll." },
-    tagline: "Reels and TikToks for your business, made with AI from your product, your place and your website.",
+    headline: { lead: "AI videos and posts that stop", em: "the scroll." },
+    tagline: "Videos and posts for Instagram and TikTok, made with AI from your own product and place.",
     summary:
-      "AI-made vertical videos for Instagram Reels and TikTok: a hook in the first second, a clear message, captions people can read without sound, and your website or WhatsApp at the end. One video when you need it, or three a month to keep your feed alive.",
-    summaryId: "Video pendek buatan AI untuk Reels dan TikTok: hook di detik pertama, caption yang terbaca tanpa suara, dan ajakan ke website atau WhatsApp Anda.",
+      "Content for your feed, made with AI and directed by us: short videos for Instagram Reels and TikTok, and regular feed posts that are not videos, as a single image or a carousel. Videos have a published price, one at a time or three a month. Posts are quoted by the number of posts you need.",
+    summaryId: "Video pendek untuk Reels dan TikTok plus postingan feed (gambar atau carousel), dibuat dengan AI dari produk dan tempat Anda sendiri, siap posting lengkap dengan caption.",
     billing: "unit",
     timeline: "3–5 working days per video",
     deliverables: [
-      { title: "A hook that lands", text: "The first second decides whether anyone keeps watching. Each video opens with a question, a number or a moment that makes people stay." },
-      { title: "Your material, moved by AI", text: "AI turns your photos, clips and products into moving scenes. We direct each one, cut it to the beat in your brand colours and check it before you see it." },
-      { title: "Readable without sound", text: "Most people watch on mute. Every line of narration is on screen, large enough for a phone." },
-      { title: "Made for both apps", text: `Vertical 9:16, up to ${VIDEO_SECONDS} seconds, exported for Instagram Reels and TikTok, with a cover image and a caption.` },
-      { title: "A clear next step", text: "Every video ends on your website, your WhatsApp or your offer, so attention turns into enquiries." },
-      { title: "Yours to reuse", text: "You receive the finished file and its cover. Post it, boost it or cut it for Stories." },
+      { title: "A hook that lands", text: "The first second decides whether anyone keeps watching. Each piece opens with a question, a number or a picture that makes people stay." },
+      { title: "Your material, made new by AI", text: "AI turns your photos, clips and products into moving scenes and fresh images for your posts. We direct each one in your brand colours and check it before you see it, so the product stays the one your customers receive." },
+      { title: "Videos for Reels and TikTok", text: `Vertical 9:16, up to ${VIDEO_SECONDS} seconds, cut to the beat and readable without sound, with a cover image and a caption.` },
+      { title: "Posts for your Instagram and TikTok feed", text: `Regular posts that are not videos: a single image or a carousel of up to ${SOCIAL_TERMS.carouselSlides} slides, such as a product shot, a promo or a few tips. Sized for the Instagram feed and TikTok photo mode, each with its caption.` },
+      { title: "A clear next step", text: "Every piece points to your website, your WhatsApp or your offer, so attention turns into enquiries." },
+      { title: "Yours to reuse", text: "You receive the finished files. Post them, boost them or use them again in your catalogue and ads." },
     ],
     fit: [
-      "Your feed has gone quiet, or every post is a static photo.",
+      "Your feed has gone quiet, or your product photos do not do the product justice.",
       "You have a new website, product or promo and want people to actually see it.",
-      "You want videos that look professional without hiring a crew or learning an editor.",
+      "You want videos and posts that look professional without hiring a crew or learning an editor.",
     ],
     packages: [
       {
@@ -438,23 +438,31 @@ export const services: Service[] = [
         features: [`${VIDEO.monthly.videos} vertical videos every month, up to ${VIDEO_SECONDS} seconds each`, "AI cost included", "A monthly content plan agreed with you", "Script, AI visuals, edit, captions and music for each", "Cover images and caption text", "1 revision round per video"],
       },
     ],
-    upgrades: ["A premium AI video model", "Filming on location in your city", "Voice-over in Bahasa Indonesia or English", "A landing page to send viewers to"],
+    upgrades: ["A premium AI video model", "Feed posts, a single image or a carousel", "Filming on location in your city", "Voice-over in Bahasa Indonesia or English", "A landing page to send viewers to"],
     faqs: [
       {
-        q: "Are the videos made with AI?",
-        a: "Yes. AI creates the scenes from your own photos and products; we write, direct, edit and check them. Instagram and TikTok ask for an AI label on realistic AI videos, and we tell you when yours needs one.",
+        q: "Do you make regular posts too, not just videos, and what do they cost?",
+        a: `Yes, for the Instagram and TikTok feed: each post is a single image or a carousel of up to ${SOCIAL_TERMS.carouselSlides} slides, with its caption. The published prices here are for videos only. Posts are quoted by the number of posts: tell us what you need, and the price is written in your blueprint before we start.`,
       },
       {
-        q: "Who posts the video?",
-        a: "You do, from your own account, so the reach and followers stay yours. You get the file, a cover image and a ready caption. On a care plan, we can schedule it for you.",
+        q: "How is this different from Social media handling?",
+        a: "AI Content is made per piece: you order the videos or posts you need and post them yourself. Social media handling runs your account for a period of 7 to 90 days, with a calendar, something new every day and, if you like, publishing by us.",
+      },
+      {
+        q: "Is everything made with AI?",
+        a: "AI creates the scenes and images from your own photos and products; we write, direct, edit and check them. Instagram and TikTok ask for an AI label on realistic AI content, and we tell you when yours needs one.",
+      },
+      {
+        q: "Who posts it?",
+        a: "You do, from your own account, so the reach and followers stay yours. You get the finished files and a ready caption. Want us to post as well, every day? That is Social media handling.",
       },
       {
         q: "Do you film at our place?",
         a: "The base price works from material you already have: photos, phone clips, screen recordings. Filming on location is an upgrade, priced in the blueprint.",
       },
       {
-        q: "Can you add videos to a website package?",
-        a: "Yes. Videos can be added to Foundation, Pillar or Keystone, as a single video or as three a month, and the package builder shows the total straight away.",
+        q: "Can I add it to a website package?",
+        a: "Yes. Videos can be added to Foundation, Pillar or Keystone, as a single video or as three a month, and the package builder shows the total straight away. For posts, mention them in the brief and we quote them alongside.",
       },
       {
         q: "What about music rights?",
@@ -657,6 +665,10 @@ export const services: Service[] = [
         a: `With one piece a day, up to ${SOCIAL_TERMS.reelsPerWeek} of each week's pieces are Reels and the rest are posts or carousels. With two pieces a day, every day has a Reel and a post. The calendar you approve each week shows exactly which is which.`,
       },
       {
+        q: "I only need a few videos or posts. Is this the right service?",
+        a: "Then AI Content fits better: you order the videos or posts you need, one by one, and post them yourself. This service is for an account that has to stay alive every day.",
+      },
+      {
         q: "Will I grow followers?",
         a: "We promise what we control: a piece of content every day, approved by you, made properly and published on time. Reach and followers depend on the apps and on your offer, so nobody can honestly promise a number. The report at the end shows you what worked.",
       },
@@ -688,7 +700,7 @@ export const alwaysIncluded = [
   { title: "A private preview link", text: "You watch the work take shape from the first days instead of waiting for a big reveal." },
   { title: "Accounts in your name", text: "Domain, hosting and data are opened in your name from day one, and the code is yours in full once the project is paid. Nothing is held hostage." },
   { title: "Handover you can follow", text: "A short written guide and a walkthrough call, in plain language." },
-  { title: `${REVISIONS.included} revision rounds, guaranteed`, text: "Two rounds of changes are part of every website, chatbot, dashboard and automation project; an AI promo video has one. Need more? Each extra round has a published price, so there is no surprise." },
+  { title: `${REVISIONS.included} revision rounds, guaranteed`, text: "Two rounds of changes are part of every website, AI chatbot, data analytics & dashboard and workflow optimization project; an AI Content video has one. Need more? Each extra round has a published price, so there is no surprise." },
   { title: `${FIX_DAYS} days of free fixes`, text: "Anything we got wrong is fixed for free for two months after launch, and it never counts against your revisions." },
   { title: "Direct line to the builders", text: "You talk to the two people doing the work. Nobody relays messages." },
 ];

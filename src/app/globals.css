@@ -1922,6 +1922,14 @@ a.shot:hover,
   text-transform: uppercase;
   color: var(--gold);
 }
+/* Side by side, the three package names stand on one line, whether the line above them wraps or not. */
+@media (min-width: 900px) {
+  .packs-bundles .pack-tier {
+    display: flex;
+    align-items: flex-end;
+    min-height: 2lh;
+  }
+}
 .pack h3 {
   margin-top: 10px;
   font-size: 1.7rem;

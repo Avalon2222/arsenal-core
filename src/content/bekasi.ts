@@ -38,7 +38,7 @@ export const bekasiPath = (slug: string) => (slug ? `${BEKASI_ROOT}/${slug}` : B
 const id: Record<string, LocalText> = {
   "": {
     title: "Website Developer Bekasi: Website, Aplikasi & Chatbot",
-    description: "Website developer di Bekasi untuk website, aplikasi web, chatbot WhatsApp, dashboard, dan video. Harga tertera mulai {from}, bisa bertemu langsung.",
+    description: "Website developer di Bekasi untuk website, aplikasi web, chatbot WhatsApp, dashboard, dan AI Content. Harga tertera mulai {from}, bisa bertemu langsung.",
     crumb: "Bekasi",
     card: "Semua layanan kami untuk usaha di Bekasi, dari ruko sampai kawasan industri.",
     headline: { lead: "Website developer di Bekasi,", em: "dengan harga yang sudah tertulis." },
@@ -210,7 +210,7 @@ const id: Record<string, LocalText> = {
     crumb: "Video promosi & company profile",
     card: "Video pendek dari foto dan klip yang sudah Anda punya, sampai siap unggah.",
     headline: { lead: "Jasa video di Bekasi,", em: "dari foto yang sudah ada di galeri." },
-    intro: `Kami menulis naskah, menggerakkan foto dengan AI, dan mengeditnya menjadi video vertikal sampai ${VIDEO_SECONDS} detik. Cocok untuk Reels, TikTok, status WhatsApp, dan pembuka presentasi perusahaan.`,
+    intro: `Kami menulis naskah, menggerakkan foto dengan AI, dan mengeditnya menjadi video vertikal sampai ${VIDEO_SECONDS} detik. Cocok untuk Reels, TikTok, status WhatsApp, dan pembuka presentasi perusahaan. Bagian dari layanan AI Content, yang juga membuat postingan feed biasa.`,
     uses: {
       label: "Kegunaan",
       title: "Satu video, satu pekerjaan.",
@@ -251,7 +251,7 @@ const id: Record<string, LocalText> = {
     crumb: "SEO & digital marketing",
     card: "Apa yang benar-benar membuat usaha lokal ditemukan di Google.",
     headline: { lead: "Jasa SEO website di Bekasi", em: "tanpa janji peringkat satu." },
-    intro: "Orang yang mengetik nama layanan ditambah Bekasi sudah siap membeli. Kami membangun halaman yang menjawab mereka, merapikan Google Maps, dan memperlihatkan angkanya di Search Console. Iklan berbayar dan pengelolaan media sosial harian tidak kami kerjakan.",
+    intro: "Orang yang mengetik nama layanan ditambah Bekasi sudah siap membeli. Kami membangun halaman yang menjawab mereka, merapikan Google Maps, dan memperlihatkan angkanya di Search Console. Konten media sosial harian ada di layanan Social media handling, sedangkan iklan berbayar tidak kami kerjakan.",
     uses: {
       label: "Pekerjaan SEO",
       title: "Enam hal yang bisa diperiksa hasilnya.",

@@ -21,8 +21,8 @@ import { SocialPlanner } from "../social/SocialPlanner";
 
 const TEXT = {
   en: {
-    steps: ["Start with a package", "Single services", "AI promo videos", "Social media handling", "After launch"],
-    stepSubs: ["Each package holds the base scope of the services it names. Or skip this and pick services one by one.", "Add any service on its own. Services already in your package are ticked for you.", "Short vertical videos for Instagram Reels and TikTok, made with AI from your material. The AI cost is included.", `Daily Reels and posts for Instagram and TikTok, ${SOCIAL_DAYS[0]} to ${SOCIAL_DAYS[SOCIAL_DAYS.length - 1]} days, published by us or by you. Paid once for the period.`, "The first month of care is free for everyone. After that, pick what suits you. Nothing is charged automatically."],
+    steps: ["Start with a package", "Single services", "AI Content", "Social media handling", "After launch"],
+    stepSubs: ["Each package holds the base scope of the services it names. Or skip this and pick services one by one.", "Add any service on its own. Services already in your package are ticked for you.", "Short videos for Instagram Reels and TikTok, made with AI from your material, AI cost included. Regular feed posts too? Mention them in the brief and we quote them by the number of posts.", `Daily Reels and posts for Instagram and TikTok, ${SOCIAL_DAYS[0]} to ${SOCIAL_DAYS[SOCIAL_DAYS.length - 1]} days, published by us or by you. Paid once for the period.`, "The first month of care is free for everyone. After that, pick what suits you. Nothing is charged automatically."],
     noSocial: "No social media handling",
     noSocialSub: "Add it any time later.",
     withSocial: "Add social media handling",
@@ -62,8 +62,8 @@ const TEXT = {
     takeOffer: (name: string) => `Switch to ${name}`,
   },
   id: {
-    steps: ["Mulai dari paket", "Layanan satuan", "Video promosi AI", "Social media handling", "Setelah launch"],
-    stepSubs: ["Setiap paket berisi scope dasar dari layanan yang disebutnya. Atau lewati, dan pilih layanan satu per satu.", "Tambahkan layanan mana pun secara terpisah. Layanan yang sudah ada di paket Anda otomatis tercentang.", "Video vertikal pendek untuk Instagram Reels dan TikTok, dibuat dengan AI dari bahan Anda. Biaya AI-nya sudah termasuk.", `Reels dan postingan harian untuk Instagram dan TikTok, ${SOCIAL_DAYS[0]} sampai ${SOCIAL_DAYS[SOCIAL_DAYS.length - 1]} hari, diunggah oleh kami atau oleh Anda. Sekali bayar untuk periodenya.`, "Perawatan bulan pertama gratis untuk semua. Setelah itu pilih yang paling pas. Tidak ada tagihan otomatis."],
+    steps: ["Mulai dari paket", "Layanan satuan", "AI Content", "Social media handling", "Setelah launch"],
+    stepSubs: ["Setiap paket berisi scope dasar dari layanan yang disebutnya. Atau lewati, dan pilih layanan satu per satu.", "Tambahkan layanan mana pun secara terpisah. Layanan yang sudah ada di paket Anda otomatis tercentang.", "Video pendek untuk Instagram Reels dan TikTok, dibuat dengan AI dari bahan Anda, sudah termasuk biaya AI. Mau postingan biasa juga? Tulis di brief, kami hitung dari jumlah postingannya.", `Reels dan postingan harian untuk Instagram dan TikTok, ${SOCIAL_DAYS[0]} sampai ${SOCIAL_DAYS[SOCIAL_DAYS.length - 1]} hari, diunggah oleh kami atau oleh Anda. Sekali bayar untuk periodenya.`, "Perawatan bulan pertama gratis untuk semua. Setelah itu pilih yang paling pas. Tidak ada tagihan otomatis."],
     noSocial: "Tanpa social media handling",
     noSocialSub: "Bisa ditambahkan kapan saja nanti.",
     withSocial: "Tambah social media handling",
