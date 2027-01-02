@@ -7,7 +7,7 @@ import { detectIndustry, industries } from "../src/content/industries.ts";
 import { services } from "../src/content/services.ts";
 import { foundedDate, site, siteFor } from "../src/content/site.ts";
 import { conceptCases } from "../src/content/cases/index.ts";
-import { BUNDLES, CARE, CARE_YEAR, CURRENCIES, formatMoney, REVISIONS, SINGLE, SOCIAL, VIDEO } from "../src/content/pricing.ts";
+import { BUNDLES, CARE, CARE_YEAR, CURRENCIES, formatMoney, POSTS, REVISIONS, SINGLE, SOCIAL, VIDEO } from "../src/content/pricing.ts";
 import { visionFor } from "../src/content/vision.ts";
 import { conceptWorkFor, demoLink, mainWorkFor, work } from "../src/content/work.ts";
 
@@ -232,7 +232,7 @@ test("the quick answers state the published prices, exactly, with the launch not
   assert.match(quickAnswer("berapa harga video reels?").reply, /Rp 299\.999/);
   assert.match(quickAnswer("Any discount?").reply, /first 10 clients/);
   // Only figures from the price list ever appear in an answer.
-  const prices = [...BUNDLES.map((b) => b.price), ...Object.values(SINGLE), VIDEO.one.price, VIDEO.monthly.price, CARE_YEAR, ...Object.values(SOCIAL).flatMap((row) => Object.values(row))];
+  const prices = [...BUNDLES.map((b) => b.price), ...Object.values(SINGLE), VIDEO.one.price, VIDEO.monthly.price, ...Object.values(POSTS), CARE_YEAR, ...Object.values(SOCIAL).flatMap((row) => Object.values(row))];
   const allowed = Object.fromEntries(CURRENCIES.map((currency) => [currency, new Set([...prices.flatMap((price) => [price[currency].regular, price[currency].launch]), CARE.payg.perChange[currency], CARE.monthly.price[currency], REVISIONS.extra[currency], 0])]));
   for (const question of ["How much is a landing page?", "berapa harga chatbot whatsapp?", "What are your prices?", "berapa harganya?", "how much is a care plan?", "Any discount?", "revisi berapa kali?", "harga video"]) {
     for (const known of [undefined, ...CURRENCIES]) {
@@ -272,8 +272,9 @@ test("every service has priced packages and real work", () => {
       assert.deepEqual(service.packages[0]!.price, SINGLE[service.slug as keyof typeof SINGLE], service.slug);
       assert.ok(service.upgrades.length >= 3, `${service.slug} lists upgrades`);
     } else if (service.billing === "unit") {
-      assert.deepEqual(service.packages.map((pack) => pack.id), ["one", "monthly"]);
-      assert.deepEqual(service.packages.map((pack) => pack.period), ["once", "month"]);
+      assert.deepEqual(service.packages.map((pack) => pack.id), ["one", "monthly", "posts-1", "posts-5", "posts-10"]);
+      assert.deepEqual(service.packages.map((pack) => pack.period), ["once", "month", "once", "once", "once"]);
+      for (const pack of service.packages.slice(2)) assert.deepEqual(pack.price, POSTS[Number(pack.id.slice(6)) as 1 | 5 | 10], pack.id);
     } else if (service.billing === "plan") {
       // The three lengths shown as cards are stops of the slider, priced from the same list, one piece a day.
       assert.deepEqual(service.packages.map((pack) => pack.id), ["7", "30", "90"]);
@@ -395,7 +396,7 @@ test("AI Content covers videos and feed posts, and a video price never passes fo
   for (const question of ["berapa harga foto produk?", "berapa harga AI Content?", "How much are photos for posts?", "bisa bikin foto buat postingan?"]) {
     const { reply, lang } = quickAnswer(question);
     assert.match(reply, /\*\*AI Content\*\*/, question);
-    assert.match(reply, lang === "id" ? /Harga itu untuk video.*Postingan biasa.*carousel sampai 5 slide.*jumlah postingan/ : /prices are for videos.*Regular posts.*carousel of up to 5 slides.*number of posts/, question);
+    assert.match(reply, lang === "id" ? /Satu postingan AI.*Rp 149\.999.*5 postingan AI.*Rp 599\.999.*10 postingan AI.*Rp 999\.999.*bukan video.*carousel sampai 5 slide.*1 putaran revisi/s : /One AI post.*\$12.*5 AI posts.*\$49.*10 AI posts.*\$79.*not a video.*carousel of up to 5 slides.*1 revision round/s, question);
   }
   for (const question of ["apa saja layanan kalian?", "What services do you offer?", "berapa harganya?", "Video dapat berapa kali revisi?"]) assert.doesNotMatch(quickAnswer(question).reply, /promo videos?|video promosi/i, question);
 });

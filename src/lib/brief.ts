@@ -11,7 +11,7 @@
  * emailed and the brief is only stored.
  */
 
-import { isCurrency, pricingFor, quote, quoteTotals, readSelection, selectionLines, selectionTitle } from "../content/pricing.ts";
+import { contentTitle, isCurrency, pricingFor, quote, quoteTotals, readSelection, selectionLines, selectionTitle } from "../content/pricing.ts";
 import type { Currency, Selection } from "../content/pricing.ts";
 import { hasAnswers, intakeLines, intakeSections, readIntake } from "./intake.ts";
 import type { Intake } from "./intake.ts";
@@ -185,8 +185,8 @@ export function briefText(brief: BriefInput, companyName: string, extra: BriefEx
     `${t.reach}: ${brief.reach}`,
     `${t.services}: ${brief.services.length ? brief.services.join(", ") : t.unsure}`,
     brief.selection ? `${t.pack}: ${selectionTitle(brief.selection, brief.lang)}` : brief.pack ? `${t.pack}: ${brief.pack}` : "",
-    // Videos and care are only priced when they were chosen in the package builder.
-    brief.selection && brief.selection.video !== "none" ? `${p.summary.video}: ${p.video[brief.selection.video].name}` : "",
+    // AI Content and care are only priced when they were chosen in the package builder.
+    brief.selection && contentTitle(brief.selection, brief.lang) ? `${p.summary.video}: ${contentTitle(brief.selection, brief.lang)}` : "",
     brief.selection && brief.selection.care !== "payg" ? `${p.summary.care}: ${p.care[brief.selection.care].name}` : "",
     brief.selection ? `${t.estimate}: ${quoteTotals(quote(brief.selection, brief.currency), brief.lang)}` : "",
     brief.timeline ? `${t.timeline}: ${brief.timeline}` : "",

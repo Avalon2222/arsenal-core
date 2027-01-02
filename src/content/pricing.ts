@@ -80,10 +80,25 @@ export type VideoId = (typeof VIDEO_IDS)[number];
 /** The longest video the price covers. The price already holds the AI cost of making it; a premium AI model is an upgrade. */
 export const VIDEO_SECONDS = 30;
 
-/** The video prices of AI Content: one at a time, or three every month. Its feed posts (a single image or a carousel) have no listed price, the blueprint quotes them. */
+/** The video prices of AI Content: one at a time, or three every month. Its feed posts are priced in POSTS. */
 export const VIDEO = {
   one: { price: price(500_000, 299_999, 39, 25) },
   monthly: { price: price(1_250_000, 799_999, 99, 59), videos: 3 },
+};
+
+/** How many feed posts are sold at once. */
+export const POST_COUNTS = [1, 5, 10] as const;
+export type PostCount = (typeof POST_COUNTS)[number];
+
+/**
+ * The feed posts of AI Content, paid once. One post is a single image or a carousel of up to
+ * SOCIAL_TERMS.carouselSlides slides, with its caption and one revision round. The price per post
+ * falls as the number grows; tests/pricing.test.ts holds the list to that in both currencies.
+ */
+export const POSTS: Record<PostCount, Price> = {
+  1: price(250_000, 149_999, 19, 12),
+  5: price(1_000_000, 599_999, 79, 49),
+  10: price(1_700_000, 999_999, 129, 79),
 };
 
 export const CARE_IDS = ["payg", "monthly", "yearly"] as const;
@@ -244,13 +259,16 @@ export type Selection = {
   care: CareId;
   /** Social media handling for a period, or none. Left out by browsers from before it existed. */
   social?: SocialPlan | null;
+  /** Feed posts of AI Content, next to or without a video. Left out by browsers from before they had a price. */
+  posts?: PostCount | null;
 };
 
-export const EMPTY_SELECTION: Selection = { bundle: null, services: [], video: "none", care: "payg", social: null };
+export const EMPTY_SELECTION: Selection = { bundle: null, services: [], video: "none", care: "payg", social: null, posts: null };
 
 const isSingle = (value: unknown): value is SingleId => typeof value === "string" && (SINGLE_IDS as readonly string[]).includes(value);
 const isBundle = (value: unknown): value is BundleId => typeof value === "string" && (BUNDLE_IDS as readonly string[]).includes(value);
 const isVideo = (value: unknown): value is VideoId => typeof value === "string" && (VIDEO_IDS as readonly string[]).includes(value);
+const isPostCount = (value: unknown): value is PostCount => typeof value === "number" && (POST_COUNTS as readonly number[]).includes(value);
 const isCare = (value: unknown): value is CareId => typeof value === "string" && (CARE_IDS as readonly string[]).includes(value);
 
 /** Drops anything unknown and anything a chosen bundle already includes. Keeps the service order of SINGLE_IDS. */
@@ -264,6 +282,7 @@ export function normalizeSelection(input: Partial<Selection> | null | undefined)
     video: isVideo(input?.video) ? input!.video : "none",
     care: isCare(input?.care) ? input!.care : "payg",
     social: normalizeSocial(input?.social),
+    posts: isPostCount(input?.posts) ? input!.posts : null,
   };
 }
 
@@ -275,7 +294,7 @@ export function readSelection(value: unknown): Selection | null {
 }
 
 export function isEmptySelection(selection: Selection): boolean {
-  return !selection.bundle && selection.services.length === 0 && selection.video === "none" && selection.care === "payg" && !selection.social;
+  return !selection.bundle && selection.services.length === 0 && selection.video === "none" && selection.care === "payg" && !selection.social && !selection.posts;
 }
 
 /** Everything the selection covers, bundle services first. */
@@ -293,7 +312,7 @@ export function onceLaunch(selection: Selection, currency: Currency): number {
 /**
  * The cheapest way to buy exactly the services of a selection: the package that saves most, with
  * the rest as single services. Where two ways cost the same, the larger package wins, so a choice
- * that equals a package is called by its name. Videos and care stay as chosen. The builder and the
+ * that equals a package is called by its name. Videos, posts and care stay as chosen. The builder and the
  * brief both run a selection through this, so nobody is quoted more than the price list allows.
  * The answer is the same in both currencies; tests/pricing.test.ts holds the price list to that.
  */
@@ -349,6 +368,7 @@ export function selectionToParams(selection: Selection): URLSearchParams {
   if (selection.bundle) params.set("bundle", selection.bundle);
   if (selection.services.length) params.set("services", selection.services.join(","));
   if (selection.video !== "none") params.set("video", selection.video);
+  if (selection.posts) params.set("posts", String(selection.posts));
   if (selection.care !== "payg") params.set("care", selection.care);
   if (selection.social) {
     params.set("social", socialToParam(selection.social));
@@ -365,6 +385,7 @@ export function selectionFromParams(params: URLSearchParams): Selection {
     video: (params.get("video") || "none") as VideoId,
     care: (params.get("care") || "payg") as CareId,
     social: socialFromParams(params),
+    posts: Number(params.get("posts")) as PostCount,
   } as Selection);
 }
 
@@ -394,9 +415,9 @@ export function topPercent(prices: Money[]): number {
 /* ---------- the price of a selection ---------- */
 
 export type QuoteLine = {
-  /** "bundle:pillar", "service:automation", "video:one", "care:yearly", "social:30x1", "social:profile" */
+  /** "bundle:pillar", "service:automation", "video:one", "posts:5", "care:yearly", "social:30x1", "social:profile" */
   id: string;
-  kind: "bundle" | "service" | "video" | "care" | "social";
+  kind: "bundle" | "service" | "video" | "posts" | "care" | "social";
   period: "once" | "month" | "year";
   regular: number;
   launch: number;
@@ -425,6 +446,7 @@ export function quote(input: Selection, currency: Currency): Quote {
   for (const id of selection.services) lines.push({ id: `service:${id}`, kind: "service", period: "once", ...SINGLE[id][currency] });
   if (selection.video === "one") lines.push({ id: "video:one", kind: "video", period: "once", ...VIDEO.one.price[currency] });
   if (selection.video === "monthly") lines.push({ id: "video:monthly", kind: "video", period: "month", ...VIDEO.monthly.price[currency] });
+  if (selection.posts) lines.push({ id: `posts:${selection.posts}`, kind: "posts", period: "once", ...POSTS[selection.posts][currency] });
   if (selection.social) {
     lines.push({ id: `social:${socialToParam(selection.social)}`, kind: "social", period: "once", ...SOCIAL[selection.social.daily][selection.social.days][currency] });
     if (socialProfilePaid(selection.social)) lines.push({ id: "social:profile", kind: "social", period: "once", ...SOCIAL_TERMS.profile[currency] });
@@ -479,6 +501,7 @@ type PricingText = {
   single: Record<SingleId, string>;
   video: Record<Exclude<VideoId, "none">, { name: string; meta: string }>;
   videoNone: string;
+  posts: (n: number) => { name: string; meta: string };
   /** Social media handling, in the few words the summaries and the assistant need. */
   social: { name: string; short: string; none: string; days: (n: number) => string; daily: Record<SocialDaily, string>; dailyShort: Record<SocialDaily, string>; upload: Record<SocialUpload, string>; profile: string; profileIncluded: string; perDay: string; perPiece: string };
   care: Record<CareId, { name: string; meta: string }>;
@@ -522,6 +545,7 @@ const en: PricingText = {
   single: { websites: "Website", "data-dashboards": "Data analytics & dashboard", "ai-chatbots": "AI chatbot", automation: "Workflow optimization" },
   video: { one: { name: "One AI video", meta: `Up to ${VIDEO_SECONDS} seconds, 3–5 working days` }, monthly: { name: `${VIDEO.monthly.videos} AI videos a month`, meta: `Up to ${VIDEO_SECONDS} seconds each, about one every ten days` } },
   videoNone: "Not included",
+  posts: (n) => ({ name: n === 1 ? "One AI post" : `${n} AI posts`, meta: `A single image or up to ${SOCIAL_TERMS.carouselSlides} slides${n === 1 ? "" : " each"}` }),
   social: {
     name: "Social media handling",
     short: "Social media",
@@ -543,7 +567,7 @@ const en: PricingText = {
   revisions: `${REVISIONS.included} revision rounds included, guaranteed`,
   extraRevision: "Extra revision round: {extraRound}",
   fixes: `Errors in our work fixed free for ${FIX_DAYS} days after launch`,
-  thirdParty: "Domain, hosting, WhatsApp and the AI usage of chatbots and automations are paid by you at cost, with no markup. AI video prices already include the AI cost.",
+  thirdParty: "Domain, hosting, WhatsApp and the AI usage of chatbots and automations are paid by you at cost, with no markup. AI video and post prices already include the AI cost.",
   thirdPartyYearly: "In the yearly plan, a standard domain and hosting are included. WhatsApp fees stay separate because they depend on how busy your chat is.",
   currency: { label: "Currency", names: { USD: "US dollars", IDR: "Indonesian rupiah" }, note: "USD for clients abroad, IDR for clients in Indonesia." },
   summary: {
@@ -592,6 +616,7 @@ const id: PricingText = {
   single: { websites: "Website", "data-dashboards": "Data analytics & dashboard", "ai-chatbots": "Chatbot AI", automation: "Workflow optimization" },
   video: { one: { name: "Satu video AI", meta: `Maksimal ${VIDEO_SECONDS} detik, 3–5 hari kerja` }, monthly: { name: `${VIDEO.monthly.videos} video AI per bulan`, meta: `Maksimal ${VIDEO_SECONDS} detik per video, kira-kira tiap sepuluh hari` } },
   videoNone: "Belum dipilih",
+  posts: (n) => ({ name: n === 1 ? "Satu postingan AI" : `${n} postingan AI`, meta: `Satu gambar atau carousel sampai ${SOCIAL_TERMS.carouselSlides} slide${n === 1 ? "" : " per postingan"}` }),
   social: {
     name: "Social media handling",
     short: "Sosmed",
@@ -613,7 +638,7 @@ const id: PricingText = {
   revisions: `${REVISIONS.included} putaran revisi termasuk, dijamin`,
   extraRevision: "Putaran revisi tambahan: {extraRound}",
   fixes: `Error dari kami diperbaiki gratis ${FIX_DAYS} hari setelah launch`,
-  thirdParty: "Domain, hosting, WhatsApp, serta pemakaian AI untuk chatbot dan otomasi ditanggung Anda sesuai biaya asli, tanpa markup. Harga video AI sudah termasuk biaya AI-nya.",
+  thirdParty: "Domain, hosting, WhatsApp, serta pemakaian AI untuk chatbot dan otomasi ditanggung Anda sesuai biaya asli, tanpa markup. Harga video dan postingan AI sudah termasuk biaya AI-nya.",
   thirdPartyYearly: "Di paket setahun, domain dan hosting standar sudah termasuk. Biaya WhatsApp tetap terpisah karena tergantung ramainya chat.",
   currency: { label: "Mata uang", names: { USD: "Dolar AS", IDR: "Rupiah" }, note: "IDR untuk klien di Indonesia, USD untuk klien di luar negeri." },
   summary: {
@@ -643,6 +668,7 @@ export function lineName(line: Pick<QuoteLine, "id">, lang: Lang): string {
   if (kind === "bundle") return t.bundles[key as BundleId]?.name ?? key;
   if (kind === "service") return t.single[key as SingleId] ?? key;
   if (kind === "video") return t.video[key as Exclude<VideoId, "none">]?.name ?? key;
+  if (kind === "posts") return t.posts(Number(key)).name;
   if (kind === "social") {
     if (key === "profile") return t.social.profile;
     const match = /^(\d+)x([12])$/.exec(key);
@@ -655,6 +681,12 @@ export function lineName(line: Pick<QuoteLine, "id">, lang: Lang): string {
 export function socialTitle(plan: SocialPlan, lang: Lang): string {
   const t = pricingFor(lang).social;
   return `${t.name} ${t.days(plan.days)} · ${t.dailyShort[plan.daily]} · ${t.upload[plan.upload].toLowerCase()}${plan.profile ? ` · ${t.profile.toLowerCase()}` : ""}`;
+}
+
+/** What was chosen from AI Content, "One AI video + 5 AI posts", or an empty text when nothing was. */
+export function contentTitle(selection: Selection, lang: Lang): string {
+  const t = pricingFor(lang);
+  return [selection.video === "none" ? "" : t.video[selection.video].name, selection.posts ? t.posts(selection.posts).name : ""].filter(Boolean).join(" + ");
 }
 
 /** The totals as separate rows: one-off, per month, per year. Only the ones that apply. */
@@ -683,7 +715,8 @@ export function selectionTitle(selection: Selection, lang: Lang): string {
   const parts: string[] = [];
   const base = [selection.bundle ? t.bundles[selection.bundle].name : "", ...selection.services.map((id) => t.single[id])].filter(Boolean);
   if (base.length) parts.push(base.join(" + "));
-  if (selection.video !== "none") parts.push(t.video[selection.video].name);
+  const content = contentTitle(selection, lang);
+  if (content) parts.push(content);
   if (selection.social) parts.push(`${t.social.short} ${t.social.days(selection.social.days)}`);
   if (selection.care !== "payg") parts.push(t.care[selection.care].name);
   return parts.join(" · ") || t.summary.custom;
@@ -696,7 +729,7 @@ export function selectionLines(selection: Selection, lang: Lang, currency: Curre
   const lines = [
     `${t.summary.pack}: ${selection.bundle ? t.bundles[selection.bundle].name : t.summary.custom}`,
     `${t.summary.services}: ${selectedServices(selection).map((id) => t.single[id]).join(", ") || t.summary.none}`,
-    `${t.summary.video}: ${selection.video === "none" ? t.videoNone : t.video[selection.video].name}`,
+    `${t.summary.video}: ${contentTitle(selection, lang) || t.videoNone}`,
     ...(selection.social ? [`${t.summary.social}: ${socialTitle(selection.social, lang)}`] : []),
     `${t.summary.care}: ${t.care[selection.care].name}`,
     `${t.summary.estimate}: ${quoteTotals(q, lang)}${q.saved ? ` (${t.launch.toLowerCase()}, ${t.summary.saving.toLowerCase()} ${formatMoney(q.saved, q.currency, lang)})` : ""}`,

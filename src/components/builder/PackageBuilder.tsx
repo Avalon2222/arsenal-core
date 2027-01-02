@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { betterOffer, BUNDLES, CARE, CARE_YEAR, cheapestFor, currencyOf, EMPTY_SELECTION, flat, LAUNCH_CLIENTS, formatMoney, formatMoneyShort, getBundle, launchOf, isEmptySelection, lineName, normalizeSelection, onceLaunch, pricingFor, quote, regularOf, SINGLE, selectedServices, selectionLines, selectionTitle, selectionToParams, VIDEO } from "@/content/pricing";
-import type { Amount, BundleId, CareId, Currency, Price as PriceOf, Selection, SingleId, SocialPlan, VideoId } from "@/content/pricing";
+import { betterOffer, BUNDLES, CARE, CARE_YEAR, cheapestFor, currencyOf, EMPTY_SELECTION, flat, LAUNCH_CLIENTS, formatMoney, formatMoneyShort, getBundle, launchOf, isEmptySelection, lineName, normalizeSelection, onceLaunch, POSTS, pricingFor, quote, regularOf, SINGLE, selectedServices, selectionLines, selectionTitle, selectionToParams, VIDEO } from "@/content/pricing";
+import type { Amount, BundleId, CareId, Currency, PostCount, Price as PriceOf, Selection, SingleId, SocialPlan, VideoId } from "@/content/pricing";
 import { DEFAULT_SOCIAL, SOCIAL_DAYS } from "@/content/pricing";
 import type { ContactChannel } from "@/content/site";
 import { whatsappLink } from "@/content/site";
@@ -22,7 +22,7 @@ import { SocialPlanner } from "../social/SocialPlanner";
 const TEXT = {
   en: {
     steps: ["Start with a package", "Single services", "AI Content", "Social media handling", "After launch"],
-    stepSubs: ["Each package holds the base scope of the services it names. Or skip this and pick services one by one.", "Add any service on its own. Services already in your package are ticked for you.", "Short videos for Instagram Reels and TikTok, made with AI from your material, AI cost included. Regular feed posts too? Mention them in the brief and we quote them by the number of posts.", `Daily Reels and posts for Instagram and TikTok, ${SOCIAL_DAYS[0]} to ${SOCIAL_DAYS[SOCIAL_DAYS.length - 1]} days, published by us or by you. Paid once for the period.`, "The first month of care is free for everyone. After that, pick what suits you. Nothing is charged automatically."],
+    stepSubs: ["Each package holds the base scope of the services it names. Or skip this and pick services one by one.", "Add any service on its own. Services already in your package are ticked for you.", "Short videos for Instagram Reels and TikTok, and regular posts for your feed, made with AI from your material, AI cost included. Pick either, both or neither.", `Daily Reels and posts for Instagram and TikTok, ${SOCIAL_DAYS[0]} to ${SOCIAL_DAYS[SOCIAL_DAYS.length - 1]} days, published by us or by you. Paid once for the period.`, "The first month of care is free for everyone. After that, pick what suits you. Nothing is charged automatically."],
     noSocial: "No social media handling",
     noSocialSub: "Add it any time later.",
     withSocial: "Add social media handling",
@@ -33,7 +33,10 @@ const TEXT = {
     inBundle: "In your package",
     noVideo: "No videos for now",
     noVideoSub: "You can always add them later.",
-    perVideo: "per video",
+    videos: "Videos",
+    posts: "Feed posts",
+    noPosts: "No posts for now",
+    noPostsSub: "You can always add them later.",
     summary: "Your package",
     empty: "Pick a package or a service to see the total.",
     onceTotal: "One-time total",
@@ -63,7 +66,7 @@ const TEXT = {
   },
   id: {
     steps: ["Mulai dari paket", "Layanan satuan", "AI Content", "Social media handling", "Setelah launch"],
-    stepSubs: ["Setiap paket berisi scope dasar dari layanan yang disebutnya. Atau lewati, dan pilih layanan satu per satu.", "Tambahkan layanan mana pun secara terpisah. Layanan yang sudah ada di paket Anda otomatis tercentang.", "Video pendek untuk Instagram Reels dan TikTok, dibuat dengan AI dari bahan Anda, sudah termasuk biaya AI. Mau postingan biasa juga? Tulis di brief, kami hitung dari jumlah postingannya.", `Reels dan postingan harian untuk Instagram dan TikTok, ${SOCIAL_DAYS[0]} sampai ${SOCIAL_DAYS[SOCIAL_DAYS.length - 1]} hari, diunggah oleh kami atau oleh Anda. Sekali bayar untuk periodenya.`, "Perawatan bulan pertama gratis untuk semua. Setelah itu pilih yang paling pas. Tidak ada tagihan otomatis."],
+    stepSubs: ["Setiap paket berisi scope dasar dari layanan yang disebutnya. Atau lewati, dan pilih layanan satu per satu.", "Tambahkan layanan mana pun secara terpisah. Layanan yang sudah ada di paket Anda otomatis tercentang.", "Video pendek untuk Instagram Reels dan TikTok, dan postingan biasa untuk feed, dibuat dengan AI dari bahan Anda, sudah termasuk biaya AI. Boleh pilih salah satu, dua-duanya, atau tidak sama sekali.", `Reels dan postingan harian untuk Instagram dan TikTok, ${SOCIAL_DAYS[0]} sampai ${SOCIAL_DAYS[SOCIAL_DAYS.length - 1]} hari, diunggah oleh kami atau oleh Anda. Sekali bayar untuk periodenya.`, "Perawatan bulan pertama gratis untuk semua. Setelah itu pilih yang paling pas. Tidak ada tagihan otomatis."],
     noSocial: "Tanpa social media handling",
     noSocialSub: "Bisa ditambahkan kapan saja nanti.",
     withSocial: "Tambah social media handling",
@@ -74,7 +77,10 @@ const TEXT = {
     inBundle: "Ada di paket Anda",
     noVideo: "Belum perlu video",
     noVideoSub: "Bisa ditambahkan kapan saja nanti.",
-    perVideo: "per video",
+    videos: "Video",
+    posts: "Postingan feed",
+    noPosts: "Belum perlu postingan",
+    noPostsSub: "Bisa ditambahkan kapan saja nanti.",
     summary: "Paket Anda",
     empty: "Pilih paket atau layanan untuk melihat totalnya.",
     onceTotal: "Total sekali bayar",
@@ -208,6 +214,7 @@ export function PackageBuilder({ initial, initialCurrency, data, companyName, se
     if (offer) update(offer.selection, `offer:${offer.bundle}`);
   };
   const pickVideo = (id: VideoId) => update({ video: id }, `video:${id}`);
+  const pickPosts = (count: PostCount | null) => update({ posts: count }, `posts:${count ?? "none"}`);
   const pickCare = (id: CareId) => update({ care: id }, `care:${id}`);
   const pickSocial = (plan: SocialPlan | null) => update({ social: plan }, plan ? `social:${plan.days}x${plan.daily}` : "social:none");
   const reset = () => update(EMPTY_SELECTION, "reset");
@@ -434,7 +441,7 @@ export function PackageBuilder({ initial, initialCurrency, data, companyName, se
               </div>
             </fieldset>
 
-            {/* Step 3: videos */}
+            {/* Step 3: AI Content, its videos and its feed posts */}
             <fieldset className="bo-step">
               <legend>
                 <span className="bo-num">03</span>
@@ -443,7 +450,10 @@ export function PackageBuilder({ initial, initialCurrency, data, companyName, se
                   <small>{t.stepSubs[2]}</small>
                 </span>
               </legend>
-              <div className="bo-options" role="radiogroup">
+              <p className="bo-group" id="bo-videos">
+                {t.videos}
+              </p>
+              <div className="bo-options" role="radiogroup" aria-labelledby="bo-videos">
                 <label className={`bo-opt bo-opt-none${selection.video === "none" ? " is-on" : ""}`}>
                   <input type="radio" name="video" value="none" checked={selection.video === "none"} onChange={() => pickVideo("none")} />
                   <span className="bo-opt-head">
@@ -469,6 +479,41 @@ export function PackageBuilder({ initial, initialCurrency, data, companyName, se
                       <Price price={VIDEO[item.id].price} lang={lang} period={item.id === "monthly" ? t.perMonth : undefined} />
                       <span className="bo-opt-meta">
                         <Icon name="clock" />
+                        {item.meta}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+              <p className="bo-group" id="bo-posts">
+                {t.posts}
+              </p>
+              <div className="bo-options" role="radiogroup" aria-labelledby="bo-posts">
+                <label className={`bo-opt bo-opt-none${selection.posts ? "" : " is-on"}`}>
+                  <input type="radio" name="posts" value="none" checked={!selection.posts} onChange={() => pickPosts(null)} />
+                  <span className="bo-opt-head">
+                    <span className="bo-opt-name">{t.noPosts}</span>
+                    <span className="bo-tick" aria-hidden="true">
+                      <Icon name="check" />
+                    </span>
+                  </span>
+                  <span className="bo-opt-sub">{t.noPostsSub}</span>
+                </label>
+                {data.posts.map((item) => {
+                  const active = selection.posts === item.count;
+                  return (
+                    <label key={item.id} className={`bo-opt${active ? " is-on" : ""}`}>
+                      <input type="radio" name="posts" value={item.count} checked={active} onChange={() => pickPosts(item.count)} />
+                      <span className="bo-opt-head">
+                        <span className="bo-opt-name">{item.name}</span>
+                        <span className="bo-tick" aria-hidden="true">
+                          <Icon name="check" />
+                        </span>
+                      </span>
+                      <span className="bo-opt-sub">{item.bestFor}</span>
+                      <Price price={POSTS[item.count]} lang={lang} />
+                      <span className="bo-opt-meta">
+                        <Icon name="copy" />
                         {item.meta}
                       </span>
                     </label>

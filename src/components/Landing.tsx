@@ -271,7 +271,7 @@ export function Landing({ lang, slug, textOf, pathOf, slugs, work, prices, servi
           >
             {t.pricesSub}
           </SectionHead>
-          {priced ? <PackageCards service={priced} note /> : <Bundles />}
+          {priced ? <PackageCards service={priced} note videosOnly /> : <Bundles />}
         </div>
       </section>
 

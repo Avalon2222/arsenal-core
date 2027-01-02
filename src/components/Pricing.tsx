@@ -1,6 +1,6 @@
 import { Link } from "./Link";
 import type { Package, Service } from "@/content/services";
-import { projectServicesFor } from "@/content/services";
+import { isPostPack, projectServicesFor } from "@/content/services";
 import { BUNDLES, bundleSaving, CARE_YEAR, discountOf, launchOf, NOTHING, pricingFor, SINGLE } from "@/content/pricing";
 import { site } from "@/content/site";
 import type { Price as PriceOf } from "@/content/pricing";
@@ -24,6 +24,7 @@ const text = {
     seeService: "See",
     period: { once: "one-time", month: "per month", year: "per year" },
     about: "about",
+    groups: { video: "Videos for Reels and TikTok", posts: "Posts for your feed" },
   },
   id: {
     build: "Susun paket ini",
@@ -36,6 +37,7 @@ const text = {
     seeService: "Lihat",
     period: { once: "sekali bayar", month: "per bulan", year: "per tahun" },
     about: "soal",
+    groups: { video: "Video untuk Reels dan TikTok", posts: "Postingan untuk feed" },
   },
 };
 
@@ -170,7 +172,7 @@ export async function Bundles() {
 /** Where a package card sends a visitor: the builder, with that choice already made. */
 function buildHref(service: Service, pack: Package): string {
   if (service.billing === "monthly") return `/build?care=${pack.id}`;
-  if (service.billing === "unit") return `/build?video=${pack.id}`;
+  if (service.billing === "unit") return isPostPack(pack) ? `/build?posts=${pack.id.slice(6)}` : `/build?video=${pack.id}`;
   if (service.billing === "plan") return `/build?social=${pack.id}x1`;
   return `/build?services=${service.slug}`;
 }
@@ -211,16 +213,37 @@ export async function PackageCard({ service, pack }: { service: Service; pack: P
   );
 }
 
-/** @param note who each currency is for; left out where the page has already said it. */
-export function PackageCards({ service, note = false }: { service: Service; note?: boolean }) {
+/**
+ * Every option of a service. AI Content sells two things, so its videos and its posts each get a row of their own.
+ * @param note who each currency is for; left out where the page has already said it.
+ * @param videosOnly for a page that is about videos alone
+ */
+export async function PackageCards({ service, note = false, videosOnly = false }: { service: Service; note?: boolean; videosOnly?: boolean }) {
+  const t = text[await getLang()];
+  const videos = service.packages.filter((pack) => !isPostPack(pack));
+  const posts = videosOnly ? [] : service.packages.filter(isPostPack);
+  const row = (packs: Package[]) => (
+    <div className={`packs${packs.length === 2 ? " packs-2" : ""}`}>
+      {packs.map((pack) => (
+        <PackageCard key={pack.id} service={service} pack={pack} />
+      ))}
+    </div>
+  );
   return (
     <div>
       <CurrencySwitch note={note} />
-      <div className={`packs${service.packages.length === 2 ? " packs-2" : ""}`}>
-        {service.packages.map((pack) => (
-          <PackageCard key={pack.id} service={service} pack={pack} />
-        ))}
-      </div>
+      {posts.length ? (
+        <>
+          <p className="label pack-group">{t.groups.video}</p>
+          {row(videos)}
+          <p className="label pack-group" id="posts">
+            {t.groups.posts}
+          </p>
+          {row(posts)}
+        </>
+      ) : (
+        row(videos)
+      )}
     </div>
   );
 }
