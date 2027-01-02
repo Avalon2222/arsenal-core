@@ -46,7 +46,7 @@ test("long fields are capped", () => {
 test("a package selection travels with the brief, cleaned, and is priced in the email", () => {
   const brief = readBrief({ ...good, selection: { bundle: "pillar", services: ["websites", "automation", "nonsense"], video: "monthly", care: "yearly" } })!;
   // Pillar plus automation is exactly Keystone, which costs less, so that is what the brief carries.
-  assert.deepEqual(brief.selection, { bundle: "keystone", services: [], video: "monthly", care: "yearly", social: null });
+  assert.deepEqual(brief.selection, { bundle: "keystone", services: [], video: "monthly", care: "yearly", social: null, posts: null });
   const fields = briefFields(brief, "ADFA STONES");
   assert.match(fields.Package!, /Keystone/);
   assert.match(fields.Estimate!, /Rp 4\.999\.999 sekali bayar · Rp 799\.999 per bulan · Rp 2\.499\.999 per tahun/);

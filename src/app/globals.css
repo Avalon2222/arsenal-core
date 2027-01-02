@@ -2030,6 +2030,14 @@ a.shot:hover,
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+/* AI Content sells videos and posts: each row of cards carries its name */
+.pack-group {
+  margin: 0 0 16px;
+}
+.packs + .pack-group {
+  margin-top: 40px;
+  scroll-margin-top: 110px;
+}
 .packs-4 .pack {
   padding: 24px 20px 20px;
 }
@@ -2070,6 +2078,12 @@ a.shot:hover,
   padding: 26px 24px;
   border: 1px dashed var(--border-strong);
   border-radius: 16px;
+}
+.reveal:not(.pack-pair) > .upgrades {
+  margin-top: 24px;
+}
+.upgrades-note + .btn {
+  margin-top: 16px;
 }
 .upgrades .checks {
   margin: 16px 0 12px;

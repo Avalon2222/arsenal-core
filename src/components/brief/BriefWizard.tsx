@@ -182,7 +182,7 @@ export function BriefWizard({
   useEffect(() => {
     if (!selection) return;
     const fromBuilder: string[] = [...selectedServices(selection)];
-    if (selection.video !== "none") fromBuilder.push("promo-videos");
+    if (selection.video !== "none" || selection.posts) fromBuilder.push("promo-videos");
     if (selection.social) fromBuilder.push("social-media");
     if (selection.care !== "payg") fromBuilder.push("care-plans");
     setPicked(fromBuilder.filter((slug) => serviceSlugs.includes(slug)));

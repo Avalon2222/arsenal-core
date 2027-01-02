@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { Price, Selection, SingleId } from "../src/content/pricing.ts";
-import { betterOffer, BUNDLES, bundleSaving, CARE, CARE_YEAR, cheapestFor, CURRENCIES, currencyOf, discountOf, fillAmounts, flat, formatMoney, formatMoneyShort, LAUNCH_CLIENTS, normalizeSelection, onceLaunch, pricingFor, quote, readQuote, readSelection, REVISIONS, selectionFromParams, selectionLines, selectionTitle, selectionToParams, SINGLE, SINGLE_IDS, SOCIAL, SOCIAL_DAILY, SOCIAL_DAYS, SOCIAL_TERMS, socialCounts, socialFromParams, socialPrice, topPercent, VIDEO, VIDEO_SECONDS } from "../src/content/pricing.ts";
+import { betterOffer, BUNDLES, bundleSaving, CARE, CARE_YEAR, cheapestFor, CURRENCIES, currencyOf, discountOf, fillAmounts, flat, formatMoney, formatMoneyShort, LAUNCH_CLIENTS, lineName, normalizeSelection, onceLaunch, POST_COUNTS, POSTS, pricingFor, quote, readQuote, readSelection, REVISIONS, selectionFromParams, selectionLines, selectionTitle, selectionToParams, SINGLE, SINGLE_IDS, SOCIAL, SOCIAL_DAILY, SOCIAL_DAYS, SOCIAL_TERMS, socialCounts, socialFromParams, socialPrice, topPercent, VIDEO, VIDEO_SECONDS } from "../src/content/pricing.ts";
 import { generalFaqsFor } from "../src/content/faq.ts";
-import { alwaysIncluded, carePlans, projectServices, servicesFor, socialService, videoService } from "../src/content/services.ts";
+import { alwaysIncluded, carePlans, isPostPack, projectServices, servicesFor, socialService, videoService } from "../src/content/services.ts";
 import { alwaysIncludedId } from "../src/content/services.id.ts";
 import { builderData } from "../src/lib/builder.ts";
 import { systemPrompt } from "../src/lib/chat/knowledge.ts";
@@ -25,6 +25,7 @@ test("the approved price list", () => {
   ]);
   assert.deepEqual(list(VIDEO.one.price), [500_000, 299_999, 39, 25]);
   assert.deepEqual([...list(VIDEO.monthly.price), VIDEO.monthly.videos], [1_250_000, 799_999, 99, 59, 3]);
+  assert.deepEqual(POST_COUNTS.map((count) => list(POSTS[count])), [[250_000, 149_999, 19, 12], [1_000_000, 599_999, 79, 49], [1_700_000, 999_999, 129, 79]]);
   assert.deepEqual(CARE, { payg: { perChange: { IDR: 149_999, USD: 12 } }, monthly: { price: { IDR: 299_999, USD: 25 }, freeMonths: 1 }, yearly: { price: { IDR: 2_499_999, USD: 209 } } });
   assert.deepEqual(REVISIONS, { included: 2, extra: { IDR: 149_999, USD: 12 } });
   assert.equal(LAUNCH_CLIENTS, 10);
@@ -71,26 +72,26 @@ test("English opens in dollars and Indonesian in rupiah, and a sentence with a p
 });
 
 test("a price has a discount in both currencies or in neither", () => {
-  for (const price of [...Object.values(SINGLE), ...BUNDLES.map((bundle) => bundle.price), VIDEO.one.price, VIDEO.monthly.price, CARE_YEAR]) assert.ok(discountOf(price.IDR) && discountOf(price.USD));
+  for (const price of [...Object.values(SINGLE), ...BUNDLES.map((bundle) => bundle.price), VIDEO.one.price, VIDEO.monthly.price, ...Object.values(POSTS), CARE_YEAR]) assert.ok(discountOf(price.IDR) && discountOf(price.USD));
   assert.equal(discountOf(flat(CARE.monthly.price).USD), null);
 });
 
 test("a selection is cleaned: unknown ids dropped, services in the package not counted twice", () => {
   const selection = normalizeSelection({ bundle: "pillar", services: ["websites", "automation", "bogus" as never], video: "monthly", care: "yearly" });
-  assert.deepEqual(selection, { bundle: "pillar", services: ["automation"], video: "monthly", care: "yearly", social: null });
-  assert.deepEqual(normalizeSelection({ bundle: "nope" as never, video: "lots" as never, care: "" as never }), { bundle: null, services: [], video: "none", care: "payg", social: null });
+  assert.deepEqual(selection, { bundle: "pillar", services: ["automation"], video: "monthly", care: "yearly", social: null, posts: null });
+  assert.deepEqual(normalizeSelection({ bundle: "nope" as never, video: "lots" as never, care: "" as never }), { bundle: null, services: [], video: "none", care: "payg", social: null, posts: null });
   assert.equal(readSelection({ bundle: null, services: [], video: "none", care: "payg" }), null, "an empty selection is not stored");
   assert.equal(readSelection("x"), null);
-  assert.deepEqual(readSelection({ services: ["websites"] }), { bundle: null, services: ["websites"], video: "none", care: "payg", social: null });
+  assert.deepEqual(readSelection({ services: ["websites"] }), { bundle: null, services: ["websites"], video: "none", care: "payg", social: null, posts: null });
   // A plan is cleaned too: an unknown length drops it, a long plan always includes the profile, a short one only when asked.
-  assert.deepEqual(readSelection({ social: { days: 30, daily: 1, upload: "self" } }), { bundle: null, services: [], video: "none", care: "payg", social: { days: 30, daily: 1, upload: "self", profile: true } });
+  assert.deepEqual(readSelection({ social: { days: 30, daily: 1, upload: "self" } }), { bundle: null, services: [], video: "none", care: "payg", social: { days: 30, daily: 1, upload: "self", profile: true }, posts: null });
   assert.equal(readSelection({ social: { days: 10, daily: 1 } }), null);
   assert.deepEqual(readSelection({ social: { days: 7, daily: 2, upload: "nope", profile: "yes" } })!.social, { days: 7, daily: 2, upload: "studio", profile: true });
   assert.deepEqual(readSelection({ social: { days: 7, daily: 3 } })!.social, { days: 7, daily: 1, upload: "studio", profile: false });
 });
 
 test("no mix of services is ever quoted above the cheapest way to buy it", () => {
-  const pick = (bundle: Selection["bundle"], services: SingleId[]): Selection => ({ bundle, services, video: "none", care: "payg", social: null });
+  const pick = (bundle: Selection["bundle"], services: SingleId[]): Selection => ({ bundle, services, video: "none", care: "payg", social: null, posts: null });
   for (const currency of CURRENCIES) {
     const once = (selection: Selection) => onceLaunch(selection, currency);
     // A package always beats its services one by one, and a smaller package topped up with single services.
@@ -120,7 +121,7 @@ test("no mix of services is ever quoted above the cheapest way to buy it", () =>
     }
   }
   // Videos and care stay as chosen, and a selection read from a browser is already the cheapest one.
-  assert.deepEqual(cheapestFor({ bundle: "pillar", services: ["automation"], video: "monthly", care: "yearly" }), { bundle: "keystone", services: [], video: "monthly", care: "yearly", social: null });
+  assert.deepEqual(cheapestFor({ bundle: "pillar", services: ["automation"], video: "monthly", care: "yearly" }), { bundle: "keystone", services: [], video: "monthly", care: "yearly", social: null, posts: null });
   assert.deepEqual(readSelection({ bundle: "foundation", services: ["ai-chatbots"] }), pick("pillar", []));
   assert.deepEqual(selectionFromParams(new URLSearchParams("bundle=foundation&services=ai-chatbots,automation")), pick("keystone", []));
 });
@@ -132,7 +133,7 @@ test("a package that adds more for little is pointed out, never forced", () => {
   assert.deepEqual(offer.adds, ["data-dashboards"]);
   assert.equal(offer.extra, 2_999_999 - (699_999 + 2_499_999));
   assert.equal(offer.worth, 499_999);
-  assert.deepEqual(offer.selection, { bundle: "pillar", services: [], video: "none", care: "payg", social: null });
+  assert.deepEqual(offer.selection, { bundle: "pillar", services: [], video: "none", care: "payg", social: null, posts: null });
   // The same step in dollars: Pillar adds automation's neighbour for less than it costs alone.
   const abroad = betterOffer({ bundle: "pillar", services: [], video: "none", care: "payg" }, "USD")!;
   assert.deepEqual([abroad.bundle, abroad.adds, abroad.extra, abroad.worth], ["keystone", ["automation"], 349 - 219, 179]);
@@ -180,7 +181,7 @@ test("a selection survives the address bar", () => {
   const params = selectionToParams(selection);
   assert.equal(params.toString(), "bundle=keystone&video=one&care=monthly");
   assert.deepEqual(selectionFromParams(params), selection);
-  assert.deepEqual(selectionFromParams(new URLSearchParams("services=websites,automation,junk&care=weird")), { bundle: null, services: ["websites", "automation"], video: "none", care: "payg", social: null });
+  assert.deepEqual(selectionFromParams(new URLSearchParams("services=websites,automation,junk&care=weird")), { bundle: null, services: ["websites", "automation"], video: "none", care: "payg", social: null, posts: null });
 });
 
 test("the selection is described in both languages", () => {
@@ -195,12 +196,38 @@ test("the selection is described in both languages", () => {
   assert.equal(selectionTitle({ bundle: null, services: [], video: "none", care: "payg" }, "en"), "Custom");
 });
 
+test("more feed posts at once cost less per post, before and after the discount, in both currencies", () => {
+  for (const currency of CURRENCIES) {
+    for (const key of ["regular", "launch"] as const) {
+      const each = POST_COUNTS.map((count) => POSTS[count][currency][key] / count);
+      assert.ok(each[0]! > each[1]! && each[1]! > each[2]!, `${currency} ${key}`);
+    }
+  }
+});
+
+test("feed posts are added to a package, a video or nothing at all, and survive the link", () => {
+  const selection = normalizeSelection({ bundle: "pillar", video: "one", posts: 5 });
+  const q = quote(selection, "IDR");
+  assert.deepEqual(q.lines.map((line) => line.id), ["bundle:pillar", "video:one", "posts:5"]);
+  assert.equal(q.once, 2_999_999 + 299_999 + 599_999);
+  assert.equal(selectionToParams(selection).toString(), "bundle=pillar&video=one&posts=5");
+  assert.deepEqual(selectionFromParams(selectionToParams(selection)), selection);
+  assert.equal(selectionTitle(selection, "id"), "Pillar · Satu video AI + 5 postingan AI");
+  assert.equal(selectionTitle(normalizeSelection({ posts: 1 }), "en"), "One AI post");
+  assert.ok(selectionLines(selection, "en", "USD").includes("AI Content: One AI video + 5 AI posts"));
+  assert.equal(lineName({ id: "posts:10" }, "id"), "10 postingan AI");
+  assert.deepEqual(readSelection({ posts: 10 })?.posts, 10);
+  for (const wrong of [0, 3, "5", -1, null]) assert.equal(normalizeSelection({ posts: wrong as never }).posts, null);
+  assert.equal(selectionFromParams(new URLSearchParams("posts=7")).posts, null);
+  assert.equal(cheapestFor({ bundle: null, services: ["websites", "data-dashboards"], video: "none", care: "payg", posts: 5 }).posts, 5);
+});
+
 test("the video price says it holds the AI cost, up to 30 seconds, in both languages", () => {
   assert.equal(VIDEO_SECONDS, 30);
   for (const [lang, length, cost, premium] of [["en", /up to 30 seconds/, "AI cost included", /premium AI/], ["id", /maksimal 30 detik/, "Sudah termasuk biaya AI", /AI premium/]] as const) {
     const video = servicesFor(lang).find((service) => service.slug === "promo-videos")!;
     for (const pack of video.packages) {
-      assert.match(pack.features[0]!, length);
+      assert.match(pack.features[0]!, isPostPack(pack) ? /5 slide/ : length);
       assert.ok(pack.features.includes(cost), `${lang} ${pack.id}`);
     }
     assert.match(video.upgrades[0]!, premium);
@@ -209,7 +236,7 @@ test("the video price says it holds the AI cost, up to 30 seconds, in both langu
 
 test("the service pages carry the same prices as the price list", () => {
   for (const service of projectServices) assert.deepEqual(service.packages[0]!.price, SINGLE[service.slug as keyof typeof SINGLE], service.slug);
-  assert.deepEqual(videoService.packages.map((pack) => pack.price), [VIDEO.one.price, VIDEO.monthly.price]);
+  assert.deepEqual(videoService.packages.map((pack) => pack.price), [VIDEO.one.price, VIDEO.monthly.price, POSTS[1], POSTS[5], POSTS[10]]);
   assert.deepEqual(socialService.packages.map((pack) => [pack.id, pack.price, pack.period]), [["7", SOCIAL[1][7], "once"], ["30", SOCIAL[1][30], "once"], ["90", SOCIAL[1][90], "once"]]);
   assert.deepEqual(carePlans.packages.map((pack) => pack.price?.USD.launch ?? 0), [0, CARE.monthly.price.USD, CARE.yearly.price.USD]);
   assert.deepEqual(carePlans.packages.map((pack) => pack.period), ["once", "month", "year"]);
@@ -230,8 +257,10 @@ test("the builder gets every choice in both languages", () => {
     const data = builderData(lang);
     assert.deepEqual(data.services.map((item) => item.id), ["websites", "data-dashboards", "ai-chatbots", "automation"]);
     assert.deepEqual(data.video.map((item) => item.id), ["one", "monthly"]);
+    assert.deepEqual(data.posts.map((item) => item.count), [1, 5, 10]);
+    assert.deepEqual(data.posts.map((item) => [item.name, item.meta]), [1, 5, 10].map((count) => Object.values(pricingFor(lang).posts(count))));
     assert.deepEqual(data.care.map((item) => item.id), ["payg", "monthly", "yearly"]);
-    for (const item of [...data.services, ...data.video, ...data.care]) {
+    for (const item of [...data.services, ...data.video, ...data.posts, ...data.care]) {
       assert.ok(item.name && item.meta && item.bestFor, `${lang} ${item.id}`);
       assert.ok(item.features.length >= 3, `${lang} ${item.id}`);
     }
@@ -249,7 +278,7 @@ test("a discount shows the real saving and never rounds the percentage up", () =
     { percent: 74, saved: 630 },
     { percent: 75, saved: 1_050 },
   ]);
-  for (const price of [...Object.values(SINGLE), ...BUNDLES.map((bundle) => bundle.price), VIDEO.one.price, VIDEO.monthly.price].flatMap((both) => [both.IDR, both.USD])) {
+  for (const price of [...Object.values(SINGLE), ...BUNDLES.map((bundle) => bundle.price), VIDEO.one.price, VIDEO.monthly.price, ...Object.values(POSTS)].flatMap((both) => [both.IDR, both.USD])) {
     const cut = discountOf(price)!;
     assert.equal(cut.saved, price.regular - price.launch);
     assert.ok(cut.percent <= (cut.saved / price.regular) * 100);
@@ -317,7 +346,7 @@ test("the social media handling price list", () => {
   assert.deepEqual(socialCounts({ ...short, days: 30 }), { total: 30, reels: 13, posts: 17 });
   assert.deepEqual(socialCounts({ ...short, days: 7, daily: 2 }), { total: 14, reels: 7, posts: 7 });
   // A plan travels through a link and a quote.
-  const selection = normalizeSelection({ social: { days: 14, daily: 2, upload: "self", profile: true } });
+  const selection = normalizeSelection({ social: { days: 14, daily: 2, upload: "self", profile: true }, posts: null });
   assert.equal(selectionToParams(selection).toString(), "social=14x2&upload=self&profile=1");
   assert.deepEqual(socialFromParams(new URLSearchParams("social=14x2&upload=self&profile=1")), selection.social);
   assert.deepEqual(selectionFromParams(new URLSearchParams("social=90x1")).social, { days: 90, daily: 1, upload: "studio", profile: true });

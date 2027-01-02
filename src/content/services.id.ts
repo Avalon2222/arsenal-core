@@ -269,7 +269,7 @@ export const servicesId: Record<string, ServiceText> = {
     headline: { lead: "Video dan postingan AI yang bikin", em: "jempol berhenti." },
     tagline: "Video dan postingan untuk Instagram dan TikTok, dibuat dengan AI dari produk dan tempat Anda sendiri.",
     summary:
-      "Konten untuk feed Anda, dibuat dengan AI dan kami yang mengarahkan: video pendek untuk Instagram Reels dan TikTok, serta postingan feed biasa yang bukan video, berupa satu gambar atau carousel. Harga video tertera, satu per satu atau tiga per bulan. Postingan dihitung dari jumlah postingan yang Anda butuhkan.",
+      "Konten untuk feed Anda, dibuat dengan AI dan kami yang mengarahkan: video pendek untuk Instagram Reels dan TikTok, serta postingan feed biasa yang bukan video, berupa satu gambar atau carousel. Video bisa dipesan satu atau tiga per bulan, postingan satu, lima, atau sepuluh, semuanya dengan harga yang tertera.",
     timeline: "3–5 hari kerja per video",
     deliverables: [
       { title: "Hook yang kena", text: "Detik pertama menentukan apakah orang lanjut melihat. Setiap konten dibuka dengan pertanyaan, angka, atau gambar yang bikin orang bertahan." },
@@ -300,12 +300,33 @@ export const servicesId: Record<string, ServiceText> = {
         priceNote: "Berhenti kapan saja",
         features: [`${VIDEO.monthly.videos} video vertikal setiap bulan, maksimal ${VIDEO_SECONDS} detik per video`, "Sudah termasuk biaya AI", "Rencana konten bulanan yang disepakati bersama", "Naskah, visual AI, edit, caption, dan musik untuk masing-masing", "Gambar cover dan teks caption", "1 putaran revisi per video"],
       },
+      {
+        label: "Satu postingan",
+        name: "Satu postingan AI",
+        meta: `Satu gambar atau carousel sampai ${SOCIAL_TERMS.carouselSlides} slide`,
+        bestFor: "Untuk satu promo, produk, atau pengumuman yang harus tampil rapi.",
+        features: [`Satu postingan: satu gambar atau carousel sampai ${SOCIAL_TERMS.carouselSlides} slide`, "Sudah termasuk biaya AI", "Desain dengan warna brand Anda", "Teks caption", "1 putaran revisi", "Ukuran pas untuk feed Instagram dan mode foto TikTok"],
+      },
+      {
+        label: "Lima postingan",
+        name: "5 postingan AI",
+        meta: `Satu gambar atau carousel sampai ${SOCIAL_TERMS.carouselSlides} slide per postingan`,
+        bestFor: "Mengisi feed yang sepi, lebih hemat per postingan daripada pesan satu.",
+        features: [`5 postingan, masing-masing satu gambar atau carousel sampai ${SOCIAL_TERMS.carouselSlides} slide`, "Sudah termasuk biaya AI", "Topik disepakati bersama sebelum didesain", "Teks caption untuk tiap postingan", "1 putaran revisi per postingan", "Ukuran pas untuk feed Instagram dan mode foto TikTok"],
+      },
+      {
+        label: "Sepuluh postingan",
+        name: "10 postingan AI",
+        meta: `Satu gambar atau carousel sampai ${SOCIAL_TERMS.carouselSlides} slide per postingan`,
+        bestFor: "Untuk launching atau stok konten sebulan, paling hemat per postingan.",
+        features: [`10 postingan, masing-masing satu gambar atau carousel sampai ${SOCIAL_TERMS.carouselSlides} slide`, "Sudah termasuk biaya AI", "Topik disepakati bersama sebelum didesain", "Teks caption untuk tiap postingan", "1 putaran revisi per postingan", "Ukuran pas untuk feed Instagram dan mode foto TikTok"],
+      },
     ],
-    upgrades: ["Model video AI premium", "Postingan feed, satu gambar atau carousel", "Pengambilan gambar di lokasi Anda", "Voice-over dalam Bahasa Indonesia atau Inggris", "Landing page tujuan penonton"],
+    upgrades: ["Model video AI premium", "Pengambilan gambar di lokasi Anda", "Voice-over dalam Bahasa Indonesia atau Inggris", "Landing page tujuan penonton"],
     faqs: [
       {
         q: "Bisa bikin postingan biasa juga, yang bukan video? Berapa harganya?",
-        a: `Bisa, untuk feed Instagram dan TikTok: satu gambar atau carousel sampai ${SOCIAL_TERMS.carouselSlides} slide per postingan, lengkap dengan caption. Harga yang tertera di sini khusus untuk video. Postingan dihitung dari jumlah postingannya: ceritakan kebutuhan Anda, dan harganya ditulis di blueprint sebelum kami mulai.`,
+        a: `Bisa, untuk feed Instagram dan TikTok: satu gambar atau carousel sampai ${SOCIAL_TERMS.carouselSlides} slide per postingan, lengkap dengan caption. Bisa pesan satu, lima, atau sepuluh: makin banyak sekaligus, makin hemat per postingan. Harganya tertera di halaman ini, termasuk satu putaran revisi per postingan. Butuh jumlah lain? Tulis di brief, dan harganya kami tulis di blueprint.`,
       },
       {
         q: "Apa bedanya dengan Social media handling?",
@@ -325,7 +346,7 @@ export const servicesId: Record<string, ServiceText> = {
       },
       {
         q: "Bisa ditambahkan ke paket website?",
-        a: "Bisa. Video dapat ditambahkan ke Foundation, Pillar, atau Keystone, satu video atau tiga per bulan, dan penyusun paket langsung menampilkan totalnya. Untuk postingan, tulis saja di brief dan kami hitungkan sekalian.",
+        a: "Bisa. Video dan postingan sama-sama bisa ditambahkan ke Foundation, Pillar, atau Keystone: satu video atau tiga per bulan, dan satu, lima, atau sepuluh postingan. Penyusun paket langsung menampilkan totalnya.",
       },
       {
         q: "Bagaimana dengan hak musik?",
@@ -503,7 +524,7 @@ export const alwaysIncludedId = [
   { title: "Link preview pribadi", text: "Anda melihat pekerjaannya terbentuk sejak hari-hari pertama, bukan menunggu satu kejutan besar." },
   { title: "Akun atas nama Anda", text: "Domain, hosting, dan data dibuka atas nama Anda sejak hari pertama, dan kodenya sepenuhnya milik Anda begitu proyek lunas. Tidak ada yang disandera." },
   { title: "Serah terima yang mudah diikuti", text: "Panduan tertulis singkat dan sesi walkthrough, dengan bahasa sederhana." },
-  { title: `${REVISIONS.included} putaran revisi, dijamin`, text: "Dua putaran perubahan adalah bagian dari setiap proyek website, chatbot AI, data analytics & dashboard, dan workflow optimization; video AI Content mendapat satu putaran. Butuh lebih? Setiap putaran tambahan punya harga yang tertera, jadi tidak ada kejutan." },
+  { title: `${REVISIONS.included} putaran revisi, dijamin`, text: "Dua putaran perubahan adalah bagian dari setiap proyek website, chatbot AI, data analytics & dashboard, dan workflow optimization; video dan postingan AI Content mendapat satu putaran. Butuh lebih? Setiap putaran tambahan punya harga yang tertera, jadi tidak ada kejutan." },
   { title: `Perbaikan gratis ${FIX_DAYS} hari`, text: "Semua kesalahan kami diperbaiki gratis selama dua bulan setelah launch, dan itu tidak pernah memotong jatah revisi Anda." },
   { title: "Langsung ke pembuatnya", text: "Anda bicara dengan dua orang yang mengerjakannya. Tidak ada perantara." },
 ];

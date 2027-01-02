@@ -1,9 +1,9 @@
-import { CARE, FIX_DAYS, flat, REVISIONS, SINGLE, SOCIAL, SOCIAL_DAYS, SOCIAL_TERMS, VIDEO, VIDEO_SECONDS } from "./pricing.ts";
+import { CARE, FIX_DAYS, flat, POSTS, REVISIONS, SINGLE, SOCIAL, SOCIAL_DAYS, SOCIAL_TERMS, VIDEO, VIDEO_SECONDS } from "./pricing.ts";
 import type { Price } from "./pricing.ts";
 import { alwaysIncludedId, servicesId } from "./services.id.ts";
 
 export type Package = {
-  /** Stable id, the same in both languages: "base" for a project service, "one"/"monthly" for videos, "payg"/"monthly"/"yearly" for care. */
+  /** Stable id, the same in both languages: "base" for a project service, "one"/"monthly" for videos, "posts-1"/"posts-5"/"posts-10" for feed posts, "payg"/"monthly"/"yearly" for care. */
   id: string;
   /** Small label above the name: "Start from", "Per video", "No subscription"... */
   label: string;
@@ -397,7 +397,7 @@ export const services: Service[] = [
     headline: { lead: "AI videos and posts that stop", em: "the scroll." },
     tagline: "Videos and posts for Instagram and TikTok, made with AI from your own product and place.",
     summary:
-      "Content for your feed, made with AI and directed by us: short videos for Instagram Reels and TikTok, and regular feed posts that are not videos, as a single image or a carousel. Videos have a published price, one at a time or three a month. Posts are quoted by the number of posts you need.",
+      "Content for your feed, made with AI and directed by us: short videos for Instagram Reels and TikTok, and regular feed posts that are not videos, as a single image or a carousel. Videos come one at a time or three a month, posts as one, five or ten, each at a published price.",
     summaryId: "Video pendek untuk Reels dan TikTok plus postingan feed (gambar atau carousel), dibuat dengan AI dari produk dan tempat Anda sendiri, siap posting lengkap dengan caption.",
     billing: "unit",
     timeline: "3–5 working days per video",
@@ -437,12 +437,42 @@ export const services: Service[] = [
         priceNote: "Cancel any time",
         features: [`${VIDEO.monthly.videos} vertical videos every month, up to ${VIDEO_SECONDS} seconds each`, "AI cost included", "A monthly content plan agreed with you", "Script, AI visuals, edit, captions and music for each", "Cover images and caption text", "1 revision round per video"],
       },
+      {
+        id: "posts-1",
+        label: "One post",
+        name: "One AI post",
+        meta: `A single image or up to ${SOCIAL_TERMS.carouselSlides} slides`,
+        bestFor: "One promo, product or announcement that has to look right.",
+        price: POSTS[1],
+        period: "once",
+        features: [`One post: a single image or a carousel of up to ${SOCIAL_TERMS.carouselSlides} slides`, "AI cost included", "Design in your brand colours", "Caption text", "1 revision round", "Sized for the Instagram feed and TikTok photo mode"],
+      },
+      {
+        id: "posts-5",
+        label: "Five posts",
+        name: "5 AI posts",
+        meta: `A single image or up to ${SOCIAL_TERMS.carouselSlides} slides each`,
+        bestFor: "Fill a quiet feed, for less per post than ordering one.",
+        price: POSTS[5],
+        period: "once",
+        features: [`5 posts, each a single image or a carousel of up to ${SOCIAL_TERMS.carouselSlides} slides`, "AI cost included", "Topics agreed with you before we design", "Caption text for each post", "1 revision round per post", "Sized for the Instagram feed and TikTok photo mode"],
+      },
+      {
+        id: "posts-10",
+        label: "Ten posts",
+        name: "10 AI posts",
+        meta: `A single image or up to ${SOCIAL_TERMS.carouselSlides} slides each`,
+        bestFor: "A launch or a full month of posts, at the lowest price per post.",
+        price: POSTS[10],
+        period: "once",
+        features: [`10 posts, each a single image or a carousel of up to ${SOCIAL_TERMS.carouselSlides} slides`, "AI cost included", "Topics agreed with you before we design", "Caption text for each post", "1 revision round per post", "Sized for the Instagram feed and TikTok photo mode"],
+      },
     ],
-    upgrades: ["A premium AI video model", "Feed posts, a single image or a carousel", "Filming on location in your city", "Voice-over in Bahasa Indonesia or English", "A landing page to send viewers to"],
+    upgrades: ["A premium AI video model", "Filming on location in your city", "Voice-over in Bahasa Indonesia or English", "A landing page to send viewers to"],
     faqs: [
       {
         q: "Do you make regular posts too, not just videos, and what do they cost?",
-        a: `Yes, for the Instagram and TikTok feed: each post is a single image or a carousel of up to ${SOCIAL_TERMS.carouselSlides} slides, with its caption. The published prices here are for videos only. Posts are quoted by the number of posts: tell us what you need, and the price is written in your blueprint before we start.`,
+        a: `Yes, for the Instagram and TikTok feed: each post is a single image or a carousel of up to ${SOCIAL_TERMS.carouselSlides} slides, with its caption. Order one, five or ten: the more at once, the lower the price per post. The prices are on this page, with one revision round per post. Need another number? Tell us in the brief and the price is written in your blueprint.`,
       },
       {
         q: "How is this different from Social media handling?",
@@ -462,7 +492,7 @@ export const services: Service[] = [
       },
       {
         q: "Can I add it to a website package?",
-        a: "Yes. Videos can be added to Foundation, Pillar or Keystone, as a single video or as three a month, and the package builder shows the total straight away. For posts, mention them in the brief and we quote them alongside.",
+        a: "Yes. Videos and posts can both be added to Foundation, Pillar or Keystone: one video or three a month, and one, five or ten posts. The package builder shows the total straight away.",
       },
       {
         q: "What about music rights?",
@@ -700,7 +730,7 @@ export const alwaysIncluded = [
   { title: "A private preview link", text: "You watch the work take shape from the first days instead of waiting for a big reveal." },
   { title: "Accounts in your name", text: "Domain, hosting and data are opened in your name from day one, and the code is yours in full once the project is paid. Nothing is held hostage." },
   { title: "Handover you can follow", text: "A short written guide and a walkthrough call, in plain language." },
-  { title: `${REVISIONS.included} revision rounds, guaranteed`, text: "Two rounds of changes are part of every website, AI chatbot, data analytics & dashboard and workflow optimization project; an AI Content video has one. Need more? Each extra round has a published price, so there is no surprise." },
+  { title: `${REVISIONS.included} revision rounds, guaranteed`, text: "Two rounds of changes are part of every website, AI chatbot, data analytics & dashboard and workflow optimization project; an AI Content video or post has one. Need more? Each extra round has a published price, so there is no surprise." },
   { title: `${FIX_DAYS} days of free fixes`, text: "Anything we got wrong is fixed for free for two months after launch, and it never counts against your revisions." },
   { title: "Direct line to the builders", text: "You talk to the two people doing the work. Nobody relays messages." },
 ];
@@ -738,6 +768,9 @@ export function projectServicesFor(lang: Lang): Service[] {
 export function carePlansFor(lang: Lang): Service {
   return servicesFor(lang).find((service) => service.billing === "monthly")!;
 }
+
+/** Whether an option of AI Content is a set of feed posts; the others are videos. */
+export const isPostPack = (pack: Package): boolean => pack.id.startsWith("posts-");
 
 export function videoServiceFor(lang: Lang): Service {
   return servicesFor(lang).find((service) => service.billing === "unit")!;
