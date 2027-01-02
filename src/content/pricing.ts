@@ -103,6 +103,109 @@ export const REVISIONS = { included: 2, extra: { IDR: 149_999, USD: 12 } };
 /** Days after launch during which errors in the work are fixed for free, in every package. */
 export const FIX_DAYS = 60;
 
+/* ---------- social media handling ---------- */
+
+/** The lengths the duration slider stops at, in days: one week to three months. */
+export const SOCIAL_DAYS = [7, 14, 21, 30, 45, 60, 90] as const;
+export type SocialDays = (typeof SOCIAL_DAYS)[number];
+/** How many pieces of content go out each day: one, or a Reel and a post. */
+export const SOCIAL_DAILY = [1, 2] as const;
+export type SocialDaily = (typeof SOCIAL_DAILY)[number];
+/** Who presses publish: the studio, through official access to the accounts, or the client from the files we deliver. */
+export const SOCIAL_UPLOAD = ["studio", "self"] as const;
+export type SocialUpload = (typeof SOCIAL_UPLOAD)[number];
+
+/**
+ * Social media handling: daily content for Instagram and TikTok for a chosen number of days, paid
+ * once per period. The price per day falls as the period grows, and two pieces a day cost less per
+ * piece than one; tests/pricing.test.ts holds both lists to that in both currencies.
+ */
+export const SOCIAL = {
+  /** One piece of content a day. */
+  1: {
+    7: price(3_300_000, 1_999_999, 249, 149),
+    14: price(6_300_000, 3_799_999, 469, 279),
+    21: price(9_100_000, 5_499_999, 669, 399),
+    30: price(11_700_000, 6_999_999, 829, 499),
+    45: price(16_600_000, 9_999_999, 1_179, 709),
+    60: price(20_800_000, 12_499_999, 1_479, 889),
+    90: price(29_900_000, 17_999_999, 2_129, 1_279),
+  },
+  /** A Reel and a post every day. */
+  2: {
+    7: price(5_800_000, 3_499_999, 429, 259),
+    14: price(10_800_000, 6_499_999, 799, 479),
+    21: price(15_400_000, 9_299_999, 1_129, 679),
+    30: price(19_900_000, 11_999_999, 1_449, 869),
+    45: price(28_200_000, 16_999_999, 2_049, 1_229),
+    60: price(35_700_000, 21_499_999, 2_579, 1_549),
+    90: price(51_500_000, 30_999_999, 3_699, 2_229),
+  },
+} satisfies Record<SocialDaily, Record<SocialDays, Price>>;
+
+/** The rest of the service: what the price holds, whatever the length. */
+export const SOCIAL_TERMS = {
+  /** In the one-a-day plan this many of each week's pieces can be Reels; the rest are posts. Two a day is a Reel and a post every day. */
+  reelsPerWeek: 3,
+  /** A post can be a carousel of up to this many slides. */
+  carouselSlides: 5,
+  /** A new profile photo and bio come free from this many days; below it they are a paid add-on. */
+  profileFreeFrom: 30 as SocialDays,
+  profile: price(500_000, 299_999, 39, 25),
+  /** The first piece goes out within this many working days of the brief and the materials arriving. */
+  startDays: 3,
+  /** Every piece is approved by the client before it goes out, and can be changed this many times. */
+  revisions: 1,
+};
+
+/** What a client chose on the duration slider and the switches around it. */
+export type SocialPlan = { days: SocialDays; daily: SocialDaily; upload: SocialUpload; /** A new profile photo and bio. Always true from SOCIAL_TERMS.profileFreeFrom days. */ profile: boolean };
+
+export const DEFAULT_SOCIAL: SocialPlan = { days: 30, daily: 1, upload: "studio", profile: true };
+
+const isSocialDays = (value: unknown): value is SocialDays => typeof value === "number" && (SOCIAL_DAYS as readonly number[]).includes(value);
+const isSocialDaily = (value: unknown): value is SocialDaily => typeof value === "number" && (SOCIAL_DAILY as readonly number[]).includes(value);
+const isSocialUpload = (value: unknown): value is SocialUpload => typeof value === "string" && (SOCIAL_UPLOAD as readonly string[]).includes(value);
+
+/** Cleans a plan sent by a browser or read from a link, or null when it is not one. */
+export function normalizeSocial(input: unknown): SocialPlan | null {
+  if (!input || typeof input !== "object") return null;
+  const raw = input as Partial<Record<keyof SocialPlan, unknown>>;
+  const days = isSocialDays(raw.days) ? raw.days : null;
+  if (!days) return null;
+  const daily = isSocialDaily(raw.daily) ? raw.daily : 1;
+  return { days, daily, upload: isSocialUpload(raw.upload) ? raw.upload : "studio", profile: days >= SOCIAL_TERMS.profileFreeFrom ? true : Boolean(raw.profile) };
+}
+
+/** Whether the profile photo and bio are paid for separately in this plan. */
+export const socialProfilePaid = (plan: SocialPlan): boolean => plan.profile && plan.days < SOCIAL_TERMS.profileFreeFrom;
+
+/** The price of a plan: the period, plus the profile add-on when it is paid for. */
+export function socialPrice(plan: SocialPlan): Price {
+  const base = SOCIAL[plan.daily][plan.days];
+  if (!socialProfilePaid(plan)) return base;
+  const add = SOCIAL_TERMS.profile;
+  return price(base.IDR.regular + add.IDR.regular, base.IDR.launch + add.IDR.launch, base.USD.regular + add.USD.regular, base.USD.launch + add.USD.launch);
+}
+
+/** How many pieces a plan delivers, and how many of them can be Reels. */
+export function socialCounts(plan: SocialPlan): { total: number; reels: number; posts: number } {
+  const total = plan.days * plan.daily;
+  const reels = plan.daily === 2 ? plan.days : Math.min(plan.days, Math.round((plan.days / 7) * SOCIAL_TERMS.reelsPerWeek));
+  return { total, reels, posts: total - reels };
+}
+
+/** "30x1" ↔ a plan, for links and the address bar. */
+export function socialToParam(plan: SocialPlan): string {
+  return `${plan.days}x${plan.daily}`;
+}
+
+export function socialFromParams(params: URLSearchParams): SocialPlan | null {
+  const match = /^(\d+)x([12])$/.exec(params.get("social") || "");
+  if (!match) return null;
+  return normalizeSocial({ days: Number(match[1]), daily: Number(match[2]), upload: params.get("upload") === "self" ? "self" : "studio", profile: params.get("profile") === "1" });
+}
+
 /* ---------- money ---------- */
 
 const digits = (value: number, lang: Lang, fraction = 0) => new Intl.NumberFormat(lang === "id" ? "id-ID" : "en-GB", { maximumFractionDigits: fraction }).format(value);
@@ -139,9 +242,11 @@ export type Selection = {
   services: SingleId[];
   video: VideoId;
   care: CareId;
+  /** Social media handling for a period, or none. Left out by browsers from before it existed. */
+  social?: SocialPlan | null;
 };
 
-export const EMPTY_SELECTION: Selection = { bundle: null, services: [], video: "none", care: "payg" };
+export const EMPTY_SELECTION: Selection = { bundle: null, services: [], video: "none", care: "payg", social: null };
 
 const isSingle = (value: unknown): value is SingleId => typeof value === "string" && (SINGLE_IDS as readonly string[]).includes(value);
 const isBundle = (value: unknown): value is BundleId => typeof value === "string" && (BUNDLE_IDS as readonly string[]).includes(value);
@@ -158,6 +263,7 @@ export function normalizeSelection(input: Partial<Selection> | null | undefined)
     services: SINGLE_IDS.filter((id) => wanted.has(id) && !inBundle.has(id)),
     video: isVideo(input?.video) ? input!.video : "none",
     care: isCare(input?.care) ? input!.care : "payg",
+    social: normalizeSocial(input?.social),
   };
 }
 
@@ -169,7 +275,7 @@ export function readSelection(value: unknown): Selection | null {
 }
 
 export function isEmptySelection(selection: Selection): boolean {
-  return !selection.bundle && selection.services.length === 0 && selection.video === "none" && selection.care === "payg";
+  return !selection.bundle && selection.services.length === 0 && selection.video === "none" && selection.care === "payg" && !selection.social;
 }
 
 /** Everything the selection covers, bundle services first. */
@@ -244,6 +350,11 @@ export function selectionToParams(selection: Selection): URLSearchParams {
   if (selection.services.length) params.set("services", selection.services.join(","));
   if (selection.video !== "none") params.set("video", selection.video);
   if (selection.care !== "payg") params.set("care", selection.care);
+  if (selection.social) {
+    params.set("social", socialToParam(selection.social));
+    if (selection.social.upload === "self") params.set("upload", "self");
+    if (socialProfilePaid(selection.social)) params.set("profile", "1");
+  }
   return params;
 }
 
@@ -253,6 +364,7 @@ export function selectionFromParams(params: URLSearchParams): Selection {
     services: (params.get("services") || "").split(",").filter(Boolean) as SingleId[],
     video: (params.get("video") || "none") as VideoId,
     care: (params.get("care") || "payg") as CareId,
+    social: socialFromParams(params),
   } as Selection);
 }
 
@@ -282,9 +394,9 @@ export function topPercent(prices: Money[]): number {
 /* ---------- the price of a selection ---------- */
 
 export type QuoteLine = {
-  /** "bundle:pillar", "service:automation", "video:one", "care:yearly" */
+  /** "bundle:pillar", "service:automation", "video:one", "care:yearly", "social:30x1", "social:profile" */
   id: string;
-  kind: "bundle" | "service" | "video" | "care";
+  kind: "bundle" | "service" | "video" | "care" | "social";
   period: "once" | "month" | "year";
   regular: number;
   launch: number;
@@ -313,6 +425,10 @@ export function quote(input: Selection, currency: Currency): Quote {
   for (const id of selection.services) lines.push({ id: `service:${id}`, kind: "service", period: "once", ...SINGLE[id][currency] });
   if (selection.video === "one") lines.push({ id: "video:one", kind: "video", period: "once", ...VIDEO.one.price[currency] });
   if (selection.video === "monthly") lines.push({ id: "video:monthly", kind: "video", period: "month", ...VIDEO.monthly.price[currency] });
+  if (selection.social) {
+    lines.push({ id: `social:${socialToParam(selection.social)}`, kind: "social", period: "once", ...SOCIAL[selection.social.daily][selection.social.days][currency] });
+    if (socialProfilePaid(selection.social)) lines.push({ id: "social:profile", kind: "social", period: "once", ...SOCIAL_TERMS.profile[currency] });
+  }
   if (selection.care === "monthly") lines.push({ id: "care:monthly", kind: "care", period: "month", regular: CARE.monthly.price[currency], launch: CARE.monthly.price[currency] });
   if (selection.care === "yearly") lines.push({ id: "care:yearly", kind: "care", period: "year", regular: CARE.yearly.price[currency], launch: CARE.yearly.price[currency] });
   const sum = (period: QuoteLine["period"], key: "launch" | "regular") => lines.filter((line) => line.period === period).reduce((total, line) => total + line[key], 0);
@@ -363,6 +479,8 @@ type PricingText = {
   single: Record<SingleId, string>;
   video: Record<Exclude<VideoId, "none">, { name: string; meta: string }>;
   videoNone: string;
+  /** Social media handling, in the few words the summaries and the assistant need. */
+  social: { name: string; short: string; none: string; days: (n: number) => string; daily: Record<SocialDaily, string>; dailyShort: Record<SocialDaily, string>; upload: Record<SocialUpload, string>; profile: string; profileIncluded: string; perDay: string; perPiece: string };
   care: Record<CareId, { name: string; meta: string }>;
   revisions: string;
   /** Holds {extraRound}. */
@@ -371,7 +489,7 @@ type PricingText = {
   thirdParty: string;
   thirdPartyYearly: string;
   currency: { label: string; names: Record<Currency, string>; note: string };
-  summary: { pack: string; services: string; video: string; care: string; estimate: string; onceTotal: string; perMonthTotal: string; perYearTotal: string; saving: string; custom: string; none: string };
+  summary: { pack: string; services: string; video: string; social: string; care: string; estimate: string; onceTotal: string; perMonthTotal: string; perYearTotal: string; saving: string; custom: string; none: string };
 };
 
 const en: PricingText = {
@@ -404,6 +522,19 @@ const en: PricingText = {
   single: { websites: "Website", "data-dashboards": "Dashboard", "ai-chatbots": "AI chatbot", automation: "Automation" },
   video: { one: { name: "One AI video", meta: `Up to ${VIDEO_SECONDS} seconds, 3–5 working days` }, monthly: { name: `${VIDEO.monthly.videos} AI videos a month`, meta: `Up to ${VIDEO_SECONDS} seconds each, about one every ten days` } },
   videoNone: "No videos",
+  social: {
+    name: "Social media handling",
+    short: "Social media",
+    none: "No social media handling",
+    days: (n) => `${n} days`,
+    daily: { 1: "1 piece of content a day", 2: "A Reel and a post every day" },
+    dailyShort: { 1: "1 a day", 2: "2 a day" },
+    upload: { studio: "We post for you", self: "You post it yourself" },
+    profile: "New profile photo and bio",
+    profileIncluded: "Profile photo and bio included",
+    perDay: "per day",
+    perPiece: "per piece of content",
+  },
   care: {
     payg: { name: "Pay as you go", meta: "No subscription" },
     monthly: { name: "Monthly care", meta: "Cancel any time" },
@@ -419,6 +550,7 @@ const en: PricingText = {
     pack: "Package",
     services: "Services",
     video: "AI videos",
+    social: "Social media",
     care: "After launch",
     estimate: "Estimate",
     onceTotal: "One-time total",
@@ -460,6 +592,19 @@ const id: PricingText = {
   single: { websites: "Website", "data-dashboards": "Dashboard", "ai-chatbots": "Chatbot AI", automation: "Otomasi" },
   video: { one: { name: "Satu video AI", meta: `Maksimal ${VIDEO_SECONDS} detik, 3–5 hari kerja` }, monthly: { name: `${VIDEO.monthly.videos} video AI per bulan`, meta: `Maksimal ${VIDEO_SECONDS} detik per video, kira-kira tiap sepuluh hari` } },
   videoNone: "Tanpa video",
+  social: {
+    name: "Social media handling",
+    short: "Sosmed",
+    none: "Tanpa social media handling",
+    days: (n) => `${n} hari`,
+    daily: { 1: "1 konten per hari", 2: "1 Reels dan 1 postingan tiap hari" },
+    dailyShort: { 1: "1 per hari", 2: "2 per hari" },
+    upload: { studio: "Kami yang upload", self: "Anda upload sendiri" },
+    profile: "Foto profil dan bio baru",
+    profileIncluded: "Sudah termasuk foto profil dan bio",
+    perDay: "per hari",
+    perPiece: "per konten",
+  },
   care: {
     payg: { name: "Tanpa langganan", meta: "Bayar hanya saat butuh" },
     monthly: { name: "Perawatan bulanan", meta: "Berhenti kapan saja" },
@@ -475,6 +620,7 @@ const id: PricingText = {
     pack: "Paket",
     services: "Layanan",
     video: "Video AI",
+    social: "Sosmed",
     care: "Setelah launch",
     estimate: "Perkiraan",
     onceTotal: "Total sekali bayar",
@@ -497,7 +643,18 @@ export function lineName(line: Pick<QuoteLine, "id">, lang: Lang): string {
   if (kind === "bundle") return t.bundles[key as BundleId]?.name ?? key;
   if (kind === "service") return t.single[key as SingleId] ?? key;
   if (kind === "video") return t.video[key as Exclude<VideoId, "none">]?.name ?? key;
+  if (kind === "social") {
+    if (key === "profile") return t.social.profile;
+    const match = /^(\d+)x([12])$/.exec(key);
+    return match ? `${t.social.name} · ${t.social.days(Number(match[1]))} · ${t.social.dailyShort[Number(match[2]) as SocialDaily]}` : t.social.name;
+  }
   return t.care[key as CareId]?.name ?? key;
+}
+
+/** "Social media handling 30 days, 1 a day, we post for you": a plan in one line. */
+export function socialTitle(plan: SocialPlan, lang: Lang): string {
+  const t = pricingFor(lang).social;
+  return `${t.name} ${t.days(plan.days)} · ${t.dailyShort[plan.daily]} · ${t.upload[plan.upload].toLowerCase()}${plan.profile ? ` · ${t.profile.toLowerCase()}` : ""}`;
 }
 
 /** The totals as separate rows: one-off, per month, per year. Only the ones that apply. */
@@ -527,6 +684,7 @@ export function selectionTitle(selection: Selection, lang: Lang): string {
   const base = [selection.bundle ? t.bundles[selection.bundle].name : "", ...selection.services.map((id) => t.single[id])].filter(Boolean);
   if (base.length) parts.push(base.join(" + "));
   if (selection.video !== "none") parts.push(t.video[selection.video].name);
+  if (selection.social) parts.push(`${t.social.short} ${t.social.days(selection.social.days)}`);
   if (selection.care !== "payg") parts.push(t.care[selection.care].name);
   return parts.join(" · ") || t.summary.custom;
 }
@@ -539,6 +697,7 @@ export function selectionLines(selection: Selection, lang: Lang, currency: Curre
     `${t.summary.pack}: ${selection.bundle ? t.bundles[selection.bundle].name : t.summary.custom}`,
     `${t.summary.services}: ${selectedServices(selection).map((id) => t.single[id]).join(", ") || t.summary.none}`,
     `${t.summary.video}: ${selection.video === "none" ? t.videoNone : t.video[selection.video].name}`,
+    ...(selection.social ? [`${t.summary.social}: ${socialTitle(selection.social, lang)}`] : []),
     `${t.summary.care}: ${t.care[selection.care].name}`,
     `${t.summary.estimate}: ${quoteTotals(q, lang)}${q.saved ? ` (${t.launch.toLowerCase()}, ${t.summary.saving.toLowerCase()} ${formatMoney(q.saved, q.currency, lang)})` : ""}`,
   ];

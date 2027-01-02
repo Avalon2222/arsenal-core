@@ -7,9 +7,10 @@ import { Icon } from "@/components/Icon";
 import { PageHero } from "@/components/PageHero";
 import { Bundles, PackageCards, SingleServices } from "@/components/Pricing";
 import { SectionHead } from "@/components/SectionHead";
+import { SocialPlanner } from "@/components/social/SocialPlanner";
 import { generalFaqsFor } from "@/content/faq";
 import { LAUNCH_CLIENTS, pricingFor } from "@/content/pricing";
-import { alwaysIncludedFor, carePlansFor, videoServiceFor } from "@/content/services";
+import { alwaysIncludedFor, carePlansFor, socialServiceFor, videoServiceFor } from "@/content/services";
 import { site } from "@/content/site";
 import { localize } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
@@ -18,10 +19,10 @@ import { pageMeta } from "@/lib/meta";
 const text = {
   en: {
     title: "Packages & prices",
-    description: `Three packages, four single services, AI promo videos and care after launch, every price published. Launch prices for the first ${LAUNCH_CLIENTS} clients.`,
+    description: `Three packages, four single services, AI promo videos, social media handling and care after launch, every price published. Launch prices for the first ${LAUNCH_CLIENTS} clients.`,
     h1: "Every price, in the open.",
     h1em: "Pick a package or build your own.",
-    lead: `No hourly rates and no "contact us for a quote". Three packages and four single services, each with a published price, plus AI videos and care after launch. Mix them in the package builder and the total updates as you go.`,
+    lead: `No hourly rates and no "contact us for a quote". Three packages and four single services, each with a published price, plus AI videos, daily social media content and care after launch. Mix them in the package builder and the total updates as you go.`,
     seePackages: "See the packages",
     build: "Build my own package",
     bundlesLabel: "Packages",
@@ -34,6 +35,10 @@ const text = {
     videoTitle: "AI videos for Reels and TikTok.",
     videoLink: "How the AI video service works",
     videoSub: "Made with AI from your own photos and products, directed and edited by us. The AI cost is included. Add them to any package, or order them alone: one video when you need it, or three a month to keep your feed alive.",
+    socialLabel: "Social media handling",
+    socialTitle: "Daily content, for as long as you choose.",
+    socialLink: "How social media handling works",
+    socialSub: "Reels and posts for Instagram and TikTok every day, from one week to ninety days, published by us or by you. Slide the length and the price follows; the profile makeover is included from 30 days.",
     careLabel: "After launch",
     careTitle: "Care, only if you want it.",
     careLink: "How care works",
@@ -50,10 +55,10 @@ const text = {
   },
   id: {
     title: "Paket & harga",
-    description: `Tiga paket, empat layanan satuan, video promosi AI, dan perawatan setelah launch, semua harganya terbuka. Harga launching untuk ${LAUNCH_CLIENTS} klien pertama.`,
+    description: `Tiga paket, empat layanan satuan, video promosi AI, social media handling, dan perawatan setelah launch, semua harganya terbuka. Harga launching untuk ${LAUNCH_CLIENTS} klien pertama.`,
     h1: "Semua harga, terbuka.",
     h1em: "Pilih paket atau susun sendiri.",
-    lead: `Tanpa tarif per jam dan tanpa "hubungi kami untuk penawaran". Tiga paket dan empat layanan satuan dengan harga yang tertera, plus video AI dan perawatan setelah launch. Padukan di penyusun paket, totalnya langsung terlihat.`,
+    lead: `Tanpa tarif per jam dan tanpa "hubungi kami untuk penawaran". Tiga paket dan empat layanan satuan dengan harga yang tertera, plus video AI, konten sosmed harian, dan perawatan setelah launch. Padukan di penyusun paket, totalnya langsung terlihat.`,
     seePackages: "Lihat paketnya",
     build: "Susun paket sendiri",
     bundlesLabel: "Paket",
@@ -66,6 +71,10 @@ const text = {
     videoTitle: "Video AI untuk Reels dan TikTok.",
     videoLink: "Cara kerja layanan video AI",
     videoSub: "Dibuat dengan AI dari foto dan produk Anda, kami yang mengarahkan dan mengedit. Biaya AI-nya sudah termasuk. Tambahkan ke paket mana pun, atau pesan sendiri: satu video saat butuh, atau tiga per bulan supaya feed tetap hidup.",
+    socialLabel: "Social media handling",
+    socialTitle: "Konten harian, selama yang Anda mau.",
+    socialLink: "Cara kerja social media handling",
+    socialSub: "Reels dan postingan untuk Instagram dan TikTok setiap hari, dari satu minggu sampai sembilan puluh hari, diunggah oleh kami atau oleh Anda. Geser durasinya dan harganya ikut; foto profil dan bio baru termasuk mulai 30 hari.",
     careLabel: "Setelah launch",
     careTitle: "Perawatan, hanya kalau Anda mau.",
     careLink: "Cara kerja perawatan",
@@ -94,6 +103,7 @@ export default async function PricingPage() {
   const faqs = generalFaqsFor(lang).slice(0, 7);
   const carePlans = carePlansFor(lang);
   const video = videoServiceFor(lang);
+  const social = socialServiceFor(lang);
   return (
     <>
       <FaqSchema items={faqs} lang={lang} />
@@ -187,9 +197,31 @@ export default async function PricingPage() {
         </div>
       </section>
 
-      <section className="section" aria-labelledby="included-title">
+      <section className="section" id="social" aria-labelledby="social-title">
         <div className="wrap">
-          <SectionHead number="05" label={t.includedLabel} id="included-title" title={t.includedTitle} />
+          <SectionHead
+            number="05"
+            label={t.socialLabel}
+            id="social-title"
+            title={t.socialTitle}
+            aside={
+              <Link className="text-link reveal" href={localize(lang, `/services/${social.slug}`)}>
+                {t.socialLink}
+                <Icon name="arrow" />
+              </Link>
+            }
+          >
+            {t.socialSub}
+          </SectionHead>
+          <div className="reveal">
+            <SocialPlanner />
+          </div>
+        </div>
+      </section>
+
+      <section className="section section-alt" aria-labelledby="included-title">
+        <div className="wrap">
+          <SectionHead number="06" label={t.includedLabel} id="included-title" title={t.includedTitle} />
           <div className="features reveal">
             {alwaysIncludedFor(lang).map((item, index) => (
               <div key={item.title} className="feature">
@@ -205,9 +237,9 @@ export default async function PricingPage() {
         </div>
       </section>
 
-      <section className="section section-alt" aria-labelledby="faq-title">
+      <section className="section" aria-labelledby="faq-title">
         <div className="wrap split">
-          <SectionHead number="06" label={t.faqLabel} id="faq-title" title={t.faqTitle} />
+          <SectionHead number="07" label={t.faqLabel} id="faq-title" title={t.faqTitle} />
           <FaqList items={faqs} />
         </div>
       </section>

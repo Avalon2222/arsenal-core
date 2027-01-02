@@ -8,6 +8,7 @@ export const SERVICE_BLURB: Record<ServiceGroupId, Record<Lang, string>> = {
   "data-dashboards": { en: "Sales, stock and cash flow on one screen", id: "Penjualan, stok, dan arus kas di satu layar" },
   automation: { en: "Reports and invoices that run themselves", id: "Laporan dan invoice yang berjalan sendiri" },
   "promo-videos": { en: "Reels and TikToks made from your own product", id: "Reels dan TikTok dari produk Anda sendiri" },
+  "social-media": { en: "Daily Reels and posts for Instagram and TikTok", id: "Reels dan postingan harian buat Instagram dan TikTok" },
   "care-plans": { en: "Updates, fixes and backups after launch", id: "Update, perbaikan, dan backup setelah launch" },
 };
 

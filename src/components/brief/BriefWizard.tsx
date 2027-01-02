@@ -53,7 +53,7 @@ const DRAFT_DAYS = 30;
 const LAST = STEP_IDS.length - 1;
 
 /** Which step holds each part of the brief, so "Edit" in the summary lands in the right place. */
-const STEP_OF: Record<GroupId, number> = { business: 1, websites: 2, "ai-chatbots": 2, "data-dashboards": 2, automation: 2, "promo-videos": 2, "care-plans": 2, unsure: 2, brand: 3, access: 3, contact: 4, plan: 4, invoice: 4 };
+const STEP_OF: Record<GroupId, number> = { business: 1, websites: 2, "ai-chatbots": 2, "data-dashboards": 2, automation: 2, "promo-videos": 2, "social-media": 2, "care-plans": 2, unsure: 2, brand: 3, access: 3, contact: 4, plan: 4, invoice: 4 };
 
 function readDraft(): Draft | null {
   try {
@@ -183,6 +183,7 @@ export function BriefWizard({
     if (!selection) return;
     const fromBuilder: string[] = [...selectedServices(selection)];
     if (selection.video !== "none") fromBuilder.push("promo-videos");
+    if (selection.social) fromBuilder.push("social-media");
     if (selection.care !== "payg") fromBuilder.push("care-plans");
     setPicked(fromBuilder.filter((slug) => serviceSlugs.includes(slug)));
     setUnsure(false);

@@ -1,4 +1,4 @@
-import { CARE, FIX_DAYS, flat, REVISIONS, SINGLE, VIDEO, VIDEO_SECONDS } from "./pricing.ts";
+import { CARE, FIX_DAYS, flat, REVISIONS, SINGLE, SOCIAL, SOCIAL_DAYS, SOCIAL_TERMS, VIDEO, VIDEO_SECONDS } from "./pricing.ts";
 import type { Price } from "./pricing.ts";
 import { alwaysIncludedId, servicesId } from "./services.id.ts";
 
@@ -26,14 +26,14 @@ export type Service = {
   number: string;
   name: string;
   shortName: string;
-  icon: "browser" | "chat" | "chart" | "flow" | "shield" | "play";
+  icon: "browser" | "chat" | "chart" | "flow" | "shield" | "play" | "calendar";
   headline: { lead: string; em: string };
   tagline: string;
   summary: string;
   /** One-line Indonesian summary used by the assistant when a visitor writes in Indonesian. */
   summaryId: string;
-  /** project: paid once per project; unit: paid per video; monthly: care after launch. */
-  billing: "project" | "unit" | "monthly";
+  /** project: paid once per project; unit: paid per video; plan: paid once for a chosen number of days; monthly: care after launch. */
+  billing: "project" | "unit" | "plan" | "monthly";
   timeline: string;
   deliverables: { title: string; text: string }[];
   fit: string[];
@@ -587,11 +587,96 @@ export const services: Service[] = [
     ],
     work: ["sela-coffee", "sigap-wa", "laris-board"],
   },
+  {
+    slug: "social-media",
+    number: "07",
+    name: "Social media handling",
+    shortName: "Social media",
+    icon: "calendar",
+    headline: { lead: "Your feed, alive every day,", em: "for as long as you choose." },
+    tagline: "Daily Reels and posts for Instagram and TikTok, planned, made and published for you, from one week to ninety days.",
+    summary:
+      "An account that posts every day looks alive, and an account that looks alive gets trusted. We plan, make and, if you like, publish a Reel or a post every single day of the period you pick, all from your own material. Slide the length from 7 to 90 days, choose one piece or two a day, and the price is on the screen before you write to us.",
+    summaryId: "Konten harian untuk Instagram dan TikTok, Reels dan postingan, direncanakan, dibuat, dan kalau mau diunggah oleh kami, untuk 7 sampai 90 hari sesuai pilihan Anda.",
+    billing: "plan",
+    timeline: `First post within ${SOCIAL_TERMS.startDays} working days`,
+    deliverables: [
+      { title: "A calendar you approve first", text: "Every week starts with a content calendar: what goes out on which day, why, and what it sells. You approve it before anything is made, so there are no surprises on your feed." },
+      { title: "A piece of content every day", text: `Reels, single posts and carousels of up to ${SOCIAL_TERMS.carouselSlides} slides, each with a caption, hashtags and a cover image, in your colours and voice. One a day, or a Reel and a post every day.` },
+      { title: "Made for both apps", text: "Each video is cut for Instagram Reels and TikTok, readable without sound. Posts are exported for the Instagram feed and TikTok photo mode, so one idea lands on both." },
+      { title: "We publish, or you do", text: "Pick 'we post for you' and we schedule and publish through official access to your accounts, never with your password. Pick 'you post it yourself' and every piece arrives a day early, ready to upload." },
+      { title: "A profile that matches", text: `From ${SOCIAL_TERMS.profileFreeFrom} days, a new profile photo, bio and highlight covers are included, so the first impression matches the feed. For shorter periods they are a small add-on.` },
+      { title: "A report at the end", text: "When the period ends you get a short report: what went out, what people watched most, and what we would do next. Then you decide whether to go again." },
+    ],
+    fit: [
+      "Your last post is from months ago, and you know customers check before they buy.",
+      "You want to be on TikTok and Instagram every day but have no time to make content.",
+      "You have a launch, a season or a promo ahead and want a feed that is loud for exactly that long.",
+    ],
+    packages: [
+      {
+        id: "7",
+        label: `${SOCIAL_DAYS[0]} days`,
+        name: "One week",
+        meta: `${SOCIAL_DAYS[0]} pieces, 1 a day`,
+        bestFor: "A launch week, a promo or a first try.",
+        price: SOCIAL[1][7],
+        period: "once",
+        features: [`${SOCIAL_DAYS[0]} pieces of content, one every day`, `Up to ${SOCIAL_TERMS.reelsPerWeek} Reels, the rest posts or carousels`, "Captions, hashtags and cover images", "Published by us or delivered ready to post", `${SOCIAL_TERMS.revisions} revision per piece`],
+      },
+      {
+        id: "30",
+        label: "30 days",
+        name: "One month",
+        meta: "30 pieces, 1 a day",
+        bestFor: "A full month on the feed, profile included.",
+        featured: true,
+        price: SOCIAL[1][30],
+        period: "once",
+        features: ["30 pieces of content, one every day", "A weekly calendar you approve", "New profile photo, bio and highlight covers included", "Captions, hashtags and cover images", "Published by us or delivered ready to post", "A short report at the end"],
+      },
+      {
+        id: "90",
+        label: "90 days",
+        name: "One quarter",
+        meta: "90 pieces, 1 a day",
+        bestFor: "A whole season, at the lowest price per day.",
+        price: SOCIAL[1][90],
+        period: "once",
+        features: ["90 pieces of content, one every day", "A weekly calendar you approve", "New profile photo, bio and highlight covers included", "Captions, hashtags and cover images", "Published by us or delivered ready to post", "A monthly report and a plan for the next month"],
+      },
+    ],
+    upgrades: ["Filming on location in your city", "Replying to comments during the period", "An AI chatbot that answers your DMs", "A landing page to send followers to"],
+    faqs: [
+      {
+        q: "Do you need my password?",
+        a: "Never. If we post for you, you add us through the official tools, Meta Business Suite for Instagram and a TikTok Business account, and remove us again when the period ends. If you prefer to post yourself, you receive every piece a day early and we never touch your account.",
+      },
+      {
+        q: "How many Reels and how many posts?",
+        a: `With one piece a day, up to ${SOCIAL_TERMS.reelsPerWeek} of each week's pieces are Reels and the rest are posts or carousels. With two a day, every day has a Reel and a post. The calendar you approve each week shows exactly which is which.`,
+      },
+      {
+        q: "Will I grow followers?",
+        a: "We promise what we control: a piece of content every day, approved by you, made properly and published on time. Reach and followers depend on the apps and on your offer, so nobody can honestly promise a number. The report at the end shows you what worked.",
+      },
+      {
+        q: "Do you answer DMs and comments?",
+        a: "Not in this service: you stay in the conversation with your customers. Replying to comments during the period is an upgrade, and an AI chatbot for your DMs is a service of its own.",
+      },
+      {
+        q: "What if I am late approving the calendar?",
+        a: "The schedule moves with you. Nothing goes out without your approval, so a late week shifts the remaining days; the period is never lost. You can pause once for up to two weeks.",
+      },
+    ],
+    work: [],
+  },
 ];
 
 export const projectServices = services.filter((service) => service.billing === "project");
 export const videoService = services.find((service) => service.billing === "unit")!;
 export const carePlans = services.find((service) => service.billing === "monthly")!;
+export const socialService = services.find((service) => service.billing === "plan")!;
 
 export function getService(slug: string): Service | undefined {
   return services.find((service) => service.slug === slug);
@@ -644,6 +729,10 @@ export function carePlansFor(lang: Lang): Service {
 
 export function videoServiceFor(lang: Lang): Service {
   return servicesFor(lang).find((service) => service.billing === "unit")!;
+}
+
+export function socialServiceFor(lang: Lang): Service {
+  return servicesFor(lang).find((service) => service.billing === "plan")!;
 }
 
 export function alwaysIncludedFor(lang: Lang) {

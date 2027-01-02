@@ -25,7 +25,7 @@ export type Field =
   | (Base & { kind: "many"; options: Option[]; other?: L })
   | (Base & { kind: "colors" });
 
-export const SERVICE_GROUPS = ["websites", "ai-chatbots", "data-dashboards", "automation", "promo-videos", "care-plans"] as const;
+export const SERVICE_GROUPS = ["websites", "ai-chatbots", "data-dashboards", "automation", "promo-videos", "care-plans", "social-media"] as const;
 export type ServiceGroupId = (typeof SERVICE_GROUPS)[number];
 export type GroupId = "business" | ServiceGroupId | "unsure" | "brand" | "access" | "contact" | "plan" | "invoice";
 
@@ -371,6 +371,64 @@ export const GROUPS: Group[] = [
       { en: "The promos or products to feature", id: "Promo atau produk yang mau diangkat" },
       { en: "Things that must not be said or shown", id: "Hal yang tidak boleh ditulis atau ditampilkan" },
       { en: "Account names; access is given by invitation, never by password", id: "Nama akun; akses lewat undangan, bukan password" },
+    ],
+  },
+  {
+    id: "social-media",
+    title: { en: "Social media handling", id: "Social media handling" },
+    lead: { en: "Which accounts, what to show every day, and how you want to work with us.", id: "Akun yang mana, apa yang ditampilkan tiap hari, dan cara kerja sama yang Anda mau." },
+    fields: [
+      {
+        id: "accounts",
+        kind: "text",
+        label: { en: "Instagram and TikTok account names", id: "Nama akun Instagram dan TikTok" },
+        placeholder: { en: "@yourbusiness on both", id: "@namausaha di keduanya" },
+        hint: { en: "Not yet on one of them? Say so and we set it up with you.", id: "Belum punya salah satunya? Tulis saja, kami bantu buatkan." },
+        max: 200,
+      },
+      {
+        id: "posting",
+        kind: "one",
+        label: { en: "Who presses publish?", id: "Siapa yang menekan tombol unggah?" },
+        options: [opt("studio", "You post for me, through official access", "Kalian yang upload, lewat akses resmi"), opt("self", "I post it myself from the files you send", "Saya upload sendiri dari file yang kalian kirim"), opt("unsure", "Not sure yet", "Belum tahu")],
+      },
+      {
+        id: "pillars",
+        kind: "many",
+        label: { en: "What should the feed show?", id: "Feed-nya menampilkan apa saja?" },
+        options: [opt("products", "Products and prices", "Produk dan harga"), opt("behind", "Behind the scenes", "Di balik layar"), opt("tips", "Tips and education", "Tips dan edukasi"), opt("reviews", "Customer stories", "Cerita pelanggan"), opt("promo", "Promos and events", "Promo dan acara"), opt("team", "The team and the place", "Tim dan tempat usaha")],
+        other: OTHER,
+      },
+      {
+        id: "voice",
+        kind: "one",
+        label: { en: "How should the captions sound?", id: "Caption-nya bergaya seperti apa?" },
+        options: [opt("relaxed", "Relaxed and friendly", "Santai dan akrab"), opt("formal", "Formal and polished", "Formal dan rapi"), opt("fun", "Playful and bold", "Ceria dan berani"), opt("match", "Match my current posts", "Ikuti postingan saya sekarang")],
+      },
+      {
+        id: "footage",
+        kind: "one",
+        label: { en: "Do you have real photos or footage?", id: "Punya foto atau video asli?" },
+        options: [opt("plenty", "Yes, plenty", "Ada, banyak"), opt("some", "A little", "Ada sedikit"), opt("none", "Not yet", "Belum ada")],
+      },
+      {
+        id: "start",
+        kind: "date",
+        label: { en: "When should the first post go out?", id: "Kapan konten pertama tayang?" },
+        hint: { en: "We need your materials at least three working days before it.", id: "Bahan Anda kami perlukan paling lambat tiga hari kerja sebelumnya." },
+      },
+      {
+        id: "avoid",
+        kind: "long",
+        label: { en: "What must never be said or shown?", id: "Apa yang tidak boleh ditulis atau ditampilkan?" },
+        placeholder: { en: "No competitor names, no staff faces, no discount promises", id: "Jangan sebut kompetitor, wajah karyawan jangan tampil, jangan janjikan diskon" },
+        max: 800,
+      },
+    ],
+    prepare: [
+      { en: "The account names, and who currently manages them", id: "Nama akun, dan siapa yang mengelolanya sekarang" },
+      { en: "Photos and clips of the products, the place and the team", id: "Foto dan klip produk, tempat, dan tim" },
+      { en: "Logo, brand colours and a few posts you like, yours or others'", id: "Logo, warna brand, dan beberapa postingan yang Anda suka, milik sendiri atau orang lain" },
     ],
   },
   {

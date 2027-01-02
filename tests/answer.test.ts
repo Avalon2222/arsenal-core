@@ -7,7 +7,7 @@ import { detectIndustry, industries } from "../src/content/industries.ts";
 import { services } from "../src/content/services.ts";
 import { foundedDate, site, siteFor } from "../src/content/site.ts";
 import { conceptCases } from "../src/content/cases/index.ts";
-import { BUNDLES, CARE, CARE_YEAR, CURRENCIES, formatMoney, REVISIONS, SINGLE, VIDEO } from "../src/content/pricing.ts";
+import { BUNDLES, CARE, CARE_YEAR, CURRENCIES, formatMoney, REVISIONS, SINGLE, SOCIAL, VIDEO } from "../src/content/pricing.ts";
 import { visionFor } from "../src/content/vision.ts";
 import { conceptWorkFor, demoLink, mainWorkFor, work } from "../src/content/work.ts";
 
@@ -45,6 +45,8 @@ const cases: [string, string][] = [
   ["how does it work?", "process"],
   ["Do you use WordPress?", "tech"],
   ["bisa bikin video reels buat tiktok?", "service:promo-videos"],
+  ["berapa harga admin sosmed sebulan?", "price:social-media"],
+  ["can you manage our instagram and tiktok daily?", "service:social-media"],
   ["berapa harga paket pillar?", "package:pillar"],
   ["Which package should I pick?", "recommend"],
 ];
@@ -218,7 +220,7 @@ test("the quick answers state the published prices, exactly, with the launch not
   assert.match(quickAnswer("berapa harga video reels?").reply, /Rp 299\.999/);
   assert.match(quickAnswer("Any discount?").reply, /first 10 clients/);
   // Only figures from the price list ever appear in an answer.
-  const prices = [...BUNDLES.map((b) => b.price), ...Object.values(SINGLE), VIDEO.one.price, VIDEO.monthly.price, CARE_YEAR];
+  const prices = [...BUNDLES.map((b) => b.price), ...Object.values(SINGLE), VIDEO.one.price, VIDEO.monthly.price, CARE_YEAR, ...Object.values(SOCIAL).flatMap((row) => Object.values(row))];
   const allowed = Object.fromEntries(CURRENCIES.map((currency) => [currency, new Set([...prices.flatMap((price) => [price[currency].regular, price[currency].launch]), CARE.payg.perChange[currency], CARE.monthly.price[currency], REVISIONS.extra[currency], 0])]));
   for (const question of ["How much is a landing page?", "berapa harga chatbot whatsapp?", "What are your prices?", "berapa harganya?", "how much is a care plan?", "Any discount?", "revisi berapa kali?", "harga video"]) {
     for (const known of [undefined, ...CURRENCIES]) {
@@ -260,6 +262,12 @@ test("every service has priced packages and real work", () => {
     } else if (service.billing === "unit") {
       assert.deepEqual(service.packages.map((pack) => pack.id), ["one", "monthly"]);
       assert.deepEqual(service.packages.map((pack) => pack.period), ["once", "month"]);
+    } else if (service.billing === "plan") {
+      // The three lengths shown as cards are stops of the slider, priced from the same list, one piece a day.
+      assert.deepEqual(service.packages.map((pack) => pack.id), ["7", "30", "90"]);
+      for (const pack of service.packages) assert.deepEqual(pack.price, SOCIAL[1][Number(pack.id) as 7 | 30 | 90], pack.id);
+      assert.ok(service.packages.every((pack) => pack.period === "once"));
+      assert.equal(service.packages.filter((pack) => pack.featured).length, 1, service.slug);
     } else {
       assert.deepEqual(service.packages.map((pack) => pack.id), ["payg", "monthly", "yearly"]);
       assert.equal(service.packages[0]!.price, undefined, "pay as you go has no price of its own");
@@ -267,7 +275,7 @@ test("every service has priced packages and real work", () => {
     }
     for (const slug of service.work) assert.ok(slugs.has(slug), `${service.slug} → ${slug}`);
   }
-  assert.equal(services.length, 6);
+  assert.equal(services.length, 7);
   const serviceSlugs = new Set(services.map((service) => service.slug));
   for (const item of work) {
     for (const slug of item.services) assert.ok(serviceSlugs.has(slug), `${item.slug} → ${slug}`);
@@ -281,7 +289,8 @@ test("the knowledge block covers every service and package", () => {
     assert.ok(text.includes(service.name), service.name);
     for (const pack of service.packages) assert.ok(text.includes(pack.name), pack.name);
   }
-  assert.ok(systemPrompt().length < 24_000);
+  // The complete knowledge is a reference: the chat route always sends the focused prompt measured below.
+  assert.ok(systemPrompt().length < 25_500);
 });
 
 test("the founding date reads the same everywhere", () => {

@@ -2,7 +2,7 @@ import { detectIndustry } from "../../content/industries.ts";
 import type { Industry } from "../../content/industries.ts";
 import { alwaysIncluded, services } from "../../content/services.ts";
 import type { Service } from "../../content/services.ts";
-import { bundleSaving, BUNDLES, CARE, FIX_DAYS, formatMoney, getBundle, LAUNCH_CLIENTS, launchOf, pricingFor, regularOf, REVISIONS, SINGLE, VIDEO, VIDEO_SECONDS } from "../../content/pricing.ts";
+import { bundleSaving, BUNDLES, CARE, FIX_DAYS, formatMoney, getBundle, LAUNCH_CLIENTS, launchOf, pricingFor, regularOf, REVISIONS, SINGLE, SOCIAL, SOCIAL_TERMS, VIDEO, VIDEO_SECONDS } from "../../content/pricing.ts";
 import type { Amount, Currency, Price, SingleId } from "../../content/pricing.ts";
 import { generalFaqs } from "../../content/faq.ts";
 import { processSteps } from "../../content/process.ts";
@@ -64,11 +64,14 @@ export function focusFor(messages: string[]): Focus {
 
 /** A service with its packages, upgrades and first questions. Prices stand in the PRICES block only, to keep the prompt small. */
 function serviceBlock(service: Service): string {
-  const packs = service.packages.map((pack) => `  - ${pack.label} "${pack.name}": ${pack.priceNote ? `${fill(pack.priceNote)}. ` : ""}${pack.meta}. Includes: ${pack.features.slice(0, 4).join("; ")}.`).join("\n");
+  // A plan's three lengths share one list of what is included; the prices are in PRICES.
+  const packs = service.billing === "plan"
+    ? `  - Lengths: ${service.packages.map((pack) => `"${pack.name}" (${pack.meta}${pack.featured ? ", the one we recommend" : ""})`).join(", ")}, or any stop on the slider. Includes: ${service.packages.at(-1)!.features.slice(1, 5).join("; ")}.`
+    : service.packages.map((pack) => `  - ${pack.label} "${pack.name}": ${pack.priceNote ? `${fill(pack.priceNote)}. ` : ""}${pack.meta}. Includes: ${pack.features.slice(0, 4).join("; ")}.`).join("\n");
   const upgrades = service.upgrades.length ? `\n  Upgrades, priced in the blueprint: ${service.upgrades.join("; ")}.` : "";
   // The first questions of each service; the rest is on the page the assistant links. The one about
-  // filming repeats an upgrade, so videos need only two.
-  const faqs = service.faqs.slice(0, service.billing === "unit" ? 2 : 3).map((faq) => `  Q: ${faq.q} A: ${fill(faq.a)}`).join("\n");
+  // filming repeats an upgrade, so videos need only two; the third of the plan and of care repeats PRICES.
+  const faqs = service.faqs.slice(0, service.billing === "project" ? 3 : 2).map((faq) => `  Q: ${faq.q} A: ${fill(faq.a)}`).join("\n");
   return `${service.name} (page: /services/${service.slug})\n  ${service.summary}\n  What you get: ${service.deliverables.map((d) => d.title).join("; ")}.\n${packs}${upgrades}\n${faqs}`;
 }
 
@@ -106,12 +109,13 @@ export function knowledgeText(focus?: Focus): string {
 
   const fixed = [
     `COMPANY\n${site.name}: ${site.description} Based in ${site.base}: meets clients in and around Bekasi and Cirebon in person by appointment, works remotely with everyone else (calls, WhatsApp and email). There is no office to visit, so never invite anyone to "our office": meetings take place at the client's own business or another place both agree on. For businesses there: /bekasi and /cirebon. Works in ${site.languages}. Officially founded on ${foundedDate()} by Adam Mucoffa and Alfarez Prajantoro.`,
-    `PRICES (published, for the base scope; the launch price is what the first ${LAUNCH_CLIENTS} clients pay; the regular price is the crossed-out one and applies from client ${LAUNCH_CLIENTS + 1} onwards; the blueprint fixes the final price in writing)\nPackages, one-time:\n${bundles}\nSingle services, start from: ${singles}.\nAI promo videos: one video ${cut(VIDEO.one.price)}; ${VIDEO.monthly.videos} videos a month ${cut(VIDEO.monthly.price)} per month. Up to ${VIDEO_SECONDS} seconds each, AI cost included. Add-on to any package or alone.\nCare after launch, never required, first month free for everyone, nothing charged automatically: pay as you go, no subscription (changes from ${both(CARE.payg.perChange)} each); monthly ${both(CARE.monthly.price)} per month, cancel any time; yearly ${both(CARE.yearly.price)} once, domain and hosting included.\nRevisions: ${REVISIONS.included} rounds included and guaranteed in website, chatbot, dashboard and automation projects, 1 round per AI promo video; extra round ${both(REVISIONS.extra)}. Errors in the studio's work fixed free for ${FIX_DAYS} days after launch. Domain, hosting, WhatsApp fees and chatbot AI usage are paid by the client at cost.\nPackage builder with a live total: /build. It sells a choice as the package that covers it whenever that costs the same or less. All prices: /pricing.`,
-    `EVERY PROJECT INCLUDES\n${alwaysIncluded.map((item) => `- ${item.title}: ${item.text}`).join("\n")}`,
+    `PRICES (published, for the base scope; the launch price is what the first ${LAUNCH_CLIENTS} clients pay; the regular price is the crossed-out one and applies from client ${LAUNCH_CLIENTS + 1} onwards; the blueprint fixes the final price in writing)\nPackages, one-time:\n${bundles}\nSingle services, start from: ${singles}.\nAI promo videos: one video ${cut(VIDEO.one.price)}; ${VIDEO.monthly.videos} videos a month ${cut(VIDEO.monthly.price)} per month. Up to ${VIDEO_SECONDS} seconds each, AI cost included. Add-on to any package or alone.\nSocial media handling (a Reel or post every day for Instagram and TikTok, paid once for 7 to 90 days, chosen on a slider at /services/social-media): 1 a day, 7 days ${cut(SOCIAL[1][7])}; 30 days ${cut(SOCIAL[1][30])}; 90 days ${cut(SOCIAL[1][90])}. 2 a day (a Reel and a post), 30 days ${cut(SOCIAL[2][30])}. 14, 21, 45 and 60 days priced between. Same price whether we publish (official access, never a password) or the client posts. Profile photo and bio included from ${SOCIAL_TERMS.profileFreeFrom} days, ${cut(SOCIAL_TERMS.profile)} below. No DMs, no follower promises.\nCare after launch, never required, first month free for everyone, nothing charged automatically: pay as you go, no subscription (changes from ${both(CARE.payg.perChange)} each); monthly ${both(CARE.monthly.price)} per month, cancel any time; yearly ${both(CARE.yearly.price)} once, domain and hosting included.\nRevisions: ${REVISIONS.included} rounds included and guaranteed in website, chatbot, dashboard and automation projects, 1 round per AI promo video; extra round ${both(REVISIONS.extra)}. Errors in the studio's work fixed free for ${FIX_DAYS} days after launch. Domain, hosting, WhatsApp fees and chatbot AI usage are paid by the client at cost.\nPackage builder with a live total: /build. It sells a choice as the package that covers it whenever that costs the same or less. All prices: /pricing.`,
+    // The revision rounds and the free fixes are already in PRICES, so those two items stay out.
+    `EVERY PROJECT INCLUDES\n${alwaysIncluded.filter((item) => !/revision|free fixes/.test(item.title)).map((item) => `- ${item.title}: ${item.text}`).join("\n")}`,
     `PROCESS\n${processSteps.map((step) => `${step.step}. ${step.title} (${step.when}): ${step.text}`).join("\n")}`,
     `TERMS\nPayment: ${site.terms.deposit}, by ${site.terms.payment}. Care: optional; monthly care can be stopped any time; the yearly plan is one payment for twelve months.`,
-    // The questions about payment, prices, revisions and care repeat the TERMS and PRICES blocks, so they stay out to keep the prompt small.
-    `GENERAL FAQ\n${generalFaqs.filter((faq) => !/payment work|two prices|changes after launch|care plan\?/.test(faq.q)).map((faq) => `Q: ${faq.q} A: ${fill(faq.a)}`).join("\n")}`,
+    // The questions about payment, prices, extra costs, revisions, care, ownership and location repeat the COMPANY, TERMS, PRICES and INCLUDES blocks, so they stay out to keep the prompt small.
+    `GENERAL FAQ\n${generalFaqs.filter((faq) => !/payment work|two prices|costs on top|changes after launch|care plan\?|own what you build|based\?/.test(faq.q)).map((faq) => `Q: ${faq.q} A: ${fill(faq.a)}`).join("\n")}`,
     `CONTACT\nProject brief form: /#contact (the contact section at the bottom of the home page). ${channels} | ${site.social.map((profile) => `${profile.label}: ${profile.href}`).join(" | ")}\nLegal pages: privacy /privacy, terms of service (payment, refunds, ownership, liability) /terms, intellectual property and copies of our work /intellectual-property. For a legal question give the page, never your own legal opinion.`,
   ];
 

@@ -12,6 +12,7 @@ import { Icon } from "@/components/Icon";
 import { Bundles } from "@/components/Pricing";
 import { SectionHead } from "@/components/SectionHead";
 import { ServiceCard } from "@/components/ServiceCard";
+import { SocialTeaser } from "@/components/social/SocialTeaser";
 import { Journey } from "@/components/journey/Journey";
 import { Team } from "@/components/Team";
 import { PROJECT_COUNT } from "@/content/count";
@@ -50,7 +51,7 @@ const text = {
     cost: "What a website costs",
     articles: "Articles for business owners",
     servicesLabel: "Services",
-    servicesTitle: "Six things we do, and do properly.",
+    servicesTitle: "Seven things we do, and do properly.",
     servicesSub: "Take one on its own, or a package that combines several. The prices are in the pricing section below, and yours is fixed in writing, with the delivery date, before work starts.",
     workLabel: "Selected work",
     workTitle: "Proof, not promises.",
@@ -92,7 +93,7 @@ const text = {
     cost: "Biaya pembuatan website",
     articles: "Artikel untuk pemilik usaha",
     servicesLabel: "Layanan",
-    servicesTitle: "Enam hal yang kami kerjakan, dan kerjakan dengan benar.",
+    servicesTitle: "Tujuh hal yang kami kerjakan, dan kerjakan dengan benar.",
     servicesSub: "Ambil satu layanan saja, atau paket yang menggabungkan beberapa. Harganya ada di bagian harga di bawah, dan dikunci tertulis bersama tanggal selesai sebelum pekerjaan dimulai.",
     workLabel: "Karya pilihan",
     workTitle: "Bukti, bukan janji.",
@@ -168,9 +169,7 @@ export default async function HomePage() {
             {t.servicesSub}
           </SectionHead>
           <div className="svc-grid">
-            {services.map((service, index) => (
-              <ServiceCard key={service.slug} service={service} delay={index % 3} />
-            ))}
+            {services.map((service, index) => (service.billing === "plan" ? <SocialTeaser key={service.slug} service={service} delay={index % 3} /> : <ServiceCard key={service.slug} service={service} delay={index % 3} />))}
           </div>
           <ul className="more-links reveal">
             {[

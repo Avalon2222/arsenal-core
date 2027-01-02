@@ -11,7 +11,7 @@ import { COMPANY_EXPANSION, COMPANY_NAME, site } from "./site.ts";
 type Lang = "en" | "id";
 
 /** ISO date of the last check of the facts below. Shown on the page and used as the access date. */
-export const PROFILE_UPDATED = "2026-12-28";
+export const PROFILE_UPDATED = "2027-01-02";
 
 export type ProfileRef = {
   key: string;
@@ -249,10 +249,15 @@ const en: ProfileText = {
         iso: "2026-12-26",
         text: "The price list is published: three packages named Foundation, Pillar and Keystone, a start-from price for every single service, and AI promo videos for Reels and TikTok as a fifth service. A package builder shows the total of any combination, and care after launch becomes optional with a free first month.",
       },
+      {
+        date: "2 January 2027",
+        iso: "2027-01-02",
+        text: "Social media handling is added as a sixth service: a Reel or a post every day for Instagram and TikTok, for a period of seven to ninety days chosen on a slider and paid once.",
+      },
     ],
   },
   services: {
-    intro: "The studio offers five project services and care after launch. The four digital services and AI promo videos each have a published start-from price for a base scope, with upgrades priced per project. Three packages combine them: Foundation (website and dashboard), Pillar (adds an AI chatbot) and Keystone (adds automation). Care after launch comes as pay as you go, a monthly plan or a yearly plan.[^pricing]",
+    intro: "The studio offers six project services and care after launch. The four digital services and AI promo videos each have a published start-from price for a base scope, with upgrades priced per project; social media handling is priced by the length of the period, from seven to ninety days. Three packages combine them: Foundation (website and dashboard), Pillar (adds an AI chatbot) and Keystone (adds automation). Care after launch comes as pay as you go, a monthly plan or a yearly plan.[^pricing]",
     columns: { service: "Service", covers: "What it covers", packages: "Packages", delivery: "Delivery time", projects: "Concept projects" },
     covers: {
       websites: "Company profiles, landing pages and catalogues, designed from scratch and tested on phones.",
@@ -260,6 +265,7 @@ const en: ProfileText = {
       "data-dashboards": "Dashboards for sales, stock and cash flow, fed by the spreadsheets and exports a business already has.",
       automation: "Scripts that run routine jobs on a schedule, such as reports, invoices, order recaps and stock alerts.",
       "promo-videos": "Short vertical videos for Instagram Reels and TikTok, made with AI from the client's own material, one at a time or three a month.",
+      "social-media": "A Reel or a post every day for Instagram and TikTok, planned in a weekly calendar the client approves, for a period of seven to ninety days; published by the studio through official access or delivered for the client to post. Direct messages are not included.",
       "care-plans": "Hosting, updates, backups and small changes after launch, paid per change, monthly or yearly.",
     },
     none: "Not applicable",
@@ -423,10 +429,15 @@ const id: ProfileText = {
         iso: "2026-12-26",
         text: "Daftar harga diterbitkan: tiga paket bernama Foundation, Pillar, dan Keystone, harga mulai dari untuk setiap layanan satuan, dan video promosi AI untuk Reels dan TikTok sebagai layanan kelima. Penyusun paket menampilkan total dari kombinasi apa pun, dan perawatan setelah launch menjadi opsional dengan bulan pertama gratis.",
       },
+      {
+        date: "2 Januari 2027",
+        iso: "2027-01-02",
+        text: "Social media handling ditambahkan sebagai layanan keenam: satu Reels atau postingan setiap hari untuk Instagram dan TikTok, untuk periode tujuh sampai sembilan puluh hari yang dipilih lewat slider dan dibayar sekali.",
+      },
     ],
   },
   services: {
-    intro: "Studio ini menawarkan lima layanan proyek dan perawatan setelah launch. Empat layanan digital dan video promosi AI masing-masing punya harga mulai dari yang tertera untuk scope dasar, dengan upgrade yang dihitung per proyek. Tiga paket menggabungkannya: Foundation (website dan dashboard), Pillar (ditambah chatbot AI), dan Keystone (ditambah otomasi). Perawatan setelah launch tersedia tanpa langganan, bulanan, atau tahunan.[^pricing]",
+    intro: "Studio ini menawarkan enam layanan proyek dan perawatan setelah launch. Empat layanan digital dan video promosi AI masing-masing punya harga mulai dari yang tertera untuk scope dasar, dengan upgrade yang dihitung per proyek; social media handling dihitung dari lamanya periode, tujuh sampai sembilan puluh hari. Tiga paket menggabungkannya: Foundation (website dan dashboard), Pillar (ditambah chatbot AI), dan Keystone (ditambah otomasi). Perawatan setelah launch tersedia tanpa langganan, bulanan, atau tahunan.[^pricing]",
     columns: { service: "Layanan", covers: "Cakupan", packages: "Paket", delivery: "Waktu pengerjaan", projects: "Proyek konsep" },
     covers: {
       websites: "Company profile, landing page, dan katalog yang didesain dari nol dan diuji di HP.",
@@ -434,6 +445,7 @@ const id: ProfileText = {
       "data-dashboards": "Dashboard penjualan, stok, dan arus kas yang diisi dari spreadsheet dan ekspor data yang sudah dimiliki bisnis.",
       automation: "Skrip yang menjalankan pekerjaan rutin sesuai jadwal, seperti laporan, invoice, rekap order, dan peringatan stok.",
       "promo-videos": "Video vertikal pendek untuk Instagram Reels dan TikTok, dibuat dengan AI dari bahan milik klien, satu per satu atau tiga per bulan.",
+      "social-media": "Satu Reels atau postingan setiap hari untuk Instagram dan TikTok, direncanakan dalam kalender mingguan yang disetujui klien, untuk periode tujuh sampai sembilan puluh hari; diunggah studio lewat akses resmi atau diserahkan untuk diunggah klien sendiri. Pesan langsung (DM) tidak termasuk.",
       "care-plans": "Hosting, update, backup, dan perubahan kecil setelah launch, dibayar per perubahan, bulanan, atau tahunan.",
     },
     none: "Tidak berlaku",
