@@ -4223,6 +4223,12 @@ fieldset.field {
     color: var(--dim);
   }
 }
+.market-note {
+  max-width: 74ch;
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--dim);
+}
 .pf-steps {
   display: grid;
   gap: 12px;

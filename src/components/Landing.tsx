@@ -209,7 +209,51 @@ export function Landing({ lang, slug, textOf, pathOf, slugs, work, prices, servi
         </div>
       </section>
 
-      <section className="section" id="harga" aria-labelledby="prices-title">
+      {words.market ? (
+        <section className="section" aria-labelledby="market-title">
+          <div className="wrap">
+            <SectionHead number={next()} label={words.market.label} id="market-title" title={words.market.title}>
+              {words.market.sub}
+            </SectionHead>
+            <div className="pf-table-wrap reveal">
+              <table className="pf-table">
+                <thead>
+                  <tr>
+                    <th scope="col">{words.market.columns.what}</th>
+                    <th scope="col">{words.market.columns.others}</th>
+                    <th scope="col">{words.market.columns.ours}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {words.market.rows.map((row) => {
+                    const [before, after] = row.ours.split("{from}");
+                    return (
+                      <tr key={row.what}>
+                        <th scope="row">{row.what}</th>
+                        <td data-label={words.market!.columns.others}>{row.others}</td>
+                        <td data-label={words.market!.columns.ours}>
+                          {after === undefined ? (
+                            row.ours
+                          ) : (
+                            <span>
+                              {before}
+                              <Price of={from} />
+                              {after}
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <p className="market-note">{words.market.note}</p>
+          </div>
+        </section>
+      ) : null}
+
+      <section className={`section${words.market ? " section-alt" : ""}`} id="harga" aria-labelledby="prices-title">
         <div className="wrap">
           <SectionHead
             number={next()}
@@ -232,7 +276,7 @@ export function Landing({ lang, slug, textOf, pathOf, slugs, work, prices, servi
       </section>
 
       {projects.length ? (
-        <section className="section section-alt" aria-labelledby="demo-title">
+        <section className={`section${words.market ? "" : " section-alt"}`} aria-labelledby="demo-title">
           <div className="wrap">
             <SectionHead number={next()} label={t.demoLabel} id="demo-title" title={words.workTitle}>
               {words.workSub}
@@ -246,7 +290,7 @@ export function Landing({ lang, slug, textOf, pathOf, slugs, work, prices, servi
         </section>
       ) : null}
 
-      <section className={`section${projects.length ? "" : " section-alt"}`} aria-labelledby="faq-title">
+      <section className={`section${Boolean(projects.length) === Boolean(words.market) ? " section-alt" : ""}`} aria-labelledby="faq-title">
         <div className="wrap split">
           <SectionHead number={next()} label={t.faqLabel} id="faq-title" title={t.faqTitle} />
           <FaqList items={words.faqs} />

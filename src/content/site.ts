@@ -93,7 +93,7 @@ export const siteText = {
   id: {
     tagline: "Teknologi digital yang benar-benar menghasilkan.",
     description: `${COMPANY_NAME} (${COMPANY_EXPANSION}) adalah studio dua orang yang membuat website, chatbot AI, dashboard data, otomasi, dan video AI untuk semua jenis bisnis dan perusahaan. Scope jelas, harga disepakati di awal, selesai dalam hitungan hari.`,
-    metaDescription: "Studio di Bekasi untuk website, chatbot AI, dashboard, otomasi, dan video AI. Untuk semua jenis bisnis dan perusahaan, dengan harga yang tertera.",
+    metaDescription: "Jasa web, aplikasi, chatbot AI, dashboard, dan video AI untuk usaha di Bekasi, Cirebon, dan seluruh Indonesia. Harga tertera, dikunci tertulis.",
     base: "Bekasi, Jawa Barat, Indonesia",
     languages: "Bahasa Indonesia dan Inggris",
     deposit: "50% di awal, 50% saat launch",
