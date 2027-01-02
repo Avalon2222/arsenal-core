@@ -185,11 +185,11 @@ test("a selection survives the address bar", () => {
 
 test("the selection is described in both languages", () => {
   const selection = normalizeSelection({ bundle: "pillar", services: ["automation"], video: "one", care: "yearly" });
-  assert.equal(selectionTitle(selection, "en"), "Pillar + Automation · One AI video · Done for a year");
-  assert.equal(selectionTitle(selection, "id"), "Pillar + Otomasi · Satu video AI · Terima beres setahun");
+  assert.equal(selectionTitle(selection, "en"), "Pillar + Workflow optimization · One AI video · Done for a year");
+  assert.equal(selectionTitle(selection, "id"), "Pillar + Workflow optimization · Satu video AI · Terima beres setahun");
   const lines = selectionLines(selection, "id", "IDR");
   assert.equal(lines[0], "Paket: Pillar");
-  assert.equal(lines[1], "Layanan: Website, Dashboard, Chatbot AI, Otomasi");
+  assert.equal(lines[1], "Layanan: Website, Data analytics & dashboard, Chatbot AI, Workflow optimization");
   assert.match(lines[4]!, /^Perkiraan: Rp 5\.799\.997 sekali bayar · Rp 2\.499\.999 per tahun \(harga launching/);
   assert.match(selectionLines(selection, "en", "USD")[4]!, /^Estimate: \$423 one-time · \$209 per year \(launch price .* \$1,114\)$/);
   assert.equal(selectionTitle({ bundle: null, services: [], video: "none", care: "payg" }, "en"), "Custom");

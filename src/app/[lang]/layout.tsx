@@ -31,7 +31,7 @@ export function generateStaticParams() {
 }
 
 const titles: Record<Lang, string> = {
-  en: "Websites, AI chatbots and dashboards for every type of business and company",
+  en: "Websites, AI chatbots, data analytics & dashboards for every type of business",
   id: "Jasa website, aplikasi & chatbot AI di Bekasi dan Cirebon",
 };
 

@@ -75,8 +75,8 @@ const words = {
   write: { en: "Send us a DM and you get the details right away.", id: "DM kami ya, detailnya langsung dibalas." },
   hello: { en: `Hello, this is ${site.name}'s automatic assistant. Thank you for your comment on our post.`, id: `Halo, ini asisten otomatis ${site.name}. Terima kasih sudah komen di postingan kami.` },
   offer: {
-    en: `We build websites, AI chatbots, dashboards, automation, promo videos and daily social media content. Prices: ${SITE_URL}/pricing. Starting takes a five-minute brief, no account needed: ${SITE_URL}/brief\n\nWhat kind of business do you run? I will point you to what fits.`,
-    id: `Kami bikin website, chatbot AI, dashboard, otomasi, video promo, dan konten sosmed harian. Harganya ada di ${SITE_URL}/id/pricing. Mulainya cukup isi brief 5 menit, tanpa bikin akun: ${SITE_URL}/id/brief\n\nBisnisnya bergerak di bidang apa? Nanti saya bantu pilihkan yang cocok.`,
+    en: `We do websites, AI chatbots, data analytics & dashboards, workflow optimization, promo videos and daily social media content. Prices: ${SITE_URL}/pricing. Starting takes a five-minute brief, no account needed: ${SITE_URL}/brief\n\nWhat kind of business do you run? I will point you to what fits.`,
+    id: `Kami mengerjakan website, chatbot AI, data analytics & dashboard, workflow optimization, video promo, dan konten sosmed harian. Harganya ada di ${SITE_URL}/id/pricing. Mulainya cukup isi brief 5 menit, tanpa bikin akun: ${SITE_URL}/id/brief\n\nBisnisnya bergerak di bidang apa? Nanti saya bantu pilihkan yang cocok.`,
   },
 } satisfies Record<string, Record<Lang, string>>;
 

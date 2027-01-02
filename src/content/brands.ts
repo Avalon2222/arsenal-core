@@ -47,7 +47,7 @@ export const brands: Brand[] = [
       aboutTitle: "One foundation, several brands",
       about: [
         "ADFA Main Capital is the parent brand of the ADFA group. It gives each brand the same start: clear direction, careful design and technology that does real work.",
-        `The first is ${COMPANY_NAME}, a digital studio for websites, AI chatbots, dashboards, automation and AI video. The second is ADFA Letters, an ebook house.`,
+        `The first is ${COMPANY_NAME}, a digital studio for websites, AI chatbots, data analytics & dashboards, workflow optimization and AI video. The second is ADFA Letters, an ebook house.`,
         "Adam Mucoffa and Alfarez Prajantoro founded the group and run it together.",
       ],
       faqs: [
@@ -65,7 +65,7 @@ export const brands: Brand[] = [
       aboutTitle: "Satu fondasi, beberapa brand",
       about: [
         "ADFA Main Capital adalah brand induk grup ADFA. Setiap brand mendapat bekal yang sama: arah yang jelas, desain yang rapi, dan teknologi yang benar-benar bekerja.",
-        `Yang pertama ${COMPANY_NAME}, studio digital untuk website, chatbot AI, dashboard, otomasi, dan video AI. Yang kedua ADFA Letters, rumah ebook.`,
+        `Yang pertama ${COMPANY_NAME}, studio digital untuk website, chatbot AI, data analytics & dashboard, workflow optimization, dan video AI. Yang kedua ADFA Letters, rumah ebook.`,
         "Grup ini didirikan dan dijalankan bersama oleh Adam Mucoffa dan Alfarez Prajantoro.",
       ],
       faqs: [

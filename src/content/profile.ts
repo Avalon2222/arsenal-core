@@ -186,7 +186,7 @@ const en: ProfileText = {
     references: "References",
   },
   lead: [
-    `(short for ${COMPANY_EXPANSION}) is an independent digital services studio based in Bekasi, West Java, Indonesia. It designs and builds websites, AI chatbots, data dashboards and workflow automations for every type of business and company, and offers monthly care plans for what it builds.[^home]`,
+    `(short for ${COMPANY_EXPANSION}) is an independent digital services studio based in Bekasi, West Java, Indonesia. Its services are websites, AI chatbots, data analytics & dashboards and workflow optimization for every type of business and company, and it offers monthly care plans for what it builds.[^home]`,
     "The studio was officially founded on 22 December 2026 by Adam Mucoffa and Alfarez Prajantoro, and the two founders are its whole team.[^about][^records] It meets clients around Bekasi and Cirebon by appointment and works remotely with others, in English and Bahasa Indonesia.[^faq]",
     `${COMPANY_NAME} is a new studio and has not published client work yet. Its portfolio consists of {count} concept projects: working demos, open to anyone, built for fictional businesses.[^work][^faq]`,
   ],
@@ -257,7 +257,7 @@ const en: ProfileText = {
     ],
   },
   services: {
-    intro: "The studio offers six project services and care after launch. The four digital services and AI promo videos each have a published start-from price for a base scope, with upgrades priced per project; social media handling is priced by the length of the period, from seven to ninety days. Three packages combine them: Foundation (website and dashboard), Pillar (adds an AI chatbot) and Keystone (adds automation). Care after launch comes as pay as you go, a monthly plan or a yearly plan.[^pricing]",
+    intro: "The studio offers six project services and care after launch. The four digital services and AI promo videos each have a published start-from price for a base scope, with upgrades priced per project; social media handling is priced by the length of the period, from seven to ninety days. Three packages combine them: Foundation (website plus data analytics & dashboard), Pillar (adds an AI chatbot) and Keystone (adds workflow optimization). Care after launch comes as pay as you go, a monthly plan or a yearly plan.[^pricing]",
     columns: { service: "Service", covers: "What it covers", packages: "Packages", delivery: "Delivery time", projects: "Concept projects" },
     covers: {
       websites: "Company profiles, landing pages and catalogues, designed from scratch and tested on phones.",
@@ -284,7 +284,7 @@ const en: ProfileText = {
       { term: "Payment", text: "50% to start and 50% on launch, in rupiah by bank transfer for clients in Indonesia, in US dollars for clients abroad.[^faq]" },
       { term: "Third-party costs", text: "A domain, paid hosting, WhatsApp Business Platform charges and the AI usage of chatbots are billed at cost, with no markup.[^faq]" },
       { term: "Ownership", text: "Domain, hosting and data are opened in the client's name from the first day. The source code and design pass to the client with the final payment.[^faq][^terms]" },
-      { term: "After launch", text: "Two revision rounds are guaranteed in every website, chatbot, dashboard and automation project, and one in every AI promo video. Errors in the studio's work are fixed free for sixty days.[^pricing]" },
+      { term: "After launch", text: "Two revision rounds are guaranteed in every website, AI chatbot, data analytics & dashboard and workflow optimization project, and one in every AI promo video. Errors in the studio's work are fixed free for sixty days.[^pricing]" },
       { term: "Care plans", text: "Never required. The first month is free; after that a client pays per change, per month with no notice period, or once a year.[^faq]" },
     ],
   },
@@ -366,7 +366,7 @@ const id: ProfileText = {
     references: "Referensi",
   },
   lead: [
-    `(singkatan dari ${COMPANY_EXPANSION}) adalah studio layanan digital independen yang berbasis di Bekasi, Jawa Barat, Indonesia. Studio ini merancang dan membangun website, chatbot AI, dashboard data, dan otomasi workflow untuk semua jenis bisnis dan perusahaan, serta menyediakan paket perawatan bulanan untuk hasil kerjanya.[^home]`,
+    `(singkatan dari ${COMPANY_EXPANSION}) adalah studio layanan digital independen yang berbasis di Bekasi, Jawa Barat, Indonesia. Studio ini mengerjakan website, chatbot AI, data analytics & dashboard, dan workflow optimization untuk semua jenis bisnis dan perusahaan, serta menyediakan paket perawatan bulanan untuk hasil kerjanya.[^home]`,
     "Studio ini resmi didirikan pada 22 Desember 2026 oleh Adam Mucoffa dan Alfarez Prajantoro, dan kedua pendiri itu adalah seluruh timnya.[^about][^records] Klien di sekitar Bekasi dan Cirebon dapat ditemui dengan janji, sedangkan klien lain dilayani secara remote, dalam Bahasa Indonesia dan Inggris.[^faq]",
     `${COMPANY_NAME} adalah studio baru dan belum memublikasikan karya klien. Portofolionya berisi {count} proyek konsep: demo yang benar-benar berjalan, bisa dibuka siapa saja, dan dibuat untuk bisnis fiktif.[^work][^faq]`,
   ],
@@ -437,7 +437,7 @@ const id: ProfileText = {
     ],
   },
   services: {
-    intro: "Studio ini menawarkan enam layanan proyek dan perawatan setelah launch. Empat layanan digital dan video promosi AI masing-masing punya harga mulai dari yang tertera untuk scope dasar, dengan upgrade yang dihitung per proyek; social media handling dihitung dari lamanya periode, tujuh sampai sembilan puluh hari. Tiga paket menggabungkannya: Foundation (website dan dashboard), Pillar (ditambah chatbot AI), dan Keystone (ditambah otomasi). Perawatan setelah launch tersedia tanpa langganan, bulanan, atau tahunan.[^pricing]",
+    intro: "Studio ini menawarkan enam layanan proyek dan perawatan setelah launch. Empat layanan digital dan video promosi AI masing-masing punya harga mulai dari yang tertera untuk scope dasar, dengan upgrade yang dihitung per proyek; social media handling dihitung dari lamanya periode, tujuh sampai sembilan puluh hari. Tiga paket menggabungkannya: Foundation (website plus data analytics & dashboard), Pillar (ditambah chatbot AI), dan Keystone (ditambah workflow optimization). Perawatan setelah launch tersedia tanpa langganan, bulanan, atau tahunan.[^pricing]",
     columns: { service: "Layanan", covers: "Cakupan", packages: "Paket", delivery: "Waktu pengerjaan", projects: "Proyek konsep" },
     covers: {
       websites: "Company profile, landing page, dan katalog yang didesain dari nol dan diuji di HP.",
@@ -464,7 +464,7 @@ const id: ProfileText = {
       { term: "Pembayaran", text: "50% di awal dan 50% saat launch, dalam rupiah lewat transfer bank untuk klien di Indonesia, dalam dolar AS untuk klien di luar negeri.[^faq]" },
       { term: "Biaya pihak ketiga", text: "Domain, hosting berbayar, biaya WhatsApp Business Platform, dan pemakaian AI untuk chatbot ditagih sesuai biaya asli, tanpa markup.[^faq]" },
       { term: "Kepemilikan", text: "Domain, hosting, dan data dibuka atas nama klien sejak hari pertama. Source code dan desain beralih ke klien saat pelunasan.[^faq][^terms]" },
-      { term: "Setelah launch", text: "Dua putaran revisi dijamin di setiap proyek website, chatbot, dashboard, dan otomasi, dan satu putaran di setiap video promosi AI. Kesalahan dari pekerjaan studio diperbaiki gratis selama enam puluh hari.[^pricing]" },
+      { term: "Setelah launch", text: "Dua putaran revisi dijamin di setiap proyek website, chatbot AI, data analytics & dashboard, dan workflow optimization, dan satu putaran di setiap video promosi AI. Kesalahan dari pekerjaan studio diperbaiki gratis selama enam puluh hari.[^pricing]" },
       { term: "Paket perawatan", text: "Tidak pernah wajib. Bulan pertama gratis; setelah itu klien membayar per perubahan, per bulan tanpa masa pemberitahuan, atau sekali setahun.[^faq]" },
     ],
   },

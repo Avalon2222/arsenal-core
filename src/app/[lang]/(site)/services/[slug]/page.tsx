@@ -197,8 +197,8 @@ const searchTitles: Partial<Record<Lang, Record<string, string>>> = {
   id: {
     websites: "Jasa Pembuatan Website & Landing Page",
     "ai-chatbots": "Jasa Chatbot AI & WhatsApp untuk Bisnis",
-    "data-dashboards": "Jasa Pembuatan Dashboard Data & Excel",
-    automation: "Jasa Otomasi Bisnis: Laporan, Invoice & Rekap",
+    "data-dashboards": "Jasa Data Analytics & Dashboard dari Excel",
+    automation: "Workflow Optimization: Jasa Otomasi Bisnis",
     "promo-videos": "Jasa Video AI untuk Reels & TikTok",
     "social-media": "Jasa Admin Sosmed: Konten Harian Instagram & TikTok",
     "care-plans": "Jasa Maintenance Website, Bulanan atau Tahunan",

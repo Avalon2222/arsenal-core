@@ -44,7 +44,7 @@ export async function ingest(events: WaEvent[]): Promise<Pending[]> {
 
 const words = {
   intro: { en: `Hello, this is ${site.name}'s automatic assistant.`, id: `Halo, ini asisten otomatis ${site.name}.` },
-  greeting: { en: "We build websites, AI chatbots, dashboards, automation, promo videos and daily social media content. What kind of business do you run? I will point you to what fits, with the price.", id: "Kami bikin website, chatbot AI, dashboard, otomasi, video promo, dan konten sosmed harian. Bisnisnya bergerak di bidang apa? Nanti saya bantu pilihkan yang cocok, lengkap dengan harganya." },
+  greeting: { en: "We do websites, AI chatbots, data analytics & dashboards, workflow optimization, promo videos and daily social media content. What kind of business do you run? I will point you to what fits, with the price.", id: "Kami mengerjakan website, chatbot AI, data analytics & dashboard, workflow optimization, video promo, dan konten sosmed harian. Bisnisnya bergerak di bidang apa? Nanti saya bantu pilihkan yang cocok, lengkap dengan harganya." },
   person: { en: "I do not have the answer to that, so a founder will reply in this chat. What kind of business is it for?", id: "Untuk yang satu ini, founder kami akan membalas langsung di chat ini. Boleh tahu bisnisnya bergerak di bidang apa?" },
   file: { en: "Thank you, we received it. I can only read text, so a founder will look at it and reply here. Feel free to write a short note about it.", id: "Terima kasih, sudah kami terima. Saya hanya bisa membaca teks, jadi founder kami yang akan melihat dan membalas di sini. Boleh juga ditulis singkat isinya tentang apa." },
 } satisfies Record<string, Record<Lang, string>>;

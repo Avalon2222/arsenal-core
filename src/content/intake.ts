@@ -240,7 +240,7 @@ export const GROUPS: Group[] = [
   },
   {
     id: "data-dashboards",
-    title: { en: "Data dashboard", id: "Dashboard data" },
+    title: { en: "Data analytics & dashboard", id: "Data analytics & dashboard" },
     lead: { en: "Where the numbers live now, and which ones you want to watch.", id: "Di mana angkanya sekarang, dan angka mana yang ingin Anda pantau." },
     fields: [
       {
@@ -293,7 +293,7 @@ export const GROUPS: Group[] = [
   },
   {
     id: "automation",
-    title: { en: "Workflow automation", id: "Otomasi workflow" },
+    title: { en: "Workflow optimization", id: "Workflow optimization" },
     lead: { en: "Describe the work as it happens today. We find what a machine can take over.", id: "Ceritakan pekerjaannya seperti yang terjadi hari ini. Kami cari bagian yang bisa diambil alih mesin." },
     fields: [
       {
