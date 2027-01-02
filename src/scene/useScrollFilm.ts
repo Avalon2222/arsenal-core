@@ -4,12 +4,16 @@ import { useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 import type { Film, FilmSource, FilmState } from "./film";
 import { Pace } from "./pace";
+import { noteQuality } from "./slow";
 
 export const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
 export const span = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
 export const smooth = (t: number) => t * t * (3 - 2 * t);
 /** Fades in from a to b, holds, then fades out from c to d. */
 const band = (p: number, a: number, b: number, c: number, d: number) => Math.min(smooth(span(p, a, b)), 1 - smooth(span(p, c, d)));
+
+/** So long the scene stands still before it is drawn sharply. */
+const SHARPEN_MS = 220;
 
 type FrameInfo<S extends FilmSource> = {
   /** Scroll position inside the scene, 0 to 1, already smoothed. */
@@ -66,7 +70,13 @@ export function useScrollFilm<S extends FilmSource>({ root, canvas, shots, frame
     /** Counts the scenes that were started: only the newest one may report back. */
     let turn = 0;
     let drew = false;
-    const pace = new Pace((quality) => film?.setQuality(quality) ?? false);
+    /** When the scene last moved, and whether it has been drawn with every pixel since. */
+    let moved = 0;
+    let sharp = true;
+    const pace = new Pace((quality) => {
+      noteQuality("film", quality);
+      return film?.setQuality(quality) ?? false;
+    });
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     /** Lens position in CSS pixels on the stage. `held` while a pointer is over the scene. */
     const glass = { x: 0, y: 0, tx: 0, ty: 0, radius: 0, held: false, used: false, placed: false };
@@ -164,12 +174,23 @@ export function useScrollFilm<S extends FilmSource>({ root, canvas, shots, frame
       const key = `${Object.values(state).map((n) => (n as number).toFixed(4)).join("|")}|${pointer.x.toFixed(3)}|${pointer.y.toFixed(3)}|${lensKey}`;
       if (key !== lastKey) {
         lastKey = key;
+        moved = now;
+        if (sharp && pace.quality < 1) film.setQuality(pace.quality);
+        sharp = pace.quality === 1;
         // Two pictures in a row show how long one takes on this device. A new size empties the canvas, so it comes first.
         if (drew) pace.frame(gap);
         film.set(state);
         film.render();
         drew = true;
-      } else drew = false;
+      } else {
+        drew = false;
+        // A device that needs fewer pixels while the scene moves gets all of them once it stands still.
+        if (!sharp && now - moved > SHARPEN_MS) {
+          film.setQuality(1);
+          film.render();
+          sharp = true;
+        }
+      }
       live.current.after?.({ ...info, film });
     };
 

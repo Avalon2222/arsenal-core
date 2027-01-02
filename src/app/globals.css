@@ -308,6 +308,23 @@ button.text-link {
   backdrop-filter: blur(14px) saturate(140%);
   border-bottom: 1px solid var(--border);
 }
+/* During the walk through the arch only an even colour lies under the header, so there is nothing to blur. */
+.gate-under .top {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* Set by scene/slow.ts where a scene could not keep up: blurred glass is the first thing such a device can do without. */
+.slow-device :is(.top, .fab),
+.slow-device .flag .flag-note {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.slow-device .top {
+  background: rgba(7, 10, 18, 0.95);
+}
+.slow-device .flag .flag-note {
+  background: rgba(7, 10, 18, 0.84);
+}
 .top-in {
   display: flex;
   align-items: center;
