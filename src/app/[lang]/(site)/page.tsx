@@ -12,7 +12,7 @@ import { Icon } from "@/components/Icon";
 import { Bundles } from "@/components/Pricing";
 import { SectionHead } from "@/components/SectionHead";
 import { ServiceCard } from "@/components/ServiceCard";
-import { SocialTeaser } from "@/components/social/SocialTeaser";
+import { SocialPanel } from "@/components/social/SocialPanel";
 import { Journey } from "@/components/journey/Journey";
 import { Team } from "@/components/Team";
 import { PROJECT_COUNT } from "@/content/count";
@@ -20,7 +20,7 @@ import { generalFaqsFor } from "@/content/faq";
 import { ARTICLES_ROOT } from "@/content/articles";
 import { nichePath } from "@/content/niche";
 import { principlesFor } from "@/content/process";
-import { servicesFor } from "@/content/services";
+import { servicesFor, socialServiceFor } from "@/content/services";
 import { site } from "@/content/site";
 import { founders } from "@/content/team";
 import { mainWorkFor, WORK_PICKS } from "@/content/work";
@@ -168,8 +168,10 @@ export default async function HomePage() {
           <SectionHead number="02" label={t.servicesLabel} id="services-title" title={t.servicesTitle}>
             {t.servicesSub}
           </SectionHead>
-          <div className="svc-grid">
-            {services.map((service, index) => (service.billing === "plan" ? <SocialTeaser key={service.slug} service={service} delay={index % 3} /> : <ServiceCard key={service.slug} service={service} delay={index % 3} />))}
+          <div className="svc-grid seven">
+            {services.map((service, index) => (
+              <ServiceCard key={service.slug} service={service} delay={index % 4} />
+            ))}
           </div>
           <ul className="more-links reveal">
             {[
@@ -238,6 +240,7 @@ export default async function HomePage() {
               {t.build}
             </Link>
           </p>
+          <SocialPanel service={socialServiceFor(lang)} />
         </div>
       </section>
 

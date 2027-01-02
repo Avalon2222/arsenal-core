@@ -301,9 +301,9 @@ export function Landing({ lang, slug, textOf, pathOf, slugs, work, prices, servi
         <section className="section section-alt" aria-labelledby="services-title">
           <div className="wrap">
             <SectionHead number={next()} label={t.servicesLabel} id="services-title" title={t.servicesTitle} />
-            <div className="svc-grid">
+            <div className="svc-grid seven">
               {servicesFor(lang).map((item, index) => (
-                <ServiceCard key={item.slug} service={item} delay={index % 3} />
+                <ServiceCard key={item.slug} service={item} delay={index % 4} />
               ))}
             </div>
           </div>
