@@ -110,7 +110,7 @@ export async function Bundles() {
     <div className="reveal">
       <CurrencySwitch />
       <LaunchTicket lang={lang} />
-      <div className="packs">
+      <div className="packs packs-bundles">
         {BUNDLES.map((bundle) => {
           const words = p.bundles[bundle.id];
           return (

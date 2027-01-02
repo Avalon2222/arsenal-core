@@ -513,13 +513,13 @@ const en: PricingText = {
   firstMonthFree: "First month free, then you choose. Nothing is charged automatically.",
   perChange: "per change",
   bundles: {
-    foundation: { name: "Foundation", tagline: "A website and a dashboard.", bestFor: "The ground every business stands on: a home online and your numbers on one screen." },
+    foundation: { name: "Foundation", tagline: "A website plus data analytics & dashboard.", bestFor: "The ground every business stands on: a home online and your numbers on one screen." },
     pillar: { name: "Pillar", tagline: "Foundation plus an AI chatbot.", bestFor: "Everything in Foundation, plus an assistant that answers your customers while you sleep." },
-    keystone: { name: "Keystone", tagline: "Everything, website to automation.", bestFor: "The stone that locks it all together: Pillar plus the routine work done by itself." },
+    keystone: { name: "Keystone", tagline: "Everything, website to workflow optimization.", bestFor: "The stone that locks it all together: Pillar plus the routine work done by itself." },
   },
   bundleIncludes: [`${REVISIONS.included} revision rounds, guaranteed`, `${FIX_DAYS} days of free fixes after launch`, "First month of care free", "AI promo videos as an optional add-on"],
   videoAddOn: "Add AI promo videos to any package",
-  single: { websites: "Website", "data-dashboards": "Dashboard", "ai-chatbots": "AI chatbot", automation: "Automation" },
+  single: { websites: "Website", "data-dashboards": "Data analytics & dashboard", "ai-chatbots": "AI chatbot", automation: "Workflow optimization" },
   video: { one: { name: "One AI video", meta: `Up to ${VIDEO_SECONDS} seconds, 3–5 working days` }, monthly: { name: `${VIDEO.monthly.videos} AI videos a month`, meta: `Up to ${VIDEO_SECONDS} seconds each, about one every ten days` } },
   videoNone: "No videos",
   social: {
@@ -583,13 +583,13 @@ const id: PricingText = {
   firstMonthFree: "Bulan pertama gratis, setelah itu Anda yang memilih. Tidak ada tagihan otomatis.",
   perChange: "per perubahan",
   bundles: {
-    foundation: { name: "Foundation", tagline: "Website dan dashboard.", bestFor: "Pondasi setiap bisnis: rumah sendiri di internet dan angka-angka Anda di satu layar." },
+    foundation: { name: "Foundation", tagline: "Website plus data analytics & dashboard.", bestFor: "Pondasi setiap bisnis: rumah sendiri di internet dan angka-angka Anda di satu layar." },
     pillar: { name: "Pillar", tagline: "Foundation plus chatbot AI.", bestFor: "Semua isi Foundation, plus asisten yang menjawab pelanggan Anda saat Anda tidur." },
-    keystone: { name: "Keystone", tagline: "Semuanya, sampai otomasi.", bestFor: "Batu yang mengunci semuanya: Pillar plus pekerjaan rutin yang berjalan sendiri." },
+    keystone: { name: "Keystone", tagline: "Semuanya, sampai workflow optimization.", bestFor: "Batu yang mengunci semuanya: Pillar plus pekerjaan rutin yang berjalan sendiri." },
   },
   bundleIncludes: [`${REVISIONS.included} putaran revisi, dijamin`, `Perbaikan gratis ${FIX_DAYS} hari setelah launch`, "Perawatan bulan pertama gratis", "Video promosi AI sebagai tambahan opsional"],
   videoAddOn: "Tambahkan video promosi AI ke paket mana pun",
-  single: { websites: "Website", "data-dashboards": "Dashboard", "ai-chatbots": "Chatbot AI", automation: "Otomasi" },
+  single: { websites: "Website", "data-dashboards": "Data analytics & dashboard", "ai-chatbots": "Chatbot AI", automation: "Workflow optimization" },
   video: { one: { name: "Satu video AI", meta: `Maksimal ${VIDEO_SECONDS} detik, 3–5 hari kerja` }, monthly: { name: `${VIDEO.monthly.videos} video AI per bulan`, meta: `Maksimal ${VIDEO_SECONDS} detik per video, kira-kira tiap sepuluh hari` } },
   videoNone: "Tanpa video",
   social: {
@@ -636,7 +636,7 @@ export function pricingFor(lang: Lang): PricingText {
   return lang === "id" ? id : en;
 }
 
-/** The name of a quote line, e.g. "Pillar", "Automation", "One video", "Done for a year". */
+/** The name of a quote line, e.g. "Pillar", "Workflow optimization", "One video", "Done for a year". */
 export function lineName(line: Pick<QuoteLine, "id">, lang: Lang): string {
   const t = pricingFor(lang);
   const [kind, key] = line.id.split(":") as [QuoteLine["kind"], string];
@@ -677,7 +677,7 @@ export function quoteTotals(q: Quote, lang: Lang): string {
   return parts.join(" · ") || (lang === "id" ? "Belum ada pilihan" : "Nothing chosen yet");
 }
 
-/** "Pillar + Automation · One video · Done for a year": the selection in a few words. */
+/** "Pillar + Workflow optimization · One video · Done for a year": the selection in a few words. */
 export function selectionTitle(selection: Selection, lang: Lang): string {
   const t = pricingFor(lang);
   const parts: string[] = [];

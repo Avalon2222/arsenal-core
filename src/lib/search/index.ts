@@ -55,8 +55,8 @@ export const HOME_FAQ_COUNT = 7;
 const serviceWords: Record<string, string[]> = {
   websites: ["website", "web", "site", "landing page", "company profile", "situs", "laman", "toko online", "katalog", "catalogue", "domain", "seo", "homepage", "profil perusahaan"],
   "ai-chatbots": ["chatbot", "bot", "whatsapp", "wa", "asisten", "assistant", "ai", "customer service", "cs", "autoreply", "balas otomatis", "telegram", "llm"],
-  "data-dashboards": ["dashboard", "dasbor", "grafik", "chart", "excel", "spreadsheet", "google sheets", "laporan penjualan", "sales report", "kpi", "analytics", "visualisasi", "stok", "stock", "cash flow", "arus kas"],
-  automation: ["automation", "otomasi", "otomatis", "workflow", "rekap", "recap", "invoice", "faktur", "laporan otomatis", "integrasi", "integration", "script", "zapier", "n8n"],
+  "data-dashboards": ["dashboard", "dasbor", "grafik", "chart", "excel", "spreadsheet", "google sheets", "laporan penjualan", "sales report", "kpi", "analytics", "data analytics", "analisis data", "analitik", "visualisasi", "stok", "stock", "cash flow", "arus kas"],
+  automation: ["automation", "otomasi", "otomatis", "workflow", "workflow automation", "otomasi workflow", "optimization", "optimasi", "rekap", "recap", "invoice", "faktur", "laporan otomatis", "integrasi", "integration", "script", "zapier", "n8n"],
   "promo-videos": ["video", "ai video", "video ai", "videos", "reels", "reel", "tiktok", "ig", "instagram", "konten", "content", "promo", "iklan", "ads", "short video", "video pendek", "editing", "edit video"],
   "social-media": ["sosmed", "social media", "medsos", "admin sosmed", "admin instagram", "admin tiktok", "social media handling", "social media management", "kelola instagram", "kelola akun", "konten harian", "daily content", "posting harian", "feed", "followers", "caption", "jadwal konten", "content calendar", "kalender konten", "manage instagram"],
   "care-plans": ["maintenance", "perawatan", "hosting", "backup", "update", "bulanan", "monthly", "retainer", "support", "uptime", "langganan", "subscription", "tahunan", "yearly", "after launch", "setelah launch"],
@@ -110,7 +110,7 @@ const text = {
   en: {
     pages: {
       home: ["Home", "Start of the page", ["beranda", "top", "atas", "mulai", "start", "awal"]],
-      services: ["Services", "The six things we build", ["layanan", "jasa", "what do you do", "offer", "menu layanan"]],
+      services: ["Services", "The seven things we do", ["layanan", "jasa", "what do you do", "offer", "menu layanan"]],
       work: ["Work", "Concept projects you can try", ["karya", "portfolio", "portofolio", "projects", "proyek", "demo", "contoh", "examples", "hasil kerja", "case study", "studi kasus"]],
       allWork: ["All projects", "The full portfolio, with filters per service", ["semua proyek", "all work", "daftar proyek", "list", "filter"]],
       process: ["How a project runs", "Six stages, from your first brief to a live product", ["process", "proses", "langkah", "steps", "timeline", "berapa lama", "how long"]],

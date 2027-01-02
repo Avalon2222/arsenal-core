@@ -145,8 +145,8 @@ export const servicesId: Record<string, ServiceText> = {
     ],
   },
   "data-dashboards": {
-    name: "Dashboard data",
-    shortName: "Dashboard",
+    name: "Data analytics & dashboard",
+    shortName: "Data analytics & dashboard",
     headline: { lead: "Angka bisnis Anda di satu layar,", em: "selalu terbaru." },
     tagline: "Penjualan, stok, dan arus kas, tanpa ada yang perlu membuka Excel.",
     summary:
@@ -209,12 +209,12 @@ export const servicesId: Record<string, ServiceText> = {
     ],
   },
   automation: {
-    name: "Otomasi workflow",
-    shortName: "Otomasi",
+    name: "Workflow optimization",
+    shortName: "Workflow optimization",
     headline: { lead: "Kerjaan copy-paste,", em: "beres sebelum Anda bangun." },
     tagline: "Laporan, invoice, dan rekap yang berjalan sendiri.",
     summary:
-      "Setiap bisnis punya pekerjaan yang sama setiap hari: laporan, rekap, invoice, cek stok. Kami ubah semuanya jadi script yang berjalan sesuai jadwal, mencatat apa yang dikerjakan, dan memberi tahu Anda kalau ada yang janggal.",
+      "Setiap bisnis punya pekerjaan yang sama setiap hari: laporan, rekap, invoice, cek stok. Kami rapikan langkahnya, lalu otomasi dengan script yang berjalan sesuai jadwal, mencatat apa yang dikerjakan, dan memberi tahu Anda kalau ada yang janggal.",
     timeline: "3 hari sampai 4 minggu",
     deliverables: [
       { title: "Laporan autopilot", text: "Angka harian atau mingguan dirangkum dan dikirim ke inbox atau grup tim Anda di jam yang Anda pilih." },
@@ -491,7 +491,7 @@ export const alwaysIncludedId = [
   { title: "Link preview pribadi", text: "Anda melihat pekerjaannya terbentuk sejak hari-hari pertama, bukan menunggu satu kejutan besar." },
   { title: "Akun atas nama Anda", text: "Domain, hosting, dan data dibuka atas nama Anda sejak hari pertama, dan kodenya sepenuhnya milik Anda begitu proyek lunas. Tidak ada yang disandera." },
   { title: "Serah terima yang mudah diikuti", text: "Panduan tertulis singkat dan sesi walkthrough, dengan bahasa sederhana." },
-  { title: `${REVISIONS.included} putaran revisi, dijamin`, text: "Dua putaran perubahan adalah bagian dari setiap proyek website, chatbot, dashboard, dan otomasi; video promosi AI mendapat satu putaran. Butuh lebih? Setiap putaran tambahan punya harga yang tertera, jadi tidak ada kejutan." },
+  { title: `${REVISIONS.included} putaran revisi, dijamin`, text: "Dua putaran perubahan adalah bagian dari setiap proyek website, chatbot AI, data analytics & dashboard, dan workflow optimization; video promosi AI mendapat satu putaran. Butuh lebih? Setiap putaran tambahan punya harga yang tertera, jadi tidak ada kejutan." },
   { title: `Perbaikan gratis ${FIX_DAYS} hari`, text: "Semua kesalahan kami diperbaiki gratis selama dua bulan setelah launch, dan itu tidak pernah memotong jatah revisi Anda." },
   { title: "Langsung ke pembuatnya", text: "Anda bicara dengan dua orang yang mengerjakannya. Tidak ada perantara." },
 ];

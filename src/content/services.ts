@@ -221,14 +221,14 @@ export const services: Service[] = [
   {
     slug: "data-dashboards",
     number: "03",
-    name: "Data dashboards",
-    shortName: "Dashboards",
+    name: "Data analytics & dashboard",
+    shortName: "Data analytics & dashboard",
     icon: "chart",
     headline: { lead: "Your numbers on one screen,", em: "always current." },
     tagline: "Sales, stock and cash flow, without anyone opening Excel.",
     summary:
       "We connect the spreadsheets and exports you already have, clean them up, and turn them into a dashboard you can read on your phone before the shop opens.",
-    summaryId: "Dashboard penjualan, stok, dan keuangan dari Excel atau Google Sheets yang ter-update otomatis.",
+    summaryId: "Analisis dan dashboard penjualan, stok, dan keuangan dari Excel atau Google Sheets yang ter-update otomatis.",
     billing: "project",
     timeline: "4 days to 4 weeks",
     deliverables: [
@@ -306,14 +306,14 @@ export const services: Service[] = [
   {
     slug: "automation",
     number: "04",
-    name: "Workflow automation",
-    shortName: "Automation",
+    name: "Workflow optimization",
+    shortName: "Workflow optimization",
     icon: "flow",
     headline: { lead: "The copy-paste work,", em: "done before you wake up." },
     tagline: "Reports, invoices and recaps that run themselves.",
     summary:
-      "Every business has jobs that are the same every day: a report, a recap, an invoice, a stock check. We turn those into scripts that run on schedule, log what they did and tell you when something looks wrong.",
-    summaryId: "Otomasi kerjaan rutin: laporan harian, invoice, rekap order ke Google Sheets, dan peringatan stok.",
+      "Every business has jobs that are the same every day: a report, a recap, an invoice, a stock check. We tidy up the steps, then automate them: scripts that run on schedule, log what they did and tell you when something looks wrong.",
+    summaryId: "Alur kerja dirapikan, kerjaan rutin diotomasi: laporan harian, invoice, rekap order ke Google Sheets, dan peringatan stok.",
     billing: "project",
     timeline: "3 days to 4 weeks",
     deliverables: [
@@ -688,7 +688,7 @@ export const alwaysIncluded = [
   { title: "A private preview link", text: "You watch the work take shape from the first days instead of waiting for a big reveal." },
   { title: "Accounts in your name", text: "Domain, hosting and data are opened in your name from day one, and the code is yours in full once the project is paid. Nothing is held hostage." },
   { title: "Handover you can follow", text: "A short written guide and a walkthrough call, in plain language." },
-  { title: `${REVISIONS.included} revision rounds, guaranteed`, text: "Two rounds of changes are part of every website, chatbot, dashboard and automation project; an AI promo video has one. Need more? Each extra round has a published price, so there is no surprise." },
+  { title: `${REVISIONS.included} revision rounds, guaranteed`, text: "Two rounds of changes are part of every website, AI chatbot, data analytics & dashboard and workflow optimization project; an AI promo video has one. Need more? Each extra round has a published price, so there is no surprise." },
   { title: `${FIX_DAYS} days of free fixes`, text: "Anything we got wrong is fixed for free for two months after launch, and it never counts against your revisions." },
   { title: "Direct line to the builders", text: "You talk to the two people doing the work. Nobody relays messages." },
 ];

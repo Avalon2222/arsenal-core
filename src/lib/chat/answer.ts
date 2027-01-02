@@ -40,10 +40,10 @@ const SERVICE_WORDS: Record<string, string[]> = {
     "chatbot", "chatbots", "bot", "bots", "whatsapp", "wa", "assistant", "asisten", "ai", "telegram", "discord", "autoreply", "cs", "llm", "gpt",
   ],
   "data-dashboards": [
-    "dashboard", "dashboards", "dasbor", "chart", "charts", "grafik", "excel", "sheets", "spreadsheet", "spreadsheets", "analytics", "kpi", "visualization", "visualisasi", "data", "sales", "penjualan", "stok", "stock",
+    "dashboard", "dashboards", "dasbor", "chart", "charts", "grafik", "excel", "sheets", "spreadsheet", "spreadsheets", "analytics", "analytic", "analitik", "analisis", "kpi", "visualization", "visualisasi", "data", "sales", "penjualan", "stok", "stock",
   ],
   automation: [
-    "automation", "automations", "automate", "automated", "automating", "workflow", "workflows", "otomasi", "otomatis", "otomatisasi", "invoice", "invoices", "recap", "rekap", "report", "reports", "laporan", "script", "scripts", "integration", "integrations", "integrasi",
+    "automation", "automations", "automate", "automated", "automating", "workflow", "workflows", "optimization", "optimisation", "optimize", "optimasi", "optimalisasi", "otomasi", "otomatis", "otomatisasi", "invoice", "invoices", "recap", "rekap", "report", "reports", "laporan", "script", "scripts", "integration", "integrations", "integrasi",
   ],
   "promo-videos": [
     "video", "videos", "reels", "reel", "tiktok", "instagram", "ig", "konten", "content", "promo", "iklan", "short", "shorts", "editing", "editor",
@@ -119,7 +119,7 @@ export function detectLang(text: string, fallback: Lang = "en"): Lang {
 }
 
 /** Words that hint at a service but appear in plenty of unrelated questions. They count for less. */
-const WEAK_WORDS = new Set(["web", "site", "sites", "shop", "store", "toko", "data", "sales", "stock", "stok", "penjualan", "support", "update", "updates", "monthly", "ai", "report", "reports", "laporan"]);
+const WEAK_WORDS = new Set(["web", "site", "sites", "shop", "store", "toko", "data", "sales", "stock", "stok", "penjualan", "support", "update", "updates", "monthly", "ai", "report", "reports", "laporan", "optimization", "optimisation", "optimize", "optimasi", "optimalisasi"]);
 
 function score(tokens: string[], words: string[]): number {
   let total = 0;
@@ -247,7 +247,7 @@ function servicePricing(lang: Lang, service: Service, money: Money): string {
     .join(", ");
   return lang === "id"
     ? `**${service.name}** mulai dari ~~${money(regularOf(base.price!))}~~ **${money(launchOf(base.price!))}** untuk scope dasar (${base.name.toLowerCase()}, ${base.meta}). Termasuk ${REVISIONS.included} putaran revisi dan perbaikan gratis ${FIX_DAYS} hari. Upgrade seperti ${service.upgrades.slice(0, 2).join(" atau ").toLowerCase()} dihitung di blueprint. Juga termasuk dalam paket ${inBundles}.\n\n${priceNote(lang)}`
-    : `**${service.name}** start from ~~${money(regularOf(base.price!))}~~ **${money(launchOf(base.price!))}** for the base scope (${base.name.toLowerCase()}, ${base.meta}). That includes ${REVISIONS.included} revision rounds and ${FIX_DAYS} days of free fixes. Upgrades such as ${service.upgrades.slice(0, 2).join(" or ").toLowerCase()} are priced in the blueprint. Also part of the ${inBundles} packages.\n\n${priceNote(lang)}`;
+    : `**${service.name}** ${service.name.endsWith("s") ? "start" : "starts"} from ~~${money(regularOf(base.price!))}~~ **${money(launchOf(base.price!))}** for the base scope (${base.name.toLowerCase()}, ${base.meta}). That includes ${REVISIONS.included} revision rounds and ${FIX_DAYS} days of free fixes. Upgrades such as ${service.upgrades.slice(0, 2).join(" or ").toLowerCase()} are priced in the blueprint. Also part of the ${inBundles} packages.\n\n${priceNote(lang)}`;
 }
 
 function serviceTimeline(lang: Lang, service: Service): string {
@@ -288,8 +288,8 @@ function servicesOverview(lang: Lang): string {
     .map((service) => `- **[${service.name}](/services/${service.slug})**: ${lang === "id" ? service.summaryId : service.tagline}`)
     .join("\n");
   return lang === "id"
-    ? `${site.name} mengerjakan enam hal untuk semua jenis bisnis dan perusahaan:\n\n${lines}\n\nCeritakan kebutuhan Anda, nanti saya tunjukkan paket yang paling pas, atau susun sendiri di [penyusun paket](/build).`
-    : `${site.name} does six things for every type of business and company:\n\n${lines}\n\nTell me what you need and I will point you to the package that fits, or put your own together in [the package builder](/build).`;
+    ? `${site.name} mengerjakan tujuh hal untuk semua jenis bisnis dan perusahaan:\n\n${lines}\n\nCeritakan kebutuhan Anda, nanti saya tunjukkan paket yang paling pas, atau susun sendiri di [penyusun paket](/build).`
+    : `${site.name} does seven things for every type of business and company:\n\n${lines}\n\nTell me what you need and I will point you to the package that fits, or put your own together in [the package builder](/build).`;
 }
 
 function processAnswer(lang: Lang): string {
@@ -358,8 +358,8 @@ function extrasAnswer(lang: Lang): string {
 function changesAnswer(lang: Lang, money: Money, service?: Service): string {
   if (service?.billing === "unit") {
     return lang === "id"
-      ? `Setiap **video promosi AI** termasuk **1 putaran revisi**: Anda melihat hasil editnya, mengirim catatan sekali, lalu kami rapikan. Naskahnya disepakati sebelum video dibuat, jadi revisi biasanya soal potongan, teks, atau musik. Proyek website, chatbot, dashboard, dan otomasi mendapat ${REVISIONS.included} putaran. [Lihat detail video promosi](/services/${service.slug}).`
-      : `Every **AI promo video** includes **1 revision round**: you see the edit, send your notes once, and we tidy it up. The script is agreed before the video is made, so revisions are usually about cuts, text or music. Website, chatbot, dashboard and automation projects get ${REVISIONS.included} rounds. [See promo videos in detail](/services/${service.slug}).`;
+      ? `Setiap **video promosi AI** termasuk **1 putaran revisi**: Anda melihat hasil editnya, mengirim catatan sekali, lalu kami rapikan. Naskahnya disepakati sebelum video dibuat, jadi revisi biasanya soal potongan, teks, atau musik. Proyek website, chatbot AI, data analytics & dashboard, dan workflow optimization mendapat ${REVISIONS.included} putaran. [Lihat detail video promosi](/services/${service.slug}).`
+      : `Every **AI promo video** includes **1 revision round**: you see the edit, send your notes once, and we tidy it up. The script is agreed before the video is made, so revisions are usually about cuts, text or music. Website, AI chatbot, data analytics & dashboard and workflow optimization projects get ${REVISIONS.included} rounds. [See promo videos in detail](/services/${service.slug}).`;
   }
   if (service?.billing === "project") {
     return lang === "id"
@@ -367,8 +367,8 @@ function changesAnswer(lang: Lang, money: Money, service?: Service): string {
       : `A **${service.shortName.toLowerCase()}** project includes **${REVISIONS.included} revision rounds**, guaranteed; an extra round is ${money(REVISIONS.extra)}. Errors in our work are fixed free for **${FIX_DAYS} days** after launch, and that never counts against your revisions. ${serviceLink(lang, service)}.`;
   }
   return lang === "id"
-    ? `Setiap proyek website, chatbot, dashboard, dan otomasi termasuk **${REVISIONS.included} putaran revisi**, dijamin; putaran tambahan ${money(REVISIONS.extra)}. Video promosi AI mendapat 1 putaran per video. Error dari pekerjaan kami diperbaiki gratis **${FIX_DAYS} hari** setelah launch, dan itu tidak memotong jatah revisi. Sesudahnya, perubahan ditangani lewat [perawatan](/services/care-plans): per perubahan, bulanan, atau setahun.`
-    : `Every website, chatbot, dashboard and automation project includes **${REVISIONS.included} revision rounds**, guaranteed; an extra round is ${money(REVISIONS.extra)}. An AI promo video has 1 round per video. Errors in our work are fixed free for **${FIX_DAYS} days** after launch, and that never counts against your revisions. After that, changes go through [care](/services/care-plans): per change, monthly or yearly.`;
+    ? `Setiap proyek website, chatbot AI, data analytics & dashboard, dan workflow optimization termasuk **${REVISIONS.included} putaran revisi**, dijamin; putaran tambahan ${money(REVISIONS.extra)}. Video promosi AI mendapat 1 putaran per video. Error dari pekerjaan kami diperbaiki gratis **${FIX_DAYS} hari** setelah launch, dan itu tidak memotong jatah revisi. Sesudahnya, perubahan ditangani lewat [perawatan](/services/care-plans): per perubahan, bulanan, atau setahun.`
+    : `Every website, AI chatbot, data analytics & dashboard and workflow optimization project includes **${REVISIONS.included} revision rounds**, guaranteed; an extra round is ${money(REVISIONS.extra)}. An AI promo video has 1 round per video. Errors in our work are fixed free for **${FIX_DAYS} days** after launch, and that never counts against your revisions. After that, changes go through [care](/services/care-plans): per change, monthly or yearly.`;
 }
 
 function techAnswer(lang: Lang): string {
@@ -394,7 +394,7 @@ function discountAnswer(lang: Lang, money: Money): string {
     : `The discount is already in the price: the crossed-out figure is the regular price, and the launch price is held for our first ${LAUNCH_CLIENTS} clients, for example Foundation ~~${money(regularOf(BUNDLES[0]!.price))}~~ **${money(launchOf(BUNDLES[0]!.price))}**. There is no further discount, but scope is flexible: put your budget in ${briefLink(lang).replace("send a short brief", "the brief")}.`;
 }
 
-/** "Website + dashboard + chatbot AI", in the order of the price list. */
+/** "Website + Data analytics & dashboard + Chatbot AI", in the order of the price list. */
 function serviceNames(lang: Lang, ids: readonly SingleId[]): string {
   const t = pricingFor(lang);
   return ids.map((id) => t.single[id]).join(" + ");
@@ -432,8 +432,8 @@ function recommendAnswer(lang: Lang, money: Money, onWhatsapp: boolean, industry
       : `For ${industry.name.en}, a sensible place to start is ${bundleLine(lang, money, bundle, ", ")}. Here is why: ${industry.why.en}.${lighter}\n\nThe closest examples: ${demos}. Work out your own mix in [the package builder](/build?bundle=${bundle.id}), or ${askHuman(lang, onWhatsapp)}.`;
   }
   return lang === "id"
-    ? `Patokan singkat: **Foundation** (website + dashboard) untuk mulai punya rumah sendiri di internet, **Pillar** menambah chatbot AI yang menjawab pelanggan 24 jam (ini yang kami rekomendasikan untuk kebanyakan bisnis), dan **Keystone** kalau pekerjaan rutin juga ingin berjalan sendiri. Butuh satu hal saja? Layanan satuan bisa. Sebutkan jenis bisnis Anda supaya sarannya lebih pas, atau coba [penyusun paket](/build).`
-    : `A quick rule: **Foundation** (website + dashboard) to get your own home online, **Pillar** adds an AI chatbot that answers customers around the clock (the one we recommend for most businesses), and **Keystone** when the routine work should run by itself too. Need just one thing? Single services work as well. Tell me what kind of business you run for sharper advice, or try [the package builder](/build).`;
+    ? `Patokan singkat: **Foundation** (website + data analytics & dashboard) untuk mulai punya rumah sendiri di internet, **Pillar** menambah chatbot AI yang menjawab pelanggan 24 jam (ini yang kami rekomendasikan untuk kebanyakan bisnis), dan **Keystone** menambah workflow optimization supaya pekerjaan rutin juga berjalan sendiri. Butuh satu hal saja? Layanan satuan bisa. Sebutkan jenis bisnis Anda supaya sarannya lebih pas, atau coba [penyusun paket](/build).`
+    : `A quick rule: **Foundation** (website + data analytics & dashboard) to get your own home online, **Pillar** adds an AI chatbot that answers customers around the clock (the one we recommend for most businesses), and **Keystone** adds workflow optimization, so the routine work runs by itself too. Need just one thing? Single services work as well. Tell me what kind of business you run for sharper advice, or try [the package builder](/build).`;
 }
 
 /** Which packages and single services a question names. */

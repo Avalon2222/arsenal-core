@@ -68,7 +68,7 @@ const id: Record<string, LocalText> = {
     crumb: "Cirebon",
     card: "Semua layanan kami untuk usaha di Cirebon, dan cara bertemu langsung.",
     headline: { lead: "Web developer di Cirebon,", em: "dengan harga yang terbuka." },
-    intro: `${site.name} adalah studio digital dua orang yang melayani usaha di Cirebon. Kami membuat website, chatbot AI, dashboard, otomasi, dan video promosi. Anda bisa bertemu di Cirebon dengan orang yang mengerjakannya, dengan janji, melihat harganya sebelum bertanya, dan mencoba demonya sekarang juga.`,
+    intro: `${site.name} adalah studio digital dua orang yang melayani usaha di Cirebon. Kami mengerjakan website, chatbot AI, data analytics & dashboard, workflow optimization, dan video promosi. Anda bisa bertemu di Cirebon dengan orang yang mengerjakannya, dengan janji, melihat harganya sebelum bertanya, dan mencoba demonya sekarang juga.`,
     uses: {
       label: "Untuk siapa",
       title: "Dibuat untuk cara usaha Cirebon berjalan.",
@@ -332,7 +332,7 @@ const en: Record<string, LocalText> = {
     crumb: "Cirebon",
     card: "Everything we do for businesses in Cirebon, and how to meet us.",
     headline: { lead: "A web developer in Cirebon", em: "with prices in the open." },
-    intro: `${site.name} is a two-person digital studio that works for businesses in Cirebon, West Java. We build websites, AI chatbots, dashboards, automations and promo videos. You can meet the people who do the work in Cirebon by appointment, see the price before you ask, and try the demos right now.`,
+    intro: `${site.name} is a two-person digital studio that works for businesses in Cirebon, West Java. We do websites, AI chatbots, data analytics & dashboards, workflow optimization and promo videos. You can meet the people who do the work in Cirebon by appointment, see the price before you ask, and try the demos right now.`,
     uses: {
       label: "Who it is for",
       title: "Built around how Cirebon does business.",
