@@ -6,8 +6,8 @@ export const dynamic = "force-static";
 export function GET() {
   return shareImage({
     eyebrow: "Untuk semua jenis bisnis dan perusahaan",
-    lead: "Teknologi digital yang",
-    em: "benar-benar menghasilkan.",
+    lead: ["Sovereign.", "Professional."],
+    em: "Precise.",
     services: "Website · Chatbot AI · Data analytics & dashboard · Workflow optimization",
   });
 }

@@ -94,7 +94,7 @@ const id: Record<string, LocalText> = {
         "Domain, hosting, dan data dibuka atas nama Anda sejak hari pertama, jadi usaha Anda tidak bergantung pada kami.",
       ],
     },
-    workTitle: "Coba dulu, baru percaya.",
+    workTitle: "Bukti yang bisa Anda buka sendiri.",
     workSub: "Kami studio baru, jadi yang kami tunjukkan adalah proyek konsep: demo yang benar-benar berjalan, dibuat untuk bisnis fiktif yang mirip dengan usaha di sini.",
     faqs: [
       { q: `Apakah ${site.name} bisa ditemui di Cirebon?`, a: "Alamat studio kami di Bekasi. Di Cirebon kami bertemu klien langsung dengan janji, di tempat usaha Anda atau tempat lain yang disepakati, dan jadwalnya diatur lewat WhatsApp. Tidak ada kantor untuk kunjungan tanpa janji." },

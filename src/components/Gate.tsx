@@ -16,10 +16,10 @@ import "./gate.css";
 
 const TEXT = {
   en: {
-    h1: "Try first.",
-    h1em: "Trust later.",
-    lead: "Websites, AI chatbots, data analytics & dashboards for every type of business and company. Every stone in this arch is a working demo: pick the one closest to yours.",
-    leadShort: "Websites, AI chatbots, data analytics & dashboards for every type of business and company. Every stone above is a working demo.",
+    h1: "Sovereign. Professional.",
+    h1em: "Precise.",
+    lead: "Websites, AI chatbots, data analytics & dashboards and workflow optimization for every type of business, built as one ecosystem and handed over in your name. Every stone in this arch is a working demo: pick the one closest to yours.",
+    leadShort: "Websites, AI chatbots, data and automation, built as one ecosystem in your name. Every stone above is a working demo.",
     enter: "Try the demos",
     quote: "See prices",
     see: "See it",
@@ -40,10 +40,10 @@ const TEXT = {
     newTab: "opens in a new tab",
   },
   id: {
-    h1: "Coba dulu.",
-    h1em: "Baru percaya.",
-    lead: "Website, chatbot AI, dan data analytics & dashboard untuk semua jenis bisnis dan perusahaan. Tiap batu di lengkungan ini satu demo yang benar-benar jalan: pilih yang paling dekat dengan bisnis Anda.",
-    leadShort: "Website, chatbot AI, dan data analytics & dashboard untuk semua jenis bisnis dan perusahaan. Tiap batu di atas bisa langsung Anda coba.",
+    h1: "Sovereign. Professional.",
+    h1em: "Precise.",
+    lead: "Website, chatbot AI, data analytics & dashboard, dan workflow optimization untuk semua jenis bisnis, dirancang sebagai satu ekosistem dan diserahkan atas nama Anda. Tiap batu di lengkungan ini satu demo yang benar-benar jalan: pilih yang paling dekat dengan bisnis Anda.",
+    leadShort: "Website, chatbot AI, data, dan otomasi, dirancang sebagai satu ekosistem atas nama Anda. Tiap batu di atas bisa langsung Anda coba.",
     enter: "Coba demonya",
     quote: "Lihat harga",
     see: "Lihat demo",
