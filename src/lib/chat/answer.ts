@@ -46,10 +46,10 @@ const SERVICE_WORDS: Record<string, string[]> = {
     "automation", "automations", "automate", "automated", "automating", "workflow", "workflows", "optimization", "optimisation", "optimize", "optimasi", "optimalisasi", "otomasi", "otomatis", "otomatisasi", "invoice", "invoices", "recap", "rekap", "report", "reports", "laporan", "script", "scripts", "integration", "integrations", "integrasi",
   ],
   "promo-videos": [
-    "video", "videos", "reels", "reel", "tiktok", "instagram", "ig", "konten", "content", "promo", "iklan", "short", "shorts", "editing", "editor",
+    "video", "videos", "reels", "reel", "tiktok", "instagram", "ig", "konten", "content", "promo", "iklan", "short", "shorts", "editing", "editor", "foto", "photo", "photos", "gambar", "image", "images", "carousel",
   ],
   "social-media": [
-    "sosmed", "socmed", "medsos", "social", "media", "admin", "handling", "handle", "posting", "postingan", "feed", "followers", "follower", "caption", "upload", "kelola", "manage", "managed", "akun", "account", "harian", "daily", "kalender", "calendar", "jadwal", "schedule", "engagement", "instagram", "tiktok", "ig",
+    "konten", "content", "sosmed", "socmed", "medsos", "social", "media", "admin", "handling", "handle", "posting", "postingan", "feed", "followers", "follower", "caption", "upload", "kelola", "manage", "managed", "akun", "account", "harian", "daily", "kalender", "calendar", "jadwal", "schedule", "engagement", "instagram", "tiktok", "ig",
   ],
   "care-plans": [
     "maintenance", "maintain", "care", "hosting", "backup", "backups", "monthly", "retainer", "support", "perawatan", "bulanan", "update", "updates", "uptime", "tahunan", "yearly", "langganan", "subscription",
@@ -175,6 +175,13 @@ function periodWord(period: "once" | "month" | "year", lang: Lang): string {
   return period === "month" ? t.perMonth : period === "year" ? t.perYear : t.once;
 }
 
+/** The listed prices of AI Content are for videos. Photos for posts have no listed price, so an answer never lets one pass for the other. */
+function photoNote(lang: Lang): string {
+  return lang === "id"
+    ? "Harga itu untuk video, sudah termasuk biaya AI. Foto untuk postingan, misalnya foto produk atau carousel, dihitung dari jumlah gambarnya dan harganya ditulis di blueprint sebelum mulai."
+    : "Those prices are for videos, AI cost included. Photos for posts, such as product shots or carousels, are quoted by the number of images, and the price is written in your blueprint before work starts.";
+}
+
 /** One line per package: label, price (regular crossed out), name and delivery time. */
 function packLine(lang: Lang, service: Service, money: Money): string {
   const t = pricingFor(lang);
@@ -187,7 +194,7 @@ function packLine(lang: Lang, service: Service, money: Money): string {
       return `- **${pack.name}** (${pack.label.toLowerCase()}): ${price}. ${pack.priceNote && pack.price ? `${pack.priceNote}. ` : ""}${meta}`;
     })
     .join("\n")
-    .replace(/\s+\./g, ".") + (service.billing === "monthly" ? `\n\n${t.firstMonthFree}` : "");
+    .replace(/\s+\./g, ".") + (service.billing === "monthly" ? `\n\n${t.firstMonthFree}` : service.billing === "unit" ? `\n\n${photoNote(lang)}` : "");
 }
 
 /** The published prices are launch prices for the first clients; the blueprint fixes the final figure. */
@@ -272,8 +279,8 @@ function allPricing(lang: Lang, money: Money): string {
   const bundles = BUNDLES.map((bundle) => `- **${t.bundles[bundle.id].name}** (${t.bundles[bundle.id].tagline.replace(/\.$/, "")}): ~~${money(regularOf(bundle.price))}~~ **${money(launchOf(bundle.price))}**`).join("\n");
   const singles = (Object.keys(SINGLE) as SingleId[]).map((id) => `${t.single[id]} ${money(launchOf(SINGLE[id]))}`).join(", ");
   return lang === "id"
-    ? `Tiga paket, sekali bayar:\n\n${bundles}\n\nLayanan satuan mulai dari: ${singles}. Video promosi AI mulai ${money(launchOf(VIDEO.one.price))} per video; social media handling mulai ${money(launchOf(SOCIAL[1][7]))} untuk 7 hari. Perawatan tidak wajib: bulan pertama gratis, lalu ${money(CARE.payg.perChange)} per perubahan, ${money(CARE.monthly.price)} per bulan, atau ${money(CARE.yearly.price)} setahun. ${priceNote(lang)} [Semua harga](/pricing).`
-    : `Three packages, paid once:\n\n${bundles}\n\nSingle services start from: ${singles}. AI promo videos from ${money(launchOf(VIDEO.one.price))} per video; social media handling from ${money(launchOf(SOCIAL[1][7]))} for 7 days. Care is optional: the first month is free, then ${money(CARE.payg.perChange)} per change, ${money(CARE.monthly.price)} per month or ${money(CARE.yearly.price)} a year. ${priceNote(lang)} [All prices](/pricing).`;
+    ? `Tiga paket, sekali bayar:\n\n${bundles}\n\nLayanan satuan mulai dari: ${singles}. AI Content mulai ${money(launchOf(VIDEO.one.price))} per video; social media handling mulai ${money(launchOf(SOCIAL[1][7]))} untuk 7 hari. Perawatan tidak wajib: bulan pertama gratis, lalu ${money(CARE.payg.perChange)} per perubahan, ${money(CARE.monthly.price)} per bulan, atau ${money(CARE.yearly.price)} setahun. ${priceNote(lang)} [Semua harga](/pricing).`
+    : `Three packages, paid once:\n\n${bundles}\n\nSingle services start from: ${singles}. AI Content from ${money(launchOf(VIDEO.one.price))} per video; social media handling from ${money(launchOf(SOCIAL[1][7]))} for 7 days. Care is optional: the first month is free, then ${money(CARE.payg.perChange)} per change, ${money(CARE.monthly.price)} per month or ${money(CARE.yearly.price)} a year. ${priceNote(lang)} [All prices](/pricing).`;
 }
 
 function allTimelines(lang: Lang): string {
@@ -351,15 +358,15 @@ function ownershipAnswer(lang: Lang): string {
 
 function extrasAnswer(lang: Lang): string {
   return lang === "id"
-    ? `Di luar harga paket hanya ada biaya pihak ketiga, dan Anda melihatnya sebelum setuju: nama domain, hosting berbayar jika dibutuhkan, biaya WhatsApp Business Platform, dan pemakaian AI untuk chatbot. Semuanya ditagih sesuai harga aslinya, tanpa markup. Harga video promosi AI sudah termasuk biaya AI-nya.`
-    : `The only costs outside a package are third-party ones, and you see them before you commit: a domain name, paid hosting if needed, WhatsApp Business Platform charges and AI usage for chatbots. All are billed at cost with no markup. The price of an AI promo video already includes its AI cost.`;
+    ? `Di luar harga paket hanya ada biaya pihak ketiga, dan Anda melihatnya sebelum setuju: nama domain, hosting berbayar jika dibutuhkan, biaya WhatsApp Business Platform, dan pemakaian AI untuk chatbot. Semuanya ditagih sesuai harga aslinya, tanpa markup. Harga video AI Content sudah termasuk biaya AI-nya.`
+    : `The only costs outside a package are third-party ones, and you see them before you commit: a domain name, paid hosting if needed, WhatsApp Business Platform charges and AI usage for chatbots. All are billed at cost with no markup. The price of an AI Content video already includes its AI cost.`;
 }
 
 function changesAnswer(lang: Lang, money: Money, service?: Service): string {
   if (service?.billing === "unit") {
     return lang === "id"
-      ? `Setiap **video promosi AI** termasuk **1 putaran revisi**: Anda melihat hasil editnya, mengirim catatan sekali, lalu kami rapikan. Naskahnya disepakati sebelum video dibuat, jadi revisi biasanya soal potongan, teks, atau musik. Proyek website, chatbot AI, data analytics & dashboard, dan workflow optimization mendapat ${REVISIONS.included} putaran. [Lihat detail video promosi](/services/${service.slug}).`
-      : `Every **AI promo video** includes **1 revision round**: you see the edit, send your notes once, and we tidy it up. The script is agreed before the video is made, so revisions are usually about cuts, text or music. Website, AI chatbot, data analytics & dashboard and workflow optimization projects get ${REVISIONS.included} rounds. [See promo videos in detail](/services/${service.slug}).`;
+      ? `Setiap video **AI Content** termasuk **1 putaran revisi**: Anda melihat hasil editnya, mengirim catatan sekali, lalu kami rapikan. Naskahnya disepakati sebelum video dibuat, jadi revisi biasanya soal potongan, teks, atau musik. Untuk foto, jumlah revisinya ditulis di blueprint. Proyek website, chatbot AI, data analytics & dashboard, dan workflow optimization mendapat ${REVISIONS.included} putaran. [Lihat detail AI Content](/services/${service.slug}).`
+      : `Every **AI Content** video includes **1 revision round**: you see the edit, send your notes once, and we tidy it up. The script is agreed before the video is made, so revisions are usually about cuts, text or music. For photos, the number of rounds is written in your blueprint. Website, AI chatbot, data analytics & dashboard and workflow optimization projects get ${REVISIONS.included} rounds. [See AI Content in detail](/services/${service.slug}).`;
   }
   if (service?.billing === "project") {
     return lang === "id"
@@ -367,8 +374,8 @@ function changesAnswer(lang: Lang, money: Money, service?: Service): string {
       : `A **${service.shortName.toLowerCase()}** project includes **${REVISIONS.included} revision rounds**, guaranteed; an extra round is ${money(REVISIONS.extra)}. Errors in our work are fixed free for **${FIX_DAYS} days** after launch, and that never counts against your revisions. ${serviceLink(lang, service)}.`;
   }
   return lang === "id"
-    ? `Setiap proyek website, chatbot AI, data analytics & dashboard, dan workflow optimization termasuk **${REVISIONS.included} putaran revisi**, dijamin; putaran tambahan ${money(REVISIONS.extra)}. Video promosi AI mendapat 1 putaran per video. Error dari pekerjaan kami diperbaiki gratis **${FIX_DAYS} hari** setelah launch, dan itu tidak memotong jatah revisi. Sesudahnya, perubahan ditangani lewat [perawatan](/services/care-plans): per perubahan, bulanan, atau setahun.`
-    : `Every website, AI chatbot, data analytics & dashboard and workflow optimization project includes **${REVISIONS.included} revision rounds**, guaranteed; an extra round is ${money(REVISIONS.extra)}. An AI promo video has 1 round per video. Errors in our work are fixed free for **${FIX_DAYS} days** after launch, and that never counts against your revisions. After that, changes go through [care](/services/care-plans): per change, monthly or yearly.`;
+    ? `Setiap proyek website, chatbot AI, data analytics & dashboard, dan workflow optimization termasuk **${REVISIONS.included} putaran revisi**, dijamin; putaran tambahan ${money(REVISIONS.extra)}. AI Content mendapat 1 putaran per video. Error dari pekerjaan kami diperbaiki gratis **${FIX_DAYS} hari** setelah launch, dan itu tidak memotong jatah revisi. Sesudahnya, perubahan ditangani lewat [perawatan](/services/care-plans): per perubahan, bulanan, atau setahun.`
+    : `Every website, AI chatbot, data analytics & dashboard and workflow optimization project includes **${REVISIONS.included} revision rounds**, guaranteed; an extra round is ${money(REVISIONS.extra)}. AI Content has 1 round per video. Errors in our work are fixed free for **${FIX_DAYS} days** after launch, and that never counts against your revisions. After that, changes go through [care](/services/care-plans): per change, monthly or yearly.`;
 }
 
 function techAnswer(lang: Lang): string {

@@ -334,9 +334,17 @@ export const GROUPS: Group[] = [
   },
   {
     id: "promo-videos",
-    title: { en: "Promo videos and social content", id: "Video promosi dan konten sosmed" },
-    lead: { en: "Where it goes out, what it sells, and what must stay out.", id: "Tayang di mana, menjual apa, dan apa yang tidak boleh muncul." },
+    title: { en: "AI Content", id: "AI Content" },
+    lead: { en: "Videos or photos, where they go out, what they sell, and what must stay out.", id: "Video atau foto, tayang di mana, menjual apa, dan apa yang tidak boleh muncul." },
     fields: [
+      {
+        id: "formats",
+        kind: "many",
+        label: { en: "What do you need?", id: "Butuh konten apa?" },
+        options: [opt("video", "Videos for Reels or TikTok", "Video untuk Reels atau TikTok"), opt("photo", "Photos for posts", "Foto untuk postingan"), opt("carousel", "Carousels", "Carousel"), opt("story", "Stories", "Stories")],
+        other: OTHER,
+      },
+      { id: "amount", kind: "text", label: { en: "Roughly how many?", id: "Kira-kira berapa banyak?" }, placeholder: { en: "3 videos and 10 photos", id: "3 video dan 10 foto" }, max: 200 },
       {
         id: "platforms",
         kind: "many",

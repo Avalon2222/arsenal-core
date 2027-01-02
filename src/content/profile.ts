@@ -247,7 +247,7 @@ const en: ProfileText = {
       {
         date: "26 December 2026",
         iso: "2026-12-26",
-        text: "The price list is published: three packages named Foundation, Pillar and Keystone, a start-from price for every single service, and AI promo videos for Reels and TikTok as a fifth service. A package builder shows the total of any combination, and care after launch becomes optional with a free first month.",
+        text: "The price list is published: three packages named Foundation, Pillar and Keystone, a start-from price for every single service, and AI Content, the videos and photos for a business's posts, as a fifth service. A package builder shows the total of any combination, and care after launch becomes optional with a free first month.",
       },
       {
         date: "2 January 2027",
@@ -257,14 +257,14 @@ const en: ProfileText = {
     ],
   },
   services: {
-    intro: "The studio offers six project services and care after launch. The four digital services and AI promo videos each have a published start-from price for a base scope, with upgrades priced per project; social media handling is priced by the length of the period, from seven to ninety days. Three packages combine them: Foundation (website plus data analytics & dashboard), Pillar (adds an AI chatbot) and Keystone (adds workflow optimization). Care after launch comes as pay as you go, a monthly plan or a yearly plan.[^pricing]",
+    intro: "The studio offers six project services and care after launch. The four digital services and the videos of AI Content each have a published start-from price for a base scope, with upgrades and photos priced per project; social media handling is priced by the length of the period, from seven to ninety days. Three packages combine them: Foundation (website plus data analytics & dashboard), Pillar (adds an AI chatbot) and Keystone (adds workflow optimization). Care after launch comes as pay as you go, a monthly plan or a yearly plan.[^pricing]",
     columns: { service: "Service", covers: "What it covers", packages: "Packages", delivery: "Delivery time", projects: "Concept projects" },
     covers: {
       websites: "Company profiles, landing pages and catalogues, designed from scratch and tested on phones.",
       "ai-chatbots": "Assistants for WhatsApp or a website that answer from the client's own price list, catalogue and policies, and hand over to a person when needed.",
       "data-dashboards": "Dashboards for sales, stock and cash flow, fed by the spreadsheets and exports a business already has.",
       automation: "Scripts that run routine jobs on a schedule, such as reports, invoices, order recaps and stock alerts.",
-      "promo-videos": "Short vertical videos for Instagram Reels and TikTok, made with AI from the client's own material, one at a time or three a month.",
+      "promo-videos": "Videos and photos for posts, made with AI from the client's own material: short vertical videos for Instagram Reels and TikTok, one at a time or three a month, and photos quoted by the number of images.",
       "social-media": "A Reel or a post every day for Instagram and TikTok, planned in a weekly calendar the client approves, for a period of seven to ninety days; published by the studio through official access or delivered for the client to post. Direct messages are not included.",
       "care-plans": "Hosting, updates, backups and small changes after launch, paid per change, monthly or yearly.",
     },
@@ -284,7 +284,7 @@ const en: ProfileText = {
       { term: "Payment", text: "50% to start and 50% on launch, in rupiah by bank transfer for clients in Indonesia, in US dollars for clients abroad.[^faq]" },
       { term: "Third-party costs", text: "A domain, paid hosting, WhatsApp Business Platform charges and the AI usage of chatbots are billed at cost, with no markup.[^faq]" },
       { term: "Ownership", text: "Domain, hosting and data are opened in the client's name from the first day. The source code and design pass to the client with the final payment.[^faq][^terms]" },
-      { term: "After launch", text: "Two revision rounds are guaranteed in every website, AI chatbot, data analytics & dashboard and workflow optimization project, and one in every AI promo video. Errors in the studio's work are fixed free for sixty days.[^pricing]" },
+      { term: "After launch", text: "Two revision rounds are guaranteed in every website, AI chatbot, data analytics & dashboard and workflow optimization project, and one in every AI Content video. Errors in the studio's work are fixed free for sixty days.[^pricing]" },
       { term: "Care plans", text: "Never required. The first month is free; after that a client pays per change, per month with no notice period, or once a year.[^faq]" },
     ],
   },
@@ -427,7 +427,7 @@ const id: ProfileText = {
       {
         date: "26 Desember 2026",
         iso: "2026-12-26",
-        text: "Daftar harga diterbitkan: tiga paket bernama Foundation, Pillar, dan Keystone, harga mulai dari untuk setiap layanan satuan, dan video promosi AI untuk Reels dan TikTok sebagai layanan kelima. Penyusun paket menampilkan total dari kombinasi apa pun, dan perawatan setelah launch menjadi opsional dengan bulan pertama gratis.",
+        text: "Daftar harga diterbitkan: tiga paket bernama Foundation, Pillar, dan Keystone, harga mulai dari untuk setiap layanan satuan, dan AI Content, yaitu video dan foto untuk postingan bisnis, sebagai layanan kelima. Penyusun paket menampilkan total dari kombinasi apa pun, dan perawatan setelah launch menjadi opsional dengan bulan pertama gratis.",
       },
       {
         date: "2 Januari 2027",
@@ -437,14 +437,14 @@ const id: ProfileText = {
     ],
   },
   services: {
-    intro: "Studio ini menawarkan enam layanan proyek dan perawatan setelah launch. Empat layanan digital dan video promosi AI masing-masing punya harga mulai dari yang tertera untuk scope dasar, dengan upgrade yang dihitung per proyek; social media handling dihitung dari lamanya periode, tujuh sampai sembilan puluh hari. Tiga paket menggabungkannya: Foundation (website plus data analytics & dashboard), Pillar (ditambah chatbot AI), dan Keystone (ditambah workflow optimization). Perawatan setelah launch tersedia tanpa langganan, bulanan, atau tahunan.[^pricing]",
+    intro: "Studio ini menawarkan enam layanan proyek dan perawatan setelah launch. Empat layanan digital dan video AI Content masing-masing punya harga mulai dari yang tertera untuk scope dasar, dengan upgrade dan foto yang dihitung per proyek; social media handling dihitung dari lamanya periode, tujuh sampai sembilan puluh hari. Tiga paket menggabungkannya: Foundation (website plus data analytics & dashboard), Pillar (ditambah chatbot AI), dan Keystone (ditambah workflow optimization). Perawatan setelah launch tersedia tanpa langganan, bulanan, atau tahunan.[^pricing]",
     columns: { service: "Layanan", covers: "Cakupan", packages: "Paket", delivery: "Waktu pengerjaan", projects: "Proyek konsep" },
     covers: {
       websites: "Company profile, landing page, dan katalog yang didesain dari nol dan diuji di HP.",
       "ai-chatbots": "Asisten untuk WhatsApp atau website yang menjawab dari daftar harga, katalog, dan kebijakan milik klien, lalu mengalihkan ke manusia saat diperlukan.",
       "data-dashboards": "Dashboard penjualan, stok, dan arus kas yang diisi dari spreadsheet dan ekspor data yang sudah dimiliki bisnis.",
       automation: "Skrip yang menjalankan pekerjaan rutin sesuai jadwal, seperti laporan, invoice, rekap order, dan peringatan stok.",
-      "promo-videos": "Video vertikal pendek untuk Instagram Reels dan TikTok, dibuat dengan AI dari bahan milik klien, satu per satu atau tiga per bulan.",
+      "promo-videos": "Video dan foto untuk postingan, dibuat dengan AI dari bahan milik klien: video vertikal pendek untuk Instagram Reels dan TikTok, satu per satu atau tiga per bulan, dan foto yang dihitung dari jumlah gambarnya.",
       "social-media": "Satu Reels atau postingan setiap hari untuk Instagram dan TikTok, direncanakan dalam kalender mingguan yang disetujui klien, untuk periode tujuh sampai sembilan puluh hari; diunggah studio lewat akses resmi atau diserahkan untuk diunggah klien sendiri. Pesan langsung (DM) tidak termasuk.",
       "care-plans": "Hosting, update, backup, dan perubahan kecil setelah launch, dibayar per perubahan, bulanan, atau tahunan.",
     },
@@ -464,7 +464,7 @@ const id: ProfileText = {
       { term: "Pembayaran", text: "50% di awal dan 50% saat launch, dalam rupiah lewat transfer bank untuk klien di Indonesia, dalam dolar AS untuk klien di luar negeri.[^faq]" },
       { term: "Biaya pihak ketiga", text: "Domain, hosting berbayar, biaya WhatsApp Business Platform, dan pemakaian AI untuk chatbot ditagih sesuai biaya asli, tanpa markup.[^faq]" },
       { term: "Kepemilikan", text: "Domain, hosting, dan data dibuka atas nama klien sejak hari pertama. Source code dan desain beralih ke klien saat pelunasan.[^faq][^terms]" },
-      { term: "Setelah launch", text: "Dua putaran revisi dijamin di setiap proyek website, chatbot AI, data analytics & dashboard, dan workflow optimization, dan satu putaran di setiap video promosi AI. Kesalahan dari pekerjaan studio diperbaiki gratis selama enam puluh hari.[^pricing]" },
+      { term: "Setelah launch", text: "Dua putaran revisi dijamin di setiap proyek website, chatbot AI, data analytics & dashboard, dan workflow optimization, dan satu putaran di setiap video AI Content. Kesalahan dari pekerjaan studio diperbaiki gratis selama enam puluh hari.[^pricing]" },
       { term: "Paket perawatan", text: "Tidak pernah wajib. Bulan pertama gratis; setelah itu klien membayar per perubahan, per bulan tanpa masa pemberitahuan, atau sekali setahun.[^faq]" },
     ],
   },

@@ -48,6 +48,11 @@ const cases: [string, string][] = [
   ["how does it work?", "process"],
   ["Do you use WordPress?", "tech"],
   ["bisa bikin video reels buat tiktok?", "service:promo-videos"],
+  ["berapa harga AI Content?", "price:promo-videos"],
+  ["how much is AI content?", "price:promo-videos"],
+  ["bisa bikin foto buat postingan?", "service:promo-videos"],
+  ["berapa harga foto produk?", "price:promo-videos"],
+  ["can you make content every day for our account?", "service:social-media"],
   ["berapa harga admin sosmed sebulan?", "price:social-media"],
   ["can you manage our instagram and tiktok daily?", "service:social-media"],
   ["berapa harga paket pillar?", "package:pillar"],
@@ -380,4 +385,13 @@ test("there is exactly one main project, and it comes first", () => {
 test("the assistant gets the vision when someone asks for it, and not otherwise", () => {
   assert.ok(knowledgeText(focusFor(["apa visi misi kalian?"])).includes(visionFor("en").vision));
   assert.ok(!knowledgeText(focusFor(["berapa harga website?"])).includes(visionFor("en").vision));
+});
+
+test("AI Content covers videos and photos, and a video price never passes for a photo price", () => {
+  for (const question of ["berapa harga foto produk?", "berapa harga AI Content?", "How much are photos for posts?", "bisa bikin foto buat postingan?"]) {
+    const { reply, lang } = quickAnswer(question);
+    assert.match(reply, /\*\*AI Content\*\*/, question);
+    assert.match(reply, lang === "id" ? /Harga itu untuk video.*Foto untuk postingan.*jumlah gambar/ : /prices are for videos.*Photos for posts.*number of images/, question);
+  }
+  for (const question of ["apa saja layanan kalian?", "What services do you offer?", "berapa harganya?", "Video dapat berapa kali revisi?"]) assert.doesNotMatch(quickAnswer(question).reply, /promo videos?|video promosi/i, question);
 });

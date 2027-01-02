@@ -4,7 +4,7 @@
 
 The website of ADFA STONES, a two-person digital studio for websites, AI chatbots, data analytics & dashboards and workflow optimization. It works with every type of business and company, and looks after what it builds every month.
 
-Dark navy, gold accents, serif headlines. Fast, private (no third-party trackers, no advertising cookies) and bilingual. Every price is published: three packages, a start-from price per service, AI promo videos and optional care after launch. English pages open in US dollars and Indonesian ones in rupiah, with a USD | IDR switch next to the prices; both lists are fixed in `src/content/pricing.ts` and neither follows the exchange rate.
+Dark navy, gold accents, serif headlines. Fast, private (no third-party trackers, no advertising cookies) and bilingual. Every price is published: three packages, a start-from price per service, AI Content and optional care after launch. English pages open in US dollars and Indonesian ones in rupiah, with a USD | IDR switch next to the prices; both lists are fixed in `src/content/pricing.ts` and neither follows the exchange rate.
 
 ## What is on the site
 
@@ -33,8 +33,8 @@ Deeper pages for when a visitor wants more detail:
 | `/artikel`, `/artikel/[slug]` | Practical answers to questions business owners search for (`src/content/articles/`, one file per article) |
 | `/unduh/*.xlsx` | Free Excel templates that the articles link to (`public/unduh/`) |
 | `/work` | Full portfolio with filters per service |
-| `/pricing` | Every price: packages, single services, AI promo videos, care after launch |
-| `/build` | Package builder: pick a package or single services, videos and care, see the total, send it as a brief |
+| `/pricing` | Every price: packages, single services, AI Content, care after launch |
+| `/build` | Package builder: pick a package or single services, AI Content and care, see the total, send it as a brief |
 | `/privacy` | Privacy policy: every kind of data the site receives, why, who processes it and how long it is kept |
 | `/terms` | Terms of service: use of the site and the default terms of a project |
 | `/intellectual-property` | What belongs to the studio, when something is too close to it, and how copies are handled |
